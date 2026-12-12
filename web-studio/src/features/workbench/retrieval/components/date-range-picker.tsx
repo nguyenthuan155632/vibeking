@@ -43,7 +43,7 @@ export function DateRangePicker({
 
   return (
     <Popover onOpenChange={setOpen} open={open}>
-      <PopoverTrigger className="flex h-8 w-full items-center justify-between gap-2 rounded-md border bg-background px-2.5 text-left text-xs font-normal shadow-xs outline-none transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50">
+      <PopoverTrigger className="flex h-8 w-full items-center justify-between gap-2 rounded-md border bg-card px-2.5 text-left text-xs font-normal shadow-xs outline-none transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50">
         <span className="flex min-w-0 items-center gap-2">
           <CalendarRange className="size-3.5 shrink-0 text-muted-foreground" />
           <span className="truncate">{rangeLabel}</span>

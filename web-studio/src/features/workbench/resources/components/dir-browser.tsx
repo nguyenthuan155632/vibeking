@@ -101,7 +101,7 @@ export function DirBrowser({
 
   return (
     <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-      <div className="flex items-center justify-between border-b bg-background/85 px-3 py-2 backdrop-blur-sm">
+      <div className="flex items-center justify-between border-b bg-card px-3 py-2 backdrop-blur-sm">
         <button
           type="button"
           onClick={() => {
@@ -118,7 +118,7 @@ export function DirBrowser({
           <ArrowLeft className="size-3.5" />
           <span>{t('dirBrowser.back')}</span>
         </button>
-        <div className="max-w-[55%] truncate rounded-md bg-blue-500/10 px-2.5 py-1 text-sm font-semibold text-blue-700 dark:text-blue-300">
+        <div className="max-w-[55%] truncate rounded-md bg-info/10 px-2.5 py-1 text-sm font-semibold text-info">
           {currentUri}
         </div>
       </div>

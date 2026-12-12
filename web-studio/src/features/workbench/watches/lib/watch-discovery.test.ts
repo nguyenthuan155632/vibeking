@@ -34,15 +34,11 @@ describe('watch discovery', () => {
     expect(normalizeWatchUri('vibe://resources/VibeKing///')).toBe(
       'vibe://resources/VibeKing',
     )
-    expect(hasDiscoveredWatch([watch], 'vibe://resources/VibeKing')).toBe(
-      true,
-    )
+    expect(hasDiscoveredWatch([watch], 'vibe://resources/VibeKing')).toBe(true)
   })
 
   it('keeps polling when the created watch is absent', () => {
-    expect(hasDiscoveredWatch([watch], 'vibe://resources/another')).toBe(
-      false,
-    )
+    expect(hasDiscoveredWatch([watch], 'vibe://resources/another')).toBe(false)
   })
 
   it('keeps the syncing state while resource processing is active', () => {

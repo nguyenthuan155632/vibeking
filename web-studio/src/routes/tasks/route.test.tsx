@@ -105,7 +105,7 @@ async function renderPage() {
 
 function taskRows() {
   return screen.queryAllByRole('row', {
-    name: /^View details for task /,
+    name: /^Open job /,
   })
 }
 
@@ -138,7 +138,7 @@ afterEach(() => {
 describe('task status presentation', () => {
   it('keeps all twelve running tasks running in both rows and the count', async () => {
     await renderPage()
-    await screen.findByRole('row', { name: 'View details for task task-12' })
+    await screen.findByRole('row', { name: 'Open job task-12' })
 
     expectRunningRows(12)
     expect(screen.getByText('12 / 0')).toBeDefined()
@@ -146,27 +146,25 @@ describe('task status presentation', () => {
 
   it('shows no pending tasks when all tasks are running, including after type filtering', async () => {
     const user = await renderPage()
-    await screen.findByRole('row', { name: 'View details for task task-12' })
+    await screen.findByRole('row', { name: 'Open job task-12' })
 
-    await user.click(screen.getByRole('combobox', { name: 'Task status' }))
-    await user.click(await screen.findByRole('option', { name: 'Pending' }))
-    await screen.findByText('No matching tasks')
+    await user.click(screen.getByRole('combobox', { name: 'Job status' }))
+    await user.click(await screen.findByRole('option', { name: 'Waiting' }))
+    await screen.findByText('No jobs match')
     expect(taskRows()).toHaveLength(0)
     expect(screen.getByText('0 / 0')).toBeDefined()
 
     await user.click(screen.getByRole('button', { name: 'Clear filters' }))
-    await screen.findByRole('row', { name: 'View details for task task-12' })
-    await user.click(screen.getByRole('combobox', { name: 'Task type' }))
-    await user.click(
-      await screen.findByRole('option', { name: 'Resource processing' }),
-    )
+    await screen.findByRole('row', { name: 'Open job task-12' })
+    await user.click(screen.getByRole('combobox', { name: 'Kind of job' }))
+    await user.click(await screen.findByRole('option', { name: 'Add files' }))
     await screen.findByText('4 / 0')
     expectRunningRows(4)
   })
 
   it('renders and filters actual pending tasks', async () => {
-    const pendingLabel = 'Pending'
-    const filterLabel = 'Task status'
+    const pendingLabel = 'Waiting'
+    const filterLabel = 'Job status'
     records.push(
       ...[1, 2].map((index) => ({
         task_id: `pending-${index}`,
@@ -193,13 +191,11 @@ describe('task status presentation', () => {
     records = runningTasks(26)
     records[25].resource_id = records[0].resource_id
     const user = await renderPage()
-    await screen.findByRole('row', { name: 'View details for task task-26' })
+    await screen.findByRole('row', { name: 'Open job task-26' })
     expectRunningRows(20)
     expect(screen.getByText('25 / 0')).toBeDefined()
 
-    await user.click(
-      screen.getByRole('button', { name: 'Latest per Resource' }),
-    )
+    await user.click(screen.getByRole('button', { name: 'Newest per item' }))
     expect(screen.getByText('26 / 0')).toBeDefined()
     expectRunningRows(20)
 
@@ -217,11 +213,9 @@ describe('task status presentation', () => {
     }))
     const user = await renderPage()
     await user.click(
-      await screen.findByRole('row', { name: 'View details for task cmp_one' }),
+      await screen.findByRole('row', { name: 'Open job cmp_one' }),
     )
-    expect(
-      screen.getByRole('row', { name: 'View details for task cmp_two' }),
-    ).toBeDefined()
+    expect(screen.getByRole('row', { name: 'Open job cmp_two' })).toBeDefined()
     expect(navigationMocks.navigate).toHaveBeenCalledWith({
       to: '/compile/tasks/$taskId',
       params: { taskId: 'cmp_one' },
@@ -244,15 +238,9 @@ describe('session commit re-trigger feedback', () => {
   })
 
   it.each([
-    [
-      'no_messages',
-      'No new task created: this session has no pending messages',
-    ],
-    [
-      'all_within_keep_window',
-      'No new task created: this session commit was skipped',
-    ],
-    [undefined, 'No new task created: this session commit was skipped'],
+    ['no_messages', 'Nothing to do: this conversation has no unsaved messages'],
+    ['all_within_keep_window', 'Nothing to do: this conversation was skipped'],
+    [undefined, 'Nothing to do: this conversation was skipped'],
   ])(
     'reports skipped commits without success (%s)',
     async (reason, message) => {
@@ -262,7 +250,7 @@ describe('session commit re-trigger feedback', () => {
         task_id: null,
       } as Awaited<ReturnType<typeof commitSession>>)
       const user = await renderPage()
-      await user.click(await screen.findByTitle('Re-trigger Task'))
+      await user.click(await screen.findByTitle('Run again'))
       await waitFor(() => expect(toast.info).toHaveBeenCalledWith(message))
       expect(commitSession).toHaveBeenCalledWith('session-1')
       expect(toast.info).toHaveBeenCalledTimes(1)
@@ -277,7 +265,7 @@ describe('session commit re-trigger feedback', () => {
       task_id: 'new-task',
     } as Awaited<ReturnType<typeof commitSession>>)
     const user = await renderPage()
-    await user.click(await screen.findByTitle('Re-trigger Task'))
+    await user.click(await screen.findByTitle('Run again'))
     await waitFor(() => expect(toast.success).toHaveBeenCalledTimes(1))
     expect(toast.info).not.toHaveBeenCalled()
     expect(toast.error).not.toHaveBeenCalled()
@@ -286,7 +274,7 @@ describe('session commit re-trigger feedback', () => {
   it('reports request errors without success', async () => {
     vi.mocked(commitSession).mockRejectedValue(new Error('Commit failed'))
     const user = await renderPage()
-    await user.click(await screen.findByTitle('Re-trigger Task'))
+    await user.click(await screen.findByTitle('Run again'))
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith(
         studioI18n.t('studio:errors.requestFailed'),
@@ -325,22 +313,22 @@ it('groups processing and total time without inventing legacy timing', async () 
   ]
   await renderPage()
   const measured = await screen.findByRole('row', {
-    name: 'View details for task measured',
+    name: 'Open job measured',
   })
   expect(within(measured).getByText('1m 1s')).toBeDefined()
-  expect(within(measured).queryByText(/Waiting Time/)).toBeNull()
-  expect(screen.getByRole('columnheader', { name: 'Duration' })).toBeDefined()
+  expect(within(measured).queryByText(/Waiting time/)).toBeNull()
+  expect(screen.getByRole('columnheader', { name: 'Took' })).toBeDefined()
   expect(within(measured).getByText('1m 1s').closest('td')).toBe(
     within(measured).getByText('10m').closest('td'),
   )
   expect(within(measured).getByText('10m')).toBeDefined()
   expect(
-    within(
-      screen.getByRole('row', { name: 'View details for task pending' }),
-    ).getByText('Not started'),
+    within(screen.getByRole('row', { name: 'Open job pending' })).getByText(
+      'Not started',
+    ),
   ).toBeDefined()
   const legacy = screen.getByRole('row', {
-    name: 'View details for task legacy',
+    name: 'Open job legacy',
   })
   expect(within(legacy).getByText('Not recorded')).toBeDefined()
 })
@@ -359,7 +347,7 @@ it('retries a URL import using the resource API path field', async () => {
     {} as Awaited<ReturnType<typeof postResources>>,
   )
   const user = await renderPage()
-  await user.click(await screen.findByTitle('Re-trigger Task'))
+  await user.click(await screen.findByTitle('Run again'))
   await waitFor(() =>
     expect(postResources).toHaveBeenCalledWith({
       body: {

@@ -23,6 +23,7 @@ import {
   readLastRetrievalSearch,
   writeLastRetrievalSearch,
 } from '#/features/workbench/retrieval/lib/search-state'
+import { PageHeader } from '#/shared/components/page'
 import type {
   RetrievalMode,
   RetrievalRequestOptions,
@@ -173,6 +174,7 @@ export function RetrievalPage() {
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-5">
+      <PageHeader eyebrow={t('eyebrow')} title={t('title')} />
       <RetrievalSearchBar
         inputRef={inputRef}
         onChange={setQuery}

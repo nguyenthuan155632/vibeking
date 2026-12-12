@@ -12,6 +12,7 @@ import {
 } from '#/features/connection/lib/health'
 import { resolveConnectionDataRoot } from '#/features/connection/lib/probe'
 import {
+  currentProfileName,
   isValidConnectionUrl,
   mergeConnectionProfiles,
   normalizeProfileConnection,
@@ -126,6 +127,7 @@ export function savedSetupConnections(): Array<{
         )
         .map((profile) => ({
           ...profile,
+          name: currentProfileName(profile.name),
           connection: normalizeProfileConnection(profile.connection),
         }))
     const legacy: unknown = JSON.parse(

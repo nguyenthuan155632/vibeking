@@ -31,6 +31,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '#/shared/ui/alert-dialog'
+import { PageHeader } from '#/shared/components/page'
 import { Button } from '#/shared/ui/button'
 import { Card } from '#/shared/ui/card'
 import {
@@ -343,52 +344,53 @@ export function WatchManagementPage() {
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-5">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="grid gap-1.5">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {t('title')}
-          </h1>
-          <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
-            {t(readOnly ? 'studio:watchesReadDescription' : 'description')}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={watchesQuery.isFetching}
-            onClick={() => void watchesQuery.refetch()}
-          >
-            <RefreshCwIcon
-              className={watchesQuery.isFetching ? 'animate-spin' : undefined}
-            />
-            {t('refresh')}
-          </Button>
-          {!readOnly ? (
-            <Button
-              type="button"
-              size="sm"
-              disabled={isCreatingWatch}
-              onClick={() => setAddOpen(true)}
-            >
-              <PlusIcon />
-              {t(isCreatingWatch ? 'adding' : 'add')}
-            </Button>
-          ) : null}
-        </div>
-      </header>
+      <div className="grid gap-3">
+        <PageHeader
+          eyebrow={t('eyebrow')}
+          title={t('title')}
+          actions={
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={watchesQuery.isFetching}
+                onClick={() => void watchesQuery.refetch()}
+              >
+                <RefreshCwIcon
+                  className={
+                    watchesQuery.isFetching ? 'animate-spin' : undefined
+                  }
+                />
+                {t('refresh')}
+              </Button>
+              {!readOnly ? (
+                <Button
+                  type="button"
+                  disabled={isCreatingWatch}
+                  onClick={() => setAddOpen(true)}
+                >
+                  <PlusIcon />
+                  {t(isCreatingWatch ? 'adding' : 'add')}
+                </Button>
+              ) : null}
+            </>
+          }
+        />
+        <p className="max-w-3xl text-sm leading-6 text-body">
+          {t(readOnly ? 'studio:watchesReadDescription' : 'description')}
+        </p>
+      </div>
 
       {isCreatingWatch ? (
         <div
           role="status"
           aria-live="polite"
-          className="flex items-start gap-3 rounded-xl border border-sky-500/25 bg-sky-500/10 px-4 py-3 text-sky-800 dark:text-sky-300"
+          className="flex items-start gap-3 rounded-xl border border-info/25 bg-info/10 px-4 py-3 text-info"
         >
           <RefreshCwIcon className="mt-0.5 size-4 shrink-0 animate-spin" />
           <div className="grid gap-0.5">
             <p className="text-sm font-medium">{t('creation.title')}</p>
-            <p className="text-xs leading-5 text-sky-700/80 dark:text-sky-300/75">
+            <p className="text-xs leading-5 text-info/80">
               {t('creation.description')}
             </p>
           </div>

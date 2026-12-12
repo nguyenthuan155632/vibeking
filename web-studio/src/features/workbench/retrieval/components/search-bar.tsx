@@ -1,4 +1,4 @@
-import { SendIcon } from 'lucide-react'
+import { ArrowRightIcon } from 'lucide-react'
 import type { KeyboardEvent, RefObject } from 'react'
 
 import { Button } from '#/shared/ui/button'
@@ -26,7 +26,7 @@ export function RetrievalSearchBar({
   }
 
   return (
-    <div className="flex items-center gap-2 rounded-lg border bg-card px-4 py-3">
+    <div className="flex items-center gap-2 rounded-2xl border border-border bg-card py-2.5 pr-2.5 pl-5 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/20">
       <input
         ref={inputRef}
         type="text"
@@ -34,17 +34,16 @@ export function RetrievalSearchBar({
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
-        className="flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground/60 md:text-sm"
+        className="flex-1 bg-transparent text-base outline-none placeholder:text-faint"
       />
       <Button
         aria-label={submitLabel}
-        variant="ghost"
         size="icon"
-        className="size-8 shrink-0"
+        className="shrink-0"
         onClick={onSubmit}
         disabled={query.trim().length === 0}
       >
-        <SendIcon className="size-4" />
+        <ArrowRightIcon className="size-4" />
       </Button>
     </div>
   )

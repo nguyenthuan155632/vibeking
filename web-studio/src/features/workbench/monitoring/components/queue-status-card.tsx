@@ -1,9 +1,25 @@
 import { parseObserverStatus } from '#/features/workbench/monitoring/lib/parse-status'
 import { formatNumber } from '#/i18n/format'
 import { cn } from '#/shared/lib/utils'
-import { Card, CardTitle } from '#/shared/ui/card'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '#/shared/ui/table'
 import * as React from 'react'
 import { useTranslation } from 'react-i18next'
+
+const COUNT_COLUMNS = ['processing', 'pending', 'completed', 'errors'] as const
+
+const COUNT_TONES = {
+  completed: 'font-semibold text-foreground',
+  errors: 'font-semibold text-destructive',
+  pending: 'font-medium text-warning',
+  processing: 'font-medium text-info',
+}
 
 export interface ParsedQueueRow {
   name: string
@@ -62,15 +78,6 @@ export function QueueStatusCard({
   )
   const rows = customRows ?? parsedFromStatus
 
-  const nonTotalRows = React.useMemo(
-    () => rows.filter((r) => r.name.toUpperCase() !== 'TOTAL'),
-    [rows],
-  )
-  const totalRow = React.useMemo(
-    () => rows.find((r) => r.name.toUpperCase() === 'TOTAL'),
-    [rows],
-  )
-
   const getQueueDisplayName = (name: string): string => {
     const lower = name.toLowerCase()
     if (lower === 'total') return t('queue.totalRow')
@@ -85,104 +92,58 @@ export function QueueStatusCard({
     return name
   }
 
-  const renderRow = (row: ParsedQueueRow, isTotalRow: boolean) => {
-    const displayName = getQueueDisplayName(row.name)
-    return (
-      <div
-        key={row.name}
-        className={cn(
-          'grid grid-cols-6 items-center px-2 py-1 text-[11px] rounded font-mono transition-colors',
-          isTotalRow
-            ? 'mt-auto bg-muted/60 font-bold border border-border/80 text-foreground'
-            : 'bg-muted/20 hover:bg-muted/40 text-foreground/90',
-        )}
-      >
-        {/* Queue name */}
-        <span className="col-span-2 font-sans font-medium truncate">
-          {displayName}
-        </span>
-
-        {/* Processing */}
-        <span
-          className={cn(
-            'text-right tabular-nums font-bold',
-            row.processing > 0
-              ? 'text-blue-600 dark:text-blue-400'
-              : 'text-muted-foreground/60',
-          )}
-        >
-          {row.processing}
-        </span>
-
-        {/* Pending */}
-        <span
-          className={cn(
-            'text-right tabular-nums font-bold',
-            row.pending > 0
-              ? 'text-amber-600 dark:text-amber-400'
-              : 'text-muted-foreground/60',
-          )}
-        >
-          {row.pending}
-        </span>
-
-        {/* Completed */}
-        <span
-          className={cn(
-            'text-right tabular-nums font-bold',
-            row.completed > 0
-              ? 'text-emerald-600 dark:text-emerald-400'
-              : 'text-muted-foreground/60',
-          )}
-        >
-          {formatNumber(row.completed)}
-        </span>
-
-        {/* Errors */}
-        <span
-          className={cn(
-            'text-right tabular-nums font-bold',
-            row.errors > 0 ? 'text-destructive' : 'text-muted-foreground/60',
-          )}
-        >
-          {row.errors}
-        </span>
-      </div>
-    )
-  }
-
   return (
-    <Card className="flex h-full flex-col justify-between gap-2 p-2.5 shadow-none transition-colors hover:border-primary/30">
-      <div className="flex items-center justify-between gap-2">
-        <CardTitle className="text-sm font-semibold">
-          {title ?? t('queue.title')}
-        </CardTitle>
-      </div>
-
+    <section className="rounded-3xl border border-border bg-card px-6 pt-6 pb-3">
+      <h2 className="eyebrow">{title ?? t('queue.title')}</h2>
       {rows.length === 0 ? (
-        <div className="rounded-lg border bg-muted/20 p-2.5 text-center text-xs text-muted-foreground">
-          {t('queue.noData')}
-        </div>
+        <p className="py-6 text-[13px] text-body">{t('queue.noData')}</p>
       ) : (
-        <div className="flex flex-1 flex-col justify-between gap-1">
-          {/* Shared header row */}
-          <div className="grid grid-cols-6 items-center px-2 py-0.5 text-[11px] text-muted-foreground font-medium border-b border-border/50">
-            <span className="col-span-2">{t('queue.queueName')}</span>
-            <span className="text-right">{t('queue.processing')}</span>
-            <span className="text-right">{t('queue.pending')}</span>
-            <span className="text-right">{t('queue.completed')}</span>
-            <span className="text-right">{t('queue.errors')}</span>
-          </div>
-
-          {/* Data rows */}
-          <div className="flex flex-col gap-1">
-            {nonTotalRows.map((row) => renderRow(row, false))}
-          </div>
-
-          {/* Total row, aligned to the bottom */}
-          {totalRow ? renderRow(totalRow, true) : null}
-        </div>
+        <Table className="mt-2 table-fixed">
+          <TableHeader>
+            <TableRow>
+              <TableHead className="w-2/5 px-0">
+                {t('queue.queueName')}
+              </TableHead>
+              {COUNT_COLUMNS.map((column) => (
+                <TableHead key={column} className="px-0 text-right">
+                  {t(`queue.${column}`)}
+                </TableHead>
+              ))}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map((row) => {
+              const isTotal = row.name.toUpperCase() === 'TOTAL'
+              return (
+                <TableRow
+                  key={row.name}
+                  className={cn('hover:bg-transparent', isTotal && 'border-0')}
+                >
+                  <TableCell
+                    className={cn(
+                      'h-[38px] truncate px-0 py-0 text-[13px]',
+                      isTotal && 'font-semibold',
+                    )}
+                  >
+                    {getQueueDisplayName(row.name)}
+                  </TableCell>
+                  {COUNT_COLUMNS.map((column) => (
+                    <TableCell
+                      key={column}
+                      className={cn(
+                        'h-[38px] px-0 py-0 text-right font-mono text-[12.5px] tabular-nums',
+                        row[column] > 0 ? COUNT_TONES[column] : 'text-faint',
+                      )}
+                    >
+                      {formatNumber(row[column])}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              )
+            })}
+          </TableBody>
+        </Table>
       )}
-    </Card>
+    </section>
   )
 }

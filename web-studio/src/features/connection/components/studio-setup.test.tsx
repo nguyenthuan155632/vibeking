@@ -351,14 +351,6 @@ it('keeps the user in setup on verification failure', async () => {
   )
   expect(done).not.toHaveBeenCalled()
 })
-it('loads the logo from the deployment base path', () => {
-  vi.stubEnv('BASE_URL', '/studio/')
-  const { container } = render(<StudioSetup onComplete={vi.fn()} />)
-  expect(container.querySelector('img')?.getAttribute('src')).toBe(
-    '/studio/ov-logo.png',
-  )
-})
-
 it('cancels an in-flight verification without replacing the saved workspace', async () => {
   const onCancel = vi.fn()
   const onComplete = vi.fn()

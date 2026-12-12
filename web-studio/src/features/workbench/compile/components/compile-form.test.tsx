@@ -119,8 +119,7 @@ beforeEach(() => {
 
 const savedDraft = {
   skill: 'vibe://agent/skills/wiki',
-  sources:
-    'vibe://resources/one\nvibe://resources/two\nvibe://resources/three',
+  sources: 'vibe://resources/one\nvibe://resources/two\nvibe://resources/three',
   to: 'vibe://resources/wiki',
   instruction: 'Keep citations',
 }
@@ -171,9 +170,7 @@ it('uses only the filesystem entry directory instead of merging old draft source
   const page = mount({ sourceUri: 'vibe://resources/current' })
   const fields = page.getAllByRole('textbox', { name: 'sourceNumber' })
   expect(fields).toHaveLength(1)
-  expect((fields[0] as HTMLInputElement).value).toBe(
-    'vibe://resources/current',
-  )
+  expect((fields[0] as HTMLInputElement).value).toBe('vibe://resources/current')
 })
 
 it('still fills all original sources when rerunning an existing task', async () => {

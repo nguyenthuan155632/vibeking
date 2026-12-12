@@ -1,13 +1,12 @@
 import { cjk } from '@streamdown/cjk'
 import { code } from '@streamdown/code'
 import {
-  CheckCircle2Icon,
+  CheckIcon,
   ChevronDownIcon,
   ChevronRightIcon,
   CircleAlertIcon,
   FileTextIcon,
   LoaderIcon,
-  WrenchIcon,
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -37,29 +36,26 @@ export function MarkdownContent({
   return (
     <div
       className={cn(
-        'chat-markdown prose prose-sm dark:prose-invert max-w-none',
+        'chat-markdown prose prose-sm dark:prose-invert max-w-none text-[15px] text-foreground',
         'prose-pre:text-foreground prose-pre:bg-transparent',
         // Headings
-        'prose-headings:font-semibold prose-headings:tracking-tight',
-        'prose-h1:text-lg prose-h2:text-base prose-h3:text-sm',
+        'prose-headings:font-heading prose-headings:font-semibold prose-headings:tracking-[-0.02em]',
+        'prose-h1:text-2xl prose-h2:text-xl prose-h3:text-[17px]',
         'prose-h1:mt-6 prose-h1:mb-3 prose-h2:mt-5 prose-h2:mb-2 prose-h3:mt-4 prose-h3:mb-2',
         'first:prose-headings:mt-0',
         // Paragraphs
-        'prose-p:leading-relaxed prose-p:my-2',
+        'prose-p:leading-[1.7] prose-p:my-3',
         // Links
-        'prose-a:text-primary prose-a:no-underline hover:prose-a:underline prose-a:font-medium',
+        'prose-a:text-info prose-a:underline prose-a:underline-offset-2 prose-a:font-normal',
         // Lists
-        'prose-li:my-0.5',
+        'prose-li:my-1 prose-li:leading-[1.7]',
         // Code inline
         'prose-code:before:content-none prose-code:after:content-none',
         'prose-code:rounded prose-code:bg-muted prose-code:px-1.5 prose-code:py-0.5 prose-code:text-[13px] prose-code:font-normal',
         // Blockquote
-        'prose-blockquote:border-l-primary/40 prose-blockquote:bg-muted/30 prose-blockquote:rounded-r-lg prose-blockquote:py-1 prose-blockquote:px-4 prose-blockquote:not-italic',
-        // Tables
-        'prose-th:text-left prose-th:text-xs prose-th:font-semibold prose-th:uppercase prose-th:tracking-wider prose-th:text-muted-foreground',
-        'prose-td:text-sm',
+        'prose-blockquote:border-l-brand prose-blockquote:bg-subtle prose-blockquote:rounded-r-lg prose-blockquote:py-1 prose-blockquote:px-4 prose-blockquote:not-italic',
         // HR
-        'prose-hr:border-border/50',
+        'prose-hr:border-border',
         // Strong
         'prose-strong:font-semibold',
       )}
@@ -87,14 +83,14 @@ export function ReasoningBlock({ reasoning, isRunning }: ReasoningBlockProps) {
 
   return (
     <details className="group/reasoning mb-3" open={isRunning}>
-      <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 rounded-md px-1 py-1 text-xs font-medium text-muted-foreground/70 transition-colors hover:bg-muted/50 hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 select-none [&::-webkit-details-marker]:hidden">
+      <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 rounded-md px-1 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/50 hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 select-none [&::-webkit-details-marker]:hidden">
         <ChevronRightIcon className="size-3.5 transition-transform duration-200 group-open/reasoning:rotate-90 motion-reduce:transition-none" />
         {isRunning && (
           <LoaderIcon className="size-3 animate-spin motion-reduce:animate-none" />
         )}
         <span>{isRunning ? t('chat.thinking') : t('chat.reasoning')}</span>
       </summary>
-      <div className="ml-[7px] mt-1 border-l border-border/50 py-1 pl-4 text-[13px] leading-6 text-muted-foreground/75 whitespace-pre-wrap">
+      <div className="ml-[7px] mt-1 border-l border-border py-1 pl-4 text-[13px] leading-6 text-body whitespace-pre-wrap">
         {reasoning}
       </div>
     </details>
@@ -105,12 +101,12 @@ export function IterationDivider({ iteration }: { iteration: number }) {
   const { t } = useTranslation('sessions')
 
   return (
-    <div className="my-3 flex items-center gap-2 text-[11px] text-muted-foreground/70">
-      <span className="h-px flex-1 bg-border/40" />
+    <div className="my-3 flex items-center gap-2 text-[11px] text-muted-foreground">
+      <span className="h-px flex-1 bg-hairline" />
       <span className="rounded-full bg-muted/50 px-2 py-0.5 font-medium">
         {t('chat.iteration', { count: iteration })}
       </span>
-      <span className="h-px flex-1 bg-border/40" />
+      <span className="h-px flex-1 bg-hairline" />
     </div>
   )
 }
@@ -147,15 +143,31 @@ export function ToolCallBlock({
   }, [result])
 
   return (
-    <details className="group/tool my-2" open={isRunning}>
-      <summary className="flex w-full cursor-pointer list-none items-center gap-1.5 rounded-md px-1 py-1 text-xs text-muted-foreground/70 transition-colors hover:bg-muted/50 hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 select-none [&::-webkit-details-marker]:hidden">
-        <ChevronRightIcon className="size-3.5 shrink-0 transition-transform duration-200 group-open/tool:rotate-90 motion-reduce:transition-none" />
-        <ToolStatusIcon isRunning={isRunning} isError={isError} />
-        <WrenchIcon className="size-3 shrink-0 text-muted-foreground/60" />
-        <span className="font-mono font-medium text-foreground/80">
+    <details
+      className="group/tool my-3 rounded-xl border border-border bg-card [&+&]:-mt-3 [&+&]:rounded-t-none [&+&]:border-t-hairline [&:has(+&)]:rounded-b-none [&:has(+&)]:border-b-0"
+      open={isRunning}
+    >
+      <summary className="flex min-h-[42px] w-full cursor-pointer list-none items-center gap-2.5 rounded-[inherit] px-3.5 py-2 text-xs outline-none select-none hover:bg-subtle focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+        <ChevronRightIcon className="size-3.5 shrink-0 text-muted-foreground transition-transform duration-200 group-open/tool:rotate-90 motion-reduce:transition-none" />
+        <span className="shrink-0 rounded-sm bg-muted px-1.5 py-0.5 font-mono">
           {toolName}
         </span>
-        <span className="ml-auto text-muted-foreground/60 text-[11px]">
+        {args && Object.keys(args).length > 0 ? (
+          <span className="min-w-0 truncate font-mono text-muted-foreground">
+            [{Object.keys(args).join(', ')}]
+          </span>
+        ) : null}
+        <span
+          className={cn(
+            'ml-auto inline-flex shrink-0 items-center gap-1.5',
+            isRunning
+              ? 'text-muted-foreground'
+              : isError
+                ? 'text-destructive'
+                : 'text-success',
+          )}
+        >
+          <ToolStatusIcon isRunning={isRunning} isError={isError} />
           {isRunning
             ? t('chat.toolStatus.running')
             : isError
@@ -163,26 +175,26 @@ export function ToolCallBlock({
               : t('chat.toolStatus.completed')}
         </span>
       </summary>
-      <div className="ml-[7px] mt-1 space-y-3 border-l border-border/50 py-1 pl-4">
+      <div className="space-y-3 border-t border-hairline px-3.5 py-3">
         {args && Object.keys(args).length > 0 && (
           <div>
-            <div className="mb-1.5 text-[11px] font-medium text-muted-foreground/60">
+            <div className="eyebrow mb-1.5 text-[11px]">
               {t('chat.toolInput')}
             </div>
-            <pre className="overflow-x-auto rounded-md bg-muted/40 p-2.5 text-xs leading-relaxed">
+            <pre className="overflow-x-auto rounded-md bg-subtle p-2.5 text-xs leading-relaxed">
               {JSON.stringify(args, null, 2)}
             </pre>
           </div>
         )}
         {result !== undefined && (
           <div>
-            <div className="mb-1.5 text-[11px] font-medium text-muted-foreground/60">
+            <div className="eyebrow mb-1.5 text-[11px]">
               {t('chat.toolResult')}
             </div>
             <pre
               className={cn(
                 'max-h-48 overflow-x-auto overflow-y-auto rounded-md p-2.5 text-xs leading-relaxed',
-                isError ? 'bg-destructive/10 text-destructive' : 'bg-muted/40',
+                isError ? 'bg-destructive/10 text-destructive' : 'bg-subtle',
               )}
             >
               {result}
@@ -193,11 +205,11 @@ export function ToolCallBlock({
                   <button
                     key={uri}
                     type="button"
-                    className="flex min-w-0 items-center gap-2 rounded-md border bg-background px-2 py-1.5 text-left transition-colors hover:border-primary/50 hover:bg-primary/5"
+                    className="flex min-w-0 items-center gap-2 rounded-md border bg-card px-2 py-1.5 text-left transition-colors hover:border-foreground"
                     onClick={() => onResourceClick(uri)}
                   >
                     <FileTextIcon className="size-3.5 shrink-0 text-muted-foreground" />
-                    <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-primary">
+                    <span className="min-w-0 flex-1 truncate font-mono text-[11px]">
                       {uri}
                     </span>
                   </button>
@@ -205,7 +217,7 @@ export function ToolCallBlock({
                 {hiddenRefCount > 0 ? (
                   <button
                     type="button"
-                    className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-dashed bg-background px-2 text-[11px] font-medium text-muted-foreground transition-colors hover:border-primary/50 hover:bg-primary/5 hover:text-primary"
+                    className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-dashed bg-card px-2 text-[11px] font-medium text-muted-foreground transition-colors hover:border-foreground"
                     onClick={() =>
                       setVisibleRefCount((count) => count + TOOL_REF_PAGE_SIZE)
                     }
@@ -235,10 +247,10 @@ function ToolStatusIcon({
 }) {
   if (isRunning)
     return (
-      <LoaderIcon className="size-3 animate-spin text-muted-foreground motion-reduce:animate-none" />
+      <LoaderIcon className="size-3.5 animate-spin motion-reduce:animate-none" />
     )
-  if (isError) return <CircleAlertIcon className="size-3 text-destructive" />
-  return <CheckCircle2Icon className="size-3 text-primary/70" />
+  if (isError) return <CircleAlertIcon className="size-3.5" />
+  return <CheckIcon className="size-3.5" />
 }
 
 function extractVibeUris(text: string | undefined): string[] {

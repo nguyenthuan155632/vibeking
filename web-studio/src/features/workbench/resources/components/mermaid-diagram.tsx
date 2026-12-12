@@ -81,7 +81,7 @@ export function MermaidDiagram({ chart }: { chart: string }) {
     return (
       <div
         aria-live="polite"
-        className="my-4 flex min-h-28 items-center justify-center gap-2 rounded-md border bg-background p-4 text-sm text-muted-foreground"
+        className="my-4 flex min-h-28 items-center justify-center gap-2 rounded-md border bg-card p-4 text-sm text-muted-foreground"
         role="status"
       >
         <Loader2 aria-hidden="true" className="size-4 animate-spin" />
@@ -126,7 +126,7 @@ export function MermaidDiagram({ chart }: { chart: string }) {
   }
 
   return (
-    <div className="my-4 min-w-0 max-w-full overflow-x-auto rounded-md border bg-background p-4">
+    <div className="my-4 min-w-0 max-w-full overflow-x-auto rounded-md border bg-card p-4">
       <div className="mx-auto" style={{ width: `${state.width}px` }}>
         <div
           aria-label={t('filePreview.mermaid.diagramLabel')}

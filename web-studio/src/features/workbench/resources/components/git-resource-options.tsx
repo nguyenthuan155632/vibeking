@@ -51,7 +51,8 @@ export function GitResourceOptions({
                 aria-pressed={value.refMode === mode}
                 className={cn(
                   'grid h-full w-full min-w-0 place-items-center rounded px-2 text-xs transition-colors',
-                  value.refMode === mode && 'bg-background shadow-sm',
+                  value.refMode === mode &&
+                    'bg-primary text-primary-foreground',
                 )}
                 disabled={disabled}
                 onClick={() => onChange({ ...value, refMode: mode })}

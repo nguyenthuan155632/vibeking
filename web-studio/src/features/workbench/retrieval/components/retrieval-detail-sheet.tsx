@@ -25,15 +25,15 @@ const DETAIL_TYPE_META: Record<
 > = {
   resource: {
     icon: FileText,
-    color: 'text-blue-500',
+    color: 'text-info',
   },
   memory: {
     icon: Brain,
-    color: 'text-amber-500',
+    color: 'text-warning',
   },
   skill: {
     icon: Wrench,
-    color: 'text-emerald-500',
+    color: 'text-success',
   },
 }
 
@@ -164,7 +164,7 @@ export function RetrievalDetailSheet({
 
 function MetaBadge({ label, value }: { label: string; value: string }) {
   return (
-    <span className="rounded-md border bg-background px-2 py-1 font-mono text-[11px] text-muted-foreground">
+    <span className="rounded-md border bg-card px-2 py-1 font-mono text-[11px] text-muted-foreground">
       {label}: <span className="text-foreground">{value}</span>
     </span>
   )

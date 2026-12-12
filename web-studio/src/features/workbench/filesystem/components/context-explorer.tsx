@@ -3,7 +3,6 @@ import {
   ClipboardListIcon,
   FileTextIcon,
   FolderIcon,
-  FolderTreeIcon,
   Loader2Icon,
   PlusIcon,
   RefreshCcwIcon,
@@ -24,7 +23,7 @@ import {
   visibleContextEntries,
 } from '#/features/workbench/filesystem/lib/utils'
 
-const TREE_INDENT_WIDTH = 16
+const TREE_INDENT_WIDTH = 18
 const TREE_ROW_PADDING = 6
 const TREE_GUIDE_OFFSET = 8
 const TREE_CHILD_CONTENT_OFFSET = 26
@@ -56,14 +55,11 @@ export function ContextExplorerHeader({
   const showProcessingTasks = hasTasks || isRefreshingTasks
 
   return (
-    <div className="border-b px-3 py-3">
-      <div className="flex items-center gap-2">
-        <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-          <FolderTreeIcon className="size-4" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="text-sm font-semibold">{t('explorer.title')}</div>
-        </div>
+    <div className="border-b border-hairline px-3 pt-3.5 pb-3">
+      <div className="flex items-center gap-1 pl-1.5">
+        <h1 className="pane-title min-w-0 flex-1 truncate">
+          {t('explorer.title')}
+        </h1>
         {showProcessingTasks ? (
           <Button
             type="button"
@@ -76,11 +72,11 @@ export function ContextExplorerHeader({
             <ClipboardListIcon
               className={cn(
                 'size-4',
-                (hasActiveTasks || isRefreshingTasks) && 'text-primary',
+                (hasActiveTasks || isRefreshingTasks) && 'text-info',
               )}
             />
             {activeTaskCount > 0 ? (
-              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold leading-none text-primary-foreground">
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 font-mono text-[10px] leading-none text-brand-foreground">
                 {activeTaskCount}
               </span>
             ) : null}
@@ -108,13 +104,7 @@ export function ContextExplorerHeader({
         </Button>
       </div>
       {onAddResource ? (
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          className="mt-3 w-full justify-center gap-2"
-          onClick={onAddResource}
-        >
+        <Button type="button" className="mt-3 w-full" onClick={onAddResource}>
           <PlusIcon className="size-4" />
           {t('explorer.addResource')}
         </Button>
@@ -185,7 +175,7 @@ export function ContextTree({
   )
 
   return (
-    <div className="h-full overflow-auto px-2 py-2 font-mono">
+    <div className="h-full overflow-auto px-2 py-2.5 font-mono">
       {rootQuery.isLoading ? (
         <div className="flex h-7 items-center gap-2 px-1.5 text-xs text-muted-foreground">
           <Loader2Icon className="size-3 animate-spin" />
@@ -248,10 +238,10 @@ export function FilesystemResizeHandle({
       aria-label={label}
       aria-orientation="vertical"
       data-active={active}
-      className="group hidden w-2 shrink-0 cursor-col-resize touch-none items-center justify-center border-x border-transparent transition-colors hover:bg-primary/10 active:bg-primary/15 data-[active=true]:bg-primary/15 lg:flex"
+      className="group hidden w-3 shrink-0 cursor-col-resize touch-none items-center justify-center lg:flex"
       onPointerDown={onPointerDown}
     >
-      <span className="h-full w-px bg-border transition-colors group-hover:bg-primary/60 group-data-[active=true]:bg-primary" />
+      <span className="h-12 w-1 rounded-full bg-transparent transition-colors group-hover:bg-dash group-data-[active=true]:bg-foreground" />
     </div>
   )
 }
@@ -303,6 +293,8 @@ export function ContextTreeNode({
     [listQuery.data?.entries],
   )
 
+  const isEmpty = isOpen && listQuery.isSuccess && children.length === 0
+
   useEffect(() => {
     if (!isSelected) return
 
@@ -339,10 +331,12 @@ export function ContextTreeNode({
       <div
         ref={rowRef}
         className={cn(
-          'group relative z-10 h-7 select-none rounded-md text-xs transition-colors',
+          'group relative z-10 h-8 select-none rounded-md text-[13px]',
           isSelected
-            ? 'bg-muted text-foreground'
-            : 'text-muted-foreground hover:bg-muted/55 hover:text-foreground',
+            ? 'bg-accent text-foreground'
+            : isEmpty
+              ? 'text-faint hover:bg-muted'
+              : 'text-foreground hover:bg-muted',
         )}
       >
         {entry.isDir ? (
@@ -368,7 +362,7 @@ export function ContextTreeNode({
           type="button"
           aria-label={entry.name}
           aria-current={isSelected ? 'location' : undefined}
-          className="absolute inset-0 z-10 flex min-w-0 cursor-pointer items-center gap-1.5 rounded-md pr-1.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+          className="absolute inset-0 z-10 flex min-w-0 cursor-pointer items-center gap-2 rounded-md pr-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
           style={{ paddingLeft: treeSelectionPadding(level, entry.isDir) }}
           onClick={select}
         >
@@ -377,22 +371,24 @@ export function ContextTreeNode({
           ) : null}
           {entry.isDir ? (
             <FolderIcon
+              strokeWidth={1.6}
               aria-hidden="true"
               className={cn(
                 'size-4 shrink-0',
-                isOpen ? 'text-primary/80' : 'text-muted-foreground',
+                isEmpty ? 'text-faint' : 'text-body',
               )}
             />
           ) : (
             <FileTextIcon
+              strokeWidth={1.6}
               aria-hidden="true"
-              className="size-4 shrink-0 text-muted-foreground"
+              className="size-4 shrink-0 text-body"
             />
           )}
           <span
             className={cn(
               'truncate',
-              namespaceHint ? 'shrink-0 text-foreground' : 'min-w-0 flex-1',
+              namespaceHint ? 'shrink-0' : 'min-w-0 flex-1',
             )}
           >
             {entry.name}
@@ -409,6 +405,11 @@ export function ContextTreeNode({
           ) : entry.name === '_overview.md' ? (
             <span className="shrink-0 rounded bg-muted px-1 font-sans text-[10px] text-muted-foreground">
               {t('explorer.overviewLevel')}
+            </span>
+          ) : null}
+          {isEmpty ? (
+            <span className="shrink-0 rounded-sm border border-dashed border-dash px-1.5 py-px font-sans text-[11px] leading-[1.3] text-muted-foreground">
+              {t('explorer.empty')}
             </span>
           ) : null}
         </button>
@@ -440,15 +441,7 @@ export function ContextTreeNode({
               />
             ))}
           </ul>
-        ) : (
-          <div
-            className="relative h-7 px-1.5 text-xs leading-7 text-muted-foreground/60"
-            style={{ paddingLeft: treeChildContentPadding(level) }}
-          >
-            <TreeIndentGuides level={level + 1} />
-            {t('explorer.empty')}
-          </div>
-        )
+        ) : null
       ) : null}
     </li>
   )
@@ -462,7 +455,7 @@ export function TreeIndentGuides({ level }: { level: number }) {
       {Array.from({ length: level }, (_, index) => (
         <span
           key={index}
-          className="absolute bottom-0 top-0 w-px bg-border/70"
+          className="absolute bottom-0 top-0 w-px bg-hairline"
           style={{ left: treeGuideLeft(index) }}
         />
       ))}
@@ -487,32 +480,4 @@ function treeSelectionPadding(level: number, hasDisclosure: boolean): string {
 
 export function treeChildContentPadding(level: number): string {
   return `${(level + 1) * TREE_INDENT_WIDTH + TREE_CHILD_CONTENT_OFFSET}px`
-}
-
-export function PanelTab({
-  active,
-  icon: Icon,
-  label,
-  onClick,
-}: {
-  active: boolean
-  icon: typeof FolderIcon
-  label: string
-  onClick: () => void
-}) {
-  return (
-    <button
-      type="button"
-      className={cn(
-        'inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors',
-        active
-          ? 'bg-muted text-foreground'
-          : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-      )}
-      onClick={onClick}
-    >
-      <Icon className="size-3.5" />
-      {label}
-    </button>
-  )
 }

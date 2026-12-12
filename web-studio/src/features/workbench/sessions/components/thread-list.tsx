@@ -1,10 +1,16 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { LoaderCircleIcon, MessageSquareIcon, Trash2Icon } from 'lucide-react'
+import {
+  LoaderCircleIcon,
+  MessageSquareIcon,
+  SearchIcon,
+  Trash2Icon,
+} from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
 import { useAppConnection } from '#/features/connection/hooks/use-app-connection'
+import { groupByDay } from '#/features/workbench/sessions/lib/group-by-day'
 import { useSessionTitles } from '#/features/workbench/sessions/lib/use-session-titles'
 import {
   useDeleteSession,
@@ -23,6 +29,7 @@ import {
   AlertDialogTitle,
 } from '#/shared/ui/alert-dialog'
 import { Button } from '#/shared/ui/button'
+import { Input } from '#/shared/ui/input'
 
 interface ThreadListProps {
   activeSessionId?: string
@@ -43,6 +50,13 @@ export function ThreadList({ activeSessionId, className }: ThreadListProps) {
   } = useSessionListByRecency()
   const { getTitle, removeTitle } = useSessionTitles(identityScopeKey)
   const deleteSession = useDeleteSession()
+  const [filter, setFilter] = useState('')
+  const needle = filter.trim().toLowerCase()
+  const visibleSessions = needle
+    ? sessions.filter(({ session_id: id }) =>
+        `${id}\n${getTitle(id)}`.toLowerCase().includes(needle),
+      )
+    : sessions
   const [sessionToDelete, setSessionToDelete] = useState<{
     id: string
     title: string
@@ -86,24 +100,32 @@ export function ThreadList({ activeSessionId, className }: ThreadListProps) {
   return (
     <aside
       className={cn(
-        'flex h-full w-72 shrink-0 flex-col border-r border-border/70 bg-muted/20',
+        'flex h-full w-[342px] shrink-0 flex-col overflow-hidden rounded-2xl border border-border bg-card',
         className,
       )}
     >
-      <div className="flex h-16 shrink-0 items-center justify-between border-b border-border/70 px-4">
-        <div className="min-w-0">
-          <h1 className="text-sm font-semibold text-foreground">
-            {t('threadList.title')}
-          </h1>
+      <div className="shrink-0 border-b border-hairline px-[18px] pt-5 pb-3">
+        <div className="flex items-baseline justify-between gap-3">
+          <h1 className="pane-title">{t('threadList.title')}</h1>
           {!isPending && (!isError || sessions.length > 0) ? (
-            <p className="mt-0.5 text-xs text-muted-foreground">
+            <p className="font-mono text-xs text-muted-foreground">
               {t('threadList.count', { count: sessions.length })}
             </p>
           ) : null}
         </div>
+        <div className="relative mt-3.5">
+          <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={filter}
+            onChange={(event) => setFilter(event.target.value)}
+            aria-label={t('threadList.filter')}
+            placeholder={t('threadList.filter')}
+            className="pl-9 font-mono text-xs!"
+          />
+        </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-2">
+      <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-4">
         {isError ? (
           <div
             role="alert"
@@ -134,78 +156,82 @@ export function ThreadList({ activeSessionId, className }: ThreadListProps) {
           </div>
         ) : sessions.length === 0 ? (
           isError ? null : (
-            <div className="flex h-40 flex-col items-center justify-center px-6 text-center">
-              <div className="flex size-9 items-center justify-center rounded-xl bg-muted">
-                <MessageSquareIcon className="size-4 text-muted-foreground" />
-              </div>
-              <p className="mt-3 text-sm font-medium text-foreground">
-                {t('threadList.emptyTitle')}
-              </p>
-              <p className="mt-1 text-xs leading-5 text-muted-foreground">
+            <div className="flex h-48 flex-col items-center justify-center gap-1.5 px-6 text-center">
+              <p className="font-medium">{t('threadList.emptyTitle')}</p>
+              <p className="text-[13px] leading-relaxed text-body">
                 {t('threadList.emptyDescription')}
               </p>
             </div>
           )
+        ) : visibleSessions.length === 0 ? (
+          <p className="px-4 py-8 text-center text-[13px] text-body">
+            {t('threadList.noMatch')}
+          </p>
         ) : (
-          <div className="space-y-1">
-            {sessions.map((session) => {
-              const isActive = activeSessionId === session.session_id
-              const title = getTitle(session.session_id)
-
-              return (
-                <div
-                  key={session.session_id}
-                  className={cn(
-                    'group/session relative rounded-xl transition-colors',
-                    isActive
-                      ? 'bg-accent text-accent-foreground shadow-sm ring-1 ring-border/60'
-                      : 'hover:bg-muted/80',
-                  )}
-                >
-                  <Link
-                    to="/sessions"
-                    search={{ s: session.session_id }}
-                    className="flex min-w-0 items-start gap-2.5 px-3 py-2.5 pr-9 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    <MessageSquareIcon
+          groupByDay(visibleSessions, (session) => session.mod_time).map(
+            ({ group, items }) => (
+              <section key={group}>
+                <h2 className="eyebrow px-2.5 pt-5 pb-2 text-[11px]">
+                  {t(`threadList.groups.${group}`)}
+                </h2>
+                {items.map((session) => {
+                  const isActive = activeSessionId === session.session_id
+                  const title = getTitle(session.session_id)
+                  return (
+                    <div
+                      key={session.session_id}
                       className={cn(
-                        'mt-0.5 size-4 shrink-0',
-                        isActive ? 'text-primary' : 'text-muted-foreground',
+                        'group/session relative mb-0.5 rounded-lg',
+                        isActive
+                          ? 'bg-primary text-primary-foreground'
+                          : 'hover:bg-muted',
                       )}
-                    />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium">
-                        {title}
-                      </span>
-                      <span className="mt-1 block truncate font-mono text-[11px] text-muted-foreground">
-                        {formatSessionTime(
-                          session.mod_time,
-                          i18n.resolvedLanguage,
-                        )}
-                      </span>
-                    </span>
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={(event) => {
-                      event.preventDefault()
-                      event.stopPropagation()
-                      setSessionToDelete({
-                        id: session.session_id,
-                        title,
-                      })
-                    }}
-                    disabled={deleteSession.isPending}
-                    className="absolute right-2 top-2.5 flex size-6 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-[opacity,color,background-color] hover:bg-destructive/10 hover:text-destructive focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover/session:opacity-100"
-                    aria-label={t('threadList.deleteSession', { title })}
-                    title={t('threadList.deleteSession', { title })}
-                  >
-                    <Trash2Icon className="size-3.5" />
-                  </button>
-                </div>
-              )
-            })}
-          </div>
+                    >
+                      <Link
+                        to="/sessions"
+                        search={{ s: session.session_id }}
+                        className="flex min-w-0 items-start gap-2.5 rounded-lg px-3 py-2.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <MessageSquareIcon
+                          className="mt-0.5 size-3.5 shrink-0 opacity-70"
+                          strokeWidth={1.8}
+                        />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate font-mono text-[12.5px] leading-tight">
+                            {title}
+                          </span>
+                          <span
+                            className={cn(
+                              'mt-1 block text-xs leading-tight',
+                              isActive ? 'opacity-65' : 'text-muted-foreground',
+                            )}
+                          >
+                            {formatSessionTime(
+                              session.mod_time,
+                              group === 'earlier',
+                              i18n.resolvedLanguage,
+                            )}
+                          </span>
+                        </span>
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSessionToDelete({ id: session.session_id, title })
+                        }
+                        disabled={deleteSession.isPending}
+                        className="absolute right-2 bottom-1.5 flex size-6 items-center justify-center rounded-md opacity-0 outline-none group-hover/session:opacity-70 hover:text-destructive hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring"
+                        aria-label={t('threadList.deleteSession', { title })}
+                        title={t('threadList.deleteSession', { title })}
+                      >
+                        <Trash2Icon className="size-3.5" />
+                      </button>
+                    </div>
+                  )
+                })}
+              </section>
+            ),
+          )
         )}
       </div>
 
@@ -249,14 +275,17 @@ export function ThreadList({ activeSessionId, className }: ThreadListProps) {
   )
 }
 
-function formatSessionTime(value: string, locale?: string): string {
-  if (!value) return ''
-
+function formatSessionTime(
+  value: string,
+  withDate: boolean,
+  locale?: string,
+): string {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return ''
 
   return new Intl.DateTimeFormat(locale, {
-    dateStyle: 'short',
-    timeStyle: 'short',
+    ...(withDate ? { day: 'numeric', month: 'short' } : {}),
+    hour: 'numeric',
+    minute: '2-digit',
   }).format(date)
 }

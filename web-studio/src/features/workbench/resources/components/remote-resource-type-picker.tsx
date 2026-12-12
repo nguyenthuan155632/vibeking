@@ -57,7 +57,7 @@ export function RemoteResourceTypePicker({
                 'group flex min-w-0 items-center justify-center gap-2 rounded-md border px-2.5 py-2 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50',
                 selected
                   ? 'border-primary/50 bg-primary/8 shadow-sm'
-                  : 'border-border/50 bg-background/60 hover:border-border hover:bg-background',
+                  : 'border-border/50 bg-card hover:border-border hover:bg-card',
               )}
               disabled={disabled}
               onClick={() => onChange(selected ? 'auto' : type)}
@@ -66,7 +66,7 @@ export function RemoteResourceTypePicker({
                 className={cn(
                   'flex size-6 shrink-0 items-center justify-center rounded border transition-colors',
                   selected
-                    ? 'border-primary/30 bg-primary/10 text-primary'
+                    ? 'border-foreground bg-brand text-brand-foreground'
                     : 'border-border/50 bg-muted/40 text-muted-foreground group-hover:text-foreground',
                 )}
               >

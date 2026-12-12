@@ -11,7 +11,7 @@ export function ResourceConfigurationGuide({
   title,
 }: ResourceConfigurationGuideProps) {
   return (
-    <details className="group rounded-md border border-border/50 bg-background/30 px-3 py-2">
+    <details className="group rounded-md border border-border/50 bg-card px-3 py-2">
       <summary className="flex cursor-pointer list-none items-center gap-1.5 text-xs font-medium text-foreground marker:hidden">
         <ChevronRight className="size-3.5 transition-transform group-open:rotate-90" />
         {title}

@@ -599,6 +599,19 @@ async def test_usage_queries_rebucket_utc_events_to_viewer_timezones(tmp_path):
             "2026-05-12": 11,
         }
 
+        hours = await store.get_token_series(
+            account_id="acct-1",
+            start_user_date=may13,
+            end_user_date=may13,
+            bucket="hour",
+            tz=shanghai,
+        )
+        assert [row["hour"] for row in hours] == list(range(24))
+        assert {row["hour"]: row["vlm_input"] for row in hours if row["vlm_input"]} == {
+            7: 11,
+            12: 22,
+        }
+
         commits = await store.get_context_commit_heatmap(
             account_id="acct-1",
             start_user_date=may13,

@@ -17,6 +17,7 @@ import { useAppConnection } from '#/features/connection/hooks/use-app-connection
 import { isOvClientError } from '#/shared/api/ov-client/index'
 import { cn } from '#/shared/lib/utils'
 import { Badge } from '#/shared/ui/badge'
+import { PageHeader } from '#/shared/components/page'
 import { Button } from '#/shared/ui/button'
 import { Card } from '#/shared/ui/card'
 import { Input } from '#/shared/ui/input'
@@ -278,44 +279,42 @@ export function AgentExperienceRoute() {
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-5">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="grid gap-1.5">
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-semibold tracking-tight">
-              {t('title')}
-            </h1>
-          </div>
-          <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
-            {t('description')}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={experiencesQuery.isFetching}
-            onClick={() => void experiencesQuery.refetch()}
-          >
-            <RefreshCwIcon
-              className={
-                experiencesQuery.isFetching ? 'animate-spin' : undefined
-              }
-            />
-            {t('refresh')}
-          </Button>
-        </div>
-      </header>
+      <div className="grid gap-3">
+        <PageHeader
+          eyebrow={t('eyebrow')}
+          title={t('title')}
+          actions={
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={experiencesQuery.isFetching}
+                onClick={() => void experiencesQuery.refetch()}
+              >
+                <RefreshCwIcon
+                  className={
+                    experiencesQuery.isFetching ? 'animate-spin' : undefined
+                  }
+                />
+                {t('refresh')}
+              </Button>
+            </>
+          }
+        />
+        <p className="max-w-3xl text-sm leading-6 text-body">
+          {t('description')}
+        </p>
+      </div>
 
       <ExperienceSetupGuide />
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/70 px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="relative w-full sm:max-w-md">
-          <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+          <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             aria-label={t('searchPlaceholder')}
             autoComplete="off"
-            className="h-9 bg-transparent pr-9 pl-8 shadow-none dark:bg-transparent"
+            className="pr-9 pl-9"
             name="agent-experience-search"
             placeholder={t('searchPlaceholder')}
             value={keyword}
@@ -388,7 +387,7 @@ export function AgentExperienceRoute() {
         </Card>
       ) : pageItems.length === 0 && page === 1 && !hasMore && !searchKeyword ? (
         <Card className="min-h-56 items-center justify-center px-6 text-center">
-          <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <div className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-icon">
             <BrainCircuitIcon className="size-5" />
           </div>
           <div className="grid max-w-md gap-1">
@@ -412,10 +411,7 @@ export function AgentExperienceRoute() {
           </div>
         </Card>
       ) : (
-        <Card
-          size="sm"
-          className="rounded-xl bg-background shadow-none ring-border/70 data-[size=sm]:gap-0 data-[size=sm]:py-0"
-        >
+        <Card size="sm" className="data-[size=sm]:gap-0 data-[size=sm]:py-0">
           {experiences.length === 0 ? (
             <div className="grid min-h-40 place-items-center px-6 py-8 text-center">
               <div className="grid max-w-md gap-1">

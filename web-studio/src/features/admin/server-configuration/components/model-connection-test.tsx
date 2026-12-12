@@ -125,7 +125,7 @@ export function ModelConnectionTest({
       {result && (
         <p
           role={result.code === 'success' ? 'status' : 'alert'}
-          className={`break-all text-sm ${result.code === 'success' ? 'text-emerald-700 dark:text-emerald-400' : 'text-destructive'}`}
+          className={`break-all text-sm ${result.code === 'success' ? 'text-success' : 'text-destructive'}`}
         >
           {t(`models.connectionTest.${result.code}`, { ms: result.ms })}
         </p>

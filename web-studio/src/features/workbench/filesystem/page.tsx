@@ -60,7 +60,6 @@ import {
   ContextExplorerHeader,
   ContextTree,
   FilesystemResizeHandle,
-  PanelTab,
 } from '#/features/workbench/filesystem/components/context-explorer'
 import { DataManagementDialog } from '#/features/workbench/filesystem/components/data-management-dialog'
 import { DeleteResourceDialog } from '#/features/workbench/filesystem/components/delete-resource-dialog'
@@ -548,13 +547,13 @@ function FilesystemWorkbench() {
   }, [])
 
   return (
-    <div className="-mx-4 -my-6 flex h-[calc(100svh-3rem)] min-h-0 flex-col bg-background md:-mx-6">
+    <div className="pane-page flex min-h-0 flex-col">
       <div
         ref={layoutRef}
-        className="flex min-h-0 flex-1 flex-col bg-background lg:flex-row"
+        className="flex min-h-0 flex-1 flex-col gap-3 lg:flex-row lg:gap-0"
         style={layoutStyle}
       >
-        <aside className="flex min-h-[180px] min-w-0 shrink-0 basis-[36%] flex-col border-b bg-muted/20 lg:min-h-0 lg:w-[var(--filesystem-left-width)] lg:min-w-[var(--filesystem-left-width)] lg:basis-auto lg:border-b-0">
+        <aside className="flex min-h-[180px] min-w-0 shrink-0 basis-[36%] flex-col overflow-hidden rounded-2xl border border-border bg-card lg:min-h-0 lg:w-[var(--filesystem-left-width)] lg:min-w-[var(--filesystem-left-width)] lg:basis-auto">
           <ContextExplorerHeader
             activeTaskCount={activeTaskCount}
             hasActiveTasks={hasActiveTasks}
@@ -587,11 +586,11 @@ function FilesystemWorkbench() {
           onPointerDown={(event) => handleResizeStart('context', event)}
         />
 
-        <main className="flex min-h-0 min-w-0 flex-1 flex-col lg:border-b-0">
-          <div className="flex min-h-14 items-center gap-3 border-b px-4">
+        <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-border bg-card">
+          <div className="flex min-h-[60px] items-center gap-1 border-b border-hairline pr-3 pl-5">
             <button
               type="button"
-              className="min-w-0 flex-1 truncate rounded px-1.5 py-1 text-left font-mono text-xs font-semibold text-foreground transition-colors hover:bg-muted"
+              className="min-w-0 flex-1 truncate rounded-sm px-1.5 py-1 text-left font-mono text-[13px] font-medium outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
               title={selectedUri}
               onClick={() => void revealResource(selectedUri)}
             >
@@ -728,7 +727,7 @@ function FilesystemWorkbench() {
         ) : null}
 
         {!isCompactLayout && canUseLocalTools && !rightCollapsed ? (
-          <aside className="hidden min-h-0 min-w-0 flex-col bg-muted/15 lg:flex lg:w-[var(--filesystem-right-width)] lg:min-w-[var(--filesystem-right-width)]">
+          <aside className="dark ink-pane hidden min-h-0 min-w-0 flex-col rounded-2xl lg:flex lg:w-[var(--filesystem-right-width)] lg:min-w-[var(--filesystem-right-width)]">
             <FilesystemActionPanel
               currentUri={currentUri}
               entries={entries}
@@ -765,7 +764,7 @@ function FilesystemWorkbench() {
           >
             <DialogContent className="max-h-[min(86vh,760px)] gap-0 overflow-hidden p-0 sm:max-w-4xl">
               <DialogHeader className="border-b px-6 py-5">
-                <DialogTitle className="text-xl">
+                <DialogTitle className="pane-title">
                   {t('addResource.title')}
                 </DialogTitle>
                 <DialogDescription>
@@ -915,7 +914,7 @@ function FilesystemActionPanel({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex h-14 shrink-0 items-center gap-2 border-b px-3">
+      <div className="flex h-14 shrink-0 items-center gap-1 border-b px-3">
         <FilesystemActionTabs />
         <div
           ref={setToolbarContainer}
@@ -975,8 +974,8 @@ function FilesystemMobileActionScreen({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex min-h-0 flex-col bg-background lg:hidden">
-      <div className="flex h-14 shrink-0 items-center gap-2 border-b bg-background px-3">
+    <div className="dark ink-pane fixed inset-0 z-50 flex min-h-0 flex-col lg:hidden">
+      <div className="flex h-14 shrink-0 items-center gap-2 border-b px-3">
         <Button
           type="button"
           size="icon-sm"
@@ -1012,14 +1011,10 @@ function FilesystemActionTabs() {
   const { t } = useTranslation('filesystem')
 
   return (
-    <div className="inline-flex rounded-lg border bg-background p-1">
-      <PanelTab
-        active
-        icon={TerminalIcon}
-        label={t('tabs.terminal')}
-        onClick={() => {}}
-      />
-    </div>
+    <span className="inline-flex h-8 items-center gap-2 rounded-md bg-muted px-3 font-mono text-xs">
+      <TerminalIcon className="size-3.5 text-brand" />
+      {t('tabs.terminal')}
+    </span>
   )
 }
 

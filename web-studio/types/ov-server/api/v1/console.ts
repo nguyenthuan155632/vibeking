@@ -53,6 +53,8 @@ export type ConsoleSeriesResult<TItem> = OvMaybeDisabled & {
 export type ConsoleTokenSeriesItem = {
   date?: string
   embedding_input?: number
+  /** Local hour; only present in hourly series. */
+  hour?: number
   total?: number
   vlm_input?: number
   vlm_output?: number

@@ -184,9 +184,7 @@ describe('terminal resource deletion', () => {
   it.each(['/rm', 'rm', 'ov rm'])(
     'accepts %s with an explicit target',
     (prefix) => {
-      expect(
-        parseRemove(`${prefix} "vibe://resources/old notes.md"`),
-      ).toEqual({
+      expect(parseRemove(`${prefix} "vibe://resources/old notes.md"`)).toEqual({
         uri: 'vibe://resources/old notes.md',
         recursive: false,
       })

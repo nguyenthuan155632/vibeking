@@ -63,7 +63,8 @@ export function StudioModeSwitch({
       <span className="hidden md:inline">{label}</span>
     </>
   )
-  const buttonClass = 'size-9 rounded-md p-0 md:w-auto md:gap-2 md:px-3'
+  const buttonClass =
+    'h-[38px] w-9 rounded-md p-0 text-sm md:w-auto md:gap-2 md:px-3'
   async function enter(identity: SavedDataIdentity) {
     if (pending) return
     const controller = new AbortController()
@@ -95,7 +96,7 @@ export function StudioModeSwitch({
       <Button
         nativeButton={false}
         size="sm"
-        variant="outline"
+        variant={managementMode ? 'outline' : 'ghost'}
         aria-label={label}
         className={buttonClass}
         render={

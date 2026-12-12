@@ -1,6 +1,6 @@
 import { copyTextToClipboard } from '#/shared/lib/clipboard'
 import type { TFunction } from 'i18next'
-import { BotIcon, CheckIcon, CopyIcon, UserIcon } from 'lucide-react'
+import { CheckIcon, CopyIcon, UserIcon } from 'lucide-react'
 import { memo, useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -10,6 +10,7 @@ import {
   ReasoningBlock,
   ToolCallBlock,
 } from '#/features/workbench/sessions/components/message-parts'
+import { VibeKingMark } from '#/shared/components/vibeking-mark'
 import { groupMessages } from '#/features/workbench/sessions/lib/group-messages'
 import type {
   Message,
@@ -36,7 +37,7 @@ function CopyButton({ text }: { text: string }) {
     <button
       type="button"
       onClick={handleCopy}
-      className="inline-flex size-6 items-center justify-center rounded-md text-muted-foreground/50 opacity-0 transition-all group-hover/msg:opacity-100 hover:bg-accent hover:text-accent-foreground"
+      className="inline-flex size-6 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-all group-hover/msg:opacity-100 hover:bg-accent hover:text-accent-foreground"
       title={t('chat.copy')}
     >
       {copied ? (
@@ -111,16 +112,21 @@ function StreamingIndicator() {
 }
 
 // ---------------------------------------------------------------------------
-// AgentAvatar — generic agent avatar
+// Avatars
 // ---------------------------------------------------------------------------
 
-function AgentAvatar({ compact }: { compact?: boolean }) {
-  const sizeClass = compact ? 'size-6' : 'size-7'
+function AgentAvatar() {
   return (
-    <div
-      className={`flex ${sizeClass} shrink-0 items-center justify-center rounded-full border border-border/70 bg-muted/60 text-muted-foreground`}
-    >
-      <BotIcon className={compact ? 'size-3.5' : 'size-4'} aria-hidden="true" />
+    <div className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-muted">
+      <VibeKingMark className="size-4" />
+    </div>
+  )
+}
+
+function UserAvatar() {
+  return (
+    <div className="flex size-8 shrink-0 items-center justify-center rounded-full border border-brand-foreground bg-brand text-brand-foreground">
+      <UserIcon className="size-4" strokeWidth={1.8} />
     </div>
   )
 }
@@ -218,10 +224,10 @@ const UserMessage = memo(function UserMessage({
 
   return (
     <div
-      className={`${expanded ? 'w-full' : 'w-full max-w-4xl'} group/msg flex gap-2 justify-end ${compact ? 'mb-1.5' : 'mb-5'}`}
+      className={`${expanded ? 'w-full' : 'w-full max-w-4xl'} group/msg flex gap-3 justify-end ${compact ? 'mb-2' : 'mb-6'}`}
     >
       <div className="flex items-end gap-1.5 self-end opacity-0 transition-opacity group-hover/msg:opacity-100">
-        <span className="text-[10px] text-muted-foreground/40 opacity-0 transition-opacity group-hover/msg:opacity-100 select-none">
+        <span className="text-[11px] text-muted-foreground opacity-0 transition-opacity group-hover/msg:opacity-100 select-none">
           {formatRelativeTime(message.created_at, t)}
         </span>
         <CopyButton text={text} />
@@ -233,17 +239,12 @@ const UserMessage = memo(function UserMessage({
       >
         <Attachments parts={message.parts} />
         {text && (
-          <div className="whitespace-pre-wrap rounded-2xl rounded-tr-sm border border-border/70 bg-muted/70 px-4 py-2.5 text-sm leading-6 text-foreground shadow-sm">
+          <div className="whitespace-pre-wrap rounded-2xl rounded-br-[4px] bg-ink px-[18px] py-3.5 text-[15px] leading-normal wrap-anywhere text-ink-foreground">
             {text}
           </div>
         )}
       </div>
-      {!compact && (
-        <div className="flex size-6 shrink-0 items-center justify-center rounded-full border border-border/70 bg-muted/60">
-          <UserIcon className="size-3.5 text-muted-foreground" />
-        </div>
-      )}
-      {compact && <div className="w-6 shrink-0" />}
+      {compact ? <div className="w-8 shrink-0" /> : <UserAvatar />}
     </div>
   )
 })
@@ -269,14 +270,10 @@ const AssistantMessage = memo(function AssistantMessage({
 
   return (
     <div
-      className={`${expanded ? 'w-full' : 'w-full max-w-4xl'} group/msg flex gap-2 items-start ${compact ? 'mb-1.5' : 'mb-5'}`}
+      className={`${expanded ? 'w-full' : 'w-full max-w-4xl'} group/msg flex gap-3 items-start ${compact ? 'mb-2' : 'mb-6'}`}
     >
-      {!compact ? (
-        <AgentAvatar compact={expanded} />
-      ) : (
-        <div className="w-6 shrink-0" />
-      )}
-      <div className="relative max-w-full min-w-0 flex-1 rounded-2xl rounded-tl-sm border border-border/60 bg-card px-4 py-3 text-sm">
+      {compact ? <div className="w-8 shrink-0" /> : <AgentAvatar />}
+      <div className="relative max-w-full min-w-0 flex-1 text-[15px]">
         {(Array.isArray(message.parts) ? message.parts : []).map((part, i) => {
           switch (part.type) {
             case 'text':
@@ -312,9 +309,9 @@ const AssistantMessage = memo(function AssistantMessage({
               return <Attachments key={i} parts={[part]} />
           }
         })}
-        <div className="absolute right-2 top-2 flex items-center gap-1.5 rounded-lg bg-background/85 px-1.5 py-1 opacity-0 shadow-sm ring-1 ring-border/40 backdrop-blur transition-opacity group-hover/msg:opacity-100">
+        <div className="absolute -top-9 right-0 flex items-center gap-1.5 rounded-lg border border-border bg-card px-1.5 py-1 opacity-0 transition-opacity group-hover/msg:opacity-100">
           <CopyButton text={textContent} />
-          <span className="text-[10px] text-muted-foreground/60 select-none">
+          <span className="text-[11px] text-muted-foreground select-none">
             {formatRelativeTime(message.created_at, t)}
           </span>
         </div>
@@ -341,10 +338,10 @@ function StreamingAssistantMessage({
 
   return (
     <div
-      className={`${expanded ? 'w-full' : 'w-full max-w-4xl'} mb-5 flex gap-2 items-start`}
+      className={`${expanded ? 'w-full' : 'w-full max-w-4xl'} mb-6 flex gap-3 items-start`}
     >
-      <AgentAvatar compact={expanded} />
-      <div className="max-w-full min-w-0 flex-1 rounded-2xl rounded-tl-sm border border-border/60 bg-card px-4 py-3 text-sm">
+      <AgentAvatar />
+      <div className="max-w-full min-w-0 flex-1 text-[15px]">
         {safeParts.map((part, i) =>
           renderStreamingPart(part, i, toolResultsById, onResourceClick),
         )}

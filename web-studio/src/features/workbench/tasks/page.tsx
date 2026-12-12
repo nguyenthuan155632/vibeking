@@ -2,18 +2,16 @@ import { showErrorToast } from '#/shared/lib/error-toast'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import {
-  CheckCircle2Icon,
+  ArrowRightIcon,
   CheckIcon,
-  ChevronRightIcon,
   CircleDashedIcon,
-  CircleXIcon,
-  ClipboardListIcon,
   LayersIcon,
   LoaderCircleIcon,
   RefreshCwIcon,
   RotateCcwIcon,
   XIcon,
 } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import * as React from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -28,28 +26,25 @@ import type {
   TaskTypeFilter,
 } from '#/features/workbench/tasks/lib/task-list'
 import { fetchTasks, MAX_TASKS } from '#/features/workbench/tasks/lib/task-list'
+import type { StepState } from '#/features/workbench/tasks/lib/task-pipeline'
 import { getTaskPipelineGroups } from '#/features/workbench/tasks/lib/task-pipeline'
 import type { TaskRecord } from '#/features/workbench/tasks/lib/task-record'
 import { normalizeTaskStatus } from '#/features/workbench/tasks/lib/task-record'
 import {
+  formatDurationString,
   formatTaskDuration,
   formatTaskProcessingDuration,
   getAverageTaskDurationSeconds,
   getTaskDate,
 } from '#/features/workbench/tasks/lib/task-time'
 import { postResources } from '#/gen/ov-client'
+import { formatDateTime } from '#/i18n/format'
 import { getOvResult, ovClient } from '#/shared/api/ov-client/index'
 import { cn } from '#/shared/lib/utils'
-import { Badge } from '#/shared/ui/badge'
+import { Pager } from '#/shared/components/pager'
+import { PageHeader, StatCard, StatusDot } from '#/shared/components/page'
+import type { StatusTone } from '#/shared/components/page'
 import { Button } from '#/shared/ui/button'
-import { Card } from '#/shared/ui/card'
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationNext,
-  PaginationPrevious,
-} from '#/shared/ui/pagination'
 import {
   Select,
   SelectContent,
@@ -85,6 +80,35 @@ const TASK_STATUS_OPTIONS: Exclude<TaskStatusFilter, 'all'>[] = [
   'failed',
   'cancelled',
 ]
+
+const STATUS_TONES: Record<string, StatusTone> = {
+  cancelled: 'idle',
+  cancelling: 'warn',
+  completed: 'good',
+  failed: 'bad',
+  pending: 'warn',
+  running: 'info',
+}
+
+const STEP_ICONS: Record<StepState, { className: string; Icon: LucideIcon }> = {
+  completed: { className: 'text-success', Icon: CheckIcon },
+  failed: { className: 'text-destructive', Icon: XIcon },
+  pending: { className: 'text-faint', Icon: CircleDashedIcon },
+  running: { className: 'animate-spin text-info', Icon: LoaderCircleIcon },
+}
+
+function formatCreated(task: TaskRecord): string {
+  const date = getTaskDate(task)
+  return date
+    ? formatDateTime(date, {
+        day: 'numeric',
+        hour: '2-digit',
+        hour12: false,
+        minute: '2-digit',
+        month: 'short',
+      })
+    : '-'
+}
 
 export function TasksRoute() {
   const navigate = useNavigate()
@@ -123,7 +147,6 @@ export function TasksRoute() {
   const pageOffset = (page - 1) * pageSize
   const tasks = allTasks.slice(pageOffset, pageOffset + pageSize)
   const totalPages = Math.max(1, Math.ceil(allTasks.length / pageSize))
-  const hasNext = page < totalPages
   const hasActiveFilters = taskType !== 'all' || statusFilter !== 'all'
 
   const retryMutation = useMutation({
@@ -205,175 +228,58 @@ export function TasksRoute() {
     }
   }, [page, totalPages])
 
-  const formatTime = (task: TaskRecord) => {
-    const date = getTaskDate(task)
-    if (!date) return '-'
-    const y = date.getFullYear()
-    const m = date.getMonth() + 1
-    const d = date.getDate()
-    const hh = String(date.getHours()).padStart(2, '0')
-    const mm = String(date.getMinutes()).padStart(2, '0')
-    const ss = String(date.getSeconds()).padStart(2, '0')
-    return `${y}/${m}/${d} ${hh}:${mm}:${ss}`
-  }
-
-  const getTaskProgressPct = (task: TaskRecord): number => {
-    const status = normalizeTaskStatus(task.status)
-    if (status === 'completed') return 100
-    if (status === 'failed') return 35
-    if (status === 'pending') return 0
-
-    // Extract real queue metrics from task.result
-    const resObj =
-      task.result && typeof task.result === 'object'
-        ? (task.result as Record<string, any>)
-        : {}
-    const qStatus = resObj.queue_status
-    const embeddingProcessed = qStatus?.Embedding?.processed
-    const semanticProcessed = qStatus?.Semantic?.processed
-
-    if (typeof embeddingProcessed === 'number') {
-      const totalEmbedding = 20
-      const embedRatio = Math.min(1, embeddingProcessed / totalEmbedding)
-      // Step 1 (20%) + Step 2 (30%) + Step 3 (50% * embedRatio)
-      return Math.round(20 + 30 + 50 * embedRatio)
-    }
-
-    if (typeof semanticProcessed === 'number') {
-      const totalSemantic = 5
-      const semRatio = Math.min(1, semanticProcessed / totalSemantic)
-      // Step 1 (20%) + Step 2 (30% * semRatio)
-      return Math.round(20 + 30 * semRatio)
-    }
-
-    const stage = task.stage?.toLowerCase()
-    if (stage === 'completed') return 95
-    if (stage === 'extracting') return 65
-    if (stage === 'started') return 25
-    return 45
-  }
-
   const renderStatus = (task: TaskRecord) => {
     const taskId = task.task_id
     const status = normalizeTaskStatus(task.status)
-    const pct = getTaskProgressPct(task)
     const isRetrying =
       retryMutation.isPending && retryMutation.variables.task_id === taskId
-    const Icon =
-      status === 'completed'
-        ? CheckCircle2Icon
-        : status === 'failed' || status === 'cancelled'
-          ? CircleXIcon
-          : status === 'running' || status === 'cancelling'
-            ? LoaderCircleIcon
-            : CircleDashedIcon
-
     return (
-      <Badge
-        variant={
-          status === 'failed'
-            ? 'destructive'
-            : status === 'completed'
-              ? 'secondary'
-              : 'outline'
-        }
-        className="gap-1.5 font-normal select-none"
-      >
-        <Icon
-          className={
-            status === 'running' || status === 'cancelling'
-              ? 'size-3.5 animate-spin'
-              : 'size-3.5'
-          }
-        />
-        <span>{t(`status.${status}`)}</span>
-        {status === 'running' && (
-          <span className="font-mono font-semibold ml-0.5">{pct}%</span>
-        )}
-        {status === 'failed' && (
-          <button
+      <span className="inline-flex items-center gap-1.5">
+        <StatusDot tone={STATUS_TONES[status] ?? 'idle'}>
+          {t(`status.${status}`)}
+        </StatusDot>
+        {status === 'failed' ? (
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-xs"
             disabled={isRetrying}
-            className="ml-1 inline-flex items-center justify-center rounded p-0.5 hover:bg-white/25 active:scale-95 transition-all cursor-pointer text-destructive-foreground disabled:opacity-50"
             title={t('actions.retrigger')}
-            onClick={(e) => {
-              e.stopPropagation()
+            onClick={(event) => {
+              event.stopPropagation()
               retryMutation.mutate(task)
             }}
           >
             {isRetrying ? (
-              <LoaderCircleIcon className="size-3 shrink-0 animate-spin" />
+              <LoaderCircleIcon className="animate-spin" />
             ) : (
-              <RotateCcwIcon className="size-3 shrink-0" />
+              <RotateCcwIcon />
             )}
-          </button>
-        )}
-      </Badge>
+          </Button>
+        ) : null}
+      </span>
     )
   }
 
-  const renderQueuePipeline = (task: TaskRecord) => {
-    interface StepItem {
-      name: string
-      state: 'completed' | 'running' | 'pending' | 'failed'
-    }
-
-    type PipelineGroup =
-      | { type: 'serial'; step: StepItem }
-      | { type: 'parallel'; steps: StepItem[] }
-
-    const groups = getTaskPipelineGroups(task, t)
-
+  const renderPipeline = (task: TaskRecord) => {
+    const steps = getTaskPipelineGroups(task, t).flatMap((group) =>
+      group.type === 'serial' ? [group.step] : group.steps,
+    )
     return (
-      <div className="flex items-center gap-1.5 overflow-x-auto py-0.5 min-w-[210px]">
-        {groups.map((grp: PipelineGroup, i: number) => {
-          const stepsInGroup = grp.type === 'serial' ? [grp.step] : grp.steps
-
+      <div className="flex items-center gap-1.5">
+        {steps.map((step, index) => {
+          const { className, Icon } = STEP_ICONS[step.state]
           return (
-            <React.Fragment key={i}>
-              {i > 0 && (
-                <span
-                  title={t('labels.serialFlow')}
-                  className="inline-flex shrink-0"
-                >
-                  <ChevronRightIcon className="size-3 text-muted-foreground/40" />
-                </span>
-              )}
+            <React.Fragment key={step.name}>
+              {index > 0 ? (
+                <ArrowRightIcon className="size-3.5 shrink-0 text-faint" />
+              ) : null}
               <span
-                className="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-medium leading-none shrink-0 border border-border/60 bg-secondary/80 text-foreground shadow-2xs transition-all"
-                title={t(
-                  grp.type === 'parallel'
-                    ? 'labels.parallelBatch'
-                    : 'labels.serialBatch',
-                )}
+                title={t(`pipeline.status.${step.state}`)}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border px-2 py-[3px] text-xs whitespace-nowrap"
               >
-                {stepsInGroup.map((st: StepItem, j: number) => {
-                  const isDone = st.state === 'completed'
-                  const isRun = st.state === 'running'
-                  const isFail = st.state === 'failed'
-                  const isPend = st.state === 'pending'
-
-                  return (
-                    <span
-                      key={j}
-                      className="inline-flex items-center gap-1 shrink-0 transition-colors text-foreground/90 font-medium"
-                    >
-                      {isDone && (
-                        <CheckIcon className="size-3 text-foreground/75 shrink-0" />
-                      )}
-                      {isRun && (
-                        <LoaderCircleIcon className="size-3 text-foreground/75 animate-spin shrink-0" />
-                      )}
-                      {isPend && (
-                        <CircleDashedIcon className="size-3 text-foreground/75 shrink-0" />
-                      )}
-                      {isFail && (
-                        <XIcon className="size-3 text-foreground/75 shrink-0" />
-                      )}
-                      <span>{st.name}</span>
-                    </span>
-                  )
-                })}
+                <Icon className={cn('size-3 shrink-0', className)} />
+                {step.name}
               </span>
             </React.Fragment>
           )
@@ -507,15 +413,6 @@ export function TasksRoute() {
         typeCounts[item.task_type] = (typeCounts[item.task_type] || 0) + 1
       }
     }
-    let topType = '--'
-    let topCount = 0
-    for (const [typeKey, count] of Object.entries(typeCounts)) {
-      if (count > topCount) {
-        topCount = count
-        topType = typeKey
-      }
-    }
-
     const baseTypeRows = Object.entries(typeCounts)
       .map(([typeKey, count]) => {
         const matchingTasks = allTasks.filter(
@@ -567,430 +464,320 @@ export function TasksRoute() {
       failed,
       successRate,
       avgDurationSec,
-      topType,
-      topCount,
       typeRows,
     }
   }, [allTasks, t])
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-4">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="grid gap-1.5">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {t('title')}
-          </h1>
-          <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
-            {t('description')}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
+      <PageHeader
+        eyebrow={t('description')}
+        title={t('title')}
+        actions={
           <Button
             type="button"
             variant="outline"
-            size="sm"
             disabled={tasksQuery.isFetching}
             onClick={() => void tasksQuery.refetch()}
           >
             <RefreshCwIcon
-              className={tasksQuery.isFetching ? 'animate-spin' : undefined}
+              className={cn(
+                'size-3.5',
+                tasksQuery.isFetching && 'animate-spin',
+              )}
             />
             {t('refresh')}
           </Button>
-        </div>
-      </header>
+        }
+      />
 
-      {/* Row of the 4 core task KPIs */}
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Card className="flex flex-col gap-1 p-3 shadow-none transition-colors hover:border-primary/40">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span className="font-medium">{t('labels.successRate')}</span>
-          </div>
-          <div className="flex items-baseline gap-1">
-            <span className="font-mono text-xl font-bold tabular-nums text-foreground">
-              {kpiData.successRate.toFixed(1)}%
-            </span>
-          </div>
-          <p className="text-[11px] text-muted-foreground truncate">
-            {t('labels.taskSummary', {
-              total: kpiData.total,
-              failed: kpiData.failed,
-            })}
-          </p>
-        </Card>
-
-        <Card className="flex flex-col gap-1 p-3 shadow-none transition-colors hover:border-primary/40">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span className="font-medium">{t('labels.avgDuration')}</span>
-          </div>
-          <div className="flex items-baseline gap-1">
-            <span className="font-mono text-xl font-bold tabular-nums text-foreground">
-              {kpiData.avgDurationSec === undefined
-                ? '-'
-                : kpiData.avgDurationSec < 1
-                  ? t('studio:duration.milliseconds', {
-                      value: (kpiData.avgDurationSec * 1000).toFixed(0),
-                    })
-                  : t('studio:duration.seconds', {
-                      value: kpiData.avgDurationSec.toFixed(1),
-                    })}
-            </span>
-          </div>
-          <p className="text-[11px] text-muted-foreground truncate">
-            {t('labels.avgProcessingTime')}
-          </p>
-        </Card>
-
-        <Card className="flex flex-col gap-1 p-3 shadow-none transition-colors hover:border-primary/40">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span className="font-medium">{t('labels.totalTasks')}</span>
-          </div>
-          <div className="flex items-baseline gap-1">
-            <span className="font-mono text-xl font-bold tabular-nums text-foreground">
-              {t('labels.taskCount', { count: kpiData.total })}
-            </span>
-          </div>
-          <p className="text-[11px] text-muted-foreground truncate">
-            {t('labels.completedTasks', { count: kpiData.completed })}
-          </p>
-        </Card>
-
-        <Card className="flex flex-col gap-1 p-3 shadow-none transition-colors hover:border-primary/40">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span className="font-medium">{t('labels.activePending')}</span>
-          </div>
-          <div className="flex items-baseline gap-1">
-            <span className="font-mono text-xl font-bold tabular-nums text-foreground">
-              {kpiData.running} / {kpiData.pending}
-            </span>
-          </div>
-          <p className="text-[11px] text-muted-foreground truncate">
-            {t('labels.runningPending')}
-          </p>
-        </Card>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard
+          label={t('labels.successRate')}
+          value={`${kpiData.successRate.toFixed(1)}%`}
+          hint={t('labels.taskSummary', {
+            count: kpiData.total,
+            failed: kpiData.failed,
+          })}
+        />
+        <StatCard
+          label={t('labels.avgDuration')}
+          value={
+            kpiData.avgDurationSec === undefined
+              ? '—'
+              : formatDurationString(Math.floor(kpiData.avgDurationSec))
+          }
+          hint={t('labels.avgProcessingTime')}
+        />
+        <StatCard
+          label={t('labels.totalTasks')}
+          value={kpiData.total}
+          hint={t('labels.completedTasks', { count: kpiData.completed })}
+        />
+        <StatCard
+          tone="ink"
+          label={t('labels.activePending')}
+          value={`${kpiData.running} / ${kpiData.pending}`}
+          hint={t(
+            kpiData.running + kpiData.pending > 0
+              ? 'labels.runningPending'
+              : 'labels.idle',
+          )}
+        />
       </div>
 
-      {/* Task queues (upper layer) and process queues (lower layer), side by side 50/50 */}
-      <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
-        {/* Left half (upper-layer tasks first): task queue status */}
-        <div>
-          <QueueStatusCard
-            title={t('labels.taskQueueStatus')}
-            customRows={kpiData.typeRows}
-          />
-        </div>
-
-        {/* Right half (lower-layer process steps): process queue status */}
-        <div>
-          <QueueStatusCard
-            title={t('labels.processQueueStatus')}
-            customRows={queueRows}
-          />
-        </div>
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+        <QueueStatusCard
+          title={t('labels.taskQueueStatus')}
+          customRows={kpiData.typeRows}
+        />
+        <QueueStatusCard
+          title={t('labels.processQueueStatus')}
+          customRows={queueRows}
+        />
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-card/60 p-2 shadow-xs">
-        <span className="px-1 text-xs font-medium text-muted-foreground">
-          {t('filters.label')}
-        </span>
-        <Select
-          value={taskType}
-          onValueChange={(value) => {
-            setTaskType(value as TaskTypeFilter)
-            setPage(1)
-          }}
-        >
-          <SelectTrigger
-            size="sm"
-            className="min-w-40 bg-background"
-            aria-label={t('filters.type')}
-          >
-            <SelectValue>
-              {taskType === 'all'
-                ? t('filters.allTypes')
-                : t(`types.${taskType}`)}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{t('filters.allTypes')}</SelectItem>
-            {TASK_TYPE_OPTIONS.map((option) => (
-              <SelectItem key={option} value={option}>
-                {t(`types.${option}`)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select
-          value={statusFilter}
-          onValueChange={(value) => {
-            setStatusFilter(value as TaskStatusFilter)
-            setPage(1)
-          }}
-        >
-          <SelectTrigger
-            size="sm"
-            className="min-w-32 bg-background"
-            aria-label={t('filters.status')}
-          >
-            <SelectValue>
-              {statusFilter === 'all'
-                ? t('filters.allStatuses')
-                : t(`status.${statusFilter}`)}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{t('filters.allStatuses')}</SelectItem>
-            {TASK_STATUS_OPTIONS.map((option) => (
-              <SelectItem key={option} value={option}>
-                {t(`status.${option}`)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        {hasActiveFilters ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="text-muted-foreground"
-            onClick={() => {
-              setTaskType('all')
-              setStatusFilter('all')
+      <section className="rounded-3xl border border-border bg-card p-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="pane-title mr-3">{t('listTitle')}</h2>
+          <Select
+            value={taskType}
+            onValueChange={(value) => {
+              setTaskType(value as TaskTypeFilter)
               setPage(1)
             }}
           >
-            {t('filters.clear')}
+            <SelectTrigger className="min-w-36" aria-label={t('filters.type')}>
+              <SelectValue>
+                {taskType === 'all'
+                  ? t('filters.allTypes')
+                  : t(`types.${taskType}`)}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t('filters.allTypes')}</SelectItem>
+              {TASK_TYPE_OPTIONS.map((option) => (
+                <SelectItem key={option} value={option}>
+                  {t(`types.${option}`)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select
+            value={statusFilter}
+            onValueChange={(value) => {
+              setStatusFilter(value as TaskStatusFilter)
+              setPage(1)
+            }}
+          >
+            <SelectTrigger
+              className="min-w-36"
+              aria-label={t('filters.status')}
+            >
+              <SelectValue>
+                {statusFilter === 'all'
+                  ? t('filters.allStatuses')
+                  : t(`status.${statusFilter}`)}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t('filters.allStatuses')}</SelectItem>
+              {TASK_STATUS_OPTIONS.map((option) => (
+                <SelectItem key={option} value={option}>
+                  {t(`status.${option}`)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Button
+            type="button"
+            variant="outline"
+            aria-pressed={dedupByResource}
+            className={cn(
+              'font-normal',
+              dedupByResource &&
+                'border-brand-foreground bg-brand text-brand-foreground hover:bg-brand/85 hover:text-brand-foreground',
+            )}
+            onClick={() => setDedupByResource((prev) => !prev)}
+          >
+            <LayersIcon className="size-3.5" />
+            {t('labels.latestPerResource')}
           </Button>
-        ) : null}
-        <Button
-          type="button"
-          variant={dedupByResource ? 'secondary' : 'outline'}
-          size="sm"
-          className="h-8 text-xs font-normal transition-all gap-1.5"
-          onClick={() => setDedupByResource((prev) => !prev)}
-        >
-          <LayersIcon className="size-3.5 text-muted-foreground" />
-          {t(
-            dedupByResource
-              ? 'labels.latestPerResource'
-              : 'labels.individualTasks',
-          )}
-        </Button>
-      </div>
+          {hasActiveFilters ? (
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => {
+                setTaskType('all')
+                setStatusFilter('all')
+                setPage(1)
+              }}
+            >
+              {t('filters.clear')}
+            </Button>
+          ) : null}
+        </div>
 
-      {tasksQuery.isLoading ? (
-        <Card className="min-h-56 items-center justify-center">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+        {tasksQuery.isLoading ? (
+          <div className="flex min-h-56 items-center justify-center gap-2 text-sm text-muted-foreground">
             <LoaderCircleIcon className="size-4 animate-spin" />
             {t('loading')}
           </div>
-        </Card>
-      ) : tasksQuery.isError ? (
-        <Card className="min-h-56 items-center justify-center px-6 text-center">
-          <CircleXIcon className="size-8 text-destructive/70" />
-          <div className="grid gap-1">
-            <p className="font-medium">{t('loadFailed')}</p>
-            <p className="max-w-xl text-sm text-muted-foreground">
-              {tasksQuery.error instanceof Error
-                ? tasksQuery.error.message
-                : String(tasksQuery.error)}
-            </p>
-          </div>
-        </Card>
-      ) : tasks.length === 0 ? (
-        <Card className="min-h-56 items-center justify-center px-6 text-center">
-          <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <ClipboardListIcon className="size-5" />
-          </div>
-          <div className="grid max-w-md gap-1">
-            <p className="font-medium">
-              {t(hasActiveFilters ? 'emptyFiltered' : 'empty')}
-            </p>
-            <p className="text-sm text-muted-foreground">
+        ) : tasksQuery.isError || tasks.length === 0 ? (
+          <div className="mt-4 flex min-h-56 flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed border-dash px-6 text-center">
+            <p className="pane-title">
               {t(
-                hasActiveFilters
-                  ? 'emptyFilteredDescription'
-                  : 'emptyDescription',
+                tasksQuery.isError
+                  ? 'loadFailed'
+                  : hasActiveFilters
+                    ? 'emptyFiltered'
+                    : 'empty',
               )}
             </p>
+            <p className="max-w-xl text-[13px] text-body">
+              {tasksQuery.isError
+                ? tasksQuery.error instanceof Error
+                  ? tasksQuery.error.message
+                  : String(tasksQuery.error)
+                : t(
+                    hasActiveFilters
+                      ? 'emptyFilteredDescription'
+                      : 'emptyDescription',
+                  )}
+            </p>
           </div>
-        </Card>
-      ) : (
-        <Card className="gap-0 overflow-hidden py-0">
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow className="bg-muted/20 hover:bg-muted/20">
-                  <TableHead>{t('table.task')}</TableHead>
-                  <TableHead>{t('table.type')}</TableHead>
-                  <TableHead>{t('table.resource')}</TableHead>
-                  <TableHead>{t('labels.queuePipeline')}</TableHead>
-                  <TableHead>{t('table.status')}</TableHead>
-                  <TableHead title={t('labels.processingDurationHelp')}>
-                    {t('labels.timing')}
-                  </TableHead>
-                  <TableHead className="text-right">
-                    {t('table.createdAt')}
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {tasks.map((task, index) => {
-                  const taskId = task.task_id
-                  return (
-                    <TableRow
-                      key={taskId || String(index)}
-                      tabIndex={taskId ? 0 : undefined}
-                      aria-label={
-                        taskId ? t('detail.openLabel', { taskId }) : undefined
-                      }
-                      className={cn(
-                        taskId &&
-                          'cursor-pointer outline-none hover:bg-muted/35 focus-visible:bg-muted/35 focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-inset',
-                      )}
-                      onClick={() => {
-                        if (taskId) {
-                          if (task.task_type === 'compile') {
-                            void navigate({
-                              to: '/compile/tasks/$taskId',
-                              params: { taskId },
-                            })
-                          } else setSelectedTaskId(taskId)
-                        }
-                      }}
-                      onKeyDown={(event) => {
-                        if (
-                          taskId &&
-                          (event.key === 'Enter' || event.key === ' ')
-                        ) {
-                          event.preventDefault()
-                          if (task.task_type === 'compile') {
-                            void navigate({
-                              to: '/compile/tasks/$taskId',
-                              params: { taskId },
-                            })
-                          } else setSelectedTaskId(taskId)
-                        }
-                      }}
+        ) : (
+          <>
+            <div className="mt-2 overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t('table.task')}</TableHead>
+                    <TableHead>{t('table.type')}</TableHead>
+                    <TableHead>{t('table.resource')}</TableHead>
+                    <TableHead>{t('labels.queuePipeline')}</TableHead>
+                    <TableHead>{t('table.status')}</TableHead>
+                    <TableHead
+                      className="text-right"
+                      title={t('labels.processingDurationHelp')}
                     >
-                      <TableCell>
-                        <span className="flex items-center gap-2">
-                          <code className="min-w-0 truncate text-xs">
-                            {taskId || `#${pageOffset + index + 1}`}
-                          </code>
+                      {t('labels.timing')}
+                    </TableHead>
+                    <TableHead className="text-right">
+                      {t('table.createdAt')}
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {tasks.map((task, index) => {
+                    const taskId = task.task_id
+                    return (
+                      <TableRow
+                        key={taskId || String(index)}
+                        tabIndex={taskId ? 0 : undefined}
+                        aria-label={
+                          taskId ? t('detail.openLabel', { taskId }) : undefined
+                        }
+                        className={cn(
+                          taskId &&
+                            'cursor-pointer outline-none hover:bg-muted/35 focus-visible:bg-muted/35 focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-inset',
+                        )}
+                        onClick={() => {
+                          if (taskId) {
+                            if (task.task_type === 'compile') {
+                              void navigate({
+                                to: '/compile/tasks/$taskId',
+                                params: { taskId },
+                              })
+                            } else setSelectedTaskId(taskId)
+                          }
+                        }}
+                        onKeyDown={(event) => {
+                          if (
+                            taskId &&
+                            (event.key === 'Enter' || event.key === ' ')
+                          ) {
+                            event.preventDefault()
+                            if (task.task_type === 'compile') {
+                              void navigate({
+                                to: '/compile/tasks/$taskId',
+                                params: { taskId },
+                              })
+                            } else setSelectedTaskId(taskId)
+                          }
+                        }}
+                      >
+                        <TableCell className="h-[60px] font-mono text-[12.5px] whitespace-nowrap">
                           {taskId ? (
-                            <ChevronRightIcon className="size-3.5 shrink-0 text-muted-foreground" />
-                          ) : null}
-                        </span>
-                      </TableCell>
-                      <TableCell className="text-xs font-medium text-foreground/90 whitespace-nowrap">
-                        {task.task_type
-                          ? t(`types.${task.task_type}`, {
-                              defaultValue: task.task_type,
-                            })
-                          : '-'}
-                      </TableCell>
-                      <TableCell className="max-w-72 truncate text-muted-foreground">
-                        {task.resource_id || '-'}
-                      </TableCell>
-                      <TableCell>{renderQueuePipeline(task)}</TableCell>
-                      <TableCell>{renderStatus(task)}</TableCell>
-                      <TableCell className="whitespace-nowrap text-xs tabular-nums">
-                        <div>
-                          {t('labels.processingDuration')}:{' '}
-                          <span>
+                            <span title={taskId}>
+                              {taskId.length > 14 ? (
+                                <>
+                                  {taskId.slice(0, 8)}
+                                  <span className="text-faint">
+                                    …{taskId.slice(-4)}
+                                  </span>
+                                </>
+                              ) : (
+                                taskId
+                              )}
+                            </span>
+                          ) : (
+                            `#${pageOffset + index + 1}`
+                          )}
+                        </TableCell>
+                        <TableCell className="text-[13px] whitespace-nowrap">
+                          {task.task_type
+                            ? t(`types.${task.task_type}`, {
+                                defaultValue: task.task_type,
+                              })
+                            : '-'}
+                        </TableCell>
+                        <TableCell
+                          className="max-w-[300px] truncate font-mono text-[12.5px] text-body"
+                          title={task.resource_id ?? undefined}
+                        >
+                          {task.resource_id || '-'}
+                        </TableCell>
+                        <TableCell>{renderPipeline(task)}</TableCell>
+                        <TableCell>{renderStatus(task)}</TableCell>
+                        <TableCell className="text-right font-mono text-[12.5px] whitespace-nowrap tabular-nums">
+                          <div>
                             {task.status === 'pending' &&
                             (task.processing_seconds == null ||
                               task.processing_seconds === 0)
                               ? t('labels.processingNotStarted')
                               : (formatTaskProcessingDuration(task) ??
                                 t('labels.timingUnavailable'))}
-                          </span>
-                        </div>
-                        <div className="text-muted-foreground">
-                          {t('labels.totalDuration')}:{' '}
-                          <span>{formatTaskDuration(task)}</span>
-                        </div>
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap text-right text-muted-foreground">
-                        {formatTime(task)}
-                      </TableCell>
-                    </TableRow>
-                  )
-                })}
-              </TableBody>
-            </Table>
-          </div>
-          <div className="flex flex-col gap-3 border-t px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-col items-center gap-1.5 sm:items-start">
-              <div className="flex items-center justify-center gap-3 sm:justify-start">
-                <p className="text-sm text-muted-foreground">
-                  {t('pagination.page', { page })}
-                </p>
-                <Select
-                  value={String(pageSize)}
-                  onValueChange={(value) => {
-                    setPageSize(Number(value))
-                    setPage(1)
-                  }}
-                >
-                  <SelectTrigger
-                    size="sm"
-                    aria-label={t('pagination.pageSize')}
-                  >
-                    <SelectValue>
-                      {t('pagination.pageSizeValue', { count: pageSize })}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {PAGE_SIZE_OPTIONS.map((option) => (
-                      <SelectItem key={option} value={String(option)}>
-                        {t('pagination.pageSizeValue', { count: option })}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {t('pagination.scope', {
-                  count: allTasks.length,
-                  limit: MAX_TASKS,
-                })}
-              </p>
+                          </div>
+                          <div className="mt-0.5 text-[11px] text-muted-foreground">
+                            {t('labels.totalDuration')}{' '}
+                            <span>{formatTaskDuration(task)}</span>
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-right font-mono text-[12.5px] whitespace-nowrap text-body">
+                          {formatCreated(task)}
+                        </TableCell>
+                      </TableRow>
+                    )
+                  })}
+                </TableBody>
+              </Table>
             </div>
-            <Pagination className="mx-0 w-auto justify-center sm:justify-end">
-              <PaginationContent>
-                <PaginationItem>
-                  <PaginationPrevious
-                    href="#"
-                    text={t('pagination.previous')}
-                    aria-disabled={page <= 1}
-                    className={cn(
-                      page <= 1 && 'pointer-events-none opacity-50',
-                    )}
-                    onClick={(event) => {
-                      event.preventDefault()
-                      if (page > 1) setPage((current) => current - 1)
-                    }}
-                  />
-                </PaginationItem>
-                <PaginationItem>
-                  <PaginationNext
-                    href="#"
-                    text={t('pagination.next')}
-                    aria-disabled={!hasNext}
-                    className={cn(!hasNext && 'pointer-events-none opacity-50')}
-                    onClick={(event) => {
-                      event.preventDefault()
-                      if (hasNext) setPage((current) => current + 1)
-                    }}
-                  />
-                </PaginationItem>
-              </PaginationContent>
-            </Pagination>
-          </div>
-        </Card>
-      )}
+            <Pager
+              page={page}
+              pageSize={pageSize}
+              pageSizeOptions={PAGE_SIZE_OPTIONS}
+              total={allTasks.length}
+              note={t('pagination.scope', { limit: MAX_TASKS })}
+              onPageChange={setPage}
+              onPageSizeChange={(size) => {
+                setPageSize(size)
+                setPage(1)
+              }}
+            />
+          </>
+        )}
+      </section>
 
       <TaskDetailSheet
         identityScopeKey={identityScopeKey}

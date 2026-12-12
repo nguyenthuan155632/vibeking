@@ -88,9 +88,7 @@ it('keeps settings reachable while a health request is pending', () => {
   )
   expect(screen.queryByTestId('business-route')).toBeNull()
   expect(
-    screen
-      .getByRole('button', { name: 'Connection settings' })
-      .getAttribute('href'),
+    screen.getByRole('button', { name: 'Connection' }).getAttribute('href'),
   ).toBe('/settings')
 })
 it.each([
@@ -108,13 +106,11 @@ it.each([
       </IdentityScopedAppShell>,
     )
     expect(screen.getByTestId('connection-settings')).toBeTruthy()
-    expect(
-      screen.queryByRole('link', { name: /Connection settings/i }),
-    ).toBeNull()
+    expect(screen.queryByRole('link', { name: /^Connection$/i })).toBeNull()
     if (path.startsWith('/admin'))
-      expect(screen.getByText('Administration')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: /Studio settings/i }))
-    const link = screen.getByRole('link', { name: /Manage connections/i })
+      expect(screen.getAllByText('Server settings').length).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /Open the menu/i }))
+    const link = screen.getByRole('link', { name: /Manage servers/i })
     expect(link.getAttribute('href')).toBe(destination)
   },
 )
@@ -129,16 +125,14 @@ it.each(['opensource', 'unknown'])(
         <span />
       </IdentityScopedAppShell>,
     )
-    expect(
-      screen.queryByRole('link', { name: /Connection settings/i }),
-    ).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: /Studio settings/i }))
+    expect(screen.queryByRole('link', { name: /^Connection$/i })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /Open the menu/i }))
     expect(
       screen
-        .getByRole('link', { name: /Manage connections/i })
+        .getByRole('link', { name: /Manage servers/i })
         .getAttribute('href'),
     ).toBe('/settings')
-    expect(screen.getByRole('group', { name: 'Theme' })).toBeTruthy()
+    expect(screen.getByRole('group', { name: 'Appearance' })).toBeTruthy()
   },
 )
 
@@ -233,22 +227,18 @@ it.each([
         <span data-testid="shared-page" />
       </IdentityScopedAppShell>,
     )
-    fireEvent.click(screen.getByRole('button', { name: /Studio settings/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Open the menu/i }))
     expect(
       screen
-        .getByRole('link', { name: /Manage connections/i })
+        .getByRole('link', { name: /Manage servers/i })
         .getAttribute('href'),
     ).toBe(destination)
     if (role === 'root') {
       expect(screen.queryByRole('link', { name: 'Home' })).toBeNull()
-      expect(
-        screen.getByRole('link', { name: 'Server configuration' }),
-      ).toBeTruthy()
+      expect(screen.getByRole('link', { name: 'Models & file' })).toBeTruthy()
     } else {
       expect(screen.queryByRole('link', { name: 'Home' })).toBeNull()
-      expect(
-        screen.queryByRole('link', { name: 'Server configuration' }),
-      ).toBeNull()
+      expect(screen.queryByRole('link', { name: 'Models & file' })).toBeNull()
     }
   },
 )
@@ -263,9 +253,7 @@ it('keeps management navigation out of the workbench even when a Root credential
       <span />
     </IdentityScopedAppShell>,
   )
-  expect(
-    screen.queryByRole('link', { name: 'Server configuration' }),
-  ).toBeNull()
+  expect(screen.queryByRole('link', { name: 'Models & file' })).toBeNull()
   expect(
     screen.queryByRole('link', { name: 'VibeKing configuration' }),
   ).toBeNull()
@@ -282,7 +270,7 @@ it('keeps management setup reachable from an ordinary User workbench without a c
       <span data-testid="settings" />
     </IdentityScopedAppShell>,
   )
-  fireEvent.click(screen.getByRole('button', { name: 'Admin console' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Server settings' }))
   expect(
     screen.getByRole('dialog', { name: 'Configure management access' }),
   ).toBeTruthy()

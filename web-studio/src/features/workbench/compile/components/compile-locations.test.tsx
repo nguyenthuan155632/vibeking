@@ -148,8 +148,7 @@ it('appends browsed folders without duplicates and preserves paths on cancel', (
   const browse = page.getAllByRole('button', { name: 'browse' })[0]
   fireEvent.click(browse)
   fireEvent.click(page.getByText('Select project'))
-  const selected =
-    'vibe://user/alice/resources/notes\nvibe://resources/project'
+  const selected = 'vibe://user/alice/resources/notes\nvibe://resources/project'
   expect(page.getByTestId('sources').textContent).toBe(selected)
   fireEvent.click(browse)
   fireEvent.click(page.getByText('Select project'))

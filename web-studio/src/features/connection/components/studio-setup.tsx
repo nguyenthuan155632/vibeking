@@ -15,6 +15,7 @@ import {
   isValidConnectionUrl,
 } from '#/features/connection/lib/profiles'
 import { PLAIN_INPUT_PROPS } from '#/shared/lib/form-input'
+import { VibeKingMark } from '#/shared/components/vibeking-mark'
 import { Button } from '#/shared/ui/button'
 import {
   Card,
@@ -289,12 +290,10 @@ export function StudioSetup({
     <main className="flex h-svh flex-col items-center overflow-y-auto bg-background px-5 py-6 text-foreground sm:px-8 sm:py-8 lg:pt-[max(2rem,calc((100svh-52rem)/2))]">
       <div className="w-full max-w-5xl shrink-0">
         <div className="mb-6 flex items-center gap-3 lg:mb-8">
-          <img
-            src={`${import.meta.env.BASE_URL}ov-logo.png`}
-            alt=""
-            className="size-10 rounded-xl"
-          />
-          <span className="text-base font-semibold tracking-tight">
+          <span className="flex size-9 items-center justify-center rounded-[10px] bg-ink text-brand">
+            <VibeKingMark className="size-5" />
+          </span>
+          <span className="font-heading text-xl font-semibold tracking-[-0.02em]">
             {t('brand')}
           </span>
           {onCancel ? (
@@ -317,7 +316,7 @@ export function StudioSetup({
             <h1
               ref={headingRef}
               tabIndex={-1}
-              className="whitespace-nowrap text-[clamp(1.25rem,3vw,2rem)] leading-tight font-semibold tracking-tight outline-none"
+              className="page-title outline-none"
             >
               {step === 0 ? t('workspace') : t('connectionTitle')}
             </h1>
@@ -370,10 +369,7 @@ export function StudioSetup({
               ))}
             </ol>
           </header>
-          <Card
-            ref={cardRef}
-            className="gap-0 overflow-hidden rounded-2xl border-border/70 bg-card py-0 shadow-sm"
-          >
+          <Card ref={cardRef} className="gap-0 overflow-hidden bg-card py-0">
             <CardHeader className="gap-2 border-b border-border/70 px-6 py-4 sm:px-8 sm:py-5">
               <CardTitle className="text-lg font-semibold tracking-tight">
                 {step === 0 ? t('workspace') : t('connection')}
@@ -397,7 +393,7 @@ export function StudioSetup({
                     >
                       <SelectTrigger
                         aria-label={t('connectionChoice')}
-                        className="h-11 w-full min-w-0 rounded-lg bg-background px-4 shadow-xs"
+                        className="h-11 w-full min-w-0 px-4"
                       >
                         <SelectValue>
                           {selectedProfile
@@ -532,7 +528,7 @@ export function StudioSetup({
                     >
                       {t('keyLabel')}
                       <Input
-                        className="h-11 rounded-lg bg-background/60 text-sm"
+                        className="h-11 rounded-lg bg-card text-sm"
                         id="setup-key"
                         name="apiKey"
                         type="password"
@@ -675,7 +671,7 @@ export function StudioSetup({
                   {verified ? (
                     <p
                       role="status"
-                      className="rounded-lg border border-emerald-600/20 bg-emerald-600/5 p-3 text-sm leading-6 text-emerald-700 dark:text-emerald-400"
+                      className="rounded-lg border border-success/20 bg-success/5 p-3 text-sm leading-6 text-success"
                     >
                       {t(
                         studioSetupDestination(verified) === '/admin'

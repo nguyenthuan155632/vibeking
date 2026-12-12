@@ -1,3 +1,4 @@
+import { Caret } from '#/shared/components/caret'
 import { ScopeCreateAccount } from '#/features/connection/components/scope-create-account'
 import { useAppConnection } from '#/features/connection/hooks/use-app-connection'
 import { useStudioService } from '#/features/connection/hooks/use-studio-service'
@@ -15,15 +16,11 @@ import { Input } from '#/shared/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '#/shared/ui/popover'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import type { LucideIcon } from 'lucide-react'
 import {
   Building2Icon,
   CheckIcon,
-  ChevronDownIcon,
   LoaderCircleIcon,
   PlusIcon,
-  ServerIcon,
-  ShieldCheckIcon,
   UserRoundIcon,
 } from 'lucide-react'
 import * as React from 'react'
@@ -38,7 +35,6 @@ function ScopeMenu({
   onOpenChange,
   label,
   value,
-  icon: Icon,
   readOnly = false,
   children,
 }: React.PropsWithChildren<{
@@ -46,7 +42,6 @@ function ScopeMenu({
   onOpenChange: (open: boolean) => void
   label: string
   value: string
-  icon: LucideIcon
   readOnly?: boolean
 }>) {
   if (readOnly) {
@@ -55,9 +50,8 @@ function ScopeMenu({
         role="group"
         aria-label={label}
         title={value}
-        className="flex h-9 min-w-0 items-center gap-1 px-1.5 text-xs sm:gap-1.5 sm:px-2.5 sm:text-sm"
+        className="flex h-8 min-w-0 items-center px-2 font-mono text-xs sm:text-[13px]"
       >
-        <Icon className="size-3.5 shrink-0 text-muted-foreground" />
         <span className="max-w-24 truncate sm:max-w-40">{value}</span>
       </div>
     )
@@ -67,11 +61,10 @@ function ScopeMenu({
       <PopoverTrigger
         aria-label={label}
         title={value}
-        className="flex h-9 min-w-0 items-center gap-1 rounded-md px-1.5 text-xs outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring sm:gap-1.5 sm:px-2.5 sm:text-sm"
+        className="flex h-8 min-w-0 items-center gap-2 rounded-sm px-2 font-mono text-xs outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring sm:text-[13px]"
       >
-        <Icon className="size-3.5 shrink-0 text-muted-foreground" />
         <span className="max-w-24 truncate sm:max-w-40">{value}</span>
-        <ChevronDownIcon className="hidden size-3 shrink-0 text-muted-foreground sm:block" />
+        <Caret />
       </PopoverTrigger>
       <PopoverContent
         align="start"
@@ -302,13 +295,12 @@ export function StudioScopeSwitcher({
 
   return (
     <>
-      <div className="flex h-9 min-w-0 items-center rounded-lg border border-border/60 bg-muted/30 p-0.5">
+      <div className="flex min-w-0 items-center gap-0.5">
         <ScopeMenu
           open={open === 'connection'}
           onOpenChange={changeOpen('connection')}
           label={t('connections.switch')}
           value={activeService?.name || host(connection.baseUrl)}
-          icon={ServerIcon}
         >
           <p className="px-3 pb-1 pt-2 text-xs font-medium text-muted-foreground">
             {t('connections.title')}
@@ -367,7 +359,10 @@ export function StudioScopeSwitcher({
         </ScopeMenu>
         {showAccountScope ? (
           <>
-            <span aria-hidden="true" className="text-border">
+            <span
+              aria-hidden="true"
+              className="font-mono text-[13px] text-faint"
+            >
               /
             </span>
             <ScopeMenu
@@ -380,7 +375,6 @@ export function StudioScopeSwitcher({
               )}
               readOnly={managementMode && !canListAccounts}
               value={connection.accountId || t('unset')}
-              icon={Building2Icon}
             >
               <p className="px-3 pb-1 pt-2 text-xs font-medium text-muted-foreground">
                 {t(
@@ -481,7 +475,10 @@ export function StudioScopeSwitcher({
             </ScopeMenu>
             {!managementMode ? (
               <>
-                <span aria-hidden="true" className="text-border">
+                <span
+                  aria-hidden="true"
+                  className="font-mono text-[13px] text-faint"
+                >
                   /
                 </span>
                 <ScopeMenu
@@ -493,7 +490,6 @@ export function StudioScopeSwitcher({
                       ? connection.userId
                       : t('appShell:modes.selectUser')
                   }
-                  icon={UserRoundIcon}
                 >
                   <p className="px-3 pb-1 pt-2 text-xs font-medium text-muted-foreground">
                     {t(
@@ -609,9 +605,12 @@ export function StudioScopeSwitcher({
           role="status"
           aria-label={t('scope.managementCredential')}
           title={managementCredential}
-          className="inline-flex min-w-0 items-center gap-1.5 rounded-md border border-border/60 bg-muted/40 px-2 py-1 text-xs text-muted-foreground"
+          className="inline-flex min-w-0 items-center gap-1.5 rounded-full border border-brand-foreground bg-brand px-2.5 py-1 font-mono text-[11px] text-brand-foreground lowercase"
         >
-          <ShieldCheckIcon className="size-3.5 shrink-0" />
+          <span
+            aria-hidden="true"
+            className="size-1.5 shrink-0 rounded-full bg-current"
+          />
           <span className="hidden truncate sm:inline">
             {managementCredential}
           </span>

@@ -1,14 +1,14 @@
 import { useQuery } from '@tanstack/react-query'
 import * as React from 'react'
 
-import { ActivityIcon, BarChart3Icon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { PageHeader, StatCard } from '#/shared/components/page'
 import { useAppConnection } from '#/features/connection/hooks/use-app-connection'
 import { EmptyLogsState } from '#/features/workbench/request-logs/components/empty-logs-state'
-import { MetricCard } from '#/features/workbench/request-logs/components/metric-card'
 import { RequestLogPanel } from '#/features/workbench/request-logs/components/panel'
 import {
+  AUDIT_TOTAL_LIMIT,
   DEFAULT_FILTERS,
   DEFAULT_PAGE_SIZE,
 } from '#/features/workbench/request-logs/constants/audit'
@@ -62,17 +62,9 @@ export function RequestLogsRoute() {
   const hasMetrics =
     zeroResult || (!isConnectionRoleLoading && audit.isSuccess && !disabled)
   const total = zeroResult ? 0 : (audit.data?.total ?? 0)
-  const pageCount = Math.max(1, Math.ceil(total / pageSize))
   const identityParts = [connection.accountId, connection.userId].filter(
     Boolean,
   )
-  const scopeLabel =
-    identityParts.length > 0
-      ? t('scope.currentIdentityWithName', {
-          identity: identityParts.join(' / '),
-        })
-      : t('scope.currentIdentity')
-
   const handleSearch = () => {
     setFilters({ ...draftFilters })
     setPage(1)
@@ -102,10 +94,48 @@ export function RequestLogsRoute() {
   }
 
   return (
-    <div className="flex w-full min-w-0 flex-col gap-5">
-      <div className="rounded-md border border-border/70 bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
-        {scopeLabel}
-      </div>
+    <div className="flex w-full min-w-0 flex-col gap-4">
+      <PageHeader
+        eyebrow={
+          <>
+            {t('scope')}
+            {identityParts.length > 0 ? (
+              <span className="normal-case">
+                {' '}
+                · {identityParts.join(' / ')}
+              </span>
+            ) : null}
+          </>
+        }
+        title={t('title')}
+        actions={
+          canQueryAudit || isConnectionRoleLoading ? (
+            <>
+              <StatCard
+                className="min-w-[216px] py-3.5"
+                label={t('metrics.total')}
+                value={
+                  hasMetrics
+                    ? total >= AUDIT_TOTAL_LIMIT
+                      ? `${AUDIT_TOTAL_LIMIT - 1}+`
+                      : total
+                    : '—'
+                }
+              />
+              <StatCard
+                className="min-w-[216px] py-3.5"
+                tone="ink"
+                label={t('metrics.successRate')}
+                value={
+                  hasMetrics
+                    ? formatPercent(zeroResult ? 0 : audit.data?.success_rate)
+                    : '—'
+                }
+              />
+            </>
+          ) : null
+        }
+      />
 
       {!isConnectionRoleLoading && !canQueryAudit ? (
         <EmptyLogsState
@@ -113,49 +143,29 @@ export function RequestLogsRoute() {
           description={t('accessRequired.description')}
         />
       ) : (
-        <>
-          <div className="grid gap-3 md:grid-cols-2">
-            <MetricCard
-              label={t('metrics.total')}
-              value={hasMetrics ? (total >= 1000 ? '999+' : total) : '—'}
-              icon={<ActivityIcon className="size-4" />}
-            />
-            <MetricCard
-              label={t('metrics.successRate')}
-              value={
-                hasMetrics
-                  ? formatPercent(zeroResult ? 0 : audit.data?.success_rate)
-                  : '—'
-              }
-              icon={<BarChart3Icon className="size-4" />}
-            />
-          </div>
-
-          <RequestLogPanel
-            disabled={disabled}
-            disabledMessage={audit.data?.message}
-            draftFilters={draftFilters}
-            filters={filters}
-            isError={audit.isError}
-            isFetching={audit.isFetching}
-            isLoading={
-              isConnectionRoleLoading || (!zeroResult && audit.isPending)
-            }
-            logs={logs}
-            onDraftFiltersChange={setDraftFilters}
-            onLogTypeChange={handleLogTypeChange}
-            onPageChange={setPage}
-            onPageSizeChange={handlePageSizeChange}
-            onRefresh={handleRefresh}
-            onReset={handleReset}
-            onSearch={handleSearch}
-            page={page}
-            pageCount={pageCount}
-            pageSize={pageSize}
-            total={total}
-            zeroResult={zeroResult}
-          />
-        </>
+        <RequestLogPanel
+          disabled={disabled}
+          disabledMessage={audit.data?.message}
+          draftFilters={draftFilters}
+          filters={filters}
+          isError={audit.isError}
+          isFetching={audit.isFetching}
+          isLoading={
+            isConnectionRoleLoading || (!zeroResult && audit.isPending)
+          }
+          logs={logs}
+          onDraftFiltersChange={setDraftFilters}
+          onLogTypeChange={handleLogTypeChange}
+          onPageChange={setPage}
+          onPageSizeChange={handlePageSizeChange}
+          onRefresh={handleRefresh}
+          onReset={handleReset}
+          onSearch={handleSearch}
+          page={page}
+          pageSize={pageSize}
+          total={total}
+          zeroResult={zeroResult}
+        />
       )}
     </div>
   )

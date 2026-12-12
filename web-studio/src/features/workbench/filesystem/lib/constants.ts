@@ -3,8 +3,7 @@ import type { TerminalCommandSuggestion } from '#/features/workbench/filesystem/
 export const ROOT_URI = 'vibe://'
 
 // Keep legacy storage keys so the page rename preserves saved layout and sessions.
-export const FILESYSTEM_LEFT_WIDTH_STORAGE_KEY =
-  'vibeking.playground.leftWidth'
+export const FILESYSTEM_LEFT_WIDTH_STORAGE_KEY = 'vibeking.playground.leftWidth'
 export const FILESYSTEM_RIGHT_WIDTH_STORAGE_KEY =
   'vibeking.playground.rightWidth'
 export const FILESYSTEM_RIGHT_COLLAPSED_STORAGE_KEY =
@@ -14,12 +13,12 @@ export const FILESYSTEM_AGENT_SESSIONS_STORAGE_KEY =
 export const FILESYSTEM_EXPANDED_URIS_STORAGE_KEY =
   'vibeking.playground.expandedUris'
 export const FILESYSTEM_LEFT_WIDTH = {
-  default: 330,
+  default: 355,
   max: 620,
   min: 240,
 }
 export const FILESYSTEM_RIGHT_WIDTH = {
-  default: 430,
+  default: 360,
   max: 680,
   min: 320,
 }

@@ -7,8 +7,9 @@ import {
 
 import {
   COMMIT_SERIES_DAYS,
-  TOKEN_SERIES_DAYS,
+  TOKEN_RANGES,
 } from '#/features/workbench/home/constants/dashboard'
+import type { TokenRangeId } from '#/features/workbench/home/constants/dashboard'
 import {
   getLastDaysRange,
   getViewerTimezone,
@@ -26,11 +27,16 @@ export function fetchConsoleDashboardSummary(): Promise<ConsoleDashboardSummaryR
   )
 }
 
-export function fetchConsoleTokenSeries(): Promise<ConsoleTokenSeriesResult> {
+export function fetchConsoleTokenSeries(
+  rangeId: TokenRangeId,
+): Promise<ConsoleTokenSeriesResult> {
   const tz = getViewerTimezone()
-  const range = getLastDaysRange(TOKEN_SERIES_DAYS, tz)
+  const hourly = rangeId === 'day'
+  const days = TOKEN_RANGES.find((range) => range.id === rangeId)!.days
+  // The last 24 hours reach back into yesterday.
+  const range = getLastDaysRange(hourly ? 2 : days, tz)
   const query: ConsoleSeriesQuery = {
-    bucket: 'day',
+    bucket: hourly ? 'hour' : 'day',
     end_date: range.endDate,
     start_date: range.startDate,
     timezone: tz,

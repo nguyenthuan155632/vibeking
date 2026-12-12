@@ -241,9 +241,7 @@ export function entryToRef(entry: VibeFsEntry): ResourceRef {
   }
 }
 
-export function visibleContextEntries(
-  entries: VibeFsEntry[],
-): VibeFsEntry[] {
+export function visibleContextEntries(entries: VibeFsEntry[]): VibeFsEntry[] {
   return entries.filter(
     (entry) => entry.isDir || !isDirectoryLevelFile(entry.uri),
   )

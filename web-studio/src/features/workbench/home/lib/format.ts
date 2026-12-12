@@ -22,14 +22,6 @@ export function formatNumber(value: unknown): string {
   return asNumber(value).toLocaleString(i18n.resolvedLanguage ?? i18n.language)
 }
 
-export function parseDateKey(value: string | undefined): Date {
-  const fallback = new Date()
-  if (!value) return fallback
-  const [year, month, day] = value.split('-').map(Number)
-  if (!year || !month || !day) return fallback
-  return new Date(year, month - 1, day)
-}
-
 export function getViewerTimezone(): string {
   // Falls back to UTC when Intl is unavailable or returns an empty string
   // (e.g. very old Safari, jest jsdom edge cases).
@@ -78,6 +70,35 @@ export function formatShortDate(value: string): string {
     day: '2-digit',
     month: '2-digit',
   })
+}
+
+/** 24000000 -> 24M. */
+export function formatCompact(value: number): string {
+  return new Intl.NumberFormat(i18n.resolvedLanguage ?? i18n.language, {
+    maximumFractionDigits: 1,
+    notation: 'compact',
+  }).format(value)
+}
+
+export function formatDay(
+  value: string,
+  options: Intl.DateTimeFormatOptions,
+): string {
+  const date = new Date(`${value}T00:00:00`)
+  if (Number.isNaN(date.getTime())) return value
+  return date
+    .toLocaleDateString(i18n.resolvedLanguage ?? i18n.language, options)
+    .replaceAll(',', '')
+}
+
+export function formatHour(hour: number): string {
+  return `${String(hour).padStart(2, '0')}:00`
+}
+
+/** Share of a total as a whole percentage, or a dash without a total. */
+export function formatShare(value: unknown, total: unknown): string {
+  const whole = asNumber(total)
+  return whole > 0 ? `${Math.round((asNumber(value) / whole) * 100)}%` : '0%'
 }
 
 export function isDisabledPayload(value: unknown): boolean {

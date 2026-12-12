@@ -203,7 +203,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
               backgroundColor:
                 appearance === 'plain'
                   ? 'var(--background)'
-                  : 'color-mix(in oklch, var(--muted) 28%, var(--background))',
+                  : 'color-mix(in oklab, var(--muted) 28%, var(--background))',
               color: 'var(--foreground)',
             },
             '&.cm-focused': { outline: 'none' },
@@ -221,7 +221,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
               backgroundColor:
                 appearance === 'plain'
                   ? 'var(--background)'
-                  : 'color-mix(in oklch, var(--muted) 44%, var(--background))',
+                  : 'color-mix(in oklab, var(--muted) 44%, var(--background))',
               borderRight:
                 appearance === 'plain' ? 'none' : '1px solid var(--border)',
               color: 'var(--muted-foreground)',
@@ -237,11 +237,11 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
             '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection':
               {
                 backgroundColor:
-                  'color-mix(in oklch, var(--primary) 24%, transparent)',
+                  'color-mix(in oklab, var(--primary) 24%, transparent)',
               },
             '.cm-activeLine, .cm-activeLineGutter': {
               backgroundColor:
-                'color-mix(in oklch, var(--primary) 8%, transparent)',
+                'color-mix(in oklab, var(--primary) 8%, transparent)',
             },
           }),
         ]
@@ -395,7 +395,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
         ref={containerRef}
         className={
           appearance === 'plain'
-            ? 'h-full min-h-0 overflow-hidden bg-background'
+            ? 'h-full min-h-0 overflow-hidden bg-card'
             : 'h-full min-h-0 overflow-hidden rounded-md border shadow-sm'
         }
       />

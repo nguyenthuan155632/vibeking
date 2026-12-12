@@ -10,20 +10,20 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
 } from '#/shared/ui/sidebar'
-import { Link } from '@tanstack/react-router'
 import {
-  ActivityIcon,
-  BrainIcon,
-  ChevronRightIcon,
-  HistoryIcon,
-  HomeIcon,
-  ListChecksIcon,
-  MessagesSquareIcon,
-  PanelsTopLeftIcon,
-  ScrollTextIcon,
+  AutoSyncIcon,
+  CallsIcon,
+  ConversationsIcon,
+  HealthIcon,
+  JobsIcon,
+  LessonsIcon,
+  LibraryIcon,
+  OverviewIcon,
   SearchIcon,
-  SparklesIcon,
-} from 'lucide-react'
+  SkillsIcon,
+} from '#/app/navigation/nav-icons'
+import { Link } from '@tanstack/react-router'
+import { ChevronRightIcon } from 'lucide-react'
 import * as React from 'react'
 import type { useTranslation } from 'react-i18next'
 
@@ -45,14 +45,14 @@ export type NavGroupItemProps = {
 
 export const NAV_ITEMS: readonly NavItem[] = [
   {
-    icon: HomeIcon,
+    icon: OverviewIcon,
     id: 'home',
     section: 'workspace',
     titleKey: 'navigation.home.title',
     to: '/home',
   },
   {
-    icon: PanelsTopLeftIcon,
+    icon: LibraryIcon,
     id: 'filesystem',
     section: 'workspace',
     titleKey: 'navigation.filesystem.title',
@@ -66,49 +66,49 @@ export const NAV_ITEMS: readonly NavItem[] = [
     to: '/retrieval',
   },
   {
-    icon: SparklesIcon,
+    icon: SkillsIcon,
     id: 'skills',
     section: 'workspace',
     titleKey: 'navigation.skills.title',
     to: '/skills',
   },
   {
-    icon: MessagesSquareIcon,
+    icon: ConversationsIcon,
     id: 'sessions',
     section: 'operations',
     titleKey: 'navigation.sessions.title',
     to: '/sessions',
   },
   {
-    icon: BrainIcon,
+    icon: LessonsIcon,
     id: 'agentExperience',
     section: 'operations',
     titleKey: 'navigation.agentExperience.title',
     to: '/agent-experience',
   },
   {
-    icon: ScrollTextIcon,
+    icon: CallsIcon,
     id: 'requestLogs',
     section: 'operations',
     titleKey: 'navigation.requestLogs.title',
     to: '/request-logs',
   },
   {
-    icon: ListChecksIcon,
+    icon: JobsIcon,
     id: 'tasks',
     section: 'operations',
     titleKey: 'navigation.tasks.title',
     to: '/tasks',
   },
   {
-    icon: HistoryIcon,
+    icon: AutoSyncIcon,
     id: 'watches',
     section: 'operations',
     titleKey: 'navigation.watches.title',
     to: '/watches',
   },
   {
-    icon: ActivityIcon,
+    icon: HealthIcon,
     id: 'monitoring',
     section: 'operations',
     titleKey: 'navigation.monitoring.title',
@@ -150,7 +150,7 @@ export function NavGroupItem({ item, pathname, title, t }: NavGroupItemProps) {
             <SidebarMenuButton tooltip={title}>
               <Icon />
               <span>{title}</span>
-              <ChevronRightIcon className="ml-auto transition-transform duration-200 group-data-[open]/collapsible:rotate-90" />
+              <ChevronRightIcon className="ml-auto size-4! transition-transform duration-200 group-data-[open]/collapsible:rotate-90" />
             </SidebarMenuButton>
           }
         />

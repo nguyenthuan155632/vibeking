@@ -1,18 +1,25 @@
 import type { ReactNode } from 'react'
+import { useEffect, useRef } from 'react'
 
+import { formatNumber } from '#/features/workbench/home/lib/format'
 import { cn } from '#/shared/lib/utils'
 
 export function Panel({
   children,
   className,
+  tone = 'paper',
 }: {
   children: ReactNode
   className?: string
+  tone?: 'ink' | 'paper'
 }) {
   return (
     <section
       className={cn(
-        'animate-home-panel-in rounded-2xl border border-border/70 bg-card p-6 dark:border-[#363638] dark:bg-[#262628]',
+        'animate-home-panel-in rounded-3xl px-5 py-6 sm:px-7',
+        tone === 'ink'
+          ? 'bg-ink text-ink-foreground'
+          : 'border border-border bg-card',
         className,
       )}
     >
@@ -21,45 +28,44 @@ export function Panel({
   )
 }
 
-export function SectionHeading({
-  action,
-  description,
-  title,
-}: {
-  action?: ReactNode
-  description?: string
-  title: string
-}) {
-  return (
-    <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-      <div>
-        <h2 className="text-lg font-semibold tracking-normal">{title}</h2>
-        {description ? (
-          <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">
-            {description}
-          </p>
-        ) : null}
-      </div>
-      {action}
-    </div>
-  )
-}
-
-export function DetailRow({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex min-h-8 flex-wrap items-center gap-x-2 py-1.5 text-xs">
-      <span className="min-w-0 grow text-muted-foreground">{label}</span>
-      <span className="ml-auto font-medium tabular-nums text-foreground">
-        {value}
-      </span>
-    </div>
-  )
-}
-
 export function EmptyState({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-24 items-center justify-center rounded-xl border border-dashed border-border/60 bg-background/45 px-4 text-center text-sm text-muted-foreground dark:bg-white/[0.04]">
+    <div className="flex min-h-24 items-center justify-center rounded-xl border border-dashed border-dash px-4 text-center text-[13px] text-body">
       {children}
     </div>
   )
+}
+
+const COUNT_UP_MS = 700
+
+/** A figure that counts from its previous value to the new one. */
+export function CountUp({ value }: { value: number }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const previous = useRef(0)
+
+  useEffect(() => {
+    const el = ref.current
+    const from = previous.current
+    previous.current = value
+    if (!el) return
+    if (
+      from === value ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      el.textContent = formatNumber(value)
+      return
+    }
+    const startedAt = performance.now()
+    let frame = 0
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - startedAt) / COUNT_UP_MS)
+      const eased = 1 - Math.pow(1 - progress, 3)
+      el.textContent = formatNumber(Math.round(from + (value - from) * eased))
+      if (progress < 1) frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [value])
+
+  return <span ref={ref}>{formatNumber(value)}</span>
 }

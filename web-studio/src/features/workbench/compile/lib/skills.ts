@@ -51,8 +51,7 @@ export function useCompileSkills() {
   })
   const shared = useQuery({
     queryKey: ['compile-skills', identityScopeKey, 'shared'],
-    queryFn: ({ signal }) =>
-      fetchCompileSkills(signal, 'vibe://agent/skills'),
+    queryFn: ({ signal }) => fetchCompileSkills(signal, 'vibe://agent/skills'),
     staleTime: 30_000,
   })
   const builtin = useQuery({

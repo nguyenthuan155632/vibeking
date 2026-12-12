@@ -177,7 +177,7 @@ export function ExperienceDetailRoute() {
           </Button>
         </div>
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-icon">
             <BrainCircuitIcon className="size-4.5" />
           </div>
           <div className="min-w-0">
@@ -226,10 +226,7 @@ export function ExperienceDetailRoute() {
       </header>
 
       <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(360px,2fr)]">
-        <Card
-          size="sm"
-          className="gap-0 bg-background shadow-none ring-border/70"
-        >
+        <Card size="sm" className="gap-0 bg-card shadow-none ring-border/70">
           <CardHeader className="border-b border-border/60">
             <div className="flex items-center justify-between gap-3">
               <div className="flex min-w-0 items-center gap-2">
@@ -287,7 +284,7 @@ export function ExperienceDetailRoute() {
           </CardContent>
         </Card>
 
-        <Card size="sm" className="bg-background shadow-none ring-border/70">
+        <Card size="sm" className="bg-card shadow-none ring-border/70">
           <CardHeader className="gap-4">
             <div className="flex gap-5 border-b border-border/60">
               {DETAIL_TABS.map((tab) => (

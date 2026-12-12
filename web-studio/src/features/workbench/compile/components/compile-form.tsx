@@ -531,7 +531,7 @@ export function CompileForm({
         </div>
       )}
       {uncertain && (
-        <p role="status" className="text-sm text-amber-700 dark:text-amber-400">
+        <p role="status" className="text-sm text-warning">
           {t('unknownSubmission')}
         </p>
       )}
@@ -776,7 +776,7 @@ export function CompileForm({
             </details>
           )}
         </fieldset>
-        <div className="sticky bottom-0 space-y-3 border-t bg-background py-4">
+        <div className="sticky bottom-0 space-y-3 border-t bg-card py-4">
           {draft.skill && sourceUris(draft.sources).length > 0 && draft.to && (
             <p className="break-words text-sm">
               {t('submissionSummary', {

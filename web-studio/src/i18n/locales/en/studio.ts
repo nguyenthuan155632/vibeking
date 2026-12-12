@@ -1,11 +1,11 @@
 const studio = {
   credentialStorage: {
     sessionOnly:
-      'Connection changes cannot be saved in this environment and will be lost after refreshing or closing this page. Existing local records are preserved.',
+      'This browser cannot save the connection, so it is lost when you close the page.',
     startError:
-      'Cannot read encrypted local credentials. Use HTTPS or localhost, allow browser storage for this site, and reload. Existing credentials have not been cleared.',
+      'The saved keys could not be read. Open this page on localhost or over HTTPS and allow storage.',
     saveError:
-      'Credentials have not been saved locally. Keep this page open, check browser storage permissions, and retry saving.',
+      'The key was not saved. Keep the page open, allow storage and save again.',
   },
   managementKey: {
     title: 'Configure management access',
@@ -42,9 +42,9 @@ const studio = {
       'The API Key is missing or invalid. Check your connection credentials.',
     permissionDenied: 'You do not have permission to perform this action.',
     resourceNotFound:
-      'The requested resource was not found. Refresh and try again.',
+      'The requested file was not found. Refresh and try again.',
     requestConflict:
-      'The resource has changed or already exists. Refresh and try again.',
+      'The file has changed or already exists. Refresh and try again.',
     payloadTooLarge: 'The upload is too large. Reduce its size and try again.',
     rateLimited: 'Too many requests. Wait a moment and try again.',
     serviceUnavailable:
@@ -56,7 +56,7 @@ const studio = {
     details: 'Technical details',
     imageLoadFailed: 'Image failed to load',
     invalidMessage: '{{location}}: invalid message',
-    sessionMessages: 'Session messages',
+    sessionMessages: 'Conversation messages',
     messageLocation: '{{location}}, message {{index}}',
     invalidJsonl: '{{archiveId}}: expected JSONL content',
     archiveLine: '{{archiveId}}: line {{index}}',
@@ -67,7 +67,7 @@ const studio = {
     invalidServerUrl: 'Invalid server URL',
     restartTimeout: 'Restart timed out',
     modelResponseUnavailable: 'Model configuration response is unavailable',
-    invalidTaskResponse: 'Invalid task response',
+    invalidTaskResponse: 'Invalid job response',
     invalidDirectoryResponse: 'Invalid fs/ls response',
     emptyBlob: 'empty blob',
     invalidSvg: 'Mermaid returned invalid SVG markup.',
@@ -76,7 +76,7 @@ const studio = {
     waitUsage: 'Usage: /wait [--timeout seconds]',
     unknown: 'Unknown error',
     requestFailed: 'VibeKing request failed',
-    sessionUriMissing: 'Session URI is missing',
+    sessionUriMissing: 'Conversation URI is missing',
     invalidFlag: 'Invalid --{{key}}: {{value}}',
     missingApiKeyHint: 'Please go to Settings and set X-API-Key.',
     httpStatus: 'Request failed with status {{status}}',
@@ -111,109 +111,96 @@ const studio = {
     replacedOnLine: 'replaced match on line $',
     replacedMatches: 'replaced $ matches',
   },
-  oauthClient: 'MCP client',
   profiles: {
     managementHint:
-      'Accepts a Root or Account Admin API Key. Root can manage all Accounts; Account Admin can manage only its own Account.',
-    back: 'Back to connection settings',
-    editorHint:
-      'Configure the service address and credentials. New or changed credentials are verified before saving.',
-    addressOnlyHint:
-      'This server has a single user, so it needs no key or account.',
-    saveActivate: 'Save and activate',
-    notFound: 'This connection configuration no longer exists.',
-    connectionChanged:
-      'The connection changed. Select the identity again on the active connection.',
+      'An owner key manages every account, an admin key only its own.',
+    back: 'All servers',
+    editorHint: 'The server is checked before anything is saved.',
+    addressOnlyHint: 'This server needs no key, only its address.',
+    saveActivate: 'Save and use',
+    notFound: 'This server is no longer saved.',
+    connectionChanged: 'You switched servers. Choose the user again.',
     identityPending: 'Identity unconfirmed',
     typeHint:
       'Select the service type for this profile. Save to apply changes to the active connection.',
-    title: 'Connection profiles',
-    hint: 'Enable one profile to use its service and credentials. To delete the active profile, enable another first.',
-    add: 'Add profile',
-    edit: 'Edit profile',
+    title: 'Servers',
+    hint: 'VibeKing talks to one server at a time.',
+    add: 'Add a server',
+    edit: 'Edit',
     delete: 'Delete',
-    activate: 'Enable',
-    active: 'Active',
-    name: 'Profile name',
+    activate: 'Use',
+    active: 'In use',
+    name: 'Name',
     save: 'Save',
     cancel: 'Cancel',
-    saveHint:
-      'Saving a new profile does not enable it. Changes to the active profile reconnect immediately.',
+    saveHint: 'A new server is saved but not used until you choose it.',
     invalidUrl:
-      'Enter a valid HTTP or HTTPS service address without embedded credentials.',
-    deleteConfirm: 'Delete “{{name}}”? Its saved credentials will be removed.',
+      'Enter an address that starts with http:// or https:// and holds no password.',
+    deleteConfirm: 'Forget “{{name}}”?',
     fields: {
-      baseUrl: 'Service Address',
-      apiKey: 'User API Key',
-      adminApiKey: 'Management API Key (optional)',
-      accountId: 'Account ID',
-      userId: 'User ID',
+      baseUrl: 'Server address',
+      apiKey: 'User key',
+      adminApiKey: 'Admin key (optional)',
+      accountId: 'Account',
+      userId: 'User',
     },
   },
 
-  processingTasks: 'Processing tasks',
+  processingTasks: 'Jobs',
   backToFiles: 'Back to files',
   showOverview: 'Show statistics and queues',
   hideOverview: 'Hide statistics and queues',
 
-  watchesReadDescription:
-    'View configured synchronization tasks and their status.',
-  watchesReadEmpty:
-    'There are no synchronization tasks accessible to this identity.',
+  watchesReadDescription: 'Sources that are read again on a schedule.',
+  watchesReadEmpty: 'No source you can see is synced.',
   statistics: 'Statistics',
   listingLimit: 'This view shows up to 500 entries.',
-  directory: 'My directory',
+  directory: 'Your folder',
   memories: 'Memories',
-  domainsLabel: 'Studio areas',
   domains: {
-    workspace: 'Workspace',
-    extensions: 'Advanced features',
-    management: 'Management',
+    workspace: 'App',
+    extensions: 'More',
+    management: 'Server settings',
   },
   providers: {
-    opensource: 'Open Source',
-    unknown: 'Service type unconfirmed',
-    checking: 'Checking connection…',
+    opensource: 'local',
+    unknown: 'unknown server',
+    checking: 'connecting…',
   },
   auto: 'Detect automatically',
-  connectionSettings: 'Connection settings',
+  connectionSettings: 'Connection',
   loading: 'Loading…',
   empty: 'This directory is empty.',
   selectFile: 'Select a file to preview its content.',
   spaces: 'Directory scope',
-  personal: 'My space',
-  shared: 'Shared resources',
+  personal: 'Yours',
+  shared: 'Shared files',
   back: 'Back',
-  readOnly:
-    'This workspace is read-only. Shared resources remain separate from your personal space.',
-  directoryDescription:
-    'Browse your personal context and resources shared with you.',
+  readOnly: 'You can look around but not change anything here.',
+  directoryDescription: 'Your own files and those shared with you.',
   directoryError:
-    'Unable to open this directory. It may be missing or inaccessible to your identity.',
+    'Could not open this directory. It may be missing or inaccessible to your identity.',
   states: {
     trustedCredentialRequired: {
-      title: 'Configure trusted authentication',
+      title: 'A key is missing',
       description:
-        'This service uses trusted authentication. Configure its Root API Key in connection settings, then select an Account and User ID without a User API Key.',
+        'Enter the owner key of this server in the connection settings.',
     },
     checking: {
-      title: 'Checking availability',
-      description: 'Verifying this connection and its read capabilities.',
+      title: 'One moment',
+      description: 'Checking the server…',
     },
     connectionFailed: {
-      title: 'Connection could not be verified',
-      description:
-        'Check the service URL and API key, then retry in connection settings.',
+      title: 'The server does not answer',
+      description: 'Check that it runs and that its address is right.',
     },
     managementRequired: {
-      title: 'Independent management authorization required',
-      description:
-        'Management is available for connections with an authorized management key.',
+      title: 'Not allowed here',
+      description: 'This page needs an admin key.',
     },
     unknownProvider: {
-      title: 'Check the service address',
-      description:
-        'This address is not a valid HTTP or HTTPS service URL. Correct it in connection settings to continue.',
+      title: 'Check the address',
+      description: 'The address is not a valid http:// or https:// address.',
     },
   },
 } as const

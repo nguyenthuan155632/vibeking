@@ -283,7 +283,7 @@ export function AddSkillSheet({
                       onClick={removeFile}
                       disabled={busy}
                       aria-label={t('add.removeFile', { fileName })}
-                      className="rounded p-1 hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="rounded p-1 hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <XIcon className="size-4" />
                     </button>
@@ -295,7 +295,7 @@ export function AddSkillSheet({
             {warnings.length > 0 ? (
               <div
                 role="status"
-                className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-sm"
+                className="rounded-lg border border-warning/30 bg-warning/5 p-3 text-sm"
               >
                 <p className="font-medium">{t('add.warnings')}</p>
                 <ul className="mt-1 list-inside list-disc text-muted-foreground">

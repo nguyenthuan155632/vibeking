@@ -29,6 +29,7 @@ import { canEditStudioConfiguration } from '#/features/connection/lib/studio-per
 import { createRandomUuid } from '#/shared/lib/browser-crypto'
 import { copyTextToClipboard } from '#/shared/lib/clipboard'
 import { Badge } from '#/shared/ui/badge'
+import { cn } from '#/shared/lib/utils'
 import { Button } from '#/shared/ui/button'
 import {
   Dialog,
@@ -60,7 +61,6 @@ import {
   ClockIcon,
   CopyIcon,
   EyeIcon,
-  FileTextIcon,
   GripVerticalIcon,
   LockIcon,
   MoreHorizontalIcon,
@@ -83,6 +83,7 @@ const LazyCodeEditor = React.lazy(() =>
   })),
 )
 
+const fileNotes = ['draft', 'environment', 'restart'] as const
 const visibleModelKinds: ReadonlyArray<EditableModelKind> = ['vlm', 'embedding']
 
 function Action({
@@ -147,7 +148,7 @@ function ModelRow({
       {...dropProps}
       data-model-row=""
       data-drop-target={dropTarget}
-      className={`grid min-w-0 items-start gap-2 border-b bg-background py-3 data-[drop-target]:bg-accent data-[drop-target=before]:shadow-[inset_0_2px_0_var(--primary)] data-[drop-target=after]:shadow-[inset_0_-2px_0_var(--primary)] text-sm md:items-center ${ordered ? 'grid-cols-[56px_minmax(0,1fr)] md:grid-cols-[56px_minmax(0,1.4fr)_100px_minmax(0,1.4fr)_80px_104px]' : 'grid-cols-[0px_minmax(0,1fr)] gap-x-0 md:grid-cols-[minmax(0,1.4fr)_100px_minmax(0,1.4fr)_80px_104px] md:gap-x-2'}`}
+      className={`grid min-w-0 items-start gap-2 border-b border-hairline py-3 data-[drop-target]:bg-accent data-[drop-target=before]:shadow-[inset_0_2px_0_var(--primary)] data-[drop-target=after]:shadow-[inset_0_-2px_0_var(--primary)] text-sm md:min-h-[60px] md:items-center ${ordered ? 'grid-cols-[56px_minmax(0,1fr)] md:grid-cols-[56px_minmax(0,1.7fr)_110px_minmax(0,1.3fr)_100px_112px]' : 'grid-cols-[0px_minmax(0,1fr)] gap-x-0 md:grid-cols-[minmax(0,1.7fr)_110px_minmax(0,1.3fr)_100px_112px] md:gap-x-2'}`}
     >
       <div
         className={
@@ -164,12 +165,12 @@ function ModelRow({
           <button
             type="button"
             onClick={onView}
-            className="max-w-full break-all text-left font-mono text-sm font-medium hover:underline"
+            className="max-w-full break-all text-left font-mono text-[13.5px] outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
           >
             {modelId}
           </button>
           <Badge
-            variant={index === 0 ? 'secondary' : 'outline'}
+            variant={index === 0 ? 'default' : 'outline'}
             title={t('models.priorityHint')}
           >
             {t(index === 0 ? 'models.preferred' : 'models.backup')}
@@ -182,11 +183,11 @@ function ModelRow({
       <span className="hidden break-all md:block">
         {String(value.provider || '')}
       </span>
-      <span className="col-start-2 row-start-2 min-w-0 break-all text-xs text-muted-foreground md:col-auto md:row-auto">
+      <span className="col-start-2 row-start-2 min-w-0 break-all font-mono text-[12.5px] text-body md:col-auto md:row-auto">
         {String(value.api_base || t('models.providerDefault'))}
       </span>
       <span className="col-start-2 row-start-3 font-mono text-xs text-muted-foreground md:col-auto md:row-auto">
-        {value.api_key ? '********' : t('models.notSet')}
+        {value.api_key ? '••••••••' : t('models.notSet')}
       </span>
       <div className="col-start-2 row-start-4 flex justify-end [&_button]:size-10 md:col-auto md:row-auto md:[&_button]:size-8">
         <Action label={t('models.view')} onClick={onView}>
@@ -290,7 +291,7 @@ function ModelList({
   return (
     <div className="min-w-0">
       <div
-        className={`hidden gap-2 border-b pb-2 text-xs text-muted-foreground md:grid ${values.length > 1 ? 'grid-cols-[56px_minmax(0,1.4fr)_100px_minmax(0,1.4fr)_80px_104px]' : 'grid-cols-[minmax(0,1.4fr)_100px_minmax(0,1.4fr)_80px_104px]'}`}
+        className={`eyebrow hidden gap-2 border-b border-foreground pb-2.5 text-[11px] md:grid ${values.length > 1 ? 'grid-cols-[56px_minmax(0,1.7fr)_110px_minmax(0,1.3fr)_100px_112px]' : 'grid-cols-[minmax(0,1.7fr)_110px_minmax(0,1.3fr)_100px_112px]'}`}
       >
         {values.length > 1 && <span>{t('models.priority')}</span>}
         <span>{t('models.listModel')}</span>
@@ -378,6 +379,26 @@ function ModelList({
         />
       ))}
     </div>
+  )
+}
+/** Kind of vectors, their size and, when it differs, the shared model. */
+function GroupFacts({ config, mode }: { config: ModelConfig; mode: string }) {
+  const { t } = useTranslation('settings')
+  const hasOtherModel = credentials(config).some(
+    (binding) => binding.model && binding.model !== config.model,
+  )
+  return (
+    <>
+      <Badge variant="outline">{t(`models.${mode}`)}</Badge>
+      <span className="font-mono text-xs text-muted-foreground">
+        {t('models.dimension')}: {String(config.dimension)}
+      </span>
+      {hasOtherModel ? (
+        <span className="font-mono text-xs break-all text-muted-foreground">
+          {t('models.model')}: {String(config.model)}
+        </span>
+      ) : null}
+    </>
   )
 }
 type Editor = {
@@ -684,64 +705,91 @@ export function ServerConfigurationEditor() {
       : []
   return (
     <TooltipProvider>
-      <div className="grid min-w-0 gap-8">
-        <div className="grid gap-3 border-b pb-5 text-sm">
+      <div className="grid min-w-0 gap-4">
+        <div className="grid gap-3 text-sm">
           {loadError}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-3">
-              <FileTextIcon className="size-4 text-muted-foreground" />
-              <span className="font-medium">{t('models.serverSource')}</span>
-              <Badge
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="min-w-0">
+              <p className="eyebrow">{t('models.pageCaption')}</p>
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+                <h1 className="font-mono text-4xl leading-tight font-medium tracking-[-0.03em]">
+                  {t('models.serverSource')}
+                </h1>
+                <span
+                  className={cn(
+                    'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] [&_svg]:size-3.5',
+                    query.data?.writable === false
+                      ? 'bg-muted text-body'
+                      : query.data?.restart_required || saved || hasOverrides
+                        ? 'bg-warning-foreground text-warning'
+                        : 'bg-success-foreground text-success',
+                  )}
+                >
+                  {query.data?.writable === false ? (
+                    <LockIcon />
+                  ) : hasOverrides ? (
+                    <AlertTriangleIcon />
+                  ) : query.data?.restart_required || saved ? (
+                    <ClockIcon />
+                  ) : (
+                    <CheckIcon />
+                  )}
+                  {t(
+                    query.data?.writable === false
+                      ? 'models.readOnlyStatus'
+                      : hasOverrides
+                        ? 'models.hasOverrides'
+                        : query.data?.restart_required || saved
+                          ? 'models.pendingRestart'
+                          : 'models.inSync',
+                  )}
+                </span>
+              </div>
+              <details className="mt-2.5 text-[13px] text-body">
+                <summary className="w-fit cursor-pointer rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+                  {t('models.fileLocation')}
+                </summary>
+                <p className="mt-2 font-mono text-xs break-all">
+                  {query.data?.file_path}
+                </p>
+              </details>
+            </div>
+            <div className="flex items-center gap-2">
+              <Action
+                label={t('models.reloadFile')}
                 variant="outline"
-                className={
-                  query.data?.restart_required || saved || hasOverrides
-                    ? 'border-amber-500/40 text-amber-700 dark:text-amber-300'
-                    : ''
+                size="icon"
+                disabled={pending || query.isFetching || dirty}
+                onClick={() => {
+                  setSaved(false)
+                  mutation.reset()
+                  preview.reset()
+                  setDraft(null)
+                  setBaseline(null)
+                  void query.refetch()
+                }}
+              >
+                <RefreshCwIcon />
+              </Action>
+              <Button
+                type="button"
+                className="px-4"
+                disabled={
+                  !dirty ||
+                  pending ||
+                  invalidJson ||
+                  query.data?.writable === false
+                }
+                onClick={() =>
+                  document && mutation.mutate({ content: document.content })
                 }
               >
-                {query.data?.writable === false ? (
-                  <LockIcon />
-                ) : hasOverrides ? (
-                  <AlertTriangleIcon />
-                ) : query.data?.restart_required || saved ? (
-                  <ClockIcon />
-                ) : (
-                  <CheckIcon />
-                )}
-                {t(
-                  query.data?.writable === false
-                    ? 'models.readOnlyStatus'
-                    : hasOverrides
-                      ? 'models.hasOverrides'
-                      : query.data?.restart_required || saved
-                        ? 'models.pendingRestart'
-                        : 'models.inSync',
-                )}
-              </Badge>
+                {t('models.saveFile')}
+              </Button>
             </div>
-            <Action
-              label={t('models.reloadFile')}
-              disabled={pending || query.isFetching || dirty}
-              onClick={() => {
-                setSaved(false)
-                mutation.reset()
-                preview.reset()
-                setDraft(null)
-                setBaseline(null)
-                void query.refetch()
-              }}
-            >
-              <RefreshCwIcon />
-            </Action>
           </div>
-          <details className="text-xs text-muted-foreground">
-            <summary className="w-fit cursor-pointer hover:text-foreground">
-              {t('models.fileLocation')}
-            </summary>
-            <p className="mt-2 break-all font-mono">{query.data?.file_path}</p>
-          </details>
           {(query.data?.restart_required || saved) && (
-            <p role="status" className="text-amber-700 dark:text-amber-300">
+            <p role="status" className="text-warning">
               {t('models.restartRequired')}
             </p>
           )}
@@ -811,7 +859,7 @@ export function ServerConfigurationEditor() {
         </div>
         <Tabs
           value={editMode}
-          className="min-w-0 gap-6"
+          className="min-w-0 gap-6 rounded-3xl border border-border bg-card px-5 pt-3 pb-5 sm:px-7 sm:pb-7"
           onValueChange={(value) => {
             if (pending || value === editMode) return
             if (value === 'file') setEditMode('file')
@@ -821,17 +869,46 @@ export function ServerConfigurationEditor() {
             }
           }}
         >
-          <TabsList variant="line" aria-label={t('models.editMode')}>
-            <TabsTrigger value="form" disabled={pending || invalidJson}>
+          <TabsList
+            variant="line"
+            className="w-full justify-start gap-6 border-b border-hairline p-0"
+            aria-label={t('models.editMode')}
+          >
+            <TabsTrigger
+              value="form"
+              className="h-full flex-none px-0 text-sm after:bottom-[-1px]!"
+              disabled={pending || invalidJson}
+            >
               {t('models.formMode')}
             </TabsTrigger>
-            <TabsTrigger value="file" disabled={pending}>
+            <TabsTrigger
+              value="file"
+              className="h-full flex-none px-0 text-sm after:bottom-[-1px]!"
+              disabled={pending}
+            >
               {t('models.fileMode')}
             </TabsTrigger>
           </TabsList>
-          <p className="text-sm text-muted-foreground">
-            {t('models.fileScope')}
-          </p>
+          <div className="grid gap-3 md:grid-cols-3">
+            {fileNotes.map((note) => (
+              <div
+                key={note}
+                className={cn(
+                  'rounded-xl px-4 py-3.5',
+                  note === 'restart'
+                    ? 'bg-warning-foreground text-warning'
+                    : 'bg-muted text-body',
+                )}
+              >
+                <p className="eyebrow text-[11px] text-current">
+                  {t(`models.notes.${note}.title`)}
+                </p>
+                <p className="mt-1.5 text-[13.5px] leading-[1.5]">
+                  {t(`models.notes.${note}.text`)}
+                </p>
+              </div>
+            ))}
+          </div>
           {preview.isError && !editor && !confirm && (
             <p role="alert" className="break-all text-destructive">
               {t('models.validateFailed')} {preview.error.message}
@@ -839,7 +916,7 @@ export function ServerConfigurationEditor() {
           )}
           <TabsContent value="file" className="min-w-0">
             <div className="grid gap-3">
-              <p className="text-sm font-medium">{t('models.fileContent')}</p>
+              <p className="eyebrow">{t('models.fileContent')}</p>
               <div className="h-[min(60vh,36rem)] min-h-80 min-w-0">
                 <React.Suspense
                   fallback={<p role="status">{t('models.loading')}</p>}
@@ -875,7 +952,7 @@ export function ServerConfigurationEditor() {
               if (document?.form_readonly)
                 return (
                   <section key={kind} aria-label={t(titles[kind])}>
-                    <h2 className="mb-4 text-base font-semibold">
+                    <h2 className="mb-4 font-heading text-2xl font-semibold tracking-[-0.02em]">
                       {t(titles[kind])}
                     </h2>
                     <p className="text-sm text-muted-foreground">
@@ -894,20 +971,29 @@ export function ServerConfigurationEditor() {
                 <section
                   key={kind}
                   aria-label={t(titles[kind])}
-                  className="min-w-0 border-b pb-6 last:border-b-0"
+                  className="min-w-0"
                 >
                   <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-base font-semibold">
+                      <h2 className="font-heading text-2xl font-semibold tracking-[-0.02em]">
                         {t(titles[kind])}
                       </h2>
                       {dirty && (
                         <Badge variant="secondary">{t('models.unsaved')}</Badge>
                       )}
                     </div>
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-3">
+                      {groups.length === 1 && groups[0].mode ? (
+                        <GroupFacts
+                          config={groups[0].config}
+                          mode={groups[0].mode}
+                        />
+                      ) : null}
                       <Action
                         label={t('models.parameters')}
+                        variant="outline"
+                        size="icon"
+                        className="size-9"
                         disabled={pending}
                         onClick={() =>
                           open(kind, undefined, undefined, false, true)
@@ -921,8 +1007,8 @@ export function ServerConfigurationEditor() {
                             render={
                               <Button
                                 type="button"
-                                variant="ghost"
-                                size="icon-sm"
+                                size="icon"
+                                className="size-9"
                                 aria-label={t('models.addModel')}
                                 title={t('models.addModel')}
                                 disabled={pending}
@@ -945,6 +1031,9 @@ export function ServerConfigurationEditor() {
                       ) : (
                         <Action
                           label={t('models.addModel')}
+                          variant="default"
+                          size="icon"
+                          className="size-9"
                           disabled={
                             pending || (kind === 'embedding' && !groups.length)
                           }
@@ -964,24 +1053,9 @@ export function ServerConfigurationEditor() {
                   </div>
                   {groups.map((group) => (
                     <div key={group.mode || kind} className="min-w-0">
-                      {group.mode && (
-                        <div className="mb-3 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                          <Badge variant="outline">
-                            {t(`models.${group.mode}`)}
-                          </Badge>
-                          <span>
-                            {t('models.dimension')}:{' '}
-                            {String(group.config.dimension)}
-                          </span>
-                          {credentials(group.config).some(
-                            (binding) =>
-                              binding.model &&
-                              binding.model !== group.config.model,
-                          ) && (
-                            <span className="break-all">
-                              {t('models.model')}: {String(group.config.model)}
-                            </span>
-                          )}
+                      {group.mode && groups.length > 1 && (
+                        <div className="mt-5 mb-3 flex items-center gap-3">
+                          <GroupFacts config={group.config} mode={group.mode} />
                         </div>
                       )}
                       <ModelList
@@ -1008,7 +1082,7 @@ export function ServerConfigurationEditor() {
           </TabsContent>
         </Tabs>
         {dirty && (
-          <div className="sticky bottom-4 z-20 flex flex-wrap items-center justify-between gap-3 rounded-md border bg-background/95 p-3 shadow-lg backdrop-blur-sm">
+          <div className="sticky bottom-4 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-ink py-3 pr-3 pl-5 text-ink-foreground shadow-lg">
             <p className="text-sm">{t('models.unsaved')}</p>
             <div className="flex items-center gap-2">
               <Button
@@ -1074,9 +1148,9 @@ export function ServerConfigurationEditor() {
           if (!isOpen && !pending) dismissEditor()
         }}
       >
-        <DialogContent className="gap-0 overflow-hidden rounded-lg p-0 sm:max-w-lg">
+        <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-lg">
           <DialogHeader className="border-b px-6 py-5 pr-14">
-            <DialogTitle className="text-base">
+            <DialogTitle className="pane-title">
               {editor ? t(titles[editor.kind]) : ''} ·{' '}
               {t(
                 editor?.readonly

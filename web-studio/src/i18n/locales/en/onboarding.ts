@@ -1,20 +1,14 @@
 export default {
-  directoryOptions: 'Choose another data identity (advanced)',
-  rootSetupTitle: 'Start using the workbench',
-  rootSetupDescription:
-    'A Root key manages the service and cannot access user data directly. Current Account: {{account}}. Create a user, then enter the workbench from the credential result. Creating a teammate never replaces your workbench identity automatically.',
-  rootSetupCreate: 'Create a workbench identity',
-  rootSetupExisting: 'Configure an existing User key',
+  directoryOptions: 'Use another user',
   verifyDirectoryHint:
-    'Optional. Add a separate management credential. Account Admin manages its Account; Root manages the service and all Accounts.',
-  loadDirectory: 'Load Accounts & Users',
-  directoryHint: 'Use a Root or Admin API Key to browse identities.',
-  directoryControlRequired:
-    'Enter a valid Root or Admin API Key to load accounts and users.',
+    'Optional. Only needed for servers with several accounts.',
+  loadDirectory: 'Load users',
+  directoryHint: 'Enter an owner or admin key to list users.',
+  directoryControlRequired: 'Enter an owner or admin key first.',
   directoryLoadFailed:
-    'Could not load identities. Check the management key and service address, then retry.',
-  directoryAccount: 'Select Account',
-  directoryUser: 'Select User',
+    'Could not load the users. Check the key and the address.',
+  directoryAccount: 'Account',
+  directoryUser: 'User',
   directoryAdminHint:
     'An Admin key can select users only in its own account. Enter that user’s API Key to access data.',
   directoryKeyHint:
@@ -22,66 +16,48 @@ export default {
   directoryIdentityMismatch:
     'This User API Key belongs to a different account or user. Enter the key for the selected identity.',
 
-  openSourceConnection: 'OpenSource',
+  openSourceConnection: 'VibeKing server',
   cancel: 'Cancel',
-  connectionTitle: 'Connect to VibeKing.',
-  connectionHint: 'Connect and verify an VibeKing service.',
+  connectionTitle: 'Say hello to your server',
+  connectionHint: 'Check that the server answers.',
 
-  verifiedManagement:
-    'Management access verified. Open Users to create a User API Key.',
-  brand: 'VibeKing Studio',
-  invalidService:
-    'This address did not return valid VibeKing service information.',
-  keyRequired: 'This service requires an API Key. Enter it and retry.',
+  verifiedManagement: 'The server accepted the key.',
+  brand: 'VibeKing',
+  invalidService: 'This address did not answer like a VibeKing server.',
+  keyRequired: 'This server needs a key.',
 
-  steps: 'Choose a workspace',
-  workspace: 'Choose a service',
-  workspaceHint:
-    'Choose the service type and address for your first connection.',
-  savedWorkspaces: 'Saved connections',
-  connectionChoice: 'Choose a connection',
-  newConnection: 'Add a new service address',
+  steps: 'Setup steps',
+  workspace: 'Where is your server?',
+  workspaceHint: 'Pick a saved server or type an address.',
+  connectionChoice: 'Server',
+  newConnection: 'Another address',
   savedConnectionUnavailable:
-    'This saved connection is unavailable. Choose another one or enter a new API Key.',
-  newAddressHint: 'Enter a valid HTTP or HTTPS address to continue.',
-  serviceAddress: 'Service Address',
-  preferences: 'Preferences',
-  connection: 'Connect a service',
-  welcome: 'Welcome to\nVibeKing Studio',
+    'This server does not answer. Choose another one.',
+  newAddressHint: 'The address starts with http:// or https://.',
+  serviceAddress: 'Server address',
+  preferences: 'Look',
+  connection: 'Check the connection',
   welcomeDescription:
-    'Choose a saved connection or add a new one, then set your appearance.',
-  connectionDescription:
-    'Configure and verify your connection to open the appropriate workspace and features.',
+    'VibeKing keeps the files, memories and skills your coding agents share. Tell it where the server runs.',
+  connectionDescription: 'One quick check and you are in.',
   theme: 'Appearance',
   light: 'Light',
   dark: 'Dark',
   system: 'System',
   next: 'Next',
   back: 'Back',
-  verify: 'Verify connection',
-  verifying: 'Verifying…',
-  verified: 'Connection verified',
-  verifyFailed: 'Connection verification failed:',
-  healthRequestFailed: 'Service health check failed:',
-  dataRequestFailed: 'Memory access check failed:',
-  enter: 'Enter Studio',
-  keyHelp:
-    'Enter a User, Account Admin or Root key. Verification identifies its permissions and identity automatically. Development mode needs no key.',
-  keyLabel: 'API Key',
-  advanced: 'Advanced open-source connection (optional)',
-  loadUsers: 'Load users in this account',
+  verify: 'Check',
+  verifying: 'Checking…',
+  verified: 'The server answered',
+  verifyFailed: 'The check failed:',
+  healthRequestFailed: 'The server did not answer:',
+  dataRequestFailed: 'Could not read the library:',
+  enter: 'Enter',
+  keyHelp: 'A local server needs no key.',
+  keyLabel: 'Key',
+  advanced: 'More options',
   loadingUsers: 'Loading users…',
-  chooseUser: 'Choose a user',
-  noUsers:
-    'No users were found in this account. Check the account ID or enter a user ID manually.',
-  usersDevMode:
-    'This service is in development mode and does not provide a user list. Enter the account and user IDs manually to access that space.',
-  usersNeedKey:
-    'This service requires a Root or admin API key to list users. Enter the key and try again.',
-  usersUnavailable:
-    'Could not load users. Check the management key and account, or enter a user ID manually.',
-  userSelectionHint:
-    'Use a management key to load users. In dev mode or without management access, enter the account and user IDs manually. API Key mode also requires that user’s key.',
+  noUsers: 'No users in this account.',
   storageError:
-    'Unable to save your connection. Allow local storage for this site and retry.',
+    'The browser did not save the connection. Allow storage for this site and try again.',
 }

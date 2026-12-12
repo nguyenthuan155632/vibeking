@@ -97,7 +97,7 @@ it('preserves single-selection browsing and confirms only the current directory'
   expect(screen.getByRole('button', { name: 'research' })).toBeTruthy()
   expect(screen.queryByRole('checkbox')).toBeNull()
   expect(page.onSelect).not.toHaveBeenCalled()
-  await user.click(screen.getByRole('button', { name: 'Select' }))
+  await user.click(screen.getByRole('button', { name: 'Choose' }))
   expect(page.onSelect).toHaveBeenCalledExactlyOnceWith(`${root}project/`)
 })
 
@@ -112,6 +112,6 @@ it('discards navigation when cancelled and reopens at the original directory', a
   expect(page.onSelect).not.toHaveBeenCalled()
   await user.click(screen.getByRole('button', { name: 'Open picker 0' }))
   expect(screen.getByRole('button', { name: 'notes' })).toBeTruthy()
-  await user.click(screen.getByRole('button', { name: 'Select' }))
+  await user.click(screen.getByRole('button', { name: 'Choose' }))
   expect(page.onSelect).toHaveBeenCalledExactlyOnceWith(root)
 })

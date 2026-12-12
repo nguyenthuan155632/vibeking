@@ -32,10 +32,8 @@ export function SnapshotDiffViewer({
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 text-sm">
         <h3 className="font-medium">{t('diffComparison')}</h3>
         <div className="flex gap-3 font-mono text-xs tabular-nums">
-          <span className="text-emerald-700 dark:text-emerald-400">
-            +{added}
-          </span>
-          <span className="text-red-700 dark:text-red-400">−{removed}</span>
+          <span className="text-success">+{added}</span>
+          <span className="text-destructive">−{removed}</span>
         </div>
       </div>
       {(missingBase || missingTarget) && (
@@ -75,7 +73,7 @@ export function SnapshotDiffViewer({
                   key={rowIndex}
                 >
                   <div
-                    className={`flex min-w-0 border-r px-2 py-0.5 ${row.oldText === undefined ? 'hidden md:flex' : ''} ${row.kind === 'removed' || row.kind === 'changed' ? 'bg-red-500/10' : ''}`}
+                    className={`flex min-w-0 border-r px-2 py-0.5 ${row.oldText === undefined ? 'hidden md:flex' : ''} ${row.kind === 'removed' || row.kind === 'changed' ? 'bg-destructive/10' : ''}`}
                   >
                     <span
                       aria-hidden="true"
@@ -88,7 +86,7 @@ export function SnapshotDiffViewer({
                     </span>
                   </div>
                   <div
-                    className={`flex min-w-0 px-2 py-0.5 ${row.newText === undefined ? 'hidden md:flex' : ''} ${row.kind === 'added' || row.kind === 'changed' ? 'bg-emerald-500/10' : ''}`}
+                    className={`flex min-w-0 px-2 py-0.5 ${row.newText === undefined ? 'hidden md:flex' : ''} ${row.kind === 'added' || row.kind === 'changed' ? 'bg-success/10' : ''}`}
                   >
                     <span
                       aria-hidden="true"

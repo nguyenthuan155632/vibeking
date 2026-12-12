@@ -43,9 +43,7 @@ describe('retrieval search state', () => {
       timeField: 'updated_at',
     }
 
-    expect(
-      createRetrievalSubmission(' vibeking ', 'search', options),
-    ).toEqual({
+    expect(createRetrievalSubmission(' vibeking ', 'search', options)).toEqual({
       query: 'vibeking',
       search: { mode: 'search', q: 'vibeking' },
     })

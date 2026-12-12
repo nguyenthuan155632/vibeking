@@ -20,9 +20,9 @@ import { Link } from '@tanstack/react-router'
 import {
   ArrowRightIcon,
   CheckCircle2Icon,
+  ChevronRightIcon,
   HistoryIcon,
   Loader2Icon,
-  SendIcon,
   SparklesIcon,
   TrashIcon,
   XCircleIcon,
@@ -1989,11 +1989,11 @@ export function TerminalPanel({
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                className="size-7 shrink-0"
+                className="shrink-0"
                 title={t('terminal.history')}
                 onClick={() => setHistoryOpen(true)}
               >
-                <HistoryIcon className="size-3.5" />
+                <HistoryIcon className="size-4" />
               </Button>
             </>,
             toolbarContainer,
@@ -2022,33 +2022,37 @@ export function TerminalPanel({
               />
             ))}
             {running ? (
-              <div className="flex items-center gap-2 rounded-lg border bg-background px-3 py-2 text-xs text-muted-foreground">
+              <div className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2 text-xs text-muted-foreground">
                 <Loader2Icon className="size-3.5 animate-spin" />
                 {t('terminal.running')}
               </div>
             ) : null}
           </div>
         </div>
-        <div className="border-t bg-background p-3">
+        <div className="border-t p-3.5">
           <form
-            className="relative rounded-xl border bg-background px-3 py-2 focus-within:border-ring"
+            className="relative rounded-xl border border-input bg-card py-2.5 pr-2.5 pl-3.5 focus-within:border-ring"
             onSubmit={(event) => {
               event.preventDefault()
               void runCommand(command)
             }}
           >
             <span
-              className="block truncate font-mono text-[10px] text-muted-foreground"
+              className="block truncate font-mono text-[11px] text-faint"
               title={t('terminal.scopeLabel', { uri: currentUri })}
             >
               {currentUri}
             </span>
             <div className="flex min-w-0 items-center gap-2">
+              <ChevronRightIcon
+                aria-hidden="true"
+                className="size-3.5 shrink-0 text-brand"
+              />
               <div className="relative min-w-0 flex-1">
                 {inputHint ? (
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 flex h-8 min-w-0 items-center overflow-hidden whitespace-pre font-mono text-xs"
+                    className="pointer-events-none absolute inset-0 flex h-8 min-w-0 items-center overflow-hidden whitespace-pre font-mono text-[13px]"
                   >
                     <span className="text-transparent">{command}</span>
                     <span className="truncate text-muted-foreground/70">
@@ -2123,7 +2127,7 @@ export function TerminalPanel({
                     }
                   }}
                   placeholder={t('terminal.placeholder')}
-                  className="relative h-8 w-full min-w-0 bg-transparent font-mono text-xs outline-none placeholder:text-muted-foreground/80"
+                  className="relative h-8 w-full min-w-0 bg-transparent font-mono text-[13px] outline-none placeholder:text-faint"
                 />
               </div>
               {showCommandAssist ? (
@@ -2363,26 +2367,16 @@ export function TerminalPanel({
               ) : null}
               <Button
                 type="submit"
-                size="icon-sm"
+                size="icon"
+                className="size-9"
+                aria-label={t('terminal.run')}
                 disabled={running || !command.trim()}
               >
-                <SendIcon className="size-4" />
+                <ArrowRightIcon className="size-4" />
               </Button>
             </div>
           </form>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {quickStartExamples.map((example) => (
-              <button
-                key={example.key}
-                type="button"
-                className="rounded-md border bg-muted/30 px-2 py-1 font-mono text-[11px] text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                onClick={example.action}
-              >
-                {`/${example.key}`}
-              </button>
-            ))}
-          </div>
-          <div className="mt-1.5 text-[10px] text-muted-foreground">
+          <div className="mt-2.5 font-mono text-[11px] text-faint">
             {t('terminal.inputHint')}
           </div>
         </div>
@@ -2447,57 +2441,36 @@ function TerminalQuickStart({
   title: string
 }) {
   return (
-    <section className="py-10">
-      <h2 className="font-mono text-xl font-normal tracking-tight text-foreground">
+    <section className="px-1 pt-6 pb-10">
+      <h2 className="flex items-center font-mono text-[26px] leading-tight font-medium tracking-[-0.03em]">
         {heading}
         <span
           aria-hidden="true"
-          className="ml-1 inline-block h-4 w-1 bg-muted-foreground/30"
+          className="ml-1 inline-block h-[26px] w-3 bg-brand"
         />
       </h2>
-      <p className="mt-1 text-xs text-muted-foreground">{description}</p>
-      <div className="mb-2 mt-8 text-xs text-muted-foreground">{title}</div>
-      <div className="space-y-2">
-        {examples.map((example) => {
-          const content = (
-            <>
-              <span className="flex size-4 shrink-0 items-center justify-center text-muted-foreground">
-                <ArrowRightIcon className="size-3" />
-              </span>
-              <span className="w-[13ch] shrink-0 truncate font-mono text-xs text-foreground">
-                {example.key}
-              </span>
-              <span
-                className="min-w-0 flex-1 truncate text-xs text-muted-foreground"
-                title={example.code}
-              >
-                {example.code}
-              </span>
-            </>
-          )
-
-          if (!example.action) {
-            return (
-              <div
-                key={example.key}
-                className="flex h-[43px] min-w-0 items-center gap-3 rounded-2xl bg-muted/40 px-4"
-              >
-                {content}
-              </div>
-            )
-          }
-
-          return (
-            <button
-              key={example.key}
-              type="button"
-              className="flex h-[43px] w-full min-w-0 items-center gap-3 rounded-2xl bg-muted/40 px-4 text-left transition-colors hover:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              onClick={example.action}
-            >
-              {content}
-            </button>
-          )
-        })}
+      <p className="mt-1.5 text-[13px] text-muted-foreground">{description}</p>
+      <div className="mt-8 mb-2 font-mono text-xs text-faint">
+        <span aria-hidden="true">{'// '}</span>
+        {title}
+      </div>
+      <div className="space-y-1">
+        {examples.map((example) => (
+          <button
+            key={example.key}
+            type="button"
+            disabled={!example.action}
+            className="block w-full rounded-lg px-3 py-2.5 text-left outline-none hover:bg-card focus-visible:ring-2 focus-visible:ring-ring"
+            onClick={example.action}
+          >
+            <span className="block font-mono text-[13.5px] text-brand">
+              {`/${example.key}`}
+            </span>
+            <span className="mt-1 block text-[12.5px] leading-snug text-muted-foreground">
+              {example.code}
+            </span>
+          </button>
+        ))}
       </div>
     </section>
   )
@@ -2548,7 +2521,7 @@ export function TerminalHistoryItem({
     <section
       id={`terminal-entry-${entry.id}`}
       className={cn(
-        'rounded-lg border bg-background px-3 py-3 text-sm',
+        'rounded-lg border bg-card px-3 py-3 text-sm',
         entry.kind === 'error' && 'border-destructive/30 bg-destructive/5',
       )}
     >
@@ -2557,8 +2530,8 @@ export function TerminalHistoryItem({
           className={cn(
             'size-3.5 shrink-0 text-muted-foreground',
             entry.kind === 'info' && entry.resourceTaskId && 'animate-spin',
-            entry.kind === 'success' && 'text-primary',
-            entry.compileTaskId && 'text-emerald-600',
+            entry.kind === 'success' && 'text-success',
+            entry.compileTaskId && 'text-success',
             entry.kind === 'error' && 'text-destructive',
           )}
         />

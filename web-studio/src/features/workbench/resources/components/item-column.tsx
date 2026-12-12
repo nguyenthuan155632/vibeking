@@ -24,9 +24,9 @@ export function ItemColumn({
 
   return (
     <div className={cn('flex min-w-0 flex-col overflow-hidden', className)}>
-      <div className="flex min-h-11 items-center gap-1.5 border-b bg-blue-500/8 px-3 py-2 text-xs font-semibold tracking-[0.08em] text-blue-700/80 uppercase backdrop-blur-sm dark:text-blue-300/85">
-        <Folder className="size-3.5 text-blue-600/75 dark:text-blue-300/75" />
-        <span className="truncate normal-case tracking-normal text-sm font-semibold text-blue-700/90 dark:text-blue-200">
+      <div className="flex min-h-11 items-center gap-1.5 border-b bg-info/8 px-3 py-2 text-xs font-semibold tracking-[0.08em] text-info/80 uppercase backdrop-blur-sm">
+        <Folder className="size-3.5 text-info/75" />
+        <span className="truncate normal-case tracking-normal text-sm font-semibold text-info/90">
           {label}
         </span>
       </div>
@@ -81,9 +81,7 @@ export function ItemColumn({
                   <FileText
                     className={cn(
                       'size-3.5 shrink-0',
-                      isActive
-                        ? 'text-blue-600/75 dark:text-blue-300/75'
-                        : 'text-muted-foreground/65',
+                      isActive ? 'text-info/75' : 'text-muted-foreground/65',
                     )}
                   />
                 )}

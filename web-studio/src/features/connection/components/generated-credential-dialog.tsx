@@ -96,7 +96,7 @@ export function GeneratedCredentialDialog() {
           <div className="rounded-md border bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
             {accountId} / {userId}
           </div>
-          <code className="break-all rounded-md border bg-background p-3 font-mono text-sm">
+          <code className="break-all rounded-md border bg-card p-3 font-mono text-sm">
             {generatedCredential.apiKey}
           </code>
         </div>

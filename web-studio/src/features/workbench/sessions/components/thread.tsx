@@ -1,6 +1,6 @@
-import { CompassIcon } from 'lucide-react'
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { CopyIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 
 import { useAppConnection } from '#/features/connection/hooks/use-app-connection'
 import { useStudioService } from '#/features/connection/hooks/use-studio-service'
@@ -11,9 +11,9 @@ import {
   useSession,
   useSessionMessages,
 } from '#/features/workbench/sessions/lib/use-sessions'
-
-const PixelBlast = lazy(() => import('#/shared/ui/pixel-blast'))
-const PRODUCT_NAME = 'VibeKing'
+import { formatDateTime } from '#/i18n/format'
+import { copyTextToClipboard } from '#/shared/lib/clipboard'
+import { Button } from '#/shared/ui/button'
 
 interface ThreadProps {
   sessionId: string
@@ -41,49 +41,46 @@ function SessionThread({ sessionId }: ThreadProps) {
   } = useSessionMessages(sessionId)
   const messages = historyMessages ?? []
 
-  const [showBackground, setShowBackground] = useState(false)
-
-  useEffect(() => {
-    const id =
-      'requestIdleCallback' in window
-        ? window.requestIdleCallback(() => setShowBackground(true))
-        : globalThis.setTimeout(() => setShowBackground(true), 200)
-    return () => {
-      if ('requestIdleCallback' in window)
-        window.cancelIdleCallback(id as number)
-      else clearTimeout(id)
-    }
-  }, [])
-
   const isEmpty = messages.length === 0
+  const started = new Date(session?.created_at ?? '')
+  const startedAt = Number.isNaN(started.getTime())
+    ? undefined
+    : formatDateTime(started, { dateStyle: 'short', timeStyle: 'short' })
 
   return (
-    <div className="relative flex h-full min-h-0 flex-1 flex-col">
-      {/* PixelBlast background — deferred until idle */}
-      {showBackground && isEmpty && (
-        <div className="pointer-events-none absolute inset-0 z-0 opacity-40">
-          <Suspense fallback={null}>
-            <PixelBlast
-              color="#008bad"
-              pixelSize={1}
-              edgeFade={0.2}
-              speed={1.55}
-              enableRipples={false}
-            />
-          </Suspense>
+    <div className="flex h-full min-h-0 flex-1 flex-col">
+      <header className="flex items-center justify-between gap-4 border-b border-hairline py-3 pr-3 pl-6">
+        <div className="min-w-0">
+          <p className="eyebrow text-[11px]">
+            {t('chat.caption')}
+            {startedAt ? ` · ${startedAt}` : null}
+          </p>
+          <h2 className="mt-1 truncate font-mono text-sm">
+            {title || sessionId}
+          </h2>
         </div>
-      )}
+        <div className="flex shrink-0 items-center gap-2">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={t('chat.copyId')}
+            title={t('chat.copyId')}
+            onClick={() => {
+              void copyTextToClipboard(sessionId).then(() =>
+                toast.success(t('chat.idCopied')),
+              )
+            }}
+          >
+            <CopyIcon />
+          </Button>
+          {service.provider === 'opensource' ? (
+            <MemoryImpact session={session} />
+          ) : null}
+        </div>
+      </header>
 
-      <div className="relative z-10 flex h-12 items-center justify-between gap-4 border-b border-border/50 bg-background/95 px-6">
-        <h2 className="truncate text-sm font-medium text-foreground">
-          {title || sessionId}
-        </h2>
-        {service.provider === 'opensource' ? (
-          <MemoryImpact session={session} />
-        ) : null}
-      </div>
-
-      <div className="relative z-10 flex flex-1 flex-col items-center overflow-y-auto px-4 pt-6 pb-6">
+      <div className="flex flex-1 flex-col items-center overflow-y-auto px-4 pt-7 pb-8 @min-[56rem]/sessions:px-8">
         {historyLoading ? (
           <div role="status" className="py-6 text-sm text-muted-foreground">
             {t('threadList.loading')}
@@ -106,18 +103,8 @@ function ThreadEmpty() {
   const { t } = useTranslation('sessions')
 
   return (
-    <div className="flex grow flex-col items-center justify-center gap-3">
-      <div className="flex size-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/15 to-primary/5 ring-1 ring-primary/10">
-        <CompassIcon className="size-7 text-primary/70" />
-      </div>
-      <div className="text-center">
-        <h3 className="text-base font-medium text-foreground">
-          {PRODUCT_NAME}
-        </h3>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t('chat.emptyReadDescription')}
-        </p>
-      </div>
-    </div>
+    <p className="flex grow items-center text-[13.5px] text-body">
+      {t('chat.emptyReadDescription')}
+    </p>
   )
 }

@@ -1,37 +1,46 @@
 const activity = {
   sessions: {
     threadList: {
-      title: 'Sessions',
-      backToList: 'Back to sessions',
-      count: '{{count}} session',
-      count_other: '{{count}} sessions',
-      loading: 'Loading sessions...',
-      loadFailed: 'Could not load sessions',
-      retry: 'Retry',
-      emptyTitle: 'No sessions yet',
-      emptyDescription: 'Sessions recorded by connected agents appear here.',
+      title: 'Conversations',
+      backToList: 'All conversations',
+      count: '{{count}} total',
+      filter: 'Filter by name or ID',
+      noMatch: 'No conversation matches this filter.',
+      groups: {
+        today: 'Today',
+        yesterday: 'Yesterday',
+        earlier: 'Earlier',
+      },
+      loading: 'Loading conversations…',
+      loadFailed: 'Could not load the conversations',
+      retry: 'Try again',
+      emptyTitle: 'Nothing saved yet',
+      emptyDescription:
+        'Conversations from Claude Code and Cursor appear here once they are saved.',
       deleteSession: 'Delete “{{title}}”',
-      deleteConfirmTitle: 'Delete session?',
+      deleteConfirmTitle: 'Delete this conversation?',
       deleteConfirmDescription:
-        '“{{title}}” and its conversation history will be permanently deleted. This action cannot be undone.',
-      cancel: 'Cancel',
+        '“{{title}}” and all its messages will be removed for good.',
+      cancel: 'Keep it',
       confirmDelete: 'Delete',
-      deleting: 'Deleting...',
-      deleteSuccess: 'Session deleted',
-      deleteFailed: 'Could not delete session: {{error}}',
+      deleting: 'Deleting…',
+      deleteSuccess: 'Conversation deleted',
+      deleteFailed: 'Could not delete the conversation: {{error}}',
     },
     chat: {
-      emptyReadDescription: 'This session has no messages yet.',
-      historyLoadFailed: 'Could not load conversation history: {{error}}',
+      caption: 'Conversation',
+      copyId: 'Copy conversation ID',
+      idCopied: 'ID copied',
+      emptyReadDescription: 'This conversation has no messages.',
+      historyLoadFailed: 'Could not load the messages: {{error}}',
       copy: 'Copy',
-      thinking: 'Thinking...',
-      generating: 'Generating',
-      reasoning: 'Reasoning',
+      thinking: 'Thinking…',
+      generating: 'Writing',
+      reasoning: 'Thought process',
       iteration: 'Round {{count}}',
-      toolCall: 'Tool call',
-      toolInput: 'Input',
-      toolResult: 'Result',
-      loadMoreRefs: 'Load {{count}} more ({{remaining}} remaining)',
+      toolInput: 'Sent',
+      toolResult: 'Received',
+      loadMoreRefs: 'Show {{count}} more ({{remaining}} left)',
       relativeTime: {
         justNow: 'Just now',
         minutesAgo: '{{count}} minute ago',
@@ -42,198 +51,137 @@ const activity = {
         daysAgo_other: '{{count}} days ago',
       },
       toolStatus: {
-        completed: 'Completed',
+        completed: 'Done',
         failed: 'Failed',
-        running: 'Running...',
+        running: 'Running…',
       },
     },
     impact: {
-      title: 'Memory impact',
-      open: 'View memory changes caused by this session',
-      description: '{{changes}} memory changes across {{commits}} commits',
+      title: 'What was learned',
+      open: 'See what was learned from this conversation',
+      description: 'Memory changes: {{changes}} · saves: {{commits}}',
       kinds: {
-        add: 'Added',
-        update: 'Updated',
-        delete: 'Deleted',
+        add: 'New',
+        update: 'Changed',
+        delete: 'Removed',
       },
       allTypes: 'All',
-      filterByType: 'Filter by memory type',
+      filterByType: 'Filter by kind of memory',
       before: 'Before',
       after: 'After',
-      addedContent: 'Added content',
-      deletedContent: 'Deleted content',
-      emptyContent: 'No content to display',
-      loading: 'Loading memory changes...',
-      loadFailed: 'Could not load memory changes',
-      retry: 'Retry',
-      empty: 'This session commit did not produce any memory changes.',
-      viewExperienceImpact: 'View impact for this experience',
+      addedContent: 'New text',
+      deletedContent: 'Removed text',
+      emptyContent: 'No text',
+      loading: 'Loading the changes…',
+      loadFailed: 'Could not load the changes',
+      retry: 'Try again',
+      empty: 'Nothing new was learned from this conversation.',
+      viewExperienceImpact: 'See where this lesson was used',
     },
     empty: {
-      description:
-        'Select a session from the list to view its conversation history.',
-      title: 'No session selected',
-    },
-  },
-  oauth: {
-    identityPicker: {
-      useCurrent: 'Authorize as the current identity',
-      noCurrent:
-        'No identity set. Open Connection & Identity to sign in first, or use a different API key below.',
-      useSelect: 'Authorize a specific account / user',
-      selectAccountLabel: 'Account',
-      selectUserLabel: 'User',
-      selectNoKey:
-        'This user has no API key. Pick another user or regenerate a key in Connection & Identity.',
-      selectAccountAdminHint:
-        'You can authorize users in your own account only.',
-      useCustom: 'Use a different API key',
-      customKeyLabel: 'API key',
-      customKeyPlaceholder: 'Paste an API key (not persisted)',
-    },
-    consent: {
-      title: 'Authorize {{clientName}}',
-      loading: 'Loading authorization request…',
-      expired:
-        'This authorization has expired or is no longer valid. Restart the flow from your MCP client.',
-      missingPending:
-        'Missing authorization id. Open the link your MCP client gave you.',
-      requestSummary:
-        '{{clientName}} is requesting access to your VibeKing workspace.',
-      redirectLabel: 'Redirect',
-      scopesLabel: 'Scopes',
-      scopesNone: '(none)',
-      signInRequired:
-        'Sign in to VibeKing Studio (Connection & Identity) or paste an API key below to authorize this client.',
-      openConnectionSettings: 'Open Connection & Identity',
-      authorize: 'Authorize',
-      deny: 'Deny',
-      useAnotherDevice: 'Use another device →',
-      waitingRedirect: 'Authorized — redirecting back to the client…',
-      verifying: 'Verifying…',
-      denying: 'Denying…',
-      denied: 'Denied. You can close this tab.',
-      verifyError: 'Authorization failed: {{message}}',
-      noApiKey: 'No API key available. Select an identity or paste a key.',
-    },
-    verify: {
-      title: 'Cross-device verify',
-      description:
-        'Enter the 6-character code shown on the device that started the MCP client login.',
-      codeLabel: 'Verification code',
-      codePlaceholder: '6-character code',
-      submit: 'Authorize',
-      success:
-        'Authorized for {{clientName}}. You can close this tab and return to the original device.',
-      successUnknownClient:
-        'Authorized. You can close this tab and return to the original device.',
-      verifyError: 'Authorization failed: {{message}}',
-      noApiKey: 'No API key available. Select an identity or paste a key.',
-      signInRequired:
-        'Sign in to VibeKing Studio (Connection & Identity) or paste an API key below to verify.',
+      title: 'Pick a conversation',
+      description: 'Its messages open here.',
     },
   },
   filesystem: {
-    copyUri: 'Copy current URI',
-    copied: 'URI copied',
+    copyUri: 'Copy the address',
+    copied: 'Address copied',
     copyFailed: 'Copy failed',
-    resizeContext: 'Resize filesystem width',
-    resizeAction: 'Resize Terminal and Agent width',
-    readFailed: 'Failed to read {{uri}}',
-    resourceActionsMenu: 'Resource actions',
+    resizeContext: 'Change the width of the library',
+    resizeAction: 'Change the width of the terminal',
+    readFailed: 'Could not read {{uri}}',
+    resourceActionsMenu: 'More actions',
     transferResource: {
       copyButton: 'Copy',
-      moveButton: 'Move / Rename',
-      copyTitle: 'Copy shared resource',
-      moveTitle: 'Rename or move shared resource',
+      moveButton: 'Move or rename',
+      copyTitle: 'Copy',
+      moveTitle: 'Move or rename',
       copyDescription:
-        'Create a copy inside the shared Resources directory. The source stays unchanged. Vector records are copied and parent semantic indexes refresh in the background.',
+        'The original stays where it is. The search index follows in the background.',
       moveDescription:
-        'Rename or move inside the shared Resources directory. The old URI will stop working. Vector records, scheduled syncs, and Compile configuration migrate according to the existing rules.',
-      sourceLabel: 'Current resource',
-      targetLabel: 'Full target URI',
+        'The old address stops working. The search index and auto-sync follow in the background.',
+      sourceLabel: 'From',
+      targetLabel: 'To',
       targetPlaceholder: 'vibe://resources/',
       targetHint:
-        'Only children of vibe://resources/ are allowed. The target must differ from the current URI.',
+        'Choose an address inside vibe://resources/ that is not taken.',
       cancel: 'Cancel',
       copyConfirm: 'Copy',
       moveConfirm: 'Move',
-      submitting: 'Processing...',
-      copied: 'Resource copied; index is updating in the background',
-      moved: 'Resource moved; index is updating in the background',
-      copyFailed: 'Could not copy shared resource',
-      moveFailed: 'Could not move shared resource',
+      submitting: 'Working…',
+      copied: 'Copied. The search index is being updated.',
+      moved: 'Moved. The search index is being updated.',
+      copyFailed: 'Could not copy',
+      moveFailed: 'Could not move',
     },
     deleteResource: {
       button: 'Delete',
-      title: 'Permanently delete shared resource?',
+      title: 'Delete this for good?',
       fileDescription:
-        'This resource and its semantic index will be permanently deleted. Associated scheduled syncs will also be removed. This cannot be undone.',
+        'The file leaves the library and the search index, and its auto-sync stops. There is no undo.',
       directoryDescription:
-        'Everything in this directory and its semantic index will be permanently deleted. Associated scheduled syncs will also be removed. This cannot be undone.',
-      confirmationLabel: 'Type the full URI above to confirm deletion',
-      cancel: 'Cancel',
-      confirm: 'Delete permanently',
-      deleting: 'Deleting and updating index...',
-      deleted: 'Shared resource deleted and index updated',
+        'The folder and everything in it leave the library and the search index, and their auto-sync stops. There is no undo.',
+      confirmationLabel: 'Type the address above to confirm',
+      cancel: 'Keep it',
+      confirm: 'Delete',
+      deleting: 'Deleting…',
+      deleted: 'Deleted',
       deletedIndexFailed:
-        'Resource deleted, but the index update failed. Rebuild the index.',
-      failed: 'Could not delete shared resource',
+        'Deleted, but the search index was not updated. Reindex to fix it.',
+      failed: 'Could not delete',
     },
     tabs: {
-      terminal: 'Terminal',
+      terminal: 'terminal',
     },
     actionPanel: {
-      collapse: 'Collapse panel',
-      expand: 'Open panel',
+      collapse: 'Hide the terminal',
+      expand: 'Show the terminal',
     },
     addResource: {
-      title: 'Add resource',
-      description:
-        'After it finishes, the filesystem on the left refreshes and the Terminal on the right can locate the new resource.',
-      submitted: 'Resource add task submitted',
+      title: 'Add files',
+      description: 'The new files appear in the library when they are ready.',
+      submitted: 'VibeKing is adding the files',
     },
     explorer: {
-      title: 'Filesystem',
-      addResource: 'Add resource',
+      title: 'Library',
+      addResource: 'Add files',
       abstractLevel: 'L0',
       collapseDirectory: 'Collapse {{name}}',
       empty: 'empty',
       expandDirectory: 'Expand {{name}}',
       loading: 'loading',
       overviewLevel: 'L1',
-      search: 'Search context',
-      refresh: 'Refresh tree',
+      search: 'Search the library',
+      refresh: 'Refresh the library',
       namespaces: {
-        agent: 'Agent capabilities, tools, and experience',
-        user: 'Personalized user memories',
-        resources: 'External resources the Agent can reference',
-        system: 'Built-in system resources',
+        agent: 'Shared skills and tools',
+        user: 'What VibeKing remembers for you',
+        resources: 'Files and repositories you added',
+        system: 'Built-in files',
       },
     },
     terminal: {
       header: 'Terminal',
       history: 'Command history',
       historyTitle: 'Command history',
-      historyDescription: 'Review commands run in this browser.',
-      clearHistory: 'Clear command history',
-      noHistory: 'No command history',
-      welcomeTitle: 'Terminal connected to the filesystem',
+      historyDescription: 'What you ran in this browser.',
+      clearHistory: 'Clear',
+      noHistory: 'Nothing run yet',
+      welcomeTitle: 'Terminal connected to the library',
       welcomeBody:
-        'Run /status, /ls, /find, /search, /read, /write, or /add-resource. Use --uri vibe://resources/... to limit a search to a directory.',
-      scopeLabel: 'cwd: {{uri}}',
-      globalScope: 'global',
-      opened: 'Resource opened',
-      onlineTitle: 'Service online',
-      onlineBody:
-        'VibeKing API responded normally; found {{count}} nodes under the root.',
-      lsBody: 'Showing {{count}} nodes under {{uri}}.',
-      fileEmpty: 'File is empty; opened in the middle preview.',
+        'Run /status, /ls, /find, /search, /read, /write, or /add-file. Use --uri vibe://resources/... to limit a search to a directory.',
+      scopeLabel: 'in {{uri}}',
+      globalScope: 'everywhere',
+      opened: 'Opened',
+      onlineTitle: 'The server is up',
+      onlineBody: '{{count}} items at the top of the library.',
+      lsBody: '{{count}} items in {{uri}}.',
+      fileEmpty: 'The file is empty.',
       searchUsage: 'Usage: {{name}} <query> [--uri vibe://resources/...]',
-      searchScopeLine: 'Search scope: {{scope}}',
+      searchScopeLine: 'Searched in {{scope}}',
       patternUsage:
         'Usage: {{name}} <pattern> [--uri vibe://...] [--node-limit n]',
-      patternHits: '{{count}} matches under {{uri}}.',
+      patternHits: '{{count}} matches in {{uri}}.',
       helpParameters: 'Parameters',
       parameterName: 'Parameter',
       parameterRequired: 'Required',
@@ -250,23 +198,23 @@ const activity = {
       helpExamples: 'Examples',
       helpSubcommands: 'Subcommands',
       noParameters: 'No parameters',
-      currentScopeAction: 'Use current directory',
+      currentScopeAction: 'Search this folder only',
       readUsage: 'Usage: /read vibe://resources/...',
-      enterUri: 'Please enter a vibe:// URI',
-      hits: 'Hit {{resources}} resources, {{memories}} memories, {{skills}} skills.',
-      resourceProcessing: 'Task submitted and processing. Task ID: {{taskId}}',
-      resourceCompleted: 'Import completed. Opened {{uri}}.',
-      resourceFailed: 'Resource import was not successful.',
-      resourceTaskFailed: 'Import failed: {{reason}}\nTask ID: {{taskId}}',
-      backgroundTaskFailed: 'Task failed: {{reason}}\nTask ID: {{taskId}}',
+      enterUri: 'Enter an address that starts with vibe://',
+      hits: 'Found {{resources}} files, {{memories}} memories and {{skills}} skills.',
+      resourceProcessing: 'Started. Job {{taskId}}',
+      resourceCompleted: 'Added. Opened {{uri}}.',
+      resourceFailed: 'The files were not added.',
+      resourceTaskFailed: 'Could not add the files: {{reason}}\nJob {{taskId}}',
+      backgroundTaskFailed: 'The job failed: {{reason}}\nJob {{taskId}}',
       resourceStillProcessing:
-        'Task is still processing. Check Task Center. Task ID: {{taskId}}',
-      viewResourceTask: 'View task status',
-      taskCompleted: 'Task completed',
-      taskCompletedHint: 'The task is complete. View the result.',
-      viewResult: 'View result',
+        'Still working. Follow it on the Jobs page. Job {{taskId}}',
+      viewResourceTask: 'Open the job',
+      taskCompleted: 'The job is done',
+      taskCompletedHint: 'Open the result.',
+      viewResult: 'Open the result',
       taskDetails: {
-        taskId: 'Task ID:',
+        taskId: 'Job ID:',
         rootUri: 'Root URI:',
         uri: 'URI:',
         name: 'Name:',
@@ -275,21 +223,19 @@ const activity = {
       sessionUsage:
         'Usage: /session [current|list|create|switch|get|context|messages|archive|commit|message|tool-results|tool-result|tool-search|delete] ...',
       sessionDeleteUsage: 'Usage: /session delete <session_id>',
-      sessionMissing:
-        'No active session. Open the Agent panel to create one, or pass a session_id.',
-      sessionCurrentBody: 'Current active session: {{id}}',
-      sessionListBody: '{{count}} sessions.',
-      sessionCreatedBody: 'Created and switched to session: {{id}}',
-      sessionSwitchedBody: 'Switched to session: {{id}}',
-      sessionDeletedBody: 'Deleted session: {{id}}',
-      sessionMessageAddedBody: 'Added a message to session {{id}}.',
-      unknownCommand: 'Unknown command. Type / to browse available commands.',
+      sessionMissing: 'No conversation is active. Create one or pass its ID.',
+      sessionCurrentBody: 'Active conversation: {{id}}',
+      sessionListBody: '{{count}} conversations.',
+      sessionCreatedBody: 'Created conversation {{id}}',
+      sessionSwitchedBody: 'Switched to conversation {{id}}',
+      sessionDeletedBody: 'Deleted conversation {{id}}',
+      sessionMessageAddedBody: 'Added a message to conversation {{id}}.',
+      unknownCommand: 'No such command. Type / to see all of them.',
       addMemoryUsage:
         'Usage: /add-memory "memory content" [--session-id <session ID>]',
-      addMemorySubmitted:
-        'Session committed; memory extraction is running in the background.',
-      memoryCompleted: 'Background processing completed for session {{id}}.',
-      skillCompleted: 'Skill processing completed; view it on the Skills page.',
+      addMemorySubmitted: 'Saved. VibeKing is turning it into a memory.',
+      memoryCompleted: 'The memory from conversation {{id}} is ready.',
+      skillCompleted: 'The skill is ready. See the Skills page.',
       addSkillUsage:
         'Usage: /add-skill <Git URL> [-p vibe://agent/skills]. Upload local files on the Skills page.',
       addResourceUsage:
@@ -303,67 +249,67 @@ const activity = {
       cpCompleted: 'Copied: {{from}} → {{to}}',
       rmUsage:
         'Usage: /rm <vibe://URI> [-r|--recursive]. An explicit target is required.',
-      rmConfirm: 'Delete {{uri}}? This cannot be undone.',
+      rmConfirm: 'Delete {{uri}}? There is no undo.',
       rmConfirmRecursive:
-        'Delete {{uri}} and all files and subdirectories inside it? This cannot be undone.',
-      rmCancelled: 'Deletion cancelled',
+        'Delete {{uri}} and everything in it? There is no undo.',
+      rmCancelled: 'Nothing was deleted',
       rmDeleted: 'Deleted: {{uri}}',
       writeUsage:
         'Usage: /write <URI> --content "text" [--mode replace|append|create] [--wait]',
       waitUsage: 'Usage: /wait (the current open-source API takes no timeout)',
-      addSkillSubmitted:
-        'Skill submitted for processing; check the Skills page.',
-      commandFailed: 'Command failed',
-      running: 'Running command...',
-      placeholder: 'Enter a CLI command, e.g. /status',
-      inputHint: 'Type / for commands · ↑↓ select · Enter complete',
+      addSkillSubmitted: 'VibeKing is adding the skill. See the Skills page.',
+      commandFailed: 'The command failed',
+      run: 'Run',
+      running: 'Running…',
+      placeholder: 'Type / for commands, e.g. /status',
+      inputHint: '/ commands · ↑↓ select · enter run',
       suggestionsTitle: 'Command suggestions',
       suggestionsHint: '↑↓ select · Tab complete · Enter run',
       paletteGroups: {
-        core: 'Core workflows',
-        filesystem: 'Filesystem',
-        search: 'Search and context',
-        status: 'Configuration and status',
-        history: 'Recent commands',
-        resource: 'Resource paths',
-        subcommand: 'Session commands',
+        core: 'Most used',
+        filesystem: 'Library',
+        search: 'Search',
+        status: 'Server',
+        history: 'Recent',
+        resource: 'Addresses',
+        subcommand: 'Conversations',
       },
       quickStart: {
-        title: 'Quick start',
-        heading: 'VibeKing CLI',
-        description: 'Work with context directly from the CLI',
+        title: 'quick start',
+        heading: 'VibeKing',
+        description: 'Type a command to work with the library',
         addResource: {
-          title: 'Add a resource',
+          title: 'Add a file',
           command: '/add-resource',
-          code: 'Import docs or files into vibe://resources',
+          code: 'Bring in files, a folder, a web page or a Git repository',
         },
         addSkill: {
-          title: 'Add a Skill',
+          title: 'Add a skill',
           command: '/add-skill',
-          code: 'Enter a Git URL to add a personal or shared Skill',
+          code: 'Install a skill from a Git repository',
         },
         addMemory: {
           title: 'Add memory',
           command: '/add-memory',
-          code: 'Enter memory content; optionally target an existing session',
+          code: 'Write down something worth remembering',
         },
         find: {
           title: 'Find related context',
           command: 'ov find "What is VibeKing useful for?"',
-          code: 'Search resources, memories, and skills from the current scope',
+          code: 'Search files, memories and skills from this folder',
         },
         compile: {
-          title: 'Compile sources',
+          title: 'Write a report',
           command: '/compile',
           code: 'Choose source and output directories plus a Skill',
         },
       },
       commandGroups: {
-        core: 'Core commands',
-        filesystem: 'Filesystem',
+        core: 'Most used',
+        filesystem: 'Library',
         search: 'Search and summaries',
-        status: 'Status',
-        resource: 'Resource paths',
+        status: 'Server',
+        resource: 'Addresses',
         history: 'History',
       },
       commandParameters: {
@@ -374,12 +320,12 @@ const activity = {
         },
         compileTo: {
           name: '--to <output directory>',
-          description: 'Required. The vibe:// directory for compiled output.',
+          description: 'Required. The vibe:// directory for the report.',
         },
         compileSkill: {
           name: '--skill <Skill URI>',
           description:
-            'Required. An installed Skill used to organize the sources.',
+            'Required. An installed skill used to organize the sources.',
         },
         skillSource: {
           name: '<Git URL>',
@@ -389,11 +335,11 @@ const activity = {
         skillScope: {
           name: '--scope user|agent',
           description:
-            'Optional. Defaults to a personal Skill; agent shares it with the account.',
+            'Optional. Defaults to a personal skill; agent shares it with the account.',
         },
         skillParent: {
           name: '-p <URI>',
-          description: 'Optional Skill root; defaults to vibe://~/skills.',
+          description: 'Optional skill root; defaults to vibe://~/skills.',
         },
         resourceSource: {
           name: '<URL>',
@@ -412,7 +358,7 @@ const activity = {
         },
         resourceReason: {
           name: '--reason <text>',
-          description: 'Optional reason for importing this resource.',
+          description: 'Optional reason for importing this file.',
         },
         resourceArgs: {
           name: '--args <JSON>',
@@ -462,7 +408,7 @@ const activity = {
         },
         searchSessionId: {
           name: '--session-id <id>',
-          description: 'Optional session to associate with the search.',
+          description: 'Optional conversation to associate with the search.',
         },
         pattern: {
           name: '<pattern>',
@@ -476,7 +422,7 @@ const activity = {
         taskAction: {
           name: 'list|status|cancel',
           description:
-            'Required action to list compile tasks or inspect/cancel a task.',
+            'Required action to list report jobs or inspect/cancel a job.',
         },
         taskId: {
           name: '<task_id>',
@@ -489,7 +435,7 @@ const activity = {
         memorySessionId: {
           name: '--session-id <session ID>',
           description:
-            'Optional existing session; a new session is created when omitted.',
+            'Optional existing conversation; a new conversation is created when omitted.',
         },
         query: {
           name: 'query',
@@ -508,7 +454,7 @@ const activity = {
         sessionId: {
           name: 'session_id',
           description:
-            'Optional. Most subcommands use the current Agent session when omitted; delete requires an explicit ID.',
+            'Optional. Most subcommands use the current Agent conversation when omitted; delete requires an explicit ID.',
         },
         archiveId: {
           name: 'archive_id',
@@ -521,7 +467,7 @@ const activity = {
         messageContent: {
           name: 'content',
           description:
-            'For the message subcommand. Text to append to the session.',
+            'For the message subcommand. Text to append to the conversation.',
         },
         keepRecent: {
           name: '--keep-recent count',
@@ -531,7 +477,7 @@ const activity = {
         tokenBudget: {
           name: '--token-budget count',
           description:
-            'For context. Limits the token budget for assembled session context.',
+            'For context. Limits the token budget for assembled conversation context.',
         },
         toolName: {
           name: '--tool-name name',
@@ -562,26 +508,26 @@ const activity = {
         uri: {
           name: 'uri',
           description:
-            'A vibe:// resource path. It may be optional or required by command usage.',
+            'A vibe:// file path. It may be optional or required by command usage.',
         },
       },
       commandExamples: {
         compile: {
           default: {
             code: '/compile --from vibe://resources/source --to vibe://resources/output --skill vibe://~/skills/daily-report',
-            description: 'Compile a source directory with an installed Skill',
+            description: 'Write a report from a folder with a skill',
           },
         },
         addSkill: {
           git: {
             code: '/add-skill https://github.com/your-org/your-repo/tree/main/skills/daily-report',
-            description: 'Add a personal Skill from a GitHub directory',
+            description: 'Add a personal skill from a GitHub directory',
           },
         },
         addMemory: {
           default: {
             code: '/add-memory "a useful fact"',
-            description: 'Create a session and extract memory',
+            description: 'Create a conversation and extract memory',
           },
         },
         status: {
@@ -617,7 +563,7 @@ const activity = {
         find: {
           global: {
             code: '/find agent',
-            description: 'Find related resources globally',
+            description: 'Find related files globally',
           },
           current: {
             code: '/find agent --uri .',
@@ -637,7 +583,7 @@ const activity = {
         addResource: {
           default: {
             code: '/add-resource',
-            description: 'Open the add-resource form',
+            description: 'Open the add-file form',
           },
           remote: {
             code: `ov add-resource https://github.com/your-org/your-repo --to vibe://resources/your-repo --args '{"branch":"main"}'`,
@@ -690,7 +636,7 @@ const activity = {
         grep: {
           default: {
             code: '/grep "VibeKing"',
-            description: 'Find text in resources',
+            description: 'Find text in files',
           },
           scoped: {
             code: '/grep "VibeKing" --uri vibe://resources/',
@@ -710,45 +656,45 @@ const activity = {
         task: {
           list: {
             code: '/task list --task-type compile',
-            description: 'List compile tasks',
+            description: 'List report jobs',
           },
           status: {
             code: '/task status <task_id>',
-            description: 'Inspect a task',
+            description: 'Inspect a job',
           },
           cancel: {
             code: '/task cancel <task_id>',
-            description: 'Cancel a task',
+            description: 'Cancel a job',
           },
         },
         session: {
           current: {
             code: '/session',
-            description: 'Show the current active session',
+            description: 'Show the current active conversation',
           },
           list: {
             code: '/session list',
-            description: 'List all sessions',
+            description: 'List all conversations',
           },
           create: {
             code: '/session create [session_id]',
-            description: 'Create and switch to a new session',
+            description: 'Create and switch to a new conversation',
           },
           switch: {
             code: '/session switch <session_id>',
-            description: 'Switch the Agent panel session',
+            description: 'Switch the conversation conversation',
           },
           get: {
             code: '/session get [session_id]',
-            description: 'Show session metadata',
+            description: 'Show conversation metadata',
           },
           context: {
             code: '/session context [session_id] --token-budget 8000',
-            description: 'Read assembled session context',
+            description: 'Read assembled conversation context',
           },
           messages: {
             code: '/session messages [session_id]',
-            description: 'Read session messages',
+            description: 'Read conversation messages',
           },
           archive: {
             code: '/session archive [session_id] <archive_id>',
@@ -760,7 +706,7 @@ const activity = {
           },
           message: {
             code: '/session message [session_id] user hello',
-            description: 'Append a message to a session',
+            description: 'Append a message to a conversation',
           },
           toolResults: {
             code: '/session tool-results [session_id] --limit 20',
@@ -776,7 +722,7 @@ const activity = {
           },
           delete: {
             code: '/session delete <session_id>',
-            description: 'Delete a session',
+            description: 'Delete a conversation',
           },
         },
         tree: {
@@ -792,7 +738,7 @@ const activity = {
         stat: {
           target: {
             code: '/stat vibe://resources/file.md',
-            description: 'Show resource metadata',
+            description: 'Show file metadata',
           },
         },
         abstract: {
@@ -824,49 +770,49 @@ const activity = {
           },
         },
       },
-      resourceSuggestion: 'Resource path',
+      resourceSuggestion: 'File path',
       historySuggestion: 'History',
       groupLabels: {
-        resources: 'resource',
+        resources: 'file',
         memories: 'memory',
         skills: 'skill',
       },
       commands: {
         status: {
-          description: 'Check connection',
+          description: 'Check the server',
           usage: '/status',
         },
         ls: {
-          description: 'View resources',
+          description: 'List a folder',
           usage: '/ls [<URI>]',
         },
         search: {
-          description: 'Semantic search',
+          description: 'Search by meaning',
           usage: '/search <query> [--uri <URI>] [--node-limit <n>]',
         },
         find: {
-          description: 'Find related resources',
+          description: 'Find related files, memories and skills',
           usage: '/find <query> [--uri <URI>] [--node-limit <n>]',
         },
         read: {
-          description: 'Read a resource file',
+          description: 'Read a file',
           usage: '/read <URI>',
         },
         compile: {
-          description: 'Compile source materials with a Skill',
+          description: 'Write a report from a folder with a skill',
           usage:
             '/compile --from <source directory> --to <output directory> --skill <Skill URI>',
         },
         addSkill: {
-          description: 'Add a Skill from a Git URL',
+          description: 'Add a skill from a Git address',
           usage: '/add-skill <Git URL> [-p <target root>]',
         },
         addMemory: {
-          description: 'Add a message to a session and extract memory',
+          description: 'Remember something',
           usage: '/add-memory "memory content" [--session-id <session ID>]',
         },
         addResource: {
-          description: 'Add external resources',
+          description: 'Add files, a web page or a repository',
           usage:
             '/add-resource <URL> [--to <URI>|--parent <URI>] [--args <JSON>]',
         },
@@ -887,47 +833,47 @@ const activity = {
           usage: '/rm <URI> [-r|--recursive]',
         },
         write: {
-          description: 'Write or append resource content',
+          description: 'Write to a file',
           usage: '/write <URI> --content <text> [--mode replace|append|create]',
         },
         grep: {
-          description: 'Search resource text patterns',
+          description: 'Look for text in files',
           usage: '/grep <pattern> [--uri <URI>]',
         },
         glob: {
-          description: 'Search resource paths',
+          description: 'Look for file names',
           usage: '/glob <pattern> [--uri <URI>]',
         },
         task: {
-          description: 'Inspect and manage compile tasks',
+          description: 'Follow report jobs',
           usage: '/task <list|status|cancel> [<task ID>]',
         },
         session: {
-          description: 'Manage Agent sessions',
+          description: 'Work with conversations',
           usage: '/session <subcommand>',
         },
         tree: {
-          description: 'Show directory tree',
+          description: 'Show the folder tree',
           usage: '/tree [<URI>]',
         },
         stat: {
-          description: 'Show resource metadata',
+          description: 'Show the details of a file',
           usage: '/stat <URI>',
         },
         abstract: {
-          description: 'Read directory abstract',
+          description: 'Read the short summary of a folder',
           usage: '/abstract <URI>',
         },
         overview: {
-          description: 'Read directory overview',
+          description: 'Read the long summary of a folder',
           usage: '/overview <URI>',
         },
         health: {
-          description: 'Show backend health',
+          description: 'Check the server',
           usage: '/health',
         },
         wait: {
-          description: 'Wait for service readiness',
+          description: 'Wait until the server is ready',
           usage: '/wait',
         },
       },

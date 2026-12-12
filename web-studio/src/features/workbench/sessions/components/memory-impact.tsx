@@ -1,10 +1,10 @@
 import { Link } from '@tanstack/react-router'
 import {
   BarChart3Icon,
-  BrainCircuitIcon,
   FilePenLineIcon,
   FilePlus2Icon,
   FileX2Icon,
+  SunIcon,
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -37,15 +37,15 @@ const KIND_STYLES: Record<
 > = {
   add: {
     icon: FilePlus2Icon,
-    text: 'text-emerald-600 dark:text-emerald-400',
+    text: 'text-success',
   },
   update: {
     icon: FilePenLineIcon,
-    text: 'text-amber-600 dark:text-amber-400',
+    text: 'text-warning',
   },
   delete: {
     icon: FileX2Icon,
-    text: 'text-rose-600 dark:text-rose-400',
+    text: 'text-destructive',
   },
 }
 
@@ -108,27 +108,19 @@ export function MemoryImpact({ session }: MemoryImpactProps) {
 
   return (
     <>
-      <Button
-        aria-label={t('impact.open')}
-        className="h-7 gap-1.5 rounded-full border-primary/20 bg-primary/5 px-2.5 text-xs text-primary hover:bg-primary/10"
-        onClick={() => setOpen(true)}
-        size="xs"
-        variant="outline"
-      >
-        <BrainCircuitIcon className="size-3.5" />
+      <Button aria-label={t('impact.open')} onClick={() => setOpen(true)}>
+        <SunIcon className="size-4" strokeWidth={1.8} />
         <span>{t('impact.title')}</span>
-        {totalChanges > 0 ? <ImpactCounts totals={totals} /> : null}
       </Button>
 
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent className="gap-0 data-[side=right]:sm:max-w-3xl">
           <SheetHeader className="border-b px-6 py-5">
             <div className="flex items-center gap-3 pr-10">
-              <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/15">
-                <BrainCircuitIcon className="size-4.5" />
-              </div>
               <div className="min-w-0">
-                <SheetTitle className="text-lg">{t('impact.title')}</SheetTitle>
+                <SheetTitle className="pane-title">
+                  {t('impact.title')}
+                </SheetTitle>
                 <SheetDescription>
                   {t('impact.description', {
                     changes: totalChanges,
@@ -220,7 +212,7 @@ export function MemoryImpact({ session }: MemoryImpactProps) {
                         ) : null}
                       </div>
 
-                      <div className="overflow-hidden rounded-xl border bg-background">
+                      <div className="overflow-hidden rounded-xl border bg-card">
                         {diff.operations.map((operation, index) => (
                           <OperationRow
                             key={`${operation.kind}-${operation.uri}-${index}`}
@@ -260,19 +252,13 @@ function ImpactCounts({
   return (
     <span className="flex items-center gap-1 font-mono text-[10px]">
       {totals.adds > 0 ? (
-        <span className="text-emerald-600 dark:text-emerald-400">
-          +{totals.adds}
-        </span>
+        <span className="text-success">+{totals.adds}</span>
       ) : null}
       {totals.updates > 0 ? (
-        <span className="text-amber-600 dark:text-amber-400">
-          ~{totals.updates}
-        </span>
+        <span className="text-warning">~{totals.updates}</span>
       ) : null}
       {totals.deletes > 0 ? (
-        <span className="text-rose-600 dark:text-rose-400">
-          −{totals.deletes}
-        </span>
+        <span className="text-destructive">−{totals.deletes}</span>
       ) : null}
     </span>
   )
@@ -290,7 +276,7 @@ function SummaryMetric({
   const { icon: Icon, text } = KIND_STYLES[kind]
 
   return (
-    <div className="rounded-xl border bg-background px-3 py-2.5">
+    <div className="rounded-xl border bg-card px-3 py-2.5">
       <div className={`flex items-center gap-1.5 text-xs ${text}`}>
         <Icon className="size-3.5" />
         {label}
@@ -383,14 +369,12 @@ function ContentBlock({
     <div className="min-w-0">
       <div
         className={`mb-1.5 text-[11px] font-medium ${
-          tone === 'add'
-            ? 'text-emerald-600 dark:text-emerald-400'
-            : 'text-rose-600 dark:text-rose-400'
+          tone === 'add' ? 'text-success' : 'text-destructive'
         }`}
       >
         {label}
       </div>
-      <pre className="max-h-64 overflow-auto whitespace-pre-wrap rounded-lg border bg-background/80 p-3 font-mono text-[11px] leading-5 text-muted-foreground">
+      <pre className="max-h-64 overflow-auto whitespace-pre-wrap rounded-lg border bg-card p-3 font-mono text-[11px] leading-5 text-muted-foreground">
         {content || t('impact.emptyContent')}
       </pre>
     </div>

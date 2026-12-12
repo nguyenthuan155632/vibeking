@@ -3,6 +3,7 @@ import {
   readCredentialStorage,
   writeCredentialStorage,
 } from '#/features/connection/lib/credential-storage'
+import i18n from '#/i18n/core'
 import type { ConnectionDraft } from '#/features/connection/lib/types'
 import { createRandomUuid } from '#/shared/lib/browser-crypto'
 import {
@@ -219,6 +220,13 @@ function parseProfilesRecord(raw: string | null): ConnectionProfiles | null {
   }
 }
 
+/** Servers saved by earlier versions carry a default name that is now "local". */
+export function currentProfileName(name: string): string {
+  return name === 'Open Source'
+    ? i18n.t('studio:providers.opensource', { lng: 'en' })
+    : name
+}
+
 export function readConnectionProfiles(
   fallback: ConnectionDraft,
 ): ConnectionProfiles {
@@ -229,6 +237,10 @@ export function readConnectionProfiles(
     if (parsed?.profiles.length) {
       return {
         ...parsed,
+        profiles: parsed.profiles.map((profile) => ({
+          ...profile,
+          name: currentProfileName(profile.name),
+        })),
         activeId: parsed.profiles.some((p) => p.id === parsed.activeId)
           ? parsed.activeId
           : parsed.profiles[0].id,

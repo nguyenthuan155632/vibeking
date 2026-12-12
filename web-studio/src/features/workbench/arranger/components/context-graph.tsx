@@ -74,7 +74,7 @@ function ResourceNode({ data, selected }: NodeProps) {
     <div
       title={title}
       className={cn(
-        'flex h-11 w-44 items-center gap-2 rounded-md border bg-background px-3 text-xs shadow-sm',
+        'flex h-11 w-44 items-center gap-2 rounded-md border bg-card px-3 text-xs shadow-sm',
         selected && 'border-primary ring-2 ring-primary/15',
       )}
     >
@@ -199,7 +199,7 @@ export function ContextGraph({
         if (entry.isDir) onToggle(entry.uri)
       }}
       proOptions={{ hideAttribution: true }}
-      className="bg-background"
+      className="bg-card"
     >
       <Background gap={24} size={1} />
       <Controls showInteractive={false} />

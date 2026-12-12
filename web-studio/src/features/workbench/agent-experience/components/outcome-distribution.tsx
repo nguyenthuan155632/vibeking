@@ -53,7 +53,7 @@ export function OutcomeDistribution({
           {t('detail.outcomeTotal', { count: total })}
         </span>
         {total > 0 ? (
-          <span className="text-sm font-medium text-emerald-600 dark:text-emerald-400">
+          <span className="text-sm font-medium text-success">
             {t('detail.successRate', {
               rate: Math.round((successCount / total) * 100),
             })}

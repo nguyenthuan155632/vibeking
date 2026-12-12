@@ -140,7 +140,7 @@ export function SnapshotComparisonDialog({ onClose, uri }: Props) {
                 >
                   <SelectTrigger
                     id="snapshot-base-version"
-                    className="w-full min-w-0 bg-background"
+                    className="w-full min-w-0 bg-card"
                   >
                     <SelectValue className="min-w-0 truncate" />
                   </SelectTrigger>
@@ -173,7 +173,7 @@ export function SnapshotComparisonDialog({ onClose, uri }: Props) {
                 >
                   <SelectTrigger
                     id="snapshot-target-version"
-                    className="w-full min-w-0 bg-background"
+                    className="w-full min-w-0 bg-card"
                   >
                     <SelectValue className="min-w-0 truncate" />
                   </SelectTrigger>

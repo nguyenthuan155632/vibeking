@@ -91,9 +91,9 @@ function CredentialPopover({
     <Popover open={open} onOpenChange={changeOpen}>
       <PopoverTrigger
         aria-label={t('apiKey.title')}
-        className="inline-flex h-9 items-center justify-center gap-2 rounded-md px-2 text-sm font-medium outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-muted sm:px-2.5"
+        className="inline-flex h-[38px] items-center justify-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground outline-none hover:bg-primary/85 focus-visible:ring-2 focus-visible:ring-ring sm:px-3.5"
       >
-        <KeyRoundIcon className="size-4" />
+        <KeyRoundIcon className="size-4 text-primary-icon" />
         <span className="hidden sm:inline">{t('apiKey.title')}</span>
       </PopoverTrigger>
       <PopoverContent
@@ -144,7 +144,7 @@ function CredentialPopover({
                       onClick={() => void copy()}
                     >
                       {copied ? (
-                        <CheckIcon className="size-4 text-emerald-600 dark:text-emerald-400" />
+                        <CheckIcon className="size-4 text-success" />
                       ) : (
                         <CopyIcon className="size-4" />
                       )}

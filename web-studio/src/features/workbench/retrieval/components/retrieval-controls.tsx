@@ -225,7 +225,7 @@ export function RetrievalControls({
             <SlidersHorizontal className="size-3.5" />
             {t('advanced.title')}
             {advancedCount > 0 ? (
-              <span className="rounded-full bg-primary/10 px-1.5 text-[10px] text-primary">
+              <span className="rounded-full bg-brand px-1.5 text-[10px] text-brand-foreground">
                 {advancedCount}
               </span>
             ) : null}
@@ -414,9 +414,7 @@ function CheckPill({
     <label
       className={cn(
         'flex h-8 cursor-pointer items-center gap-2 rounded-md border px-2.5 text-xs',
-        checked
-          ? 'border-primary/30 bg-primary/5 text-primary'
-          : 'bg-background',
+        checked ? 'border-foreground bg-subtle text-foreground' : 'bg-card',
       )}
     >
       <Checkbox

@@ -89,7 +89,7 @@ it('renders first-use onboarding only at /onboarding', () => {
   bootstrap.pathname = '/onboarding'
   render(<AppShell>{null}</AppShell>)
   expect(screen.getByRole('heading', { level: 1 }).textContent).toContain(
-    'Choose a service',
+    'Where is your server?',
   )
   expect(screen.queryByTestId('connected-provider')).toBeNull()
 })

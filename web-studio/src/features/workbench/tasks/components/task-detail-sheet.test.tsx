@@ -105,7 +105,7 @@ describe('recorded task execution events', () => {
     )
     await showDetail()
     const events = await screen.findByRole('region', {
-      name: 'Task execution log',
+      name: 'Log',
     })
     expect(api.getTask).toHaveBeenCalledWith({
       path: { task_id: 'task-1' },
@@ -119,7 +119,7 @@ describe('recorded task execution events', () => {
     expect(events.textContent).not.toContain('WorkerThread')
     fireEvent.click(
       within(events).getByRole('button', {
-        name: 'Copy events',
+        name: 'Copy log',
       }),
     )
     await waitFor(() => expect(api.copy).toHaveBeenCalledOnce())
@@ -129,12 +129,12 @@ describe('recorded task execution events', () => {
     expect(copied).toContain('2026-09-09T01:00:59.123Z')
     expect(copied).not.toContain('2026-09-09T01:00:00Z')
     expect(copied).toContain('2 earlier events')
-    expect(copied).toContain('tracking began')
+    expect(copied).toContain('Earlier events were not recorded')
   })
 
   it.each([
-    [undefined, 'The server did not provide task events.'],
-    [null, 'No execution events were recorded for this task.'],
+    [undefined, 'The server sent no events for this job.'],
+    [null, 'No events were recorded for this job.'],
   ])(
     'explains unavailable history while preserving task details',
     async (history, message) => {
@@ -144,7 +144,7 @@ describe('recorded task execution events', () => {
       expect(screen.getByText('session-1')).toBeDefined()
       expect(
         screen
-          .getByRole('button', { name: 'Copy events' })
+          .getByRole('button', { name: 'Copy log' })
           .hasAttribute('disabled'),
       ).toBe(true)
     },
@@ -152,16 +152,14 @@ describe('recorded task execution events', () => {
 
   it('retains the last recorded events and reports a refresh error', async () => {
     const { client } = await showDetail()
-    await screen.findByRole('region', { name: 'Task execution log' })
+    await screen.findByRole('region', { name: 'Log' })
     api.getTask.mockRejectedValue(new Error('UNAUTHENTICATED: expired key'))
     await act(async () => {
       await client.refetchQueries({ queryKey: ['task-detail'] })
     })
     expect(await screen.findByRole('alert')).toBeDefined()
     expect(screen.getByRole('alert').textContent).toContain('UNAUTHENTICATED')
-    expect(
-      screen.getByRole('region', { name: 'Task execution log' }),
-    ).toBeDefined()
+    expect(screen.getByRole('region', { name: 'Log' })).toBeDefined()
   })
 
   it('keeps unfamiliar event types visible and never imports another identity cache', async () => {

@@ -423,7 +423,7 @@ export function FindPalette({
 
       <div
         className={cn(
-          'animate-palette-in relative flex h-[46rem] max-h-[calc(100svh-2rem)] max-w-full flex-col overflow-hidden rounded-xl border bg-background shadow-2xl shadow-black/20 transition-[width] duration-300 sm:max-h-[84vh]',
+          'animate-palette-in relative flex h-[46rem] max-h-[calc(100svh-2rem)] max-w-full flex-col overflow-hidden rounded-xl border bg-card shadow-2xl shadow-black/20 transition-[width] duration-300 sm:max-h-[84vh]',
           paletteWidth,
         )}
         onKeyDown={handleKeyDown}
@@ -765,7 +765,7 @@ function DirResultList({
               <EntryIcon
                 className={cn(
                   'mt-0.5 size-4 shrink-0',
-                  entry.isDir ? 'text-blue-500/70' : 'text-muted-foreground/70',
+                  entry.isDir ? 'text-info/70' : 'text-muted-foreground/70',
                 )}
               />
               <div className="min-w-0 flex-1">

@@ -36,12 +36,12 @@ const TYPE_META: Record<
 > = {
   resource: {
     icon: FileText,
-    color: 'text-blue-500',
+    color: 'text-info',
   },
-  memory: { icon: Brain, color: 'text-amber-500' },
+  memory: { icon: Brain, color: 'text-warning' },
   skill: {
     icon: Wrench,
-    color: 'text-emerald-500',
+    color: 'text-success',
   },
 }
 
@@ -77,7 +77,7 @@ export function RetrievalResults({
   return (
     <>
       <div className="flex flex-col gap-3">
-        <h2 className="text-base font-medium">
+        <h2 className="pane-title">
           {hasSubmitted && hasResults
             ? t('results.topN', {
                 count: Math.min(flatItems.length, resultCount),
@@ -85,7 +85,7 @@ export function RetrievalResults({
             : t('results.title')}
         </h2>
 
-        <div className="min-h-80 overflow-hidden rounded-lg border border-dashed bg-card/50">
+        <div className="min-h-80 overflow-hidden rounded-2xl border border-border bg-card">
           {!hasSubmitted ? (
             <EmptyRetrievalState
               hasRetrievableContext={hasRetrievableContext}
@@ -99,11 +99,11 @@ export function RetrievalResults({
             <RetrievalError error={error} t={t} />
           ) : !hasResults ? (
             <div className="flex min-h-80 flex-col items-center justify-center gap-2 text-center">
-              <SearchIcon className="size-8 text-muted-foreground/25" />
-              <p className="text-sm text-muted-foreground/60">
+              <SearchIcon className="size-8 text-faint" />
+              <p className="text-sm text-muted-foreground">
                 {t('noResults.title')}
               </p>
-              <p className="text-xs text-muted-foreground/40">
+              <p className="text-xs text-muted-foreground">
                 {t('noResults.subtitle')}
               </p>
             </div>
@@ -194,7 +194,7 @@ function getErrorDetails(error: unknown, t: TFunction<'retrieval'>) {
 
 function ErrorMeta({ label, value }: { label: string; value: string }) {
   return (
-    <span className="rounded-md border bg-muted/30 px-2 py-1 font-mono text-[10px] text-muted-foreground">
+    <span className="rounded-md border bg-muted/30 px-2 py-1 font-mono text-[11px] text-muted-foreground">
       {label}: <span className="text-foreground">{value}</span>
     </span>
   )
@@ -215,24 +215,24 @@ function EmptyRetrievalState({
     <div className="flex min-h-80 flex-col items-center justify-center gap-3 text-center">
       {isCheckingContext ? (
         <>
-          <Loader2 className="size-8 animate-spin text-muted-foreground/30" />
+          <Loader2 className="size-8 animate-spin text-faint" />
           <p className="text-sm text-muted-foreground">{t('empty.checking')}</p>
         </>
       ) : hasRetrievableContext ? (
         <>
-          <SearchIcon className="size-10 text-muted-foreground/25" />
+          <SearchIcon className="size-10 text-faint" />
           <p className="text-sm text-muted-foreground">
             {t('empty.readyTitle')}
           </p>
-          <p className="text-xs text-muted-foreground/60">
+          <p className="text-xs text-muted-foreground">
             {t('empty.readyDescription')}
           </p>
         </>
       ) : (
         <>
-          <SearchIcon className="size-10 text-muted-foreground/25" />
+          <SearchIcon className="size-10 text-faint" />
           <p className="text-sm text-muted-foreground">{t('empty.title')}</p>
-          <p className="text-xs text-muted-foreground/60">
+          <p className="text-xs text-muted-foreground">
             {t('empty.description')}
           </p>
           <Button
@@ -276,7 +276,7 @@ function ResultList({
           <div className="mt-2 flex flex-wrap gap-1.5">
             {queryPlanItems.slice(0, 4).map((plan, index) => (
               <span
-                className="inline-flex max-w-full items-center gap-1 rounded-md border bg-background px-2 py-1 text-xs text-muted-foreground"
+                className="inline-flex max-w-full items-center gap-1 rounded-md border bg-card px-2 py-1 text-xs text-muted-foreground"
                 key={`${plan.query}-${index}`}
               >
                 {plan.context_type ? (
@@ -306,7 +306,7 @@ function ResultList({
             <Workflow className="size-3.5" />
             {t('results.provenance', { count: provenance.length })}
           </summary>
-          <pre className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-md border bg-background/70 p-3 font-mono text-xs leading-5 text-muted-foreground">
+          <pre className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-md border bg-card p-3 font-mono text-xs leading-5 text-muted-foreground">
             {JSON.stringify(provenance, null, 2)}
           </pre>
         </details>
@@ -383,12 +383,12 @@ function ResultRowContent({
           </h3>
           <span className="sr-only">{t(`types.${item.type}`)}</span>
           {memoryType ? (
-            <span className="shrink-0 rounded border border-border/60 px-1.5 py-0.5 font-mono text-[9px] font-medium tracking-wide text-muted-foreground/70">
+            <span className="shrink-0 rounded border border-border/60 px-1.5 py-0.5 font-mono text-[11px] font-medium tracking-wide text-muted-foreground">
               {memoryType}
             </span>
           ) : null}
           <span
-            className="shrink-0 font-mono text-[10px] font-medium tabular-nums text-muted-foreground/45"
+            className="shrink-0 font-mono text-[11px] font-medium tabular-nums text-muted-foreground"
             // eslint-disable-next-line studio-i18n/no-literal-message -- Keep the retrieval level identifier after the translated label.
             title={`${t('detail.level')}: L${item.item.level}`}
           >
@@ -397,23 +397,23 @@ function ResultRowContent({
         </div>
 
         <dl className="mt-2.5 grid min-w-0 grid-cols-[max-content_minmax(0,1fr)] gap-x-2.5 gap-y-1.5">
-          <dt className="pt-px text-[10px] font-medium uppercase tracking-[0.1em] text-muted-foreground/55">
+          <dt className="pt-px text-[11px] font-medium uppercase tracking-[0.1em] text-muted-foreground">
             {t('results.uri')}
           </dt>
           <dd
-            className="flex min-w-0 items-center gap-1.5 font-mono text-[11px] text-muted-foreground/75"
+            className="flex min-w-0 items-center gap-1.5 font-mono text-[11px] text-muted-foreground"
             title={item.item.uri}
           >
-            <FolderOpen className="size-3 shrink-0 text-muted-foreground/45" />
+            <FolderOpen className="size-3 shrink-0 text-muted-foreground" />
             <span className="truncate">{item.item.uri}</span>
           </dd>
 
           {item.item.abstract ? (
             <>
-              <dt className="pt-0.5 text-[10px] font-medium uppercase tracking-[0.1em] text-muted-foreground/55">
+              <dt className="pt-0.5 text-[11px] font-medium uppercase tracking-[0.1em] text-muted-foreground">
                 {t('results.description')}
               </dt>
-              <dd className="line-clamp-2 text-xs leading-5 text-muted-foreground/70">
+              <dd className="line-clamp-2 text-xs leading-5 text-muted-foreground">
                 {item.item.abstract}
               </dd>
             </>
@@ -438,8 +438,8 @@ function ResultRowContent({
 
 function ResultMetric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="min-w-16 self-start rounded-md border border-border/60 bg-muted/35 px-2.5 py-2 text-right transition-colors group-hover:bg-background/70">
-      <div className="text-[9px] font-medium uppercase tracking-[0.1em] text-muted-foreground/50">
+    <div className="min-w-16 self-start rounded-md border border-border/60 bg-muted/35 px-2.5 py-2 text-right transition-colors group-hover:bg-card">
+      <div className="text-[11px] font-medium uppercase tracking-[0.1em] text-muted-foreground">
         {label}
       </div>
       <div className="mt-0.5 font-mono text-xs font-semibold tabular-nums text-foreground/75">

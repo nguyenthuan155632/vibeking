@@ -122,7 +122,7 @@ export function OkfMetadataPanel({
             }
             className={
               freshness.pending_child_changes > 0
-                ? 'inline-flex items-center gap-1 rounded border border-amber-500/35 bg-amber-500/10 px-1.5 py-0.5 font-mono font-medium tabular-nums text-amber-700 dark:text-amber-300'
+                ? 'inline-flex items-center gap-1 rounded border border-warning/35 bg-warning/10 px-1.5 py-0.5 font-mono font-medium tabular-nums text-warning'
                 : 'font-mono tabular-nums text-muted-foreground'
             }
           >

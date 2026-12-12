@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useAppConnection } from '#/features/connection/hooks/use-app-connection'
@@ -10,9 +11,9 @@ import { ContextCommitsPanel } from '#/features/workbench/home/components/contex
 import {
   ContextDataPanel,
   TodayRetrievalsPanel,
-  TodayTokensPanel,
 } from '#/features/workbench/home/components/metric-panels'
-import { TokenTrendPanel } from '#/features/workbench/home/components/token-trend-panel'
+import { TokenPanel } from '#/features/workbench/home/components/token-panel'
+import type { TokenRangeId } from '#/features/workbench/home/constants/dashboard'
 import {
   fetchConsoleContextCommits,
   fetchConsoleDashboardSummary,
@@ -46,6 +47,7 @@ function getMetricsScopeKey(
 
 export function HomePage() {
   const { t } = useTranslation('home')
+  const [range, setRange] = useState<TokenRangeId>('fortnight')
   const { connection, connectionRole, isConnectionRoleLoading } =
     useAppConnection()
   const canQueryMetrics =
@@ -61,15 +63,15 @@ export function HomePage() {
 
   const tokenSeries = useQuery({
     enabled: canQueryMetrics,
-    queryFn: fetchConsoleTokenSeries,
-    queryKey: ['console-token-series', 'last-14-days', metricsScopeKey],
+    queryFn: () => fetchConsoleTokenSeries(range),
+    queryKey: ['console-token-series', range, metricsScopeKey],
     refetchInterval: 60_000,
   })
 
   const contextCommits = useQuery({
     enabled: canQueryMetrics,
     queryFn: fetchConsoleContextCommits,
-    queryKey: ['console-context-commits', 'last-365-days', metricsScopeKey],
+    queryKey: ['console-context-commits', 'last-30-days', metricsScopeKey],
     refetchInterval: 60_000,
   })
 
@@ -88,18 +90,29 @@ export function HomePage() {
     isConnectionRoleLoading || (canQueryMetrics && contextCommits.isPending)
 
   return (
-    <div className="flex flex-col gap-5 pb-8">
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-4">
+    <div className="flex flex-col gap-4">
+      <TokenPanel
+        disabledMessage={unavailableMessage}
+        onRangeChange={setRange}
+        range={range}
+        series={tokenSeries.data}
+        seriesState={{
+          disabled: identityUnavailable,
+          isError: tokenSeries.isError,
+          isLoading: isSeriesLoading,
+        }}
+        t={t}
+        today={summary?.today_tokens}
+        todayState={{
+          disabled: metricsUnavailable,
+          isError: dashboard.isError,
+          isLoading: isMetricsLoading,
+        }}
+      />
+
+      <div className="grid gap-4 md:grid-cols-2">
         <ContextDataPanel
           data={summary?.context_counts}
-          disabled={metricsUnavailable}
-          disabledMessage={unavailableMessage}
-          isError={dashboard.isError}
-          isLoading={isMetricsLoading}
-          t={t}
-        />
-        <TodayTokensPanel
-          data={summary?.today_tokens}
           disabled={metricsUnavailable}
           disabledMessage={unavailableMessage}
           isError={dashboard.isError}
@@ -115,15 +128,6 @@ export function HomePage() {
           t={t}
         />
       </div>
-
-      <TokenTrendPanel
-        data={tokenSeries.data}
-        disabled={identityUnavailable}
-        disabledMessage={unavailableMessage}
-        isError={tokenSeries.isError}
-        isLoading={isSeriesLoading}
-        t={t}
-      />
 
       <ContextCommitsPanel
         data={contextCommits.data}

@@ -461,33 +461,25 @@ class SQLiteUsageAuditStore:
         end_day = date.fromisoformat(end_user_date)
         utc_start, _ = _user_day_window_utc(start_day, tz)
         _, utc_end = _user_day_window_utc(end_day, tz)
-        by_date: dict[str, dict[str, Any]] = {
-            d: {"date": d, "vlm_input": 0, "vlm_output": 0, "embedding_input": 0}
-            for d in _date_range(start_user_date, end_user_date)
-        }
+        hourly = bucket == "hour"
+        slots: dict[tuple[str, int], dict[str, Any]] = {}
+        for day in _date_range(start_user_date, end_user_date):
+            for hour in range(24) if hourly else (0,):
+                slot = {"date": day, "vlm_input": 0, "vlm_output": 0, "embedding_input": 0}
+                if hourly:
+                    slot["hour"] = hour
+                slots[(day, hour)] = slot
         for source, token_type, date_utc, hour_utc, total in self._fetch_hourly_token_rows(
             account_id, utc_start, utc_end, user_id=user_id
         ):
-            local_date = (
-                datetime(
-                    *_parse_ymd(date_utc),
-                    hour_utc,
-                    tzinfo=UTC,
-                )
-                .astimezone(tz)
-                .date()
-                .isoformat()
-            )
-            slot = by_date.setdefault(
-                local_date,
-                {"date": local_date, "vlm_input": 0, "vlm_output": 0, "embedding_input": 0},
-            )
+            local = datetime(*_parse_ymd(date_utc), hour_utc, tzinfo=UTC).astimezone(tz)
+            # A UTC hour at the boundary may fall on a neighbour day after the
+            # timezone conversion; those rows have no slot and are dropped.
+            slot = slots.get((local.date().isoformat(), local.hour if hourly else 0))
             key = f"{source}_{token_type}"
-            if key in slot:
+            if slot is not None and key in slot:
                 slot[key] += total
-        # Drop any local dates outside the requested range (a UTC hour at the
-        # boundary may rebucket to a neighbour day after tz conversion).
-        return [by_date[d] for d in _date_range(start_user_date, end_user_date) if d in by_date]
+        return list(slots.values())
 
     async def get_context_commit_heatmap(
         self,

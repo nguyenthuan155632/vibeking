@@ -142,7 +142,7 @@ async def test_postgres_matches_sqlite_queries(pg_database, tmp_path):
                         **scope, user_date="2026-05-13"
                     ) == await getattr(sqlite, method)(**scope, user_date="2026-05-13")
                 for method, buckets in (
-                    ("get_token_series", ["day"]),
+                    ("get_token_series", ["day", "hour"]),
                     ("get_context_commit_heatmap", ["hour", "4h"]),
                 ):
                     for bucket in buckets:

@@ -517,16 +517,16 @@ describe('FilePreview Markdown image navigation and safety', () => {
     )
   })
 
-  it.each([
-    '![](./photo.jpg)',
-    '<img src="vibe://resources/wiki/photo.jpg">',
-  ])('names an image link without alt text: %s', async (content) => {
-    previewState.override = { content, fileType: 'markdown' }
-    renderPreview(file, vi.fn())
+  it.each(['![](./photo.jpg)', '<img src="vibe://resources/wiki/photo.jpg">'])(
+    'names an image link without alt text: %s',
+    async (content) => {
+      previewState.override = { content, fileType: 'markdown' }
+      renderPreview(file, vi.fn())
 
-    const link = await screen.findByRole('link', { name: 'photo.jpg' })
-    expect(link.getAttribute('href')).toBe('vibe://resources/wiki/photo.jpg')
-  })
+      const link = await screen.findByRole('link', { name: 'photo.jpg' })
+      expect(link.getAttribute('href')).toBe('vibe://resources/wiki/photo.jpg')
+    },
+  )
 
   it('renders sanitized HTML images and links using the same internal navigation', async () => {
     previewState.override = {
@@ -836,7 +836,7 @@ describe('FilePreview OKF semantic sidecars', () => {
 
     const pending = container.querySelector('[data-pending="true"]')
     expect(pending).not.toBeNull()
-    expect(pending?.classList.contains('text-amber-700')).toBe(true)
+    expect(pending?.classList.contains('text-warning')).toBe(true)
   })
 
   it('shows the empty state instead of leaking frontmatter for an empty body', () => {

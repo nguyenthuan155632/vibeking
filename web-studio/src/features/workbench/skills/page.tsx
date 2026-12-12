@@ -20,6 +20,7 @@ import {
   ovClient,
 } from '#/shared/api/ov-client/index'
 import { Badge } from '#/shared/ui/badge'
+import { PageHeader } from '#/shared/components/page'
 import { Button } from '#/shared/ui/button'
 import {
   Card,
@@ -219,34 +220,36 @@ export function SkillsRoute() {
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-5">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="grid gap-1.5">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {t('title')}
-          </h1>
-          <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
-            {t('description')}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button type="button" size="sm" onClick={() => setAddOpen(true)}>
-            <PlusIcon />
-            {t('add.title')}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={skillsQuery.isFetching}
-            onClick={() => void skillsQuery.refetch()}
-          >
-            <RefreshCwIcon
-              className={skillsQuery.isFetching ? 'animate-spin' : undefined}
-            />
-            {t('refresh')}
-          </Button>
-        </div>
-      </header>
+      <div className="grid gap-3">
+        <PageHeader
+          eyebrow={t('eyebrow')}
+          title={t('title')}
+          actions={
+            <>
+              <Button type="button" onClick={() => setAddOpen(true)}>
+                <PlusIcon />
+                {t('add.title')}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={skillsQuery.isFetching}
+                onClick={() => void skillsQuery.refetch()}
+              >
+                <RefreshCwIcon
+                  className={
+                    skillsQuery.isFetching ? 'animate-spin' : undefined
+                  }
+                />
+                {t('refresh')}
+              </Button>
+            </>
+          }
+        />
+        <p className="max-w-3xl text-sm leading-6 text-body">
+          {t('description')}
+        </p>
+      </div>
 
       {skillsQuery.isLoading ? (
         <Card className="min-h-56 items-center justify-center">
@@ -280,7 +283,7 @@ export function SkillsRoute() {
         </Card>
       ) : skills.length === 0 ? (
         <Card className="min-h-56 items-center justify-center px-6 text-center">
-          <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <div className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-icon">
             <SparklesIcon className="size-5" />
           </div>
           <div className="grid max-w-md gap-1">
@@ -309,7 +312,7 @@ export function SkillsRoute() {
           >
             {visibleSkills.length === 0 ? (
               <Card className="min-h-56 items-center justify-center px-6 text-center">
-                <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <div className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-icon">
                   <SparklesIcon className="size-5" />
                 </div>
                 <div className="grid max-w-md gap-1">
@@ -343,7 +346,7 @@ export function SkillsRoute() {
                         <CardHeader className="min-w-0 grid-cols-[minmax(0,1fr)]">
                           <div className="flex min-w-0 items-start justify-between gap-3">
                             <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-icon">
                                 <SparklesIcon className="size-4" />
                               </div>
                               <CardTitle
@@ -407,7 +410,7 @@ export function SkillsRoute() {
         <SheetContent className="gap-0 data-[side=right]:sm:max-w-3xl">
           <SheetHeader className="border-b px-6 py-5">
             <div className="flex items-center gap-2 pr-10">
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-icon">
                 <SparklesIcon className="size-4" />
               </div>
               <SheetTitle

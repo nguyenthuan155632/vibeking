@@ -149,9 +149,7 @@ export function useInvalidateVibeFs() {
     invalidateAll,
     invalidateList: (uri?: string) =>
       queryClient.invalidateQueries({
-        queryKey: uri
-          ? ['vibe-fs-ls', normalizeDirUri(uri)]
-          : ['vibe-fs-ls'],
+        queryKey: uri ? ['vibe-fs-ls', normalizeDirUri(uri)] : ['vibe-fs-ls'],
       }),
     invalidateTree: (uri?: string) =>
       queryClient.invalidateQueries({

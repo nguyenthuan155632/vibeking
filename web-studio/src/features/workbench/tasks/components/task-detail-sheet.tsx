@@ -87,11 +87,13 @@ export function TaskDetailSheet({
       <SheetContent className="gap-0 data-[side=right]:sm:max-w-3xl">
         <SheetHeader className="border-b px-6 py-5">
           <div className="flex items-center gap-3 pr-10">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/15">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-icon">
               <ClipboardListIcon className="size-4.5" />
             </div>
             <div className="min-w-0">
-              <SheetTitle className="text-lg">{t('detail.title')}</SheetTitle>
+              <SheetTitle className="pane-title">
+                {t('detail.title')}
+              </SheetTitle>
               <SheetDescription className="truncate font-mono text-xs">
                 {taskId}
               </SheetDescription>
@@ -249,7 +251,7 @@ export function TaskDetailSheet({
                               return (
                                 <div
                                   key={i}
-                                  className="flex items-center justify-between rounded-lg border bg-background/60 px-3 py-2"
+                                  className="flex items-center justify-between rounded-lg border bg-card px-3 py-2"
                                 >
                                   <span className="font-medium text-foreground">
                                     {i + 1}. {st.name}
@@ -320,10 +322,10 @@ export function TaskDetailSheet({
                       </div>
                     )
                   ) : status === 'running' ? (
-                    <div className="flex items-start gap-3 rounded-xl border border-sky-500/30 bg-sky-500/5 p-4">
-                      <LoaderCircleIcon className="mt-0.5 size-4 shrink-0 animate-spin text-sky-500" />
+                    <div className="flex items-start gap-3 rounded-xl border border-info/30 bg-info/5 p-4">
+                      <LoaderCircleIcon className="mt-0.5 size-4 shrink-0 animate-spin text-info" />
                       <div className="grid gap-0.5">
-                        <p className="text-sm font-medium text-sky-600 dark:text-sky-400">
+                        <p className="text-sm font-medium text-info">
                           {t('detail.noResultRunning')}
                         </p>
                         <p className="text-xs leading-5 text-muted-foreground">
@@ -332,10 +334,10 @@ export function TaskDetailSheet({
                       </div>
                     </div>
                   ) : status === 'pending' ? (
-                    <div className="flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
-                      <CircleDashedIcon className="mt-0.5 size-4 shrink-0 text-amber-500" />
+                    <div className="flex items-start gap-3 rounded-xl border border-warning/30 bg-warning/5 p-4">
+                      <CircleDashedIcon className="mt-0.5 size-4 shrink-0 text-warning" />
                       <div className="grid gap-0.5">
-                        <p className="text-sm font-medium text-amber-600 dark:text-amber-400">
+                        <p className="text-sm font-medium text-warning">
                           {t('detail.noResultPending')}
                         </p>
                         <p className="text-xs leading-5 text-muted-foreground">
@@ -394,7 +396,7 @@ function DetailSection({
 }) {
   return (
     <section className="grid gap-2.5">
-      <h3 className="text-sm font-semibold">{title}</h3>
+      <h3 className="eyebrow">{title}</h3>
       {children}
     </section>
   )

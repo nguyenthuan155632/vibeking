@@ -233,7 +233,7 @@ export function ConnectionProfilesList({ editorId }: { editorId?: string }) {
   const renderProfile = (profile: ConnectionProfile) => (
     <div
       key={profile.id}
-      className="flex min-w-0 flex-col items-start justify-between gap-3 rounded-md border p-3 sm:flex-row sm:items-center"
+      className="flex min-w-0 flex-col items-start justify-between gap-3 rounded-xl border border-border p-3 sm:flex-row sm:items-center"
     >
       <div className="w-full min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
@@ -250,7 +250,7 @@ export function ConnectionProfilesList({ editorId }: { editorId?: string }) {
           {profile.id === activeProfileId && (
             <Badge
               variant="outline"
-              className="border-emerald-600/20 bg-emerald-600/10 text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-400"
+              className="border-success/20 bg-success/10 text-success"
             >
               {t('profiles.active')}
             </Badge>
@@ -314,7 +314,10 @@ export function ConnectionProfilesList({ editorId }: { editorId?: string }) {
                 if (group.length === 1) return renderProfile(group[0])
                 const primary = group[0]
                 return (
-                  <details key={primary.id} className="group rounded-md border">
+                  <details
+                    key={primary.id}
+                    className="group rounded-xl border border-border"
+                  >
                     <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-3 [&::-webkit-details-marker]:hidden">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
@@ -334,7 +337,7 @@ export function ConnectionProfilesList({ editorId }: { editorId?: string }) {
                           ) && (
                             <Badge
                               variant="outline"
-                              className="border-emerald-600/20 bg-emerald-600/10 text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-400"
+                              className="border-success/20 bg-success/10 text-success"
                             >
                               {t('profiles.active')}
                             </Badge>
@@ -367,7 +370,7 @@ export function ConnectionProfilesList({ editorId }: { editorId?: string }) {
           >
             {t('profiles.back')}
           </Link>
-          <h1 className="text-2xl font-semibold">
+          <h1 className="page-title">
             {t(isNew ? 'profiles.add' : 'profiles.edit')}
           </h1>
           {draft ? (

@@ -50,7 +50,7 @@ export function TrajectoryPreviewSheet({
       <SheetContent className="gap-0 data-[side=right]:sm:max-w-2xl">
         <SheetHeader className="border-b px-6 py-5">
           <div className="flex items-center gap-2 pr-10">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-icon">
               <RouteIcon className="size-4" />
             </div>
             <SheetTitle className="truncate text-lg">

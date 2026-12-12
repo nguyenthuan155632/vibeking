@@ -26,10 +26,7 @@ function entry(uri: string, isDir = false): VibeFsEntry {
 describe('resource path search', () => {
   it('roots exact file path searches at the containing directory', () => {
     expect(
-      getResourceSearchSpec(
-        'vibe://resources/project/deep/file.md',
-        'vibe://',
-      ),
+      getResourceSearchSpec('vibe://resources/project/deep/file.md', 'vibe://'),
     ).toEqual({
       mode: 'path',
       query: 'vibe://resources/project/deep/file.md',
@@ -164,10 +161,7 @@ describe('resourceEntryAbstractForDisplay', () => {
   it('shows only the body for a directory with sidecar frontmatter', () => {
     expect(
       resourceEntryAbstractForDisplay({
-        ...entry(
-          'vibe://resources/vibeking-contribute/pr-review-axiom/',
-          true,
-        ),
+        ...entry('vibe://resources/vibeking-contribute/pr-review-axiom/', true),
         abstract: [
           '---',
           'directory: vibe://resources/vibeking-contribute/pr-review-axiom/',
@@ -185,10 +179,7 @@ describe('resourceEntryAbstractForDisplay', () => {
   it('hides clipped directory frontmatter when the list payload has no body', () => {
     expect(
       resourceEntryAbstractForDisplay({
-        ...entry(
-          'vibe://resources/vibeking-contribute/pr-review-axiom/',
-          true,
-        ),
+        ...entry('vibe://resources/vibeking-contribute/pr-review-axiom/', true),
         abstract:
           '---\ndirectory: vibe://resources/vibeking-contribute/pr-review-axiom/\ngenerated_by: ...',
       }),

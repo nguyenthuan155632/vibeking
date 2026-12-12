@@ -56,7 +56,7 @@ describe('RequestLogRow', () => {
       status_code: 404,
     })
 
-    const route = screen.getByText('/api/v1/tasks/{task_id}')
+    const route = screen.getByTitle('/api/v1/tasks/{task_id}')
     fireEvent.click(route.closest('tr')!)
 
     expect(screen.getByText('NOT_FOUND')).toBeTruthy()

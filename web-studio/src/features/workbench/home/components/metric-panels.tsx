@@ -1,268 +1,170 @@
-import { Coins, Database, Search } from 'lucide-react'
-import type { ComponentType, ReactNode } from 'react'
-import { useEffect, useRef } from 'react'
+import { Link } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
 
-import { Skeleton } from '#/shared/ui/skeleton'
-
-import { DetailRow, Panel } from '#/features/workbench/home/components/panel'
-import { asNumber, formatNumber } from '#/features/workbench/home/lib/format'
+import { CountUp, Panel } from '#/features/workbench/home/components/panel'
+import {
+  asNumber,
+  formatNumber,
+  formatShare,
+} from '#/features/workbench/home/lib/format'
 import type {
   ContextCounts,
   HomeT,
   RetrievalCounts,
-  TokenCounts,
 } from '#/features/workbench/home/types/dashboard'
+import { cn } from '#/shared/lib/utils'
+import { Skeleton } from '#/shared/ui/skeleton'
 
-function parseDisplayNumber(value: string): number | null {
-  const normalized = value.replace(/,/g, '').trim()
-  if (!normalized) return null
-  const numeric = Number(normalized)
-  return Number.isFinite(numeric) ? numeric : null
-}
+const CONTEXT_KINDS = ['files', 'memories', 'skills'] as const
 
-function easeOutCubic(value: number): number {
-  return 1 - Math.pow(1 - value, 3)
+type MetricProps<T> = {
+  data: T | undefined
+  disabled: boolean
+  disabledMessage: string
+  isError: boolean
+  isLoading: boolean
+  t: HomeT
 }
 
 function MetricPanel({
   children,
-  description,
-  icon: Icon,
+  disabled,
+  disabledMessage,
   isError,
   isLoading,
+  link,
+  t,
   title,
-  value,
-}: {
-  children?: ReactNode
-  description: string
-  icon: ComponentType<{ className?: string }>
-  isError?: boolean
-  isLoading?: boolean
+  tone,
+  total,
+}: Omit<MetricProps<never>, 'data'> & {
+  children: ReactNode
+  link: { label: string; to: '/filesystem' | '/request-logs' }
   title: string
-  value: string
+  tone: 'ink' | 'paper'
+  total: number
 }) {
-  const valueRef = useRef<HTMLSpanElement>(null)
-  const previousValueRef = useRef<string | null>(null)
-
-  useEffect(() => {
-    if (isLoading || isError) return
-    const el = valueRef.current
-    if (!el) return
-
-    const target = parseDisplayNumber(value)
-    if (
-      target === null ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      el.textContent = value
-      previousValueRef.current = value
-      return
-    }
-
-    if (previousValueRef.current === value) {
-      el.textContent = value
-      return
-    }
-
-    const current =
-      previousValueRef.current === null
-        ? 0
-        : (parseDisplayNumber(previousValueRef.current) ?? target)
-    previousValueRef.current = value
-
-    const startedAt = performance.now()
-    const duration = 700
-    let frame = 0
-
-    const tick = (now: number) => {
-      const progress = Math.min(1, (now - startedAt) / duration)
-      const next = current + (target - current) * easeOutCubic(progress)
-      el.textContent = formatNumber(Math.round(next))
-      if (progress < 1) {
-        frame = requestAnimationFrame(tick)
-      } else {
-        el.textContent = value
-      }
-    }
-
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
-  }, [isError, isLoading, value])
-
+  const ink = tone === 'ink'
   return (
-    <Panel className="flex min-h-[168px] flex-col p-4 sm:p-5">
-      <div>
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h2 className="truncate text-sm font-semibold tracking-normal text-muted-foreground">
-              {title}
-            </h2>
-            <p className="sr-only">{description}</p>
-          </div>
-          <span className="flex size-7 shrink-0 items-center justify-center text-muted-foreground">
-            <Icon className="size-4" />
-          </span>
-        </div>
-
+    <Panel tone={tone} className="flex flex-col gap-[18px]">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className={cn('eyebrow', ink && 'text-ink-muted')}>{title}</h2>
+        <Link
+          to={link.to}
+          className={cn(
+            'shrink-0 text-[13px] underline outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            ink ? 'text-brand' : 'text-foreground',
+          )}
+        >
+          {link.label} →
+        </Link>
+      </div>
+      <div className="figure-num text-[56px] wrap-anywhere">
         {isLoading ? (
-          <Skeleton className="mt-4 h-10 w-24" />
+          <Skeleton className={cn('h-14 w-44', ink && 'bg-ink-raised')} />
         ) : isError ? (
-          <p className="mt-4 text-sm text-destructive">{value}</p>
+          <p
+            className={cn(
+              'py-4 font-sans text-sm font-normal tracking-normal',
+              ink ? 'text-ink-muted' : 'text-destructive',
+            )}
+          >
+            {t('requestFailed')}
+          </p>
+        ) : disabled ? (
+          '—'
         ) : (
-          <div className="mt-4 wrap-anywhere text-4xl font-bold leading-none tracking-normal tabular-nums text-foreground">
-            <span ref={valueRef}>{value}</span>
-          </div>
+          <CountUp value={total} />
         )}
       </div>
-
-      {children && !isLoading && !isError ? (
-        <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-x-5 gap-y-1">
-          {children}
-        </div>
-      ) : null}
+      {isLoading || isError ? null : disabled ? (
+        <p className={cn('text-[13px]', ink ? 'text-ink-muted' : 'text-body')}>
+          {disabledMessage}
+        </p>
+      ) : (
+        children
+      )}
     </Panel>
   )
 }
 
 export function ContextDataPanel({
   data,
-  disabled,
-  disabledMessage,
-  isError,
-  isLoading,
   t,
-}: {
-  data: ContextCounts | undefined
-  disabled: boolean
-  disabledMessage: string
-  isError: boolean
-  isLoading: boolean
-  t: HomeT
-}) {
-  const total = asNumber(data?.total)
+  ...state
+}: MetricProps<ContextCounts>) {
   return (
     <MetricPanel
-      description={t('contextData.description')}
-      icon={Database}
-      isError={isError}
-      isLoading={isLoading}
+      {...state}
+      t={t}
+      tone="ink"
       title={t('contextData.title')}
-      value={
-        isError ? t('requestFailed') : disabled ? '—' : formatNumber(total)
-      }
+      total={asNumber(data?.total)}
+      link={{ label: t('contextData.open'), to: '/filesystem' }}
     >
-      {disabled ? (
-        <p className="text-xs text-muted-foreground">{disabledMessage}</p>
-      ) : (
-        <>
-          <DetailRow
-            label={t('contextData.files')}
-            value={formatNumber(data?.files)}
-          />
-          <DetailRow
-            label={t('contextData.skills')}
-            value={formatNumber(data?.skills)}
-          />
-          <DetailRow
-            label={t('contextData.memories')}
-            value={formatNumber(data?.memories)}
-          />
-        </>
-      )}
-    </MetricPanel>
-  )
-}
-
-export function TodayTokensPanel({
-  data,
-  disabled,
-  disabledMessage,
-  isError,
-  isLoading,
-  t,
-}: {
-  data: TokenCounts | undefined
-  disabled: boolean
-  disabledMessage: string
-  isError: boolean
-  isLoading: boolean
-  t: HomeT
-}) {
-  const total = asNumber(data?.total)
-  return (
-    <MetricPanel
-      description={t('todayTokens.description')}
-      icon={Coins}
-      isError={isError}
-      isLoading={isLoading}
-      title={t('todayTokens.title')}
-      value={
-        isError ? t('requestFailed') : disabled ? '—' : formatNumber(total)
-      }
-    >
-      {disabled ? (
-        <p className="text-xs text-muted-foreground">{disabledMessage}</p>
-      ) : (
-        <>
-          <DetailRow
-            label={t('todayTokens.vlmInput')}
-            value={formatNumber(data?.vlm_input)}
-          />
-          <DetailRow
-            label={t('todayTokens.vlmOutput')}
-            value={formatNumber(data?.vlm_output)}
-          />
-          <DetailRow
-            label={t('todayTokens.embeddingInput')}
-            value={formatNumber(data?.embedding_input)}
-          />
-        </>
-      )}
+      <dl className="grid grid-cols-3 gap-3">
+        {CONTEXT_KINDS.map((key) => (
+          <div key={key} className="border-t border-ink-border pt-2.5">
+            <dt className="text-xs text-ink-muted">
+              {t(`contextData.${key}`)}
+            </dt>
+            <dd className="mt-1 font-mono text-base">
+              {formatNumber(data?.[key])}
+            </dd>
+          </div>
+        ))}
+      </dl>
     </MetricPanel>
   )
 }
 
 export function TodayRetrievalsPanel({
   data,
-  disabled,
-  disabledMessage,
-  isError,
-  isLoading,
   t,
-}: {
-  data: RetrievalCounts | undefined
-  disabled: boolean
-  disabledMessage: string
-  isError: boolean
-  isLoading: boolean
-  t: HomeT
-}) {
+  ...state
+}: MetricProps<RetrievalCounts>) {
+  const find = asNumber(data?.find)
+  const search = asNumber(data?.search)
   const total = asNumber(data?.total)
   return (
     <MetricPanel
-      description={t('todayRetrievals.description')}
-      icon={Search}
-      isError={isError}
-      isLoading={isLoading}
+      {...state}
+      t={t}
+      tone="paper"
       title={t('todayRetrievals.title')}
-      value={
-        isError ? t('requestFailed') : disabled ? '—' : formatNumber(total)
-      }
+      total={total}
+      link={{ label: t('todayRetrievals.open'), to: '/request-logs' }}
     >
-      {disabled ? (
-        <p className="text-xs text-muted-foreground">{disabledMessage}</p>
-      ) : (
-        <>
-          <DetailRow
-            label={t('todayRetrievals.find')}
-            value={formatNumber(data?.find)}
-          />
-          <DetailRow
-            label={t('todayRetrievals.search')}
-            value={formatNumber(data?.search)}
-          />
-        </>
-      )}
+      <div>
+        <div aria-hidden="true" className="flex h-3.5 gap-[3px]">
+          {total === 0 ? (
+            <span className="flex-1 rounded-sm bg-hairline" />
+          ) : null}
+          {find > 0 ? (
+            <span
+              className="min-w-1.5 rounded-sm bg-foreground"
+              style={{ flex: `${find} 1 0` }}
+            />
+          ) : null}
+          {search > 0 ? (
+            <span
+              className="min-w-1.5 rounded-sm border border-brand-foreground bg-brand"
+              style={{ flex: `${search} 1 0` }}
+            />
+          ) : null}
+        </div>
+        <div className="mt-2.5 flex justify-between gap-4 text-[13px] text-body">
+          {[
+            { label: t('todayRetrievals.find'), value: find },
+            { label: t('todayRetrievals.search'), value: search },
+          ].map(({ label, value }) => (
+            <span key={label}>
+              <span className="font-mono text-foreground">{label}</span>{' '}
+              {formatNumber(value)} · {formatShare(value, total)}
+            </span>
+          ))}
+        </div>
+      </div>
     </MetricPanel>
   )
 }

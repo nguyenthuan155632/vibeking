@@ -29,18 +29,15 @@ export function ObserverStatusContent({ status }: { status: string }) {
         block.kind === 'text' ? (
           <p
             key={`${block.value}-${blockIndex}`}
-            className="rounded-lg border bg-muted/20 px-3 py-2 text-sm text-muted-foreground"
+            className="rounded-xl border border-dashed border-dash px-4 py-3 text-[13px] text-body"
           >
             {block.value}
           </p>
         ) : (
-          <div
-            key={`table-${blockIndex}`}
-            className="overflow-x-auto rounded-lg border"
-          >
+          <div key={`table-${blockIndex}`} className="overflow-x-auto">
             <Table>
               <TableHeader>
-                <TableRow className="bg-muted/20 hover:bg-muted/20">
+                <TableRow>
                   {block.headers.map((header, headerIndex) => (
                     <TableHead
                       key={`${header}-${headerIndex}`}

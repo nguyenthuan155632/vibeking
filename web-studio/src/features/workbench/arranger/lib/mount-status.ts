@@ -6,12 +6,12 @@ export const mountStatusStyles: Record<
   { icon: string; badge: string }
 > = {
   VALID: {
-    icon: 'text-emerald-600 dark:text-emerald-400',
-    badge: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
+    icon: 'text-success',
+    badge: 'bg-success/10 text-success',
   },
   REVIEW: {
-    icon: 'text-amber-600 dark:text-amber-400',
-    badge: 'bg-amber-500/10 text-amber-700 dark:text-amber-400',
+    icon: 'text-warning',
+    badge: 'bg-warning/10 text-warning',
   },
   INVALID: {
     icon: 'text-destructive',

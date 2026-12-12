@@ -3,11 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { cn } from '#/shared/lib/utils'
 import { Button } from '#/shared/ui/button'
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  MoreHorizontalIcon,
-} from 'lucide-react'
+import { ArrowLeftIcon, ArrowRightIcon, MoreHorizontalIcon } from 'lucide-react'
 
 function Pagination({ className, ...props }: React.ComponentProps<'nav'>) {
   const { t } = useTranslation('common')
@@ -52,9 +48,13 @@ function PaginationLink({
 }: PaginationLinkProps) {
   return (
     <Button
-      variant={isActive ? 'outline' : 'ghost'}
+      variant={isActive ? 'default' : 'ghost'}
       size={size}
-      className={cn(className)}
+      className={cn(
+        'h-9 min-w-9 rounded-md font-mono text-xs font-normal',
+        size === 'icon' && 'w-auto px-2',
+        className,
+      )}
       nativeButton={false}
       render={
         <a
@@ -78,10 +78,10 @@ function PaginationPrevious({
     <PaginationLink
       aria-label={t('ui.previousPage')}
       size="default"
-      className={cn('pl-2!', className)}
+      className={cn('px-2.5', className)}
       {...props}
     >
-      <ChevronLeftIcon data-icon="inline-start" />
+      <ArrowLeftIcon className="size-3.5" />
       <span className="hidden sm:block">{text ?? t('ui.previous')}</span>
     </PaginationLink>
   )
@@ -97,11 +97,11 @@ function PaginationNext({
     <PaginationLink
       aria-label={t('ui.nextPage')}
       size="default"
-      className={cn('pr-2!', className)}
+      className={cn('px-2.5', className)}
       {...props}
     >
       <span className="hidden sm:block">{text ?? t('ui.next')}</span>
-      <ChevronRightIcon data-icon="inline-end" />
+      <ArrowRightIcon className="size-3.5" />
     </PaginationLink>
   )
 }
@@ -116,7 +116,7 @@ function PaginationEllipsis({
       aria-hidden
       data-slot="pagination-ellipsis"
       className={cn(
-        "flex size-9 items-center justify-center [&_svg:not([class*='size-'])]:size-4",
+        "flex h-9 w-6 items-center justify-center [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}

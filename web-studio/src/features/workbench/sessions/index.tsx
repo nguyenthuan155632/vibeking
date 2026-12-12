@@ -1,5 +1,5 @@
 import { getRouteApi, Link } from '@tanstack/react-router'
-import { ArrowLeftIcon, CompassIcon } from 'lucide-react'
+import { ArrowLeftIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { Thread } from '#/features/workbench/sessions/components/thread'
@@ -14,18 +14,18 @@ export function SessionsPage() {
   const { s: activeSessionId } = routeApi.useSearch()
 
   return (
-    <div className="@container/sessions -mx-4 -my-6 flex h-[calc(100svh-3rem)] min-w-0 overflow-hidden md:-mx-6">
+    <div className="@container/sessions pane-page flex min-w-0 gap-3">
       <ThreadList
         activeSessionId={activeSessionId}
         className={
           activeSessionId
             ? 'hidden @min-[40rem]/sessions:flex'
-            : 'w-full @min-[40rem]/sessions:w-72'
+            : 'w-full @min-[40rem]/sessions:w-[342px]'
         }
       />
       <section
         className={cn(
-          'min-w-0 flex-1 flex-col bg-background',
+          'min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-border bg-card',
           activeSessionId ? 'flex' : 'hidden @min-[40rem]/sessions:flex',
         )}
       >
@@ -58,18 +58,9 @@ function SessionsEmpty() {
   const { t } = useTranslation('sessions')
 
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-6">
-      <div className="flex size-14 items-center justify-center rounded-2xl bg-muted">
-        <CompassIcon className="size-7 text-muted-foreground" />
-      </div>
-      <div className="text-center">
-        <h3 className="text-sm font-medium text-foreground">
-          {t('empty.title')}
-        </h3>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t('empty.description')}
-        </p>
-      </div>
+    <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
+      <h2 className="pane-title">{t('empty.title')}</h2>
+      <p className="text-[13.5px] text-body">{t('empty.description')}</p>
     </div>
   )
 }

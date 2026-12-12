@@ -33,6 +33,10 @@ import { Button } from '#/shared/ui/button'
 import { ScrollArea } from '#/shared/ui/scroll-area'
 import type { ContentDownloadQuery } from '@ov-server/api/v1/content'
 
+import {
+  DirectoryListing,
+  DirectoryTitle,
+} from '#/features/workbench/resources/components/directory-listing'
 import { OkfMetadataPanel } from '#/features/workbench/resources/components/okf-metadata-panel'
 import { YamlMetadata } from '#/features/workbench/resources/components/yaml-metadata'
 import { useJsonFormat } from '#/features/workbench/resources/hooks/use-json-format'
@@ -333,10 +337,7 @@ function dirnameVibeUri(fileUri: string): string {
 }
 
 /** Resolve a decoded file path without interpreting literal # or percent signs. */
-function resolveRelativeVibeUri(
-  baseFileUri: string,
-  rawPath: string,
-): string {
+function resolveRelativeVibeUri(baseFileUri: string, rawPath: string): string {
   const baseDir = dirnameVibeUri(baseFileUri)
   const baseBody = baseDir.slice(vibePrefix.length, -1)
 
@@ -1088,7 +1089,7 @@ function JsonlRawRow({ record }: { record: JsonlRecord }) {
           <div className="truncate text-xs text-destructive">{record.line}</div>
         ) : titleKey && isRecord(parsed) ? (
           <div className="flex min-w-0 items-center gap-2 text-xs">
-            <span className="rounded bg-primary/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-primary">
+            <span className="rounded bg-brand px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-brand-foreground">
               {titleKey}
             </span>
             <span className="truncate font-medium">
@@ -1222,8 +1223,8 @@ function JsonlMessageCard({ message }: { message: JsonlMessage }) {
           : message.role === 'other'
             ? 'bg-muted/40'
             : message.toolShape === 'call'
-              ? 'border-dashed bg-background'
-              : 'border-l-2 border-l-primary/50 bg-background'
+              ? 'border-dashed bg-card'
+              : 'border-l-2 border-l-primary/50 bg-card'
 
   return (
     <article
@@ -1680,12 +1681,10 @@ export function FilePreview({
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden">
       {showHeader ? (
-        <div className="flex min-h-14 shrink-0 items-center justify-between border-b px-4">
+        <div className="flex min-h-14 shrink-0 items-center justify-between border-b border-hairline px-5 sm:px-7">
           <div className="flex min-w-0 items-center gap-2">
             <div className="min-w-0">
-              <div className="truncate text-sm font-medium leading-5">
-                {file.name}
-              </div>
+              <div className="pane-title truncate">{file.name}</div>
             </div>
             {editing ? (
               <div className="flex items-center gap-1">
@@ -1760,13 +1759,13 @@ export function FilePreview({
       ) : showJsonPreview ? (
         <div className="min-h-0 flex-1 p-2">
           <div className="flex h-full min-h-0 flex-col">
-            <div className="mb-2 inline-flex shrink-0 self-start overflow-hidden rounded-md border">
+            <div className="mb-2 inline-flex shrink-0 self-start gap-0.5 rounded-full border border-border p-[3px]">
               <button
                 type="button"
-                className={`px-3 py-1.5 text-xs ${
+                className={`rounded-full px-3 py-1 text-xs ${
                   jsonMode === 'preview'
-                    ? 'bg-muted font-medium text-foreground'
-                    : 'text-muted-foreground hover:bg-muted/60'
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-body hover:text-foreground'
                 }`}
                 onClick={() => setJsonMode('preview')}
               >
@@ -1774,10 +1773,10 @@ export function FilePreview({
               </button>
               <button
                 type="button"
-                className={`px-3 py-1.5 text-xs ${
+                className={`rounded-full px-3 py-1 text-xs ${
                   jsonMode === 'source'
-                    ? 'bg-muted font-medium text-foreground'
-                    : 'text-muted-foreground hover:bg-muted/60'
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-body hover:text-foreground'
                 }`}
                 onClick={() => setJsonMode('source')}
               >
@@ -1831,19 +1830,19 @@ export function FilePreview({
         </div>
       ) : (
         <ScrollArea className="min-h-0 flex-1">
-          <div className="mx-auto min-h-full w-full max-w-5xl p-4">
+          <div className="mx-auto min-h-full w-full max-w-5xl px-5 py-6 sm:px-7">
             {isMarkdown && !editing ? (
-              <div className="mb-3 inline-flex overflow-hidden rounded-md border">
+              <div className="mb-3 inline-flex gap-0.5 rounded-full border border-border p-[3px]">
                 <button
                   type="button"
-                  className={`px-3 py-1.5 text-xs ${markdownMode === 'preview' ? 'bg-muted font-medium text-foreground' : 'text-muted-foreground hover:bg-muted/60'}`}
+                  className={`rounded-full px-3 py-1 text-xs ${markdownMode === 'preview' ? 'bg-primary text-primary-foreground' : 'text-body hover:text-foreground'}`}
                   onClick={() => setMarkdownMode('preview')}
                 >
                   {t('filePreview.markdownPreview')}
                 </button>
                 <button
                   type="button"
-                  className={`px-3 py-1.5 text-xs ${markdownMode === 'source' ? 'bg-muted font-medium text-foreground' : 'text-muted-foreground hover:bg-muted/60'}`}
+                  className={`rounded-full px-3 py-1 text-xs ${markdownMode === 'source' ? 'bg-primary text-primary-foreground' : 'text-body hover:text-foreground'}`}
                   onClick={() => setMarkdownMode('source')}
                 >
                   {t('filePreview.markdownSource')}
@@ -1852,7 +1851,10 @@ export function FilePreview({
             ) : null}
 
             {file.isDir ? (
-              <div className="grid gap-4">
+              <div className="grid gap-6">
+                {hideDirectoryHeader ? (
+                  <DirectoryTitle directory={file} />
+                ) : null}
                 {availableDirectoryLevels.length > 0 ? (
                   <div className="flex flex-wrap gap-2 border-b pb-3">
                     {availableDirectoryLevels.map((level) => {
@@ -1863,8 +1865,8 @@ export function FilePreview({
                           type="button"
                           className={`inline-flex items-baseline gap-1.5 rounded-full border px-3 py-1 text-xs transition-colors ${
                             active
-                              ? 'border-border bg-muted text-foreground'
-                              : 'border-border bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground'
+                              ? 'border-primary bg-primary text-primary-foreground'
+                              : 'border-border text-body hover:text-foreground'
                           }`}
                           title={t(level.title)}
                           onClick={() =>
@@ -1879,7 +1881,7 @@ export function FilePreview({
                             })
                           }
                         >
-                          <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-primary">
+                          <span className="font-mono text-[10px] opacity-70">
                             {level.name}
                           </span>
                           <span className="font-medium">{t(level.label)}</span>
@@ -1895,11 +1897,11 @@ export function FilePreview({
                     {t('filePreview.loadingContent')}
                   </div>
                 ) : availableDirectoryLevels.length === 0 ? (
-                  <div className="rounded-md border border-dashed p-6 text-sm text-muted-foreground">
+                  <div className="rounded-xl border border-dashed border-dash px-[18px] py-3.5 text-[13.5px] leading-normal text-body">
                     {t('filePreview.noDirectoryContext')}
                   </div>
                 ) : visibleDirectoryLevels.length === 0 ? (
-                  <div className="rounded-md border border-dashed p-6 text-sm text-muted-foreground">
+                  <div className="rounded-xl border border-dashed border-dash px-[18px] py-3.5 text-[13.5px] text-body">
                     {t('filePreview.selectDirectoryContext')}
                   </div>
                 ) : (
@@ -1908,7 +1910,7 @@ export function FilePreview({
                       <section key={level.id} className="grid gap-2">
                         {index > 0 ? <div className="border-t" /> : null}
                         <header className="flex items-center gap-2 text-xs">
-                          <span className="font-mono font-semibold uppercase tracking-wide text-primary">
+                          <span className="eyebrow text-[11px]">
                             {level.name}
                           </span>
                           <span className="font-medium">{t(level.label)}</span>
@@ -1924,7 +1926,7 @@ export function FilePreview({
                           />
                         ) : null}
                         {level.content.trim() ? (
-                          <article className="prose prose-sm max-w-none break-words rounded-md border bg-muted/20 p-3 dark:prose-invert dark:prose-pre:bg-muted-foreground/20">
+                          <article className="prose prose-sm max-w-none break-words rounded-xl border border-hairline bg-subtle px-4 py-3 dark:prose-invert dark:prose-pre:bg-muted-foreground/20">
                             <ReactMarkdown
                               remarkPlugins={[remarkGfm]}
                               urlTransform={transformDirectoryMarkdownUrl}
@@ -1949,6 +1951,9 @@ export function FilePreview({
                     ))}
                   </div>
                 )}
+                {hideDirectoryHeader ? (
+                  <DirectoryListing directory={file} onNavigate={onNavigate} />
+                ) : null}
               </div>
             ) : null}
 

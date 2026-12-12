@@ -21,11 +21,11 @@ export const TRAJECTORY_OUTCOMES: readonly TrajectoryOutcome[] = [
 ]
 
 export const OUTCOME_COLORS: Record<TrajectoryOutcome, string> = {
-  success: 'bg-emerald-500',
-  failure: 'bg-rose-500',
-  partial: 'bg-amber-500',
+  success: 'bg-success',
+  failure: 'bg-destructive',
+  partial: 'bg-warning',
   unknown: 'bg-zinc-400',
-  unfinished: 'bg-sky-500',
+  unfinished: 'bg-info',
 }
 
 export const DEFAULT_TRAJECTORY_PAGE_SIZE = 20

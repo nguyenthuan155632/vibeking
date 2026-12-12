@@ -281,7 +281,7 @@ export function AddResourceForm({
               type="button"
               className={`flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
                 activeMode === 'upload'
-                  ? 'bg-background text-foreground shadow-sm'
+                  ? 'bg-primary text-primary-foreground'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
               onClick={() => setMode('upload')}
@@ -293,7 +293,7 @@ export function AddResourceForm({
               type="button"
               className={`flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
                 activeMode === 'remote'
-                  ? 'bg-background text-foreground shadow-sm'
+                  ? 'bg-primary text-primary-foreground'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
               onClick={() => setMode('remote')}
@@ -373,14 +373,14 @@ export function AddResourceForm({
 
         {activeMode === 'remote' && remotePhase === 'done' ? (
           <div className="space-y-3 rounded-lg border border-border/50 bg-muted/10 p-4">
-            <div className="flex items-center gap-2 text-sm font-medium text-green-600 dark:text-green-400">
+            <div className="flex items-center gap-2 text-sm font-medium text-success">
               <CheckCircle2 className="size-4" />
               {t('result.success')}
             </div>
 
             {skippedFiles.length > 0 ? (
               <Collapsible>
-                <CollapsibleTrigger className="flex items-center gap-1 text-sm text-amber-600 hover:underline dark:text-amber-400">
+                <CollapsibleTrigger className="flex items-center gap-1 text-sm text-warning hover:underline">
                   <AlertTriangle className="size-4" />
                   {t('result.skippedFiles', { count: skippedFiles.length })}
                   <ChevronRight className="size-3" />

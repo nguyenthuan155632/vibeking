@@ -65,7 +65,7 @@ async def token_series(
     request: Request,
     start_date: str = Query(..., description="Start date (viewer-local) in YYYY-MM-DD"),
     end_date: str = Query(..., description="End date (viewer-local) in YYYY-MM-DD"),
-    bucket: str = Query("day", pattern="^(day)$"),
+    bucket: str = Query("day", pattern="^(day|hour)$"),
     timezone: Optional[str] = Query(
         None,
         description="IANA viewer timezone (e.g. Asia/Shanghai). Defaults to server tz.",

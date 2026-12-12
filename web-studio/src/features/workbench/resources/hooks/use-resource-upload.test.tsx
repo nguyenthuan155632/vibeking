@@ -192,7 +192,7 @@ describe('ResourceUploadProvider remote completion', () => {
     apiMocks.getTasks.mockResolvedValue([
       {
         created_at: 1,
-        error: 'Processing failed',
+        error: 'Could not be added',
         status: 'failed',
         task_id: 'resource-task',
         task_type: 'add_resource',
@@ -240,7 +240,7 @@ describe('ResourceUploadProvider remote completion', () => {
 
     await waitFor(() =>
       expect(screen.getByTestId('task-error').textContent).toBe(
-        'Processing failed',
+        'Could not be added',
       ),
     )
   })

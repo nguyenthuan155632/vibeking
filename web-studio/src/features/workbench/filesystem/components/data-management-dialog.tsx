@@ -134,7 +134,7 @@ export function DataManagementDialog({
             >
               <input
                 aria-label={t('message')}
-                className="min-w-0 flex-1 rounded-md border bg-background px-3 py-2 text-sm"
+                className="min-w-0 flex-1 rounded-md border bg-card px-3 py-2 text-sm"
                 maxLength={200}
                 onChange={(event) => setMessage(event.target.value)}
                 placeholder={t('message')}
@@ -282,7 +282,7 @@ export function DataManagementDialog({
                 >
                   <SelectTrigger
                     id="ovpack-conflict"
-                    className="w-full bg-background"
+                    className="w-full bg-card"
                   >
                     <SelectValue />
                   </SelectTrigger>

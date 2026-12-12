@@ -524,8 +524,12 @@ class PostgresUsageAuditStore:
         tz: tzinfo,
         user_id: str | None = None,
     ) -> list[dict[str, Any]]:
-        days = _days(start_user_date, end_user_date)
-        slots = {day: _token_slot(day) for day in days}
+        hourly = bucket == "hour"
+        slots = {
+            (day, hour): {**_token_slot(day), **({"hour": hour} if hourly else {})}
+            for day in _days(start_user_date, end_user_date)
+            for hour in (range(24) if hourly else (0,))
+        }
         rows = await self._hourly(
             "usage_token_hourly",
             ("source", "token_type", "date_utc", "hour_utc"),
@@ -537,10 +541,11 @@ class PostgresUsageAuditStore:
             tz=tz,
         )
         for row in rows:
-            day = self._local_datetime(row, tz).date().isoformat()
+            local = self._local_datetime(row, tz)
+            slot = slots.get((local.date().isoformat(), local.hour if hourly else 0))
             key = f"{row['source']}_{row['token_type']}"
-            if day in slots and key in slots[day]:
-                slots[day][key] += int(row["total"])
+            if slot is not None and key in slot:
+                slot[key] += int(row["total"])
         return list(slots.values())
 
     async def get_context_commit_heatmap(

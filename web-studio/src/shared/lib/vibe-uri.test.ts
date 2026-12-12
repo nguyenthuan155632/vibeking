@@ -39,9 +39,7 @@ describe('retrievalResultNameFromUri', () => {
 
   it('keeps ordinary result names unchanged', () => {
     expect(
-      retrievalResultNameFromUri(
-        'vibe://resources/vibeking-release/README.md',
-      ),
+      retrievalResultNameFromUri('vibe://resources/vibeking-release/README.md'),
     ).toBe('README.md')
   })
 })

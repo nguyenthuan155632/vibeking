@@ -664,7 +664,7 @@ export function AccountSwitcher({
                                 active && 'bg-accent/70',
                               )}
                             >
-                              <span className="flex size-7 shrink-0 items-center justify-center rounded-md border bg-background">
+                              <span className="flex size-7 shrink-0 items-center justify-center rounded-md border bg-card">
                                 <Building2Icon className="size-3.5" />
                               </span>
                               <span className="min-w-0 flex-1">

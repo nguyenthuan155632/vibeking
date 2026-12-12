@@ -18,7 +18,7 @@ function TaskStatusBadge({ status }: { status: ResourceUploadTask['status'] }) {
 
   if (status === 'success') {
     return (
-      <Badge variant="secondary" className="bg-emerald-500/12 text-emerald-400">
+      <Badge variant="secondary" className="bg-success/12 text-success">
         {t('processingTasks.status.success')}
       </Badge>
     )
@@ -26,7 +26,7 @@ function TaskStatusBadge({ status }: { status: ResourceUploadTask['status'] }) {
 
   if (status === 'failed') {
     return (
-      <Badge variant="secondary" className="bg-rose-500/12 text-destructive">
+      <Badge variant="secondary" className="bg-destructive/12 text-destructive">
         {t('processingTasks.status.failed')}
       </Badge>
     )
@@ -41,7 +41,7 @@ function TaskStatusBadge({ status }: { status: ResourceUploadTask['status'] }) {
   }
 
   return (
-    <Badge variant="secondary" className="bg-amber-500/12 text-amber-300">
+    <Badge variant="secondary" className="bg-warning/12 text-warning">
       {t('processingTasks.status.processing')}
     </Badge>
   )
@@ -116,7 +116,7 @@ export function UploadTaskDialog({
                       <div
                         className={cn(
                           'grid grid-cols-[minmax(0,1fr)_140px_96px] gap-4 px-4 py-3 text-sm',
-                          isFailed && 'bg-rose-500/6',
+                          isFailed && 'bg-destructive/6',
                         )}
                       >
                         <div className="min-w-0">
@@ -154,7 +154,7 @@ export function UploadTaskDialog({
                       </div>
 
                       {hasDetail && isExpanded ? (
-                        <div className="space-y-1 border-t border-border/40 bg-rose-500/6 px-10 py-3 text-sm">
+                        <div className="space-y-1 border-t border-border/40 bg-destructive/6 px-10 py-3 text-sm">
                           {task.errorCode ? (
                             <div className="font-mono text-foreground">
                               {task.errorCode}

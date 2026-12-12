@@ -139,7 +139,7 @@ async def test_console_router_allows_regular_user_dashboard_metrics():
         summary = await client.get("/api/v1/console/dashboard/summary")
         tokens = await client.get(
             "/api/v1/console/tokens",
-            params={"start_date": "2026-05-01", "end_date": "2026-05-12"},
+            params={"start_date": "2026-05-01", "end_date": "2026-05-12", "bucket": "hour"},
         )
         commits = await client.get(
             "/api/v1/console/context-commits",
@@ -160,6 +160,7 @@ async def test_console_router_allows_regular_user_dashboard_metrics():
     ):
         assert call["ctx"].user == UserIdentifier("acct-1", "user-1")
         assert call["ctx"].role == Role.USER
+    assert service.token_series_call["bucket"] == "hour"
 
 
 @pytest.mark.asyncio

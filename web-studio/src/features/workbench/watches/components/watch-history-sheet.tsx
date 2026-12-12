@@ -61,7 +61,7 @@ export function WatchHistorySheet({
         <SheetHeader className="border-b px-6 py-5">
           <div className="flex items-start justify-between gap-3 pr-10">
             <div className="flex min-w-0 items-start gap-3">
-              <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/15">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-icon">
                 <ClipboardListIcon className="size-4.5" />
               </div>
               <div className="min-w-0">

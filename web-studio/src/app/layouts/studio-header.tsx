@@ -4,8 +4,6 @@ import { StudioScopeSwitcher } from '#/features/connection/components/studio-sco
 import { StudioSettingsMenu } from '#/features/connection/components/studio-settings-menu'
 import { useAppConnection } from '#/features/connection/hooks/use-app-connection'
 import { hasStudioAccountScope } from '#/features/connection/lib/studio-mode'
-import brandLockupDark from '#/assets/brand-lockup-dark.svg'
-import brandLockupLight from '#/assets/brand-lockup-light.svg'
 import { VibeKingMark } from '#/shared/components/vibeking-mark'
 import { resolveConfiguredServiceProvider } from '#/shared/lib/studio-service'
 import { SidebarTrigger } from '#/shared/ui/sidebar'
@@ -34,29 +32,21 @@ export function StudioHeader({
       connection.serviceSelection,
     ) === 'opensource'
   return (
-    <header className="z-20 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border/70 bg-background px-3 sm:gap-4 sm:px-4">
-      <div className="flex min-w-0 items-center gap-2 sm:gap-4">
+    <header className="z-20 flex h-[60px] shrink-0 items-center justify-between gap-2 border-b border-border bg-background px-3 sm:gap-4 sm:px-6">
+      <div className="flex min-w-0 items-center gap-2 sm:gap-6">
         <SidebarTrigger className="shrink-0 md:hidden" />
         <Link
           to={managementMode ? '/admin' : '/'}
           aria-label={t('studioSettings.brand')}
-          className="flex shrink-0 items-center gap-1.5 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex shrink-0 items-center gap-2.5 rounded-md lg:w-52 outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <VibeKingMark className="size-8 sm:size-9 lg:hidden" />
-          <img
-            src={brandLockupLight}
-            alt=""
-            aria-hidden="true"
-            className="hidden h-7 w-auto lg:block dark:lg:hidden"
-          />
-          <img
-            src={brandLockupDark}
-            alt=""
-            aria-hidden="true"
-            className="hidden h-7 w-auto dark:lg:block"
-          />
+          <span className="flex size-[30px] items-center justify-center rounded-md bg-ink text-brand">
+            <VibeKingMark className="size-[18px]" />
+          </span>
+          <span className="hidden font-heading text-xl leading-none font-bold tracking-[-0.03em] text-foreground sm:inline">
+            {t('studioSettings.brand')}
+          </span>
         </Link>
-        <div className="hidden h-5 w-px bg-border/70 sm:block" />
         <StudioScopeSwitcher
           key={`${identityScopeKey}:${managementMode}:${showAccountScope}`}
           settingsPath={settingsPath}
@@ -64,9 +54,9 @@ export function StudioHeader({
           showAccountScope={showAccountScope}
         />
       </div>
-      <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
+      <div className="flex shrink-0 items-center gap-1.5">
         {managementMode ? (
-          <span className="hidden rounded-md bg-muted/60 px-2 py-1 text-xs text-muted-foreground xl:inline">
+          <span className="eyebrow mr-2 hidden text-[11px] xl:inline">
             {t('modes.management')}
           </span>
         ) : null}
@@ -78,7 +68,6 @@ export function StudioHeader({
           />
         ) : null}
         <StudioApiKeyMenu managementMode={managementMode} />
-        <div aria-hidden="true" className="mx-0.5 h-5 w-px bg-border/70" />
         <StudioSettingsMenu
           key={`${connection.baseUrl}:${connection.accountId}`}
           canManage={canManage}

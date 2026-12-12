@@ -1,3 +1,4 @@
+import { Caret } from '#/shared/components/caret'
 import { useAppConnection } from '#/features/connection/hooks/use-app-connection'
 import type { StudioMode } from '#/features/connection/lib/studio-mode'
 import {
@@ -10,7 +11,6 @@ import { Popover, PopoverContent, PopoverTrigger } from '#/shared/ui/popover'
 import {
   CheckIcon,
   CableIcon,
-  ChevronDownIcon,
   MoonIcon,
   PanelsTopLeftIcon,
   PlusIcon,
@@ -86,9 +86,9 @@ export function StudioSettingsMenu({
   }
   const segmentClass = (active: boolean) =>
     cn(
-      'flex min-h-7 items-center justify-center gap-1 rounded-md px-2 text-xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40',
+      'flex min-h-7 items-center justify-center gap-1 rounded-full px-2.5 text-xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40',
       active
-        ? 'bg-background text-foreground shadow-xs ring-1 ring-border/60'
+        ? 'bg-primary text-primary-foreground'
         : 'text-muted-foreground hover:text-foreground',
     )
 
@@ -97,12 +97,17 @@ export function StudioSettingsMenu({
       <PopoverTrigger
         aria-label={t('studioSettings.open')}
         title={identityName}
-        className="flex h-9 shrink-0 items-center gap-2 rounded-lg px-2 text-sm outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+        className={cn(
+          'flex shrink-0 items-center justify-center text-sm outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring',
+          showUser
+            ? 'size-11 rounded-full'
+            : 'h-[38px] gap-2 rounded-md px-3 font-medium',
+        )}
       >
         {showUser ? (
           <span
             aria-hidden="true"
-            className="flex size-7 shrink-0 items-center justify-center rounded-full bg-muted text-[10px] font-semibold ring-1 ring-border/70"
+            className="flex size-8 shrink-0 items-center justify-center rounded-full border border-brand-foreground bg-brand font-mono text-xs font-medium text-brand-foreground"
           >
             {initials}
           </span>
@@ -117,12 +122,10 @@ export function StudioSettingsMenu({
             className="size-4 shrink-0 text-muted-foreground"
           />
         )}
-        <span
-          className={cn('max-w-32 truncate', showUser && 'hidden sm:inline')}
-        >
+        <span className={cn('max-w-32 truncate', showUser && 'sr-only')}>
           {identityName}
         </span>
-        <ChevronDownIcon className="hidden size-3 sm:block" />
+        {showUser ? null : <Caret />}
       </PopoverTrigger>
       <PopoverContent
         align="end"
@@ -202,7 +205,7 @@ export function StudioSettingsMenu({
             <div
               role="group"
               aria-label={t('studioSettings.defaultEntry')}
-              className="flex rounded-lg bg-muted p-0.5"
+              className="flex rounded-full border border-border p-0.5"
             >
               {ENTRY_MODES.map((mode) => (
                 <button
@@ -242,7 +245,7 @@ export function StudioSettingsMenu({
             <div
               role="group"
               aria-label={t('studioSettings.theme')}
-              className="flex rounded-lg bg-muted p-0.5"
+              className="flex rounded-full border border-border p-0.5"
             >
               <button
                 type="button"

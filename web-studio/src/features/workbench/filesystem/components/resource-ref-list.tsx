@@ -25,7 +25,7 @@ export function ResourceRefList({
         <button
           key={`${ref.uri}-${ref.meta ?? ''}`}
           type="button"
-          className="flex min-w-0 items-center gap-2 rounded-md border bg-background px-2 py-1.5 text-left transition-colors hover:border-primary/50 hover:bg-primary/5"
+          className="flex min-w-0 items-center gap-2 rounded-md border bg-card px-2 py-1.5 text-left transition-colors hover:border-primary/50 hover:bg-primary/5"
           onClick={() => void onOpenResource(ref.uri)}
         >
           {openingUri === ref.uri ? (

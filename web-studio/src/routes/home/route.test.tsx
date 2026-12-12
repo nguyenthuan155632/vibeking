@@ -8,7 +8,7 @@ import {
   waitFor,
   within,
 } from '@testing-library/react'
-import type { ComponentType } from 'react'
+import type { ComponentType, ReactNode } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { Route } from '#/routes/home/route'
@@ -36,6 +36,10 @@ vi.mock('#/features/workbench/home/lib/api', () => ({
   fetchConsoleDashboardSummary: state.summary,
   fetchConsoleTokenSeries: state.tokens,
   fetchConsoleContextCommits: state.commits,
+}))
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  Link: ({ children }: { children: ReactNode }) => <a>{children}</a>,
 }))
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -122,7 +126,7 @@ it('renders successful zero measurements after the response completes', async ()
         .getByRole('heading', { name: title })
         .closest('section')!
       expect(
-        within(panel).getByText('0', { selector: '.text-4xl span' }),
+        within(panel).getByText('0', { selector: '.figure-num span' }),
       ).toBeTruthy()
       expect(within(panel).queryByText('—')).toBeNull()
     }

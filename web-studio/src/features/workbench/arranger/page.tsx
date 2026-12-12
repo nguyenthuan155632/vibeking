@@ -355,7 +355,7 @@ function ArrangerWorkbench() {
               </div>
             </div>
             <div className="flex gap-3">
-              <CableIcon className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+              <CableIcon className="mt-0.5 size-4 shrink-0 text-success" />
               <div>
                 <h2 className="text-sm font-medium">{t('start.liveTitle')}</h2>
                 <p className="mt-1 text-xs leading-5 text-muted-foreground">
@@ -372,7 +372,7 @@ function ArrangerWorkbench() {
   return (
     <div
       className={cn(
-        'flex h-[calc(100svh-6rem)] min-h-[560px] flex-col overflow-hidden border bg-background',
+        'flex h-[calc(100svh-6rem)] min-h-[560px] flex-col overflow-hidden border bg-card',
         isFullscreen && 'fixed inset-0 z-50 h-svh min-h-0 border-0',
       )}
     >
@@ -779,7 +779,7 @@ function ContextTree({
                 )}
               />
             ) : entry.isDir ? (
-              <FolderIcon className="size-4 shrink-0 text-amber-600" />
+              <FolderIcon className="size-4 shrink-0 text-warning" />
             ) : (
               <FileTextIcon className="size-4 shrink-0 text-muted-foreground" />
             )}

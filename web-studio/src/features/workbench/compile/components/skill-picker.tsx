@@ -88,7 +88,7 @@ export function SkillPicker({
         id="compile-skill"
         aria-invalid={invalid}
         aria-describedby="error-skill"
-        className="flex h-10 w-full items-center justify-between gap-2 rounded-md border bg-background px-3 text-left text-sm focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
+        className="flex h-10 w-full items-center justify-between gap-2 rounded-md border bg-card px-3 text-left text-sm focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
       >
         <span className="flex min-w-0 items-center gap-2">
           <span className="truncate">

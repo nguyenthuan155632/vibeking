@@ -56,8 +56,8 @@ export function RootErrorComponent({ error, reset }: ErrorComponentProps) {
 
   return (
     <>
-      <div className="flex min-h-svh items-center justify-center bg-[radial-gradient(circle_at_top_left,rgba(242,105,38,0.12),transparent_28%),linear-gradient(180deg,rgba(255,248,245,0.92)_0%,rgba(255,255,255,1)_32%)] px-4 py-10">
-        <Card className="w-full max-w-2xl border-destructive/20 bg-background/95 shadow-lg">
+      <div className="flex min-h-svh items-center justify-center bg-background px-4 py-10">
+        <Card className="w-full max-w-2xl border-destructive/20 bg-card">
           <CardHeader className="gap-3">
             <div className="flex items-center gap-3 text-destructive">
               <TriangleAlertIcon className="size-5" />

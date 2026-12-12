@@ -1,7 +1,7 @@
 {
   "short_name": "VibeKing",
-  "name": "VibeKing Studio",
-  "description": "VibeKing Studio — agent-native context database UI",
+  "name": "VibeKing",
+  "description": "Shared memory, files and skills for your coding agents",
   "icons": [
     {
       "src": "favicon-32.png",
@@ -44,7 +44,7 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "theme_color": "#ffffff",
-  "background_color": "#ffffff",
+  "theme_color": "#f3f1ea",
+  "background_color": "#f3f1ea",
   "lang": "en"
 }

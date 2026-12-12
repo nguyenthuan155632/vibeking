@@ -107,7 +107,7 @@ export function formatTaskWaitingDuration(
   return formatDurationString(Math.floor(Math.max(0, total - processing)))
 }
 
-function formatDurationString(diffSec: number): string {
+export function formatDurationString(diffSec: number): string {
   if (diffSec < 1) return '< 1s'
   if (diffSec < 60) return `${diffSec}s`
 

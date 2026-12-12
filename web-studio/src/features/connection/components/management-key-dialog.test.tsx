@@ -52,7 +52,7 @@ afterEach(() => {
 })
 async function open() {
   render(<ManagementKeyDialog />)
-  fireEvent.click(screen.getByRole('button', { name: 'Admin console' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Server settings' }))
   await screen.findByRole('dialog', { name: 'Configure management access' })
 }
 

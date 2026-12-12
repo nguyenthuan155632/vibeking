@@ -69,9 +69,9 @@ export function StudioLayout({ children }: { children: React.ReactNode }) {
         <Sidebar
           variant="sidebar"
           collapsible="icon"
-          className="top-14 h-[calc(100svh-3.5rem)]"
+          className="top-[60px] h-[calc(100svh-60px)]"
         >
-          <SidebarContent className="gap-0 py-1">
+          <SidebarContent className="gap-6 px-4 py-6 group-data-[collapsible=icon]:px-3.5">
             {managementMode && canManage ? (
               <StudioManagementNavigation
                 pathname={pathname}
@@ -82,12 +82,15 @@ export function StudioLayout({ children }: { children: React.ReactNode }) {
               NAV_SECTIONS.filter((section) =>
                 visibleNavItems.some((item) => item.section === section.id),
               ).map((section) => (
-                <SidebarGroup key={section.id} className="pb-1">
-                  <SidebarGroupLabel className="h-7 px-2 pt-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-sidebar-foreground/45">
+                <SidebarGroup key={section.id} className="p-0">
+                  <SidebarGroupLabel className="h-auto rounded-none px-3 pt-0 pb-2.5 font-mono text-[11px] leading-[1.4] font-normal text-muted-foreground lowercase">
+                    <span aria-hidden="true" className="whitespace-pre">
+                      {'// '}
+                    </span>
                     {t(section.titleKey, { ns: 'appShell' })}
                   </SidebarGroupLabel>
                   <SidebarGroupContent>
-                    <SidebarMenu>
+                    <SidebarMenu className="gap-0.5">
                       {visibleNavItems
                         .filter((item) => item.section === section.id)
                         .map((item) => {
@@ -120,7 +123,6 @@ export function StudioLayout({ children }: { children: React.ReactNode }) {
                                 render={<Link to={item.to} />}
                                 isActive={isActive}
                                 tooltip={title}
-                                className="h-9"
                               >
                                 <Icon />
                                 <span>{title}</span>
@@ -133,14 +135,14 @@ export function StudioLayout({ children }: { children: React.ReactNode }) {
                 </SidebarGroup>
               ))}
           </SidebarContent>
-          <SidebarFooter className="hidden items-end border-t border-sidebar-border/70 px-2 py-1 group-data-[collapsible=icon]:items-center md:flex">
+          <SidebarFooter className="hidden items-start px-4 py-3 group-data-[collapsible=icon]:items-center md:flex">
             <SidebarTrigger className="hidden shrink-0 md:inline-flex" />
           </SidebarFooter>
         </Sidebar>
 
         <SidebarInset className="min-h-0 flex-1 overflow-hidden rounded-none border-0 bg-background shadow-none ring-0 md:m-0 md:ml-0">
           <ScrollArea className="min-h-0 flex-1">
-            <div className="flex w-full flex-col gap-6 px-4 py-6 md:px-6">
+            <div className="flex w-full max-w-[1640px] flex-col gap-6 px-4 py-6 md:pt-6 md:pr-8 md:pb-12 md:pl-2">
               {children}
             </div>
           </ScrollArea>

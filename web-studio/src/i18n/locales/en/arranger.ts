@@ -17,7 +17,7 @@ const arranger = {
     pathHistory: 'Choose a recent path',
     pathTitle: 'Choose a directory to arrange',
     staticDescription:
-      'Organize directories, Markdown, and existing resources, then save changes to VibeKing manually.',
+      'Organize directories, Markdown, and existing files, then save changes to VibeKing manually.',
     staticTitle: 'Static content',
   },
   actions: {
@@ -25,7 +25,7 @@ const arranger = {
     collapseDirectory: 'Collapse “{{name}}”',
     confirm: 'Confirm',
     connectionSettings: 'Connection settings',
-    addResource: 'Add resource',
+    addResource: 'Add file',
     copy: 'Copy',
     createRoot: 'Create this directory',
     delete: 'Delete',
@@ -45,7 +45,8 @@ const arranger = {
   fields: {
     arguments: 'Preset arguments',
     description: 'Description',
-    descriptionPlaceholder: 'Add tool usage guidance, query instructions, or notes.',
+    descriptionPlaceholder:
+      'Add tool usage guidance, query instructions, or notes.',
     fileName: 'File name',
     mountNamePlaceholder: 'status',
     name: 'Name',
@@ -147,7 +148,7 @@ const arranger = {
         'Import a local file or public source into the selected directory.',
     },
     copy: {
-      title: 'Copy resource',
+      title: 'Copy file',
       description: 'Choose the new URI inside the loaded root.',
     },
     delete: {
@@ -176,18 +177,18 @@ const arranger = {
         'Mount an MCP tool as a live context node for real-time queries and provide guidance for agents using MCP.',
     },
     move: {
-      title: 'Move resource',
+      title: 'Move file',
       description:
-        'Choose an existing directory inside the loaded root. The resource keeps its name; live context nodes are remounted.',
+        'Choose an existing directory inside the loaded root. The file keeps its name; live context nodes are remounted.',
     },
     rename: {
-      title: 'Rename resource',
+      title: 'Rename file',
       description:
         'Enter a new name. Directory contents move with it; live context nodes are remounted.',
     },
   },
   apiResources: {
-    filesystemStat: 'filesystem stat',
+    filesystemStat: 'library stat',
     mcpMountList: 'MCP mount list',
     mcpServerList: 'MCP server list',
     mcpToolCatalog: 'MCP tool catalog',
@@ -221,16 +222,16 @@ const arranger = {
     loadRoot: 'Could not load root',
     mountInventoryIncomplete:
       'Live context mounts are incomplete; mutation is blocked',
-    preflightFailed: 'Unable to complete live context preflight',
+    preflightFailed: 'Could not complete live context preflight',
     preflightFailedWithDetail:
-      'Unable to complete live context preflight: {{detail}}',
+      'Could not complete live context preflight: {{detail}}',
     read: 'Could not read this file',
     rootNotDirectory: 'The selected root is not a directory',
     studioHtmlResponse:
-      'Received the Studio HTML page instead of VibeKing API data. Configure the VibeKing server URL in Connection Settings.',
+      'Received the VibeKing HTML page instead of VibeKing API data. Configure the VibeKing server URL in Connection Settings.',
   },
   messages: {
-    deleted: 'Resource deleted',
+    deleted: 'File deleted',
   },
   validation: {
     invalidArguments: 'Check required tool arguments and their data formats.',
