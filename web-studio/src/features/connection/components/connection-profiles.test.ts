@@ -23,6 +23,7 @@ const connectionState = vi.hoisted(() => ({
   profiles: [] as ConnectionProfile[],
   activeProfileId: 'active',
   studioMode: 'workbench',
+  serverMode: 'api_key',
   connection: {
     serviceSelection: 'opensource',
     baseUrl: '',
@@ -100,6 +101,8 @@ beforeEach(() => {
   connectionState.profiles = []
   connectionState.activeProfileId = 'active'
   connectionState.studioMode = 'workbench'
+  connectionState.serverMode = 'api_key'
+  connectionState.connection.baseUrl = ''
 })
 afterEach(() => {
   cleanup()
@@ -386,4 +389,56 @@ it('keeps a verified request status and redacted details in the profile editor',
   expect(alert.textContent).not.toContain('bob-key')
   expect(alert.querySelector('details')?.open).toBe(false)
   expect(connectionState.saveProfile).not.toHaveBeenCalled()
+})
+
+const IDENTITY_FIELDS = [
+  'profiles.fields.apiKey',
+  'profiles.fields.adminApiKey',
+  'profiles.fields.accountId',
+  'profiles.fields.userId',
+]
+const visibleIdentityFields = () =>
+  IDENTITY_FIELDS.filter((label) => screen.queryByLabelText(label))
+
+it('asks only for a name and address when the server has a single user', async () => {
+  const profile = savedProfile('active', 'default', 'default', '')
+  connectionState.profiles = [profile]
+  connectionState.serverMode = 'dev'
+  connectionState.connection.baseUrl = profile.connection.baseUrl
+  render(React.createElement(ConnectionProfilesList, { editorId: 'active' }))
+  expect(visibleIdentityFields()).toEqual([])
+
+  fireEvent.change(screen.getByLabelText('profiles.name'), {
+    target: { value: 'Mine' },
+  })
+  fireEvent.click(screen.getByRole('button', { name: 'profiles.save' }))
+  await waitFor(() =>
+    expect(connectionState.saveProfile).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: 'Mine',
+        connection: expect.objectContaining({
+          accountId: 'default',
+          userId: 'default',
+        }),
+      }),
+    ),
+  )
+})
+
+it('shows keys and identity again for another address or a saved identity', () => {
+  const profile = savedProfile('active', 'default', 'default', '')
+  connectionState.profiles = [profile, savedProfile('zzz', 'zzz', 'zzz', '')]
+  connectionState.serverMode = 'dev'
+  connectionState.connection.baseUrl = profile.connection.baseUrl
+  const { unmount } = render(
+    React.createElement(ConnectionProfilesList, { editorId: 'active' }),
+  )
+  fireEvent.change(screen.getByLabelText('profiles.fields.baseUrl'), {
+    target: { value: 'https://other.example' },
+  })
+  expect(visibleIdentityFields()).toEqual(IDENTITY_FIELDS)
+  unmount()
+
+  render(React.createElement(ConnectionProfilesList, { editorId: 'zzz' }))
+  expect(visibleIdentityFields()).toEqual(IDENTITY_FIELDS)
 })

@@ -14,6 +14,7 @@ import {
   normalizeProfileConnection,
 } from '#/features/connection/lib/profiles'
 import { newConnectionPath } from '#/features/connection/lib/studio-mode'
+import type { ServerMode } from '#/shared/types/auth'
 import { createRandomUuid } from '#/shared/lib/browser-crypto'
 import { PLAIN_INPUT_PROPS } from '#/shared/lib/form-input'
 import { Badge } from '#/shared/ui/badge'
@@ -41,6 +42,32 @@ const PROFILE_FIELDS = [
   'userId',
 ] as const
 
+/**
+ * A development-mode server has a single user and checks no keys, so its
+ * profile needs only an address. Keys or another identity saved earlier stay
+ * visible, otherwise there would be no way to correct them.
+ */
+function needsOnlyAddress(
+  draft: ConnectionProfile['connection'],
+  saved: ConnectionProfile['connection'] | undefined,
+  current: ConnectionProfile['connection'],
+  serverMode: ServerMode,
+): boolean {
+  if (serverMode !== 'dev') return false
+  if (
+    normalizeProfileConnection(draft).baseUrl !==
+    normalizeProfileConnection(current).baseUrl
+  )
+    return false
+  return [draft, saved ?? draft].every(
+    (connection) =>
+      !connection.apiKey &&
+      !connection.adminApiKey &&
+      (connection.accountId || 'default') === 'default' &&
+      (connection.userId || 'default') === 'default',
+  )
+}
+
 export function groupedConnectionProfiles(
   profiles: ConnectionProfile[],
   activeProfileId: string,
@@ -66,6 +93,7 @@ export function ConnectionProfilesList({ editorId }: { editorId?: string }) {
   const {
     profiles = [],
     connection: currentConnection,
+    serverMode,
     studioMode,
     activeProfileId,
     saveProfile,
@@ -118,6 +146,15 @@ export function ConnectionProfilesList({ editorId }: { editorId?: string }) {
       ])
     : null
   const hasControlKey = Boolean(draft?.connection.adminApiKey.trim())
+  const addressOnly = Boolean(
+    draft &&
+    needsOnlyAddress(
+      draft.connection,
+      original?.connection,
+      currentConnection,
+      serverMode,
+    ),
+  )
   const [deleting, setDeleting] = React.useState<ConnectionProfile | null>(null)
   function closeEditor() {
     setDraft(null)
@@ -337,7 +374,11 @@ export function ConnectionProfilesList({ editorId }: { editorId?: string }) {
             <Card>
               <CardHeader>
                 <p className="text-sm text-muted-foreground">
-                  {t('profiles.editorHint')}
+                  {t(
+                    addressOnly
+                      ? 'profiles.addressOnlyHint'
+                      : 'profiles.editorHint',
+                  )}
                 </p>
               </CardHeader>
               <CardContent>
@@ -359,10 +400,12 @@ export function ConnectionProfilesList({ editorId }: { editorId?: string }) {
                   </Field>
                   {PROFILE_FIELDS.filter(
                     (field) =>
-                      !(
-                        hasControlKey &&
-                        (field === 'accountId' || field === 'userId')
-                      ),
+                      field === 'baseUrl' ||
+                      (!addressOnly &&
+                        !(
+                          hasControlKey &&
+                          (field === 'accountId' || field === 'userId')
+                        )),
                   ).map((key) => {
                     return (
                       <Field key={key} className="gap-2">

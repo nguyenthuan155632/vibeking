@@ -118,6 +118,8 @@ const studio = {
     back: 'Back to connection settings',
     editorHint:
       'Configure the service address and credentials. New or changed credentials are verified before saving.',
+    addressOnlyHint:
+      'This server has a single user, so it needs no key or account.',
     saveActivate: 'Save and activate',
     notFound: 'This connection configuration no longer exists.',
     connectionChanged:
