@@ -165,10 +165,11 @@
         "_comment": "For local deployment with Ollama (no API key required):",
         "dense": {
             "provider": "ollama",
-            "model": "nomic-embed-text",
+            "model": "qwen3-embedding:0.6b",
             "api_base": "http://localhost:11434/v1",
-            "dimension": 768,
-            "input": "text"
+            "dimension": 1024,
+            "input": "text",
+            "query_instruction": "Instruct: Given a search query, retrieve the code or document that answers it\\nQuery:"
         }
     },
     "embedding_volcengine_plan_example": {

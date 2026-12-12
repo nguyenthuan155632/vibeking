@@ -66,6 +66,16 @@ class EmbeddingModelConfig(BaseModel):
             "Leave both unset for symmetric models."
         ),
     )
+    query_instruction: Optional[str] = Field(
+        default=None,
+        description=(
+            "Text put verbatim in front of every search query before embedding. Documents are "
+            "not changed, so stored vectors stay valid when this is set or edited. For models "
+            "trained with query-side instructions, e.g. Qwen3-Embedding: "
+            "'Instruct: <task>\\nQuery:'. Applies to the OpenAI, Azure, Ollama and local "
+            "providers."
+        ),
+    )
     provider: Optional[str] = Field(
         default="volcengine",
         description=(
@@ -750,6 +760,11 @@ class EmbeddingConfig(BaseModel):
                     "provider": "openai",
                     "configured_provider": "openai",
                     "config": dict(runtime_config),
+                    **(
+                        {"query_instruction": cfg.query_instruction}
+                        if cfg.query_instruction
+                        else {}
+                    ),
                     **({"query_param": cfg.query_param} if cfg.query_param else {}),
                     **({"document_param": cfg.document_param} if cfg.document_param else {}),
                     **({"extra_headers": cfg.extra_headers} if cfg.extra_headers else {}),
@@ -777,6 +792,11 @@ class EmbeddingConfig(BaseModel):
                     "provider": "azure",
                     "configured_provider": "azure",
                     "config": dict(runtime_config),
+                    **(
+                        {"query_instruction": cfg.query_instruction}
+                        if cfg.query_instruction
+                        else {}
+                    ),
                     **({"query_param": cfg.query_param} if cfg.query_param else {}),
                     **({"document_param": cfg.document_param} if cfg.document_param else {}),
                     **({"extra_headers": cfg.extra_headers} if cfg.extra_headers else {}),
@@ -856,6 +876,11 @@ class EmbeddingConfig(BaseModel):
                     "dimension": cfg.dimension,
                     "configured_provider": "ollama",
                     "config": dict(runtime_config),
+                    **(
+                        {"query_instruction": cfg.query_instruction}
+                        if cfg.query_instruction
+                        else {}
+                    ),
                 },
             ),
             ("voyage", "dense"): (
@@ -934,6 +959,11 @@ class EmbeddingConfig(BaseModel):
                     "cache_dir": cfg.cache_dir,
                     "dimension": cfg.dimension,
                     "config": dict(runtime_config),
+                    **(
+                        {"query_instruction": cfg.query_instruction}
+                        if cfg.query_instruction
+                        else {}
+                    ),
                 },
             ),
         }
@@ -1018,6 +1048,7 @@ class EmbeddingConfig(BaseModel):
                 batch_size=config.batch_size,
                 query_param=config.query_param,
                 document_param=config.document_param,
+                query_instruction=config.query_instruction,
                 provider=cred.provider or config.provider,
                 version=config.version,
                 api_key=cred.api_key or config.api_key,

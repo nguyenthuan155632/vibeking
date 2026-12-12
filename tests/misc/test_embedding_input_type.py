@@ -9,6 +9,8 @@ Tests EmbeddingConfig's ability to create context-specific embedders:
 
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 from vibeking_cli.utils.config.embedding_config import EmbeddingConfig, EmbeddingModelConfig
 
 
@@ -275,6 +277,40 @@ class TestOpenAIDenseEmbedderInputType:
         mock_client.embeddings.create.assert_called_once()
         call_kwargs = mock_client.embeddings.create.call_args[1]
         assert "extra_body" not in call_kwargs
+
+    @pytest.mark.parametrize("provider", ["openai", "ollama"])
+    @pytest.mark.parametrize("with_credentials", [False, True])
+    @pytest.mark.parametrize(
+        ("instruction", "is_query", "sent"),
+        [
+            ("Instruct: find code\nQuery:", True, "Instruct: find code\nQuery:refund"),
+            ("Instruct: find code\nQuery:", False, "refund"),
+            (None, True, "refund"),
+        ],
+    )
+    @patch("openai.OpenAI")
+    def test_query_instruction_is_added_to_queries_only(
+        self, mock_openai_class, provider, with_credentials, instruction, is_query, sent
+    ):
+        from vibeking_cli.utils.config.embedding_config import EmbeddingConfig
+
+        mock_client = MagicMock()
+        mock_client.embeddings.create.return_value.data = [MagicMock(embedding=[0.1] * 8)]
+        mock_openai_class.return_value = mock_client
+        dense = {
+            "provider": provider,
+            "model": "any-model",
+            "api_base": "http://localhost:11434/v1",
+            "dimension": 8,
+            "query_instruction": instruction,
+        }
+        if with_credentials:
+            dense["credentials"] = [{"id": "a", "provider": provider}]
+        embedder = EmbeddingConfig(dense=dense).get_embedder()
+
+        embedder.embed("refund", is_query=is_query)
+
+        assert mock_client.embeddings.create.call_args[1]["input"] == sent
 
 
 class TestJinaDenseEmbedderTask:

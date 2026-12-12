@@ -87,6 +87,7 @@ class OpenAIDenseEmbedder(DenseEmbedderBase):
         configured_provider: Optional[str] = None,
         encoding_format: Optional[Literal["float", "base64"]] = None,
         extra_body: Optional[Dict[str, Any]] = None,
+        query_instruction: Optional[str] = None,
     ):
         """Initialize OpenAI-Compatible Dense Embedder
 
@@ -123,6 +124,8 @@ class OpenAIDenseEmbedder(DenseEmbedderBase):
                        (e.g., OpenRouter provider routing:
                        {'provider': {'sort': 'latency'}}). Keys set explicitly via
                        query_param/document_param take precedence on conflict.
+            query_instruction: Text put in front of every query, never of documents, for
+                       models trained with query-side instructions.
 
         Raises:
             ValueError: If api_key is not provided and env vars are not set
@@ -141,6 +144,7 @@ class OpenAIDenseEmbedder(DenseEmbedderBase):
         self.dimension = dimension
         self.query_param = query_param
         self.document_param = document_param
+        self.query_instruction = query_instruction
         self._supports_multimodal = input_type == "multimodal"
         self.encoding_format = encoding_format
         self.extra_body = extra_body
@@ -333,9 +337,20 @@ class OpenAIDenseEmbedder(DenseEmbedderBase):
             return [truncate_embedding_input(item, self.max_input_tokens) for item in text]
         return self.prepare_embedding_input(text)
 
+    def _add_query_instruction(
+        self, text_input: EmbeddingInput | List[str]
+    ) -> EmbeddingInput | List[str]:
+        if isinstance(text_input, str):
+            return f"{self.query_instruction}{text_input}"
+        if isinstance(text_input, list) and all(isinstance(item, str) for item in text_input):
+            return [f"{self.query_instruction}{item}" for item in text_input]
+        return text_input
+
     def _build_kwargs(
         self, text_input: EmbeddingInput | List[str], is_query: bool = False
     ) -> Dict[str, Any]:
+        if is_query and self.query_instruction:
+            text_input = self._add_query_instruction(text_input)
         kwargs: Dict[str, Any] = {"input": text_input, "model": self.model_name}
         if self.dimension and self._should_send_dimensions():
             kwargs["dimensions"] = self.dimension
