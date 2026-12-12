@@ -66,8 +66,6 @@ const workspace = {
       beta: 'Beta',
       connection: 'Connection Settings',
       users: 'Users & Permissions',
-      version: 'v{{version}}',
-      versionTitle: 'VibeKing version',
     },
     header: {
       backToConfig: 'Back to workspace setup',
