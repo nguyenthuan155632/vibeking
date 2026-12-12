@@ -6,12 +6,12 @@ import {
 } from '#/shared/lib/studio-service'
 import { expect, it } from 'vitest'
 
-it('lists the workspace destinations in order, including the arranger', () => {
+it('lists the workspace destinations in order', () => {
   expect(
     NAV_ITEMS.filter((item) => item.section === 'workspace').map(
       (item) => item.to,
     ),
-  ).toEqual(['/home', '/filesystem', '/retrieval', '/skills', '/arranger'])
+  ).toEqual(['/home', '/filesystem', '/retrieval', '/skills'])
 })
 
 it('gives every entry a unique id, a known section and a translated title', () => {
@@ -21,9 +21,6 @@ it('gives every entry a unique id, a known section and a translated title', () =
     expect(sections).toContain(item.section)
     expect(i18n.exists(item.titleKey, { ns: 'appShell' })).toBe(true)
   }
-  expect(i18n.t('navigation.arranger.title', { ns: 'appShell' })).toBe(
-    'Arrange',
-  )
 })
 
 it('shows the arranger under the same rule as the other extension pages', () => {

@@ -16,7 +16,6 @@ import {
   isManagementPath,
   isSharedStudioPath,
 } from '#/features/connection/lib/studio-mode'
-import { CrossDeviceVerifyDialog } from '#/features/oauth/components/cross-device-verify-dialog'
 import {
   featureForPath,
   isStudioFeatureVisible,
@@ -36,19 +35,15 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from '#/shared/ui/sidebar'
-import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
-import { KeyRoundIcon } from 'lucide-react'
-import * as React from 'react'
+import { Link, useRouterState } from '@tanstack/react-router'
+import type * as React from 'react'
 import { useTranslation } from 'react-i18next'
 
 export function StudioLayout({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation(['appShell', 'common'])
-  const navigate = useNavigate()
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   })
-  const [crossDeviceVerifyOpen, setCrossDeviceVerifyOpen] =
-    React.useState(false)
   const { connectionRole, serverMode, studioMode } = useAppConnection()
   const service = useStudioService()
   const { provider } = service
@@ -60,36 +55,12 @@ export function StudioLayout({ children }: { children: React.ReactNode }) {
     pathname,
     managementMode ? 'management' : 'workbench',
   )
-  const crossDeviceVerifyActive =
-    pathname === '/oauth/verify' ||
-    pathname.startsWith('/oauth/verify/') ||
-    pathname === '/admin/oauth/verify'
   const visibleNavItems = NAV_ITEMS.filter((item) => {
     const feature = featureForPath(item.to)
     return (
       !feature || (service.ready && isStudioFeatureVisible(provider, feature))
     )
   })
-
-  function openCrossDeviceVerify(): void {
-    if (crossDeviceVerifyActive) {
-      return
-    }
-    // Desktop: open the dialog so the user keeps the current page underneath.
-    // Phone / narrow tablets: navigate to the dedicated page since fullscreen
-    // dialogs are awkward to dismiss on mobile.
-    const useDialog =
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(min-width: 768px)').matches
-    if (useDialog) {
-      setCrossDeviceVerifyOpen(true)
-    } else {
-      void navigate({
-        to: managementMode ? '/admin/oauth/verify' : '/oauth/verify',
-      })
-    }
-  }
 
   return (
     <SidebarProvider
@@ -169,32 +140,6 @@ export function StudioLayout({ children }: { children: React.ReactNode }) {
                   </SidebarGroupContent>
                 </SidebarGroup>
               ))}
-
-            <SidebarGroup className="pb-1" hidden={provider !== 'opensource'}>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {provider === 'opensource' ? (
-                    <SidebarMenuItem>
-                      <SidebarMenuButton
-                        onClick={openCrossDeviceVerify}
-                        isActive={crossDeviceVerifyActive}
-                        tooltip={t('navigation.crossDeviceVerify.title', {
-                          ns: 'appShell',
-                        })}
-                        className="h-9"
-                      >
-                        <KeyRoundIcon />
-                        <span>
-                          {t('navigation.crossDeviceVerify.title', {
-                            ns: 'appShell',
-                          })}
-                        </span>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  ) : null}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
           </SidebarContent>
           <SidebarFooter className="hidden items-end justify-between gap-2 border-t border-sidebar-border/70 px-2 py-1 group-data-[collapsible=icon]:items-center md:flex">
             <StudioVersion />
@@ -211,12 +156,6 @@ export function StudioLayout({ children }: { children: React.ReactNode }) {
         </SidebarInset>
       </div>
 
-      {provider === 'opensource' ? (
-        <CrossDeviceVerifyDialog
-          open={crossDeviceVerifyOpen}
-          onOpenChange={setCrossDeviceVerifyOpen}
-        />
-      ) : null}
       <GeneratedCredentialDialog />
     </SidebarProvider>
   )

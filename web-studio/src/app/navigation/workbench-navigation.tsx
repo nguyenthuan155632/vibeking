@@ -17,7 +17,6 @@ import {
   ChevronRightIcon,
   HistoryIcon,
   HomeIcon,
-  LayoutListIcon,
   ListChecksIcon,
   MessagesSquareIcon,
   PanelsTopLeftIcon,
@@ -72,13 +71,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
     section: 'workspace',
     titleKey: 'navigation.skills.title',
     to: '/skills',
-  },
-  {
-    icon: LayoutListIcon,
-    id: 'arranger',
-    section: 'workspace',
-    titleKey: 'navigation.arranger.title',
-    to: '/arranger',
   },
   {
     icon: MessagesSquareIcon,

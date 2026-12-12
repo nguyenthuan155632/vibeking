@@ -98,9 +98,6 @@ const workspace = {
       home: {
         title: 'Home',
       },
-      crossDeviceVerify: {
-        title: 'OAuth verify',
-      },
       operations: {
         title: 'Operations',
       },
