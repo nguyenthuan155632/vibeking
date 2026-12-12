@@ -103,27 +103,23 @@ def test_domain_stats_delta_helper_applies_non_negative_deltas_and_handles_reset
 def test_service_probe_collector_emits_valid_on_success_and_invalid_on_failure(
     registry, render_prometheus
 ):
-    app_state = Mock(return_value=SimpleNamespace(api_key_manager=object()))
+    read = Mock(return_value=True)
 
-    class App:
+    class Service:
         @property
-        def state(self):
-            return app_state()
+        def initialized(self):
+            return read()
 
-    ds = probe_datasources.ServiceProbeDataSource(
-        app=App(), service=SimpleNamespace(initialized=True)
-    )
+    ds = probe_datasources.ServiceProbeDataSource(service=Service())
     c = ServiceProbeCollector(data_source=ds)
     c.collect(registry)
     text = render_prometheus(registry)
     assert 'vibeking_service_readiness{valid="1"} 1.0' in text
-    assert 'vibeking_api_key_manager_readiness{valid="1"} 1.0' in text
 
-    app_state.side_effect = RuntimeError("state read failed")
+    read.side_effect = RuntimeError("state read failed")
     c.collect(registry)
     text2 = render_prometheus(registry)
     assert 'vibeking_service_readiness{valid="0"} 0.0' in text2
-    assert 'vibeking_api_key_manager_readiness{valid="0"} 0.0' in text2
 
 
 def test_storage_probe_collector_preserves_last_probe_set_and_marks_invalid(

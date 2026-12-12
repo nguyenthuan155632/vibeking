@@ -100,19 +100,12 @@ class CompileScheduler:
         self._compile = compile_service
         self._store = store
         self._expiry: Any = None
-        self._identity_resolver: Any = None
-        self._group_resolver: Any = None
         self._task: Optional[asyncio.Task] = None
         self._stop = asyncio.Event()
         # Installed by VibeKingService; see build_credential_encryptor.
         self.credential_encryptor: Any = None
 
     # ---------- wiring ----------
-
-    def set_identity_resolver(self, resolver: Any, group_resolver: Any) -> None:
-        """Install async API-key identity and account/user group resolvers."""
-        self._identity_resolver = resolver
-        self._group_resolver = group_resolver
 
     async def save_credential(self, ctx: RequestContext) -> Dict[str, str]:
         """Return the encrypted request key; reject missing keys."""
@@ -255,11 +248,7 @@ class CompileScheduler:
         return "submitted"
 
     async def _executor(self, record: Dict[str, Any]) -> tuple[RequestContext, Dict[str, Any]]:
-        """Verify the saved key and load the executor's current account groups.
-
-        A user key must match the saved identity and supplies its current role.
-        A root key acts with the saved executor role, defaulting to USER when absent.
-        """
+        """Decrypt the saved credential and act as the saved executor, USER when it has no role."""
         context = record["execution_context"]
         executor, credential = context.get("executor"), context.get("credential")
         invalid = FailedPreconditionError(
@@ -276,22 +265,6 @@ class CompileScheduler:
             raise invalid from exc
         role = Role.parse(executor.get("role", Role.USER))
         group_ids = tuple(executor.get("group_ids", ()))
-        if self._identity_resolver is not None:
-            try:
-                identity = await self._identity_resolver(api_key)
-            except Exception as exc:
-                raise invalid from exc
-            root_key = identity.role == Role.ROOT and identity.account_id is None
-            if not root_key and (identity.account_id, identity.user_id) != (
-                executor["account_id"],
-                executor["user_id"],
-            ):
-                raise invalid
-            if not root_key:
-                role = identity.role
-            group_ids = tuple(
-                await self._group_resolver(executor["account_id"], executor["user_id"])
-            )
         ctx = RequestContext(
             user=UserIdentifier(account_id=executor["account_id"], user_id=executor["user_id"]),
             role=role,

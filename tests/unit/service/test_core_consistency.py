@@ -9,11 +9,9 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 
 from vibeking.scheduling.expiry.config import ExpiryConfig
-from vibeking.server.config import AccountStoreConfig, ServerConfig
 from vibeking.service.core import VibeKingService
 from vibeking.storage.queuefs import get_queue_manager
 from vibeking_cli.utils.config.vibe_king_config import (
-    VibeKingConfig,
     VibeKingConfigSingleton,
 )
 from vibeking_cli.utils.config.vlm_config import VLMConfig
@@ -125,59 +123,12 @@ async def test_prepare_background_wires_all_consumers_to_sqlite_expiry(
     created[0].start_storage.assert_awaited_once()
 
 
-@pytest.mark.parametrize("source", ["file", "registered", "registered-over-file"])
-def test_service_loads_account_store_runtime_from_config_file(tmp_path, monkeypatch, source):
-    registered = None
-    config_file = None
-    if source != "registered":
-        config_file = tmp_path / "ov.conf"
-        account_store = {
-            "provider": "redis_mysql" if source == "file" else "file",
-            "params": {"cache": {"instance": "accountstore"}} if source == "file" else {},
-        }
-        config_file.write_text(json.dumps({"server": {"account_store": account_store}}))
-    if source != "file":
-        registered = ServerConfig(
-            account_store=AccountStoreConfig(
-                provider=" REDIS_MYSQL ",
-                params={"cache": {"instance": "accountstore"}},
-            )
-        )
-
-    monkeypatch.setattr(VibeKingConfigSingleton, "get_config_file", lambda: config_file)
-    monkeypatch.setattr("vibeking.server.dependencies._server_config", registered)
-    service = VibeKingService.__new__(VibeKingService)
-    service._config = VibeKingConfig.model_validate(
-        {
-            "storage": {"workspace": str(tmp_path)},
-            "cache": {
-                "instances": {
-                    "default": {"provider": "dynamic"},
-                    "accountstore": {
-                        "provider": "redis",
-                        "params": {"endpoints": ["redis://127.0.0.1:6380"]},
-                    },
-                },
-            },
-        }
-    )
-
-    binding = service._build_ragfs_binding_config()
-    assert binding.required_cache_instances == {"Redis MySQL Account Store": "accountstore"}
-    cache = binding.to_binding_dict()["cache"]
-    assert cache["runtime_enabled"] is True
-    assert cache["cachefs"]["enabled"] is False
-    assert cache["instances"]["accountstore"]["provider"] == "redis"
-    assert cache["instances"]["accountstore"]["redis"]["endpoints"] == ["redis://127.0.0.1:6380"]
-
-
 def test_service_requires_ttl_runtime_from_registered_config(monkeypatch) -> None:
     """Select the enabled Directory TTL CacheRuntime before constructing AGFS."""
     service = VibeKingService.__new__(VibeKingService)
     service._config = object()
     calls = []
     server_config = SimpleNamespace(
-        account_store=SimpleNamespace(provider="file", params={}),
         ttl_adapter=SimpleNamespace(
             enabled=True,
             cache=SimpleNamespace(instance="ttl"),

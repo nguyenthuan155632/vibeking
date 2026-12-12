@@ -14,7 +14,6 @@ import pytest
 from vibeking.server.app import create_app
 from vibeking.server.config import ServerConfig
 from vibeking.server.runtime import ServerRuntime
-from vibeking.server.runtime import initialize_auth_plugin as _initialize_auth_plugin
 from vibeking.service.core import VibeKingService
 from vibeking_cli.utils.config.vibe_king_config import (
     VibeKingConfig,
@@ -27,103 +26,12 @@ async def test_health_endpoint(client: httpx.AsyncClient):
     assert resp.status_code == 200
     body = resp.json()
     assert body["status"] == "ok"
-
-
-async def test_health_endpoint_checks_supplied_api_key_without_requiring_it(service):
-    key = "test-root-key"
-    config = ServerConfig(auth_mode="api_key", host="127.0.0.1", root_api_key=key)
-    app = create_app(config=config, service=service)
-    await _initialize_auth_plugin(app, service, config)
-    try:
-        async with httpx.AsyncClient(
-            transport=httpx.ASGITransport(app=app), base_url="http://test"
-        ) as client:
-            anonymous = await client.get("/health")
-            assert anonymous.status_code == 200
-            assert anonymous.json()["auth_mode"] == "api_key"
-            assert anonymous.json()["healthy"] is True
-            assert {"account_id", "user_id", "role"}.isdisjoint(anonymous.json())
-
-            authenticated = await client.get("/health", headers={"X-API-Key": key})
-            assert authenticated.status_code == 200
-            identity = authenticated.json()
-            assert (identity["account_id"], identity["user_id"], identity["role"]) == (
-                "default",
-                "default",
-                "root",
-            )
-
-            rejected = await client.get("/health", headers={"X-API-Key": "stale-key"})
-            assert rejected.status_code == 401
-            assert rejected.json()["error"] == {
-                "code": "UNAUTHENTICATED",
-                "message": "Invalid API key format",
-                "details": {},
-            }
-    finally:
-        await app.state.auth_plugin.shutdown()
-
-
-@pytest.mark.parametrize(
-    "credentials",
-    [
-        "anonymous",
-        "partial",
-        "trusted",
-        "keyed",
-        "malformed",
-        "asserted-root",
-        "root-only",
-        "invalid-root-only",
-    ],
-)
-async def test_health_trusted_identity_contract(credentials, service):
-    app = create_app(
-        config=ServerConfig(auth_mode="trusted", host="127.0.0.1", root_api_key="test-root-key"),
-        service=service,
-    )
-    await _initialize_auth_plugin(app, service, app.state.config)
-    headers = {}
-    if credentials not in ("anonymous", "root-only", "invalid-root-only"):
-        headers["X-VibeKing-Account"] = "account-a"
-    if credentials in ("trusted", "keyed", "malformed", "asserted-root"):
-        headers["X-VibeKing-User"] = "alice"
-    if credentials in ("keyed", "malformed", "asserted-root", "root-only"):
-        headers["X-API-Key"] = "test-root-key"
-    if credentials == "invalid-root-only":
-        headers["X-API-Key"] = "invalid-key"
-    if credentials == "malformed":
-        headers["X-VibeKing-User"] = "alice/../root"
-    if credentials == "asserted-root":
-        headers["X-VibeKing-Role"] = "root"
-    try:
-        async with httpx.AsyncClient(
-            transport=httpx.ASGITransport(app=app), base_url="http://test"
-        ) as client:
-            response = await client.get("/health", headers=headers)
-    finally:
-        await app.state.auth_plugin.shutdown()
-    body = response.json()
-    expected_status = 401 if credentials in ("trusted", "invalid-root-only") else 200
-    assert response.status_code == expected_status
-    if expected_status == 401:
-        assert body["error"]["code"] == "UNAUTHENTICATED"
-        return
-    if credentials == "keyed":
-        assert (body["account_id"], body["user_id"], body["role"]) == ("account-a", "alice", "user")
-    elif credentials == "root-only":
-        assert body["role"] == "root"
-    else:
-        assert "role" not in body
-    assert body["root_api_key_required"] is True
-    if credentials == "malformed":
-        assert {"account_id", "user_id", "role"}.isdisjoint(body)
+    assert body["auth_mode"] == "dev"
 
 
 @pytest.mark.parametrize("roles", [["api"], ["queue_worker"], ["scheduler"]])
 async def test_system_status(app, roles):
     node = create_app(config=ServerConfig(roles=roles))
-    node.state.auth_plugin = app.state.auth_plugin
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=node), base_url="http://test"
     ) as client:
@@ -192,25 +100,18 @@ async def test_non_api_route_access(roles):
             "/favicon.ico",
         ):
             assert (await client.get(path)).status_code == 404, path
-        assert (await client.get("/api/v1/system/status")).status_code == 401
-        assert (await client.post("/api/v1/system/wait", json={})).status_code == 401
-        assert (
-            await client.post("/api/v1/system/consistency", json={"uri": "vibe://resources"})
-        ).status_code == 401
 
 
-async def test_lifespan_retains_account_store_when_service_close_cancelled(monkeypatch):
+async def test_lifespan_retains_storage_when_service_close_cancelled(monkeypatch):
     service = Mock(spec=VibeKingService, _initialized=False)
     service.stop_background = AsyncMock(side_effect=asyncio.CancelledError("shutdown"))
     monkeypatch.setattr(ServerRuntime, "start", AsyncMock())
     monkeypatch.setattr(VibeKingConfigSingleton, "_instance", VibeKingConfig.from_dict({}))
     app = create_app(config=ServerConfig(), service=service)
-    app.state.auth_plugin = SimpleNamespace(shutdown=AsyncMock())
 
     with pytest.raises(asyncio.CancelledError, match="shutdown"):
         async with app.router.lifespan_context(app):
             pass
-    app.state.auth_plugin.shutdown.assert_not_awaited()
     service.release_storage.assert_not_called()
 
 
@@ -267,7 +168,6 @@ async def test_readiness_tracks_startup_and_filesystem_health(
             "status": "ready",
             "checks": {
                 "agfs": {"status": "ok", "checks": {"filesystem": "ok"}},
-                "api_key_manager": "not_configured",
                 "embedding": "ok",
                 **({"ollama": "not_configured"} if enable_default_resources else {}),
                 "vectordb": "ok" if config.storage.vectordb is not None else "not_configured",

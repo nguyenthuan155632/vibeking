@@ -28,52 +28,28 @@ def _reset_token_store():
     upload_token_store.clear()
 
 
-@pytest.fixture
-async def upload_api_key_manager():
-    from types import SimpleNamespace
-
-    from vibeking.server.store_assembly import build_api_key_manager
-    from tests.server.account_store_fakes import InMemoryAGFS
-
-    manager = build_api_key_manager("test-root", SimpleNamespace(agfs=InMemoryAGFS()))
-    await manager.load()
-    try:
-        await manager.create_account("acct", "owner")
-        await manager.register_user("acct", "user", Role.ADMIN)
-        yield manager
-    finally:
-        await manager.close()
-
-
 async def test_token_upload_auto_ingests_and_returns_result(
-    upload_temp_dir: Path, monkeypatch, upload_api_key_manager
+    upload_temp_dir: Path, monkeypatch
 ):
-    """An upload keeps the issuing authority, but cannot outlive a role downgrade."""
+    """An upload runs once, as the issuing user, and ignores the uploader's headers."""
     from types import SimpleNamespace
-    from unittest.mock import AsyncMock, Mock
+    from unittest.mock import AsyncMock
     from urllib.parse import parse_qs, urlparse
 
     from fastapi import FastAPI
     from fastapi.responses import JSONResponse
 
     from vibeking.server import mcp_endpoint, resource_ingest
-    from vibeking.server.auth.plugins import ApiKeyAuthPlugin
     from vibeking.server.config import ServerConfig
     from vibeking.server.identity import RequestContext
     from vibeking.server.models import ERROR_CODE_TO_HTTP_STATUS
     from vibeking.server.routers.resources import router
-    from vibeking.storage.acl import AclManager, AclSpec
-    from vibeking.storage.vibe_fs import VibeFS
-    from vibeking.storage.vibe_vector_index_backend import VibeVectorIndexBackend
     from vibeking_cli.exceptions import VibeKingError
     from vibeking_cli.session.user_id import UserIdentifier
 
-    manager = upload_api_key_manager
-    config = ServerConfig(auth_mode="api_key", root_api_key="test-root")
+    config = ServerConfig()
     app = FastAPI()
     app.state.config = config
-    app.state.auth_plugin = ApiKeyAuthPlugin()
-    app.state.api_key_manager = manager
     app.include_router(router)
 
     @app.exception_handler(VibeKingError)
@@ -82,24 +58,15 @@ async def test_token_upload_auto_ingests_and_returns_result(
             status_code=ERROR_CODE_TO_HTTP_STATUS[exc.code], content={"error": exc.code}
         )
 
-    acl_manager = AclManager(
-        context_store=Mock(spec=VibeVectorIndexBackend),
-        runtime_config=Mock(get_account=AsyncMock(return_value=None)),
-    )
-    acl_manager.set_principal_directory(manager)
-    fs = VibeFS(agfs=Mock(), acl_manager=acl_manager)
-    await manager.register_user("acct", "bob", Role.USER)
-    acl = AclSpec(acl_mode="restricted", entries=[{"principal": "user:bob", "level": "read"}])
     target = "vibe://resources/hello.md"
     imported = []
 
-    async def ingest(*, path, ctx, acl, to, **_kwargs):
-        # Exercise the actual kernel authorization, without an embedding/native stack.
+    async def ingest(*, path, ctx, to, **_kwargs):
         assert ctx.user == UserIdentifier("acct", "user")
+        assert ctx.role == Role.USER
         assert ctx.actor_peer_id == "bot-a"
         assert _kwargs["as_item"] is True
         assert _kwargs["item_attrs"] == {"asset_id": "business-hello"}
-        await fs.prepare_acl_update(to, acl, ctx)
         imported.append(Path(path).read_bytes())
         return {"root_uri": to}
 
@@ -109,9 +76,7 @@ async def test_token_upload_auto_ingests_and_returns_result(
     monkeypatch.setattr(mcp_endpoint, "get_service", lambda: service)
     monkeypatch.setattr(mcp_endpoint, "get_server_config", lambda: config)
     monkeypatch.setattr(resource_ingest, "get_service", lambda: service)
-    identity = RequestContext(
-        UserIdentifier("acct", "user"), Role.ADMIN, actor_peer_id="bot-a", from_oauth=True
-    )
+    identity = RequestContext(UserIdentifier("acct", "user"), Role.ADMIN, actor_peer_id="bot-a")
 
     async def issue():
         identity_token = mcp_endpoint._mcp_ctx.set(identity)
@@ -119,7 +84,6 @@ async def test_token_upload_auto_ingests_and_returns_result(
             instruction = await mcp_endpoint.add_resource(
                 path="/tmp/hello.md",
                 to=target,
-                acl=acl,
                 as_item=True,
                 item_attrs={"asset_id": "business-hello"},
             )
@@ -150,35 +114,6 @@ async def test_token_upload_auto_ingests_and_returns_result(
         assert response.status_code == 200, response.text
         assert response.json()["result"]["root_uri"] == target
         assert "temp_file_id" not in response.json()["result"]
-        assert (await upload(token)).status_code == 401
-
-        # An outstanding token loses authority when its user is downgraded.
-        identity.from_oauth = False
-        token = await issue()
-        await manager.set_role("acct", "user", Role.USER)
-        assert (await upload(token)).status_code == 401
-
-        # A token issued as USER does not gain ADMIN authority after promotion.
-        identity.role = Role.USER
-        token = await issue()
-        await manager.set_role("acct", "user", Role.ADMIN)
-        assert (await upload(token)).status_code == 403
-
-        # Deletion fences also apply to outstanding upload tokens.
-        identity.role = Role.ADMIN
-        token = await issue()
-        await manager.begin_deletion(
-            "acct",
-            "user",
-            task_id="delete-upload-user",
-            owner_account_id="acct",
-            owner_user_id="owner",
-        )
-        assert (await upload(token)).status_code == 412
-
-        # Removing the user invalidates another outstanding token.
-        token = await issue()
-        assert await manager.finish_deletion("acct", "user", "delete-upload-user")
         assert (await upload(token)).status_code == 401
 
     assert imported == [b"hello world"]
@@ -218,7 +153,7 @@ async def test_token_upload_oversize_rejected(
     assert resp.status_code == 413
 
 
-async def test_apikey_temp_upload_returns_temp_file_id(
+async def test_temp_upload_without_token_returns_temp_file_id(
     client: httpx.AsyncClient, upload_temp_dir: Path
 ):
     """No token → legacy path: store the file and return its temp_file_id unchanged."""

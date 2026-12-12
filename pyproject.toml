@@ -89,7 +89,6 @@ dependencies = [
     "opentelemetry-instrumentation-asyncio>=0.61b0",
     "loguru>=0.7.3",
     "cryptography>=48.0.1",
-    "argon2-cffi>=23.0.0",
     "lark-oapi>=1.5.3",
     "mcp>=1.27,<2",
     "pathspec>=1.1.1",
@@ -135,11 +134,6 @@ test = [
   "pandas>=2.0.0",
   "diff-match-patch>=20200713",
   "hvac>=2.0.0",
-]
-auth = [
-  "PyJWT[crypto]>=2.15.1,<3",
-  "httpx>=0.25.0",
-  "python-ldap>=3.4.0",
 ]
 dev = [
     "mypy>=1.0.0",
@@ -230,9 +224,6 @@ vibeking = [
     "lib/ragfs_python*.pyd",
     "bin/ov",
     "bin/ov.exe",
-    "server/account_stores/sql/*.sql",
-    "server/account_stores/sql/changes/*.sql",
-    "server/account_stores/sql/postgres/*.sql",
     "service/sql/*.sql",
     "service/sql/changes/*.sql",
     "observability/usage_audit/sql/*.sql",

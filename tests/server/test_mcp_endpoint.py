@@ -24,9 +24,8 @@ from starlette.routing import Route
 
 import vibeking.server.mcp_endpoint as mcp_endpoint
 from vibeking.privacy.reference import build_privacy_field_reference
-from vibeking.server.auth.plugins import DevAuthPlugin
 from vibeking.server.dependencies import set_service
-from vibeking.server.identity import AuthMode, RequestContext, Role
+from vibeking.server.identity import RequestContext, Role
 from vibeking.server.mcp_endpoint import (
     StoreMessage,
     _get_ctx,
@@ -968,8 +967,6 @@ async def test_mcp_middleware_sets_actor_peer_context():
         await send({"type": "http.response.body", "body": response.content})
 
     app = FastAPI()
-    app.state.config = SimpleNamespace(get_effective_auth_mode=lambda: AuthMode.DEV)
-    app.state.auth_plugin = DevAuthPlugin()
     app.routes.append(Route("/mcp", endpoint=_IdentityASGIMiddleware(downstream), methods=["POST"]))
 
     transport = httpx.ASGITransport(app=app)
@@ -1005,8 +1002,6 @@ async def test_mcp_middleware_propagates_request_api_key(headers, expected_api_k
         await send({"type": "http.response.body", "body": response.content})
 
     app = FastAPI()
-    app.state.config = SimpleNamespace(get_effective_auth_mode=lambda: AuthMode.DEV)
-    app.state.auth_plugin = DevAuthPlugin()
     app.routes.append(Route("/mcp", endpoint=_IdentityASGIMiddleware(downstream), methods=["POST"]))
 
     transport = httpx.ASGITransport(app=app)
@@ -1025,8 +1020,6 @@ async def test_mcp_middleware_rejects_invalid_actor_peer_header():
         raise AssertionError("invalid actor peer header should not reach downstream app")
 
     app = FastAPI()
-    app.state.config = SimpleNamespace(get_effective_auth_mode=lambda: AuthMode.DEV)
-    app.state.auth_plugin = DevAuthPlugin()
     app.routes.append(Route("/mcp", endpoint=_IdentityASGIMiddleware(downstream), methods=["POST"]))
 
     transport = httpx.ASGITransport(app=app)
@@ -1910,7 +1903,7 @@ async def test_download_mints_token_bound_to_identity_and_uri(monkeypatch, _clea
     stat = AsyncMock(return_value={"name": "design.pdf", "size": 2_516_582, "isDir": False})
     _stat_service(monkeypatch, stat)
     ctx = RequestContext(
-        UserIdentifier("acct", "alice"), Role.USER, actor_peer_id="bot-a", from_oauth=True
+        UserIdentifier("acct", "alice"), Role.USER, actor_peer_id="bot-a"
     )
     monkeypatch.setenv("VIBEKING_PUBLIC_BASE_URL", "https://ov.example.com/")
     token_ctx = _mcp_ctx.set(ctx)
@@ -1935,7 +1928,6 @@ async def test_download_mints_token_bound_to_identity_and_uri(monkeypatch, _clea
     assert info.uri == "vibe://user/alice/specs/design.pdf"
     assert (info.account_id, info.user_id, info.role) == ("acct", "alice", Role.USER)
     assert info.actor_peer_id == "bot-a"
-    assert info.from_oauth is True
 
 
 async def test_download_shell_quotes_untrusted_filename(monkeypatch, _clear_download_tokens):
@@ -1981,7 +1973,6 @@ async def test_download_checks_with_user_role_outside_api_key_mode(
         mcp_endpoint,
         "get_server_config",
         lambda: SimpleNamespace(
-            get_effective_auth_mode=lambda: "dev",
             upload_signed_ttl_seconds=600,
         ),
     )
@@ -2728,8 +2719,6 @@ async def test_mcp_middleware_stamps_and_uses_root_identity_for_home_alias():
         await send({"type": "http.response.body", "body": response.content})
 
     app = FastAPI()
-    app.state.config = SimpleNamespace(get_effective_auth_mode=lambda: AuthMode.DEV)
-    app.state.auth_plugin = DevAuthPlugin()
     app.routes.append(Route("/mcp", endpoint=_IdentityASGIMiddleware(downstream), methods=["POST"]))
 
     async def seed_root_span(scope, receive, send):

@@ -6,7 +6,6 @@ import json
 import pytest
 
 from vibeking.server.config import (
-    ServerConfig,
     load_server_config,
     map_bind_host_to_loopback,
 )
@@ -58,7 +57,6 @@ def test_load_server_config_preserves_supported_fields(tmp_path):
                     "enable_task_history_cleanup": False,
                     "executor_threads": 48,
                     "timeout_keep_alive": 120,
-                    "auth_mode": "trusted",
                     "observability": {"metrics": {"exporters": {"prometheus": {"enabled": True}}}},
                 },
                 "storage": {"agfs": {"queuefs": {"mode": "worker"}}},
@@ -75,7 +73,6 @@ def test_load_server_config_preserves_supported_fields(tmp_path):
     assert config.enable_task_history_cleanup is False
     assert config.executor_threads == 48
     assert config.timeout_keep_alive == 120
-    assert config.auth_mode == "trusted"
     assert config.observability.metrics.exporters.prometheus.enabled is True
     assert config.encryption_enabled is True
 
@@ -100,12 +97,6 @@ def test_load_server_config_rejects_negative_default_executor_size(tmp_path):
         match=r"server\.executor_threads",
     ):
         load_server_config(str(config_path))
-
-
-def test_server_config_get_effective_auth_mode():
-    assert ServerConfig(auth_mode="trusted").get_effective_auth_mode() == "trusted"
-    assert ServerConfig(root_api_key="root-key").get_effective_auth_mode() == "api_key"
-    assert ServerConfig().get_effective_auth_mode() == "dev"
 
 
 @pytest.mark.parametrize(

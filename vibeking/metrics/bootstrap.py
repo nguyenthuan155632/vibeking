@@ -92,9 +92,7 @@ def create_default_collector_manager(*, app=None, service=None) -> CollectorMana
             data_source=ModelUsageDataSource(config_provider=get_vibeking_config, service=service)
         )
     )
-    manager.register(
-        ServiceProbeCollector(data_source=ServiceProbeDataSource(app=app, service=service))
-    )
+    manager.register(ServiceProbeCollector(data_source=ServiceProbeDataSource(service=service)))
     manager.register(StorageProbeCollector(data_source=StorageProbeDataSource()))
     if cluster_vectors:
         manager.register(
@@ -115,4 +113,3 @@ def create_default_collector_manager(*, app=None, service=None) -> CollectorMana
         )
     )
     return manager
-

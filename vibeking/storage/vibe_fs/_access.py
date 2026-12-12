@@ -98,15 +98,6 @@ class _AccessMixin:
     def set_deletion_guard(self, guard: Optional[Callable[[str, str], bool]]) -> None:
         self._deletion_guard = guard
 
-    async def _ensure_file_changes_allowed(
-        self, uris: Sequence[str], ctx: Optional[RequestContext], *, recursive: bool = False
-    ) -> None:
-        service = getattr(self, "_data_policy_service", None)
-        if service is not None:
-            await service.ensure_file_changes_allowed(
-                uris, self._ctx_or_default(ctx), recursive=recursive
-            )
-
     @staticmethod
     def _default_ctx() -> RequestContext:
         return RequestContext(user=UserIdentifier.the_default_user(), role=Role.ROOT)
@@ -188,9 +179,7 @@ class _AccessMixin:
         """Derive one owner scope, preserving actor identity and public ACLs."""
         if ctx.role != Role.GLOBAL:
             return ctx
-        canonical = tuple(
-            dict.fromkeys((t if t == "vibe://" else t.rstrip("/")) for t in targets)
-        )
+        canonical = tuple(dict.fromkeys((t if t == "vibe://" else t.rstrip("/")) for t in targets))
         target_parts = [self._safe_uri_parts(target) for target in canonical]
         # Trusted maintenance can bypass resource ACLs only for an explicit shared-resource scope.
         if (
@@ -401,7 +390,6 @@ class _AccessMixin:
 
     async def _ensure_destination_access(self, uri: str, ctx: Optional[RequestContext]) -> bool:
         """Authorize copy/move/import destinations and return whether the target exists."""
-        await self._ensure_file_changes_allowed([uri], ctx)
         try:
             stat = await self._async_agfs.stat(self._uri_to_path(uri, ctx=ctx))
         except Exception as exc:
@@ -450,7 +438,6 @@ class _AccessMixin:
             return
 
         await self._ensure_identity_not_deleting(real_ctx)
-        await self._ensure_file_changes_allowed(uris, real_ctx)
         for uri in uris:
             self._safe_uri_parts(uri)
             if uri == "vibe://" and real_ctx.role == Role.USER:

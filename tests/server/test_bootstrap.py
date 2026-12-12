@@ -6,6 +6,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
@@ -14,30 +15,23 @@ import vibeking.server.bootstrap as bootstrap
 from vibeking.scheduling.expiry.config import ExpiryConfig
 from vibeking.server.config import ServerConfig
 from vibeking.utils.agfs_utils import resolve_queuefs_mount_point
-from vibeking_cli.utils.config.vibe_king_config import VibeKingConfigSingleton
 from vibeking_cli.utils.config.storage_config import StorageConfig
+from vibeking_cli.utils.config.vibe_king_config import VibeKingConfigSingleton
 
 
-@pytest.mark.parametrize(
-    ("cli_args", "expected_host"),
-    [([], "127.0.0.1"), (["--host", "all"], None)],
-    ids=["config-host", "all-interfaces"],
-)
-def test_main_resolves_cli_host_and_preserves_config_port(
-    monkeypatch, capsys, cli_args, expected_host
-):
+def test_main_uses_the_configured_host_and_port(monkeypatch, capsys):
     import sys
 
     from vibeking.server.config import validate_server_config
 
-    config = ServerConfig(host="127.0.0.1", port=1933, root_api_key="configured-test-key")
+    config = ServerConfig(host="127.0.0.1", port=1933)
     captured: dict[str, object] = {}
 
     def create_validated_app(config, **_kwargs):
         validate_server_config(config)
         return "app"
 
-    monkeypatch.setattr(sys, "argv", ["vibeking-server", *cli_args])
+    monkeypatch.setattr(sys, "argv", ["vibeking-server"])
     monkeypatch.setattr(bootstrap, "load_server_config", lambda config_path: config)
     monkeypatch.setattr(bootstrap, "create_app", create_validated_app)
     monkeypatch.setattr(bootstrap, "configure_uvicorn_logging", lambda: None)
@@ -54,8 +48,32 @@ def test_main_resolves_cli_host_and_preserves_config_port(
 
     bootstrap.main()
 
-    assert captured == {"host": expected_host, "port": 1933}
-    assert f"VibeKing HTTP Server is running on {expected_host}:1933" in capsys.readouterr().out
+    assert captured == {"host": "127.0.0.1", "port": 1933}
+    assert "VibeKing HTTP Server is running on 127.0.0.1:1933" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("host", ["all", "0.0.0.0", "192.168.1.20"])
+def test_cli_host_cannot_open_the_server_to_the_network(monkeypatch, host):
+    import sys
+
+    from vibeking.server.config import validate_server_config
+
+    config = ServerConfig(host="127.0.0.1", port=1933)
+    run = Mock()
+    monkeypatch.setattr(sys, "argv", ["vibeking-server", "--host", host])
+    monkeypatch.setattr(bootstrap, "load_server_config", lambda config_path: config)
+    monkeypatch.setattr(
+        bootstrap, "create_app", lambda config, **_kwargs: validate_server_config(config)
+    )
+    monkeypatch.setattr(bootstrap, "configure_uvicorn_logging", lambda: None)
+    monkeypatch.setattr(
+        VibeKingConfigSingleton, "initialize", classmethod(lambda cls, config_path: None)
+    )
+    monkeypatch.setattr(bootstrap, "_run_restartable_server", run)
+
+    with pytest.raises(SystemExit):
+        bootstrap.main()
+    run.assert_not_called()
 
 
 def test_main_propagates_resolved_config_to_workers(monkeypatch):

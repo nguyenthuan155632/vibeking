@@ -3,8 +3,8 @@
 """Tests for the signed-token path on GET /api/v1/content/download.
 
 The MCP ``download`` tool mints a single-use ``?token=`` bound to the caller's identity and
-one resolved file URI. A GET carrying that token (and no API key) serves only the bound file;
-an API-key GET keeps the normal ``?uri=`` behavior used by ``ov get``.
+one resolved file URI. A GET carrying that token serves only the bound file;
+a GET without one keeps the normal ``?uri=`` behavior used by ``ov get``.
 """
 
 from __future__ import annotations
@@ -18,14 +18,13 @@ from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 
 from vibeking.server import mcp_endpoint
-from vibeking.server.auth.plugins import ApiKeyAuthPlugin
 from vibeking.server.config import ServerConfig
 from vibeking.server.identity import RequestContext, Role
 from vibeking.server.models import ERROR_CODE_TO_HTTP_STATUS
 from vibeking.server.routers import content as content_router
 from vibeking.server.routers import resources as resources_router
 from vibeking.server.upload_token_store import download_token_store, upload_token_store
-from vibeking_cli.exceptions import VibeKingError, PermissionDeniedError
+from vibeking_cli.exceptions import PermissionDeniedError, VibeKingError
 from vibeking_cli.session.user_id import UserIdentifier
 
 TARGET = "vibe://resources/specs/design.pdf"
@@ -64,25 +63,10 @@ class _FakeFS:
 
 
 @pytest.fixture
-async def api_key_manager():
-    from vibeking.server.store_assembly import build_api_key_manager
-    from tests.server.account_store_fakes import InMemoryAGFS
-
-    manager = build_api_key_manager("test-root", SimpleNamespace(agfs=InMemoryAGFS()))
-    await manager.load()
-    try:
-        await manager.create_account("acct", "owner")
-        manager.user_key = await manager.register_user("acct", "user", Role.ADMIN)
-        yield manager
-    finally:
-        await manager.close()
-
-
-@pytest.fixture
-def fake_fs(monkeypatch, api_key_manager):
+def fake_fs(monkeypatch):
     fs = _FakeFS()
     service = SimpleNamespace(fs=fs)
-    config = ServerConfig(auth_mode="api_key", root_api_key="test-root")
+    config = ServerConfig()
     monkeypatch.setattr(mcp_endpoint, "get_service", lambda: service)
     monkeypatch.setattr(mcp_endpoint, "get_server_config", lambda: config)
     monkeypatch.setattr(content_router, "get_service", lambda: service)
@@ -91,11 +75,9 @@ def fake_fs(monkeypatch, api_key_manager):
 
 
 @pytest.fixture
-async def client(api_key_manager, fake_fs):
+async def client(fake_fs):
     app = FastAPI()
-    app.state.config = ServerConfig(auth_mode="api_key", root_api_key="test-root")
-    app.state.auth_plugin = ApiKeyAuthPlugin()
-    app.state.api_key_manager = api_key_manager
+    app.state.config = ServerConfig()
     app.include_router(content_router.router)
     app.include_router(resources_router.router)
 
@@ -140,7 +122,8 @@ async def test_token_serves_bound_file_once_and_ignores_uri_param(client, fake_f
     uri, ctx = fake_fs.reads[-1]
     assert uri == TARGET
     assert ctx.user == UserIdentifier("acct", "user")
-    assert ctx.role == Role.ADMIN
+    # A link works for whoever holds it, so it never carries the minting caller's role.
+    assert ctx.role == Role.USER
     assert ctx.actor_peer_id == "bot-a"
 
     reused = await client.get("/api/v1/content/download", params={"token": token})
@@ -178,48 +161,11 @@ async def test_upload_and_download_tokens_are_not_interchangeable(client, upload
     assert download_token_store.peek(download_token) is not None
 
 
-async def test_api_key_request_keeps_normal_path(client, api_key_manager, fake_fs):
-    token = await _mint()
-
-    response = await client.get(
-        "/api/v1/content/download",
-        params={"token": token, "uri": OTHER},
-        headers={"X-API-Key": api_key_manager.user_key},
-    )
+async def test_request_without_token_keeps_normal_path(client, fake_fs):
+    response = await client.get("/api/v1/content/download", params={"uri": OTHER})
     assert response.status_code == 200, response.text
     assert response.content == b"%PDF-secret"
-    assert download_token_store.peek(token) is not None
-
-    response = await client.get(
-        "/api/v1/content/download", headers={"X-API-Key": api_key_manager.user_key}
-    )
-    assert response.status_code == 400
-
-
-async def test_token_loses_authority_after_role_downgrade_or_user_removal(client, api_key_manager):
-    token = await _mint()
-    await api_key_manager.set_role("acct", "user", Role.USER)
-    assert (
-        await client.get("/api/v1/content/download", params={"token": token})
-    ).status_code == 401
-
-    token = await _mint(identity=_identity(Role.USER))
-    await api_key_manager.begin_deletion(
-        "acct",
-        "user",
-        task_id="delete-download-user",
-        owner_account_id="acct",
-        owner_user_id="owner",
-    )
-    assert (
-        await client.get("/api/v1/content/download", params={"token": token})
-    ).status_code == 412
-
-    token = await _mint(identity=_identity(Role.USER))
-    assert await api_key_manager.finish_deletion("acct", "user", "delete-download-user")
-    assert (
-        await client.get("/api/v1/content/download", params={"token": token})
-    ).status_code == 401
+    assert (await client.get("/api/v1/content/download")).status_code == 400
 
 
 async def test_access_is_rechecked_at_fetch(client, fake_fs):

@@ -8,9 +8,9 @@ import pytest
 from vibeking.crypto.encryptor import FileEncryptor
 from vibeking.crypto.providers import LocalFileProvider
 from vibeking.scheduling.expiry import CallbackRequest, CallbackStatus, ItemIdentity
-from vibeking.server.identity import RequestContext, ResolvedIdentity, Role
+from vibeking.server.identity import RequestContext, Role
 from vibeking.service.compile_scheduler import CompileScheduler, _ExpiryHandler
-from vibeking_cli.exceptions import FailedPreconditionError, NotFoundError
+from vibeking_cli.exceptions import NotFoundError
 from vibeking_cli.session.user_id import UserIdentifier
 
 COMPILE_NAME = "daily-Wiki_1"
@@ -58,7 +58,7 @@ async def test_callback_retries_submission_failures(
         scheduler.trigger_if_due.assert_awaited_once_with(ACCOUNT, OWNER, COMPILE_NAME)
 
 
-async def test_scheduled_credential_uses_current_key_identity():
+async def test_scheduled_credential_keeps_the_saved_identity():
     scheduler = CompileScheduler(None, None)
     scheduler.credential_encryptor = FileEncryptor(LocalFileProvider(root_key="ab" * 32))
     caller = RequestContext(user=UserIdentifier(ACCOUNT, OWNER), role=Role.USER, api_key="test-key")
@@ -71,18 +71,6 @@ async def test_scheduled_credential_uses_current_key_identity():
     }
     record = {"execution_context": {"executor": executor, "credential": credential}}
 
-    resolve = AsyncMock()
-    scheduler.set_identity_resolver(resolve, AsyncMock(return_value=["reviewers"]))
-    for role in (Role.ROOT, Role.USER, Role.ADMIN, Role.GLOBAL):
-        identity = (
-            ResolvedIdentity(role) if role == Role.ROOT else ResolvedIdentity(role, ACCOUNT, OWNER)
-        )
-        resolve.return_value = identity
-        ctx, _ = await scheduler._executor(record)
-        assert ctx.user == caller.user and ctx.role == (Role.USER if role == Role.ROOT else role)
-        assert ctx.group_ids == ("reviewers",) and not ctx.bypass_acl
-        resolve.assert_awaited_with(caller.api_key)
-    resolve.return_value = ResolvedIdentity(Role.USER, ACCOUNT, "other")
-    with pytest.raises(FailedPreconditionError) as exc:
-        await scheduler._executor(record)
-    assert exc.value.details["reason"] == "COMPILE_CREDENTIAL_INVALID"
+    ctx, _ = await scheduler._executor(record)
+    assert ctx.user == caller.user and ctx.role == Role.USER
+    assert ctx.api_key == "test-key" and not ctx.bypass_acl

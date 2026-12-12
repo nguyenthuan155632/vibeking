@@ -40,15 +40,14 @@ VibeKing uses the following standard directory structure under `~/.vibeking/`:
 #### 1. Server Config (`~/.vibeking/ov.conf`)
 
 Create the configuration file with at minimum the following configuration.
-Note 1: Replace the api-key with your own api-key. If you don't have one, ask the user to get one (follow the Volcengine Ark platform guide).
-Note 2: Replace the root_api_key with your own root-api-key. Ask the user to set one — it will be used for authentication when the CLI connects to the server.
+Note: Replace the api-key with your own api-key. If you don't have one, ask the user to get one (follow the Volcengine Ark platform guide).
+The server has no login and only accepts connections from its own machine.
 
 ```json
 {
   "server": {
-    "host": "0.0.0.0",
-    "port": 1933,
-    "root_api_key": "your-root-api-key"
+    "host": "127.0.0.1",
+    "port": 1933
   },
   "storage": {
     "workspace": "~/.vibeking/data/"
@@ -94,12 +93,9 @@ For client connections from localhost:
 
 ```json
 {
-  "url": "http://localhost:1933",
-  "api_key": "your-root-api-key"
+  "url": "http://localhost:1933"
 }
 ```
-
-For remote connections, set the url to the remote server address (for example, the server EIP).
 
 ## Environment Setup with uv
 
@@ -377,7 +373,7 @@ curl http://localhost:1933/health
 
 # Readiness check (verifies all components)
 curl http://localhost:1933/ready
-# Expected: {"status": "ready", "checks": {"agfs": "ok", "vectordb": "ok", "api_key_manager": "ok"}}
+# Expected: {"status": "ready", "checks": {"agfs": "ok", "vectordb": "ok"}}
 
 # System status via CLI (~/.vibeking/ovcli.conf should be configured)
 ov status

@@ -71,7 +71,7 @@ class TTLRecycleResult:
 class TTLAdapter(Protocol):
     """Directory-TTL integration contract (default absent)."""
 
-    def bind_runtime(self, service: Any, account_manager: Any) -> None:
+    def bind_runtime(self, service: Any) -> None:
         """Reuse the service's storage and published configuration lifecycle."""
 
     def install_expiry(self, scheduler: "ExpiryScheduler") -> None:

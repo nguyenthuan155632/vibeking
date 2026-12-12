@@ -31,7 +31,6 @@ async def test_default_collectors_publish_readiness_without_feedback(registry, r
 
     text = render_prometheus(registry)
     assert 'vibeking_service_readiness{valid="1"} 1.0' in text
-    assert 'vibeking_api_key_manager_readiness{valid="1"} 0.0' in text
     assert "vibeking_storage_readiness{" in text
     assert "vibeking_feedback_" not in text
 

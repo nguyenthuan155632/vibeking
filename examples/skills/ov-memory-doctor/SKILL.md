@@ -105,7 +105,7 @@ Second opinion from the CLI: `ov health` and `ov config validate` read the same 
 Server side (only meaningful when the server runs on this machine):
 
 ```bash
-curl -sS "$URL/ready"                       # agfs / vectordb / api_key_manager / embedding / ollama
+curl -sS "$URL/ready"                       # agfs / vectordb / embedding / ollama
 vibeking-server doctor                    # in the server's own environment: config, native engine, embedding probe, VLM key, disk
 lsof -nP -iTCP:1933 -sTCP:LISTEN            # who owns the port
 docker logs --tail 100 vibeking           # container deployments

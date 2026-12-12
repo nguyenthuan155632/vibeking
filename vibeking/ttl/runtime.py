@@ -56,7 +56,6 @@ from vibeking_cli.session.user_id import UserIdentifier
 from vibeking_cli.utils.config.ttl_config import TTLConfig
 
 if TYPE_CHECKING:
-    from vibeking.server.api_keys import APIKeyManager
     from vibeking.service.core import VibeKingService
 
 TTLDirectory = tuple[TTLIndexType, str, str, list[str]]
@@ -219,12 +218,12 @@ class DirectoryTTL:
         self._user_policies = OrderedDict()
         self._user_loads = {}
 
-    def bind_runtime(self, service: VibeKingService, account_manager: APIKeyManager) -> None:
+    def bind_runtime(self, service: VibeKingService) -> None:
         # Bind before queue workers can invoke the write hooks.
         self._dispatcher.bind_current_loop()
         self.fs = service.vibe_fs
         self.manager = service.runtime_config_manager
-        self.account_manager = account_manager
+        self._account_id = service.user.account_id
 
     def supports_config(self) -> bool:
         return self.writer
@@ -247,20 +246,15 @@ class DirectoryTTL:
         if self._scheduler is None or (account in self._scheduled and not force):
             return True
         async with self._registration_lock:
-            manager = getattr(self, "account_manager", None)
-            info = await manager.get_account(account) if manager is not None else {}
-            if info is not None and info.get("status") != "deleting":
-                await self._scheduler.report(
-                    ExpiryRegistration(
-                        self._identity(account),
-                        due_at_ms=next_check_ms(self.resource_id, time.time_ns() // 1_000_000),
-                        timeout_seconds=3600,
-                    )
+            await self._scheduler.report(
+                ExpiryRegistration(
+                    self._identity(account),
+                    due_at_ms=next_check_ms(self.resource_id, time.time_ns() // 1_000_000),
+                    timeout_seconds=3600,
                 )
-                self._scheduled.add(account)
-                return True
-        await self.delete_account(account)
-        return False
+            )
+            self._scheduled.add(account)
+            return True
 
     async def delete_account(self, account: str) -> None:
         """Retire TTL state through the existing durable Account deletion task."""
@@ -374,7 +368,7 @@ class DirectoryTTL:
             accounts = (
                 [{"account_id": account_id}]
                 if account_id is not None
-                else await self.account_manager.list_accounts()
+                else [{"account_id": self._account_id}]
             )
             for account in accounts:
                 account = account["account_id"]
@@ -640,11 +634,7 @@ class DirectoryTTL:
         await self.cache_runtime.zadd(
             self.prefix(account) + kind,
             [(float(base), uri)],
-            **(
-                {"only_if_greater": True}
-                if kind == "sessions"
-                else {"only_if_not_exists": True}
-            ),
+            **({"only_if_greater": True} if kind == "sessions" else {"only_if_not_exists": True}),
         )
 
     async def _retry_writes(self, *, closing=False):
@@ -1080,9 +1070,8 @@ class DirectoryTTL:
             if cutoff is None:
                 if not any([await cache.zcard(prefix + kind) for kind in TTLIndexType]):
                     return TTLRecycleResult()
-                cutoff = await self._recycle_cutoff(account)
-                if cutoff is None:
-                    return TTLRecycleResult()
+                # Each candidate's own policy decides below; this only bounds the scan.
+                cutoff = time.time_ns() // 1_000_000
             ctx = self.context(account)
             for kind in ("user_events", "peer_events", "sessions"):
                 offset = 0
@@ -1119,36 +1108,6 @@ class DirectoryTTL:
                     offset += len(candidates) - removed
         return TTLRecycleResult(**counts)
 
-    async def _recycle_cutoff(self, account: str) -> int | None:
-        # Use the current user registry, not initial roots or an incomplete cache.
-        # Changes after this snapshot enter the next hourly round.
-        pair = await self.policies(account)
-        roots = self.policy_roots()
-
-        def minimum(config, days=None):
-            for root in roots:
-                value = resolve_effective_ttl(*pair, root, config).days
-                if value is not None and (days is None or value < days):
-                    days = value
-            return days
-
-        days = minimum(None)
-        if days != 1:
-            manager = getattr(self, "account_manager", None)
-            if manager is None:
-                # Local dev mode has no user registry; use the safe lower bound.
-                return time.time_ns() // 1_000_000
-            users = await manager.list_users_page(account, limit=None, expose_key=False)
-            for i, user in enumerate(users["users"]):
-                if i % self.batch_size == 0:
-                    await asyncio.sleep(self.batch_interval)
-                days = minimum(await self.user_policy(account, user["user_id"]), days)
-                if days == 1:
-                    break
-        if days is None:
-            return None
-        return time.time_ns() // 1_000_000 - (days - 1) * DAY_MS
-
     async def _delete(self, account, uri, score, ctx):
         item = directory(uri)
         if item is None or item[2] != uri:
@@ -1168,10 +1127,7 @@ class DirectoryTTL:
         agfs = self.fs._async_agfs
         lease = await agfs.pathlock_acquire_tree(path)
         try:
-            if (
-                await self.cache_runtime.get(self.prefix(account) + "backfill:initial:done")
-                != b"1"
-            ):
+            if await self.cache_runtime.get(self.prefix(account) + "backfill:initial:done") != b"1":
                 return False, 0
             policy = await self.policy(account, item[1])
             if not policy.enabled:

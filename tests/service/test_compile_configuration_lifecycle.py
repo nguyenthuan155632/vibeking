@@ -39,7 +39,6 @@ from vibeking.storage.errors import LockAcquisitionError, ResourceBusyError
 from vibeking.utils.compile_recovery import source_set_digest
 from vibeking_cli.exceptions import (
     ConflictError,
-    FailedPreconditionError,
     InvalidArgumentError,
     NotFoundError,
     PermissionDeniedError,
@@ -808,17 +807,6 @@ async def test_valid_name_boundaries_are_preserved(setup, name):
         f"/local/acme/_system/compile/tasks/alice/{name.encode('ascii').hex()}/state.json"
         in setup.files.files
     )
-
-
-async def test_file_create_config_respects_creation_guard(setup):
-    setup.lifecycle.creation_guard = AsyncMock(return_value=True)
-
-    with pytest.raises(FailedPreconditionError):
-        await setup.lifecycle.create_config(
-            "acme", "alice", "wiki", new_record(PARAMS), AsyncMock()
-        )
-
-    assert not setup.files.files
 
 
 async def test_case_insensitive_storage_preserves_names_and_run_histories():

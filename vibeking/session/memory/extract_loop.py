@@ -1397,7 +1397,6 @@ class ExtractLoop:
                     old_uri = op.old_memory_file_content.uri if op.old_memory_file_content else None
                     if old_uri:
                         await fs._ensure_access(old_uri, ctx, action=AclAction.WRITE)
-                    await fs._ensure_file_changes_allowed([uri, destination], ctx)
                     tags = op.search_tags
                     if tags is None and old_uri:
                         tags = (

@@ -11,29 +11,12 @@ from vibeking.server.identity import RequestContext, Role
 from vibeking.storage.queuefs.process_result import ProcessResult
 from vibeking_cli.exceptions import PermissionDeniedError
 from vibeking_cli.session.user_id import UserIdentifier
-from tests.server.test_admin_api import ROOT_KEY
-from tests.server.test_admin_api import admin_app as _admin_app_fixture
-from tests.server.test_admin_api import admin_client as _admin_client_fixture
-from tests.server.test_admin_api import admin_service as _admin_service_fixture
-
-admin_service = _admin_service_fixture
-admin_app = _admin_app_fixture
-admin_client = _admin_client_fixture
 
 
 def _make_reindex_run(ctx, counters):
     from vibeking.service.reindex_executor import _ReindexRunContext
 
     return _ReindexRunContext(ctx=ctx, counters=counters)
-
-
-async def test_reindex_requires_authentication(admin_client: httpx.AsyncClient):
-    resp = await admin_client.post(
-        "/api/v1/content/reindex",
-        json={"uri": "vibe://resources/demo", "mode": "vectors_only"},
-    )
-    assert resp.status_code == 401
-    assert resp.json()["error"]["code"] == "UNAUTHENTICATED"
 
 
 async def test_reindex_user_can_only_target_own_user_scope(monkeypatch):
@@ -137,20 +120,6 @@ async def test_reindex_rejects_session_uri(client: httpx.AsyncClient, uri, code,
     error = resp.json()["error"]
     assert error["code"] == code
     assert reason in error["message"]
-
-
-async def test_reindex_root_key_cannot_be_elevated_by_account_header(
-    admin_client: httpx.AsyncClient,
-):
-    resp = await admin_client.post(
-        "/api/v1/content/reindex",
-        json={"uri": "vibe://resources/demo", "mode": "vectors_only"},
-        headers={"X-API-Key": ROOT_KEY, "X-VibeKing-Account": "default"},
-    )
-    assert resp.status_code == 403, resp.text
-    error = resp.json()["error"]
-    assert error["code"] == "PERMISSION_DENIED"
-    assert "ROOT API keys cannot access tenant-scoped data APIs" in error["message"]
 
 
 @pytest.mark.asyncio

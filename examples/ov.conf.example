@@ -1,11 +1,10 @@
 {
     "service_name": "vibeking-server",
     "server": {
-        "host": "0.0.0.0",
+        "host": "127.0.0.1",
         "port": 1933,
         "executor_threads": 64,
         "timeout_keep_alive": 5,
-        "root_api_key": null,
         "cors_origins": ["*"],
         "agent_evolution": {
             "enabled": false
@@ -396,8 +395,7 @@
     "encryption": {
         "enabled": true,
         "provider": "local",
-        "local": {"key_file": "~/.vibeking/master.key"},
-        "api_key_hashing": {"enabled": false}
+        "local": {"key_file": "~/.vibeking/master.key"}
     },
     "encryption_vault_example": {
         "_comment": "For HashiCorp Vault integration:",

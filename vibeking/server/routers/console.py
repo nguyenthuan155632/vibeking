@@ -6,10 +6,10 @@ from __future__ import annotations
 
 from typing import Optional
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, Depends, Query, Request
 
-from vibeking.server.auth import require_role
-from vibeking.server.identity import RequestContext, Role
+from vibeking.server.auth import get_request_context
+from vibeking.server.identity import RequestContext
 from vibeking.server.models import Response
 
 router = APIRouter(prefix="/api/v1/console", tags=["console"])
@@ -51,7 +51,7 @@ async def dashboard_summary(
         None,
         description="IANA viewer timezone (e.g. Asia/Shanghai). Defaults to server tz.",
     ),
-    _ctx: RequestContext = require_role(Role.ROOT, Role.ADMIN, Role.USER),
+    _ctx: RequestContext = Depends(get_request_context),
 ):
     """Return Dashboard top-card data."""
     service = _runtime_service(request)
@@ -70,7 +70,7 @@ async def token_series(
         None,
         description="IANA viewer timezone (e.g. Asia/Shanghai). Defaults to server tz.",
     ),
-    _ctx: RequestContext = require_role(Role.ROOT, Role.ADMIN, Role.USER),
+    _ctx: RequestContext = Depends(get_request_context),
 ):
     """Return token usage trend for a date range."""
     service = _runtime_service(request)
@@ -96,7 +96,7 @@ async def context_commits(
         None,
         description="IANA viewer timezone (e.g. Asia/Shanghai). Defaults to server tz.",
     ),
-    _ctx: RequestContext = require_role(Role.ROOT, Role.ADMIN, Role.USER),
+    _ctx: RequestContext = Depends(get_request_context),
 ):
     """Return context write heatmap rows for a date range."""
     service = _runtime_service(request)
@@ -120,7 +120,7 @@ async def audit_logs(
     request_id: Optional[str] = Query(None),
     status: Optional[list[str]] = Query(None),
     api_type: Optional[list[str]] = Query(None),
-    _ctx: RequestContext = require_role(Role.ROOT, Role.ADMIN, Role.USER),
+    _ctx: RequestContext = Depends(get_request_context),
 ):
     """Return filtered request audit logs."""
     service = _runtime_service(request)

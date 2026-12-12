@@ -29,7 +29,7 @@ from pathlib import PurePosixPath
 from typing import Annotated, Any, Dict, List, Literal, Optional, Union
 from urllib.parse import quote
 
-from mcp.server.fastmcp import Context, FastMCP
+from mcp.server.fastmcp import FastMCP
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import (
     AudioContent,
@@ -71,17 +71,14 @@ from vibeking.retrieve.context_assembler import (
 )
 from vibeking.retrieve.skill_results import skill_root_uri
 from vibeking.server.auth import (
-    _build_request_context,
-    _extract_api_key,
-    get_api_key_manager_or_raise,
-    is_personal_api_key_auth,
+    build_request_context,
+    extract_api_key,
     normalize_actor_peer_header,
     resolve_identity,
-    should_expose_user_key,
 )
 from vibeking.server.dependencies import get_server_config, get_service
 from vibeking.server.error_mapping import map_exception
-from vibeking.server.identity import AuthMode, RequestContext, Role
+from vibeking.server.identity import RequestContext, Role
 from vibeking.server.local_input_guard import (
     TEMP_FILE_ID_RE,
     is_remote_resource_source,
@@ -106,9 +103,9 @@ from vibeking_cli.exceptions import (
     FailedPreconditionError,
     InvalidArgumentError,
     NotFoundError,
-    VibeKingError,
     PermissionDeniedError,
     UnauthenticatedError,
+    VibeKingError,
 )
 from vibeking_cli.retrieve import ContextType
 from vibeking_cli.utils import get_logger
@@ -144,55 +141,8 @@ def _resolve_mcp_workspace_uri(uri: str, ctx: RequestContext) -> str:
     return validate_request_vibe_uri(resolve_path_variables(uri), ctx)
 
 
-def _scope_to_origin(scope: Scope) -> Optional[str]:
-    """Derive the public-facing origin (scheme://host) from an ASGI scope.
-
-    Resolution order matches vibeking.server.oauth.router._public_origin:
-      1. ``VIBEKING_PUBLIC_BASE_URL`` environment variable
-      2. ``app.state.oauth_config.issuer`` (if OAuth enabled)
-      3. ``X-Forwarded-Proto`` / ``X-Forwarded-Host``
-      4. scope's own scheme + Host header
-    """
-    import os as _os
-
-    env_value = _os.environ.get("VIBEKING_PUBLIC_BASE_URL", "").strip()
-    if env_value:
-        return env_value.rstrip("/")
-
-    app = scope.get("app")
-    if app is not None:
-        cfg = getattr(app.state, "oauth_config", None)
-        configured = getattr(cfg, "issuer", None) if cfg else None
-        if configured:
-            return configured.rstrip("/")
-
-    headers = {
-        k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope.get("headers", [])
-    }
-    proto = headers.get("x-forwarded-proto") or scope.get("scheme") or "http"
-    proto = proto.split(",", 1)[0].strip()
-    host = headers.get("x-forwarded-host") or headers.get("host")
-    if not host:
-        server = scope.get("server")
-        if isinstance(server, (list, tuple)) and len(server) >= 2:
-            host = f"{server[0]}:{server[1]}" if server[1] else str(server[0])
-    if not host:
-        return None
-    host = host.split(",", 1)[0].strip()
-    return f"{proto}://{host}"
-
-
-def _oauth_enabled(scope: Scope) -> bool:
-    """Return True if app.state has an oauth_provider (i.e. OAuth is configured)."""
-    app = scope.get("app")
-    if app is None:
-        return False
-    return getattr(app.state, "oauth_provider", None) is not None
-
-
 class _IdentityASGIMiddleware:
-    """ASGI middleware: delegates to auth.resolve_identity (the same function
-    used by all REST API routes) so authentication logic is never duplicated."""
+    """Give MCP tools the same request context the REST routes use."""
 
     def __init__(self, app: ASGIApp):
         self.app = app
@@ -202,46 +152,24 @@ class _IdentityASGIMiddleware:
             return await self.app(scope, receive, send)
 
         request = Request(scope)
-        x_api_key = request.headers.get("x-api-key")
-        authorization = request.headers.get("authorization")
         try:
-            identity = await resolve_identity(
+            ctx = build_request_context(
                 request,
-                x_api_key=x_api_key,
-                authorization=authorization,
-                x_vibeking_account=request.headers.get("x-vibeking-account"),
-                x_vibeking_user=request.headers.get("x-vibeking-user"),
+                await resolve_identity(
+                    x_vibeking_account=request.headers.get("x-vibeking-account"),
+                    x_vibeking_user=request.headers.get("x-vibeking-user"),
+                ),
+                actor_peer_id=normalize_actor_peer_header(
+                    request.headers.get("x-vibeking-actor-peer")
+                ),
+                api_key=extract_api_key(
+                    request.headers.get("x-api-key"), request.headers.get("authorization")
+                ),
             )
-            actor_peer_id = normalize_actor_peer_header(
-                request.headers.get("x-vibeking-actor-peer")
-            )
-            ctx = await _build_request_context(
-                request,
-                identity,
-                actor_peer_id=actor_peer_id,
-                api_key=_extract_api_key(x_api_key, authorization),
-            )
-        except (UnauthenticatedError, PermissionDeniedError, InvalidArgumentError) as exc:
-            status = (
-                401
-                if isinstance(exc, UnauthenticatedError)
-                else (403 if isinstance(exc, PermissionDeniedError) else 400)
-            )
-            headers: dict[str, str] = {}
-            # When OAuth is enabled and the request is unauthenticated, advertise
-            # the OAuth 2.0 protected resource metadata so MCP clients (Claude.ai,
-            # Claude Desktop, etc.) can auto-discover the authorization server
-            # per RFC 9728 §5.1.
-            if status == 401 and _oauth_enabled(scope):
-                origin = _scope_to_origin(scope)
-                if origin:
-                    headers["WWW-Authenticate"] = (
-                        f'Bearer resource_metadata="{origin}/.well-known/oauth-protected-resource"'
-                    )
+        except InvalidArgumentError as exc:
             resp = JSONResponse(
                 {"jsonrpc": "2.0", "id": None, "error": {"code": -32001, "message": str(exc)}},
-                status_code=status,
-                headers=headers,
+                status_code=400,
             )
             return await resp(scope, receive, send)
 
@@ -370,61 +298,6 @@ def _mcp_error_results(*, structured_output: bool = True):
 
 
 # -- account directory and resource ACL ------------------------------------
-
-
-@_mcp_error_results()
-@mcp.tool(annotations=_READ_ONLY_TOOL_ANNOTATIONS)
-async def list_users(
-    context: Context,
-    query: str = "",
-    limit: Annotated[int, Field(ge=1)] = 100,
-    page: Annotated[int, Field(ge=1)] = 1,
-    include_credentials: bool = False,
-) -> dict[str, Any]:
-    """Find users to grant access to in the caller's account. Returns user_id and
-    matching total by default, including for administrators. query matches a
-    substring of user_id. include_credentials=true returns all keys to ROOT,
-    the caller's own key and masked prefixes to ADMIN, and only the caller's own
-    key to USER authenticated with a personal API key. Other users' keys and
-    prefixes are omitted for USER. Credential disclosure is forbidden in trusted mode.
-    Resource manage permission does not grant account administrator privileges.
-    """
-    ctx = _get_ctx()
-    if include_credentials and ctx.role not in (Role.USER, Role.ADMIN, Role.ROOT):
-        raise PermissionDeniedError("include_credentials requires USER, ADMIN or ROOT role")
-    request = context.request_context.request
-    if include_credentials and not should_expose_user_key(request):
-        raise PermissionDeniedError("Credential disclosure is disabled in trusted auth mode")
-    manager = get_api_key_manager_or_raise(request)
-    result = await manager.list_users_page(
-        ctx.account_id,
-        limit=limit,
-        page=page,
-        query_filter=query,
-        expose_key=include_credentials
-        and (ctx.role != Role.USER or is_personal_api_key_auth(request, ctx)),
-        mask_keys=ctx.role != Role.ROOT,
-        hide_other_keys=ctx.role == Role.USER,
-        viewer_account_id=ctx.account_id,
-        viewer_user_id=ctx.user.user_id,
-    )
-    fields = ("user_id", "role", "api_key", "key_prefix") if include_credentials else ("user_id",)
-    return {
-        "users": [{key: user[key] for key in fields if key in user} for user in result["users"]],
-        "total": result["total"],
-    }
-
-
-@_mcp_error_results()
-@mcp.tool(annotations=_READ_ONLY_TOOL_ANNOTATIONS)
-async def list_groups(context: Context) -> dict[str, Any]:
-    """List group IDs that can be granted resource access in the caller's account.
-    Available to all account users; does not disclose group membership.
-    """
-    ctx = _get_ctx()
-    manager = get_api_key_manager_or_raise(context.request_context.request)
-    groups = await manager.get_groups(ctx.account_id)
-    return {"groups": [{"group_id": group["group_id"]} for group in groups]}
 
 
 @_mcp_error_results()
@@ -1504,14 +1377,8 @@ async def download(uri: str) -> str:
     ctx = _get_ctx()
     resolved_uri = _resolve_mcp_workspace_uri(uri, ctx)
     server_config = get_server_config()
-    stat_ctx = ctx
-    if (
-        server_config is not None
-        and server_config.get_effective_auth_mode() != AuthMode.API_KEY.value
-        and ctx.role != Role.USER
-    ):
-        # Outside API-key mode the token fetch runs as USER, so check with that authority.
-        stat_ctx = dataclasses.replace(ctx, role=Role.USER)
+    # The token fetch runs as USER, so check with that authority.
+    stat_ctx = dataclasses.replace(ctx, role=Role.USER)
     try:
         stat = await service.fs.stat(resolved_uri, ctx=stat_ctx, skip_count=True)
     except AGFSNotFoundError as exc:
@@ -1537,7 +1404,6 @@ async def download(uri: str) -> str:
         ctx.user.user_id,
         ttl_seconds=ttl_seconds,
         role=ctx.role,
-        from_oauth=ctx.from_oauth,
         actor_peer_id=ctx.actor_peer_id or "",
         uri=resolved_uri,
     )
@@ -2003,7 +1869,7 @@ def _resolve_public_base_url() -> tuple[str, str]:
     if url_info:
         # X-Forwarded-Host / -Proto can be comma-separated lists when the request
         # crosses multiple proxy hops. Take the first (left-most original-client)
-        # value, matching the normalization in vibeking.server.oauth.router.
+        # value.
         def _first(value: Optional[str]) -> Optional[str]:
             if not value:
                 return None
@@ -2351,7 +2217,6 @@ async def add_resource(
         ctx.user.user_id,
         ttl_seconds=ttl_seconds,
         role=ctx.role,
-        from_oauth=ctx.from_oauth,
         to=to,
         parent=parent,
         reason=description,
@@ -2531,7 +2396,6 @@ async def add_skill(
         ctx.user.user_id,
         ttl_seconds=ttl_seconds,
         role=ctx.role,
-        from_oauth=ctx.from_oauth,
         actor_peer_id=ctx.actor_peer_id or "",
         kind="skill",
         skill_target_uri=target,
@@ -2942,7 +2806,9 @@ async def health() -> str:
     """Check whether the VibeKing server is healthy."""
     try:
         service = get_service()
-        return f"VibeKing is healthy (service initialized, storage: {type(service.vibe_fs).__name__})"
+        return (
+            f"VibeKing is healthy (service initialized, storage: {type(service.vibe_fs).__name__})"
+        )
     except Exception as e:
         return f"VibeKing is unhealthy: {e}"
 

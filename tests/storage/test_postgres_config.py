@@ -8,17 +8,14 @@ from pathlib import Path
 import pytest
 
 from vibeking.resource.watch_store_postgres import PostgresWatchStore
-from vibeking.server.account_stores.postgres import PostgresAccountStore
 from vibeking.service.task_store_postgres import PostgresTaskWorkStore
 from vibeking.storage.postgres_config import postgres_connection_options
-from vibeking_cli.exceptions import InvalidArgumentError
 
 PARAMS = {"user": "u", "password": "p@ss:/?#%", "database": "d"}
 ENCRYPTION_KEY = base64.urlsafe_b64encode(b"k" * 32).decode()
 STORES = [
     pytest.param(PostgresWatchStore, "Watch store", ValueError, False, id="watch"),
     pytest.param(PostgresTaskWorkStore, "task store", ValueError, True, id="task"),
-    pytest.param(PostgresAccountStore, "account store", InvalidArgumentError, True, id="account"),
 ]
 
 
@@ -114,17 +111,9 @@ def test_postgres_password_is_optional(password):
 def test_postgres_stores_consume_their_own_parameters():
     watch_params = {**PARAMS, "table": "custom_watch", "credential_encryption_key": ENCRYPTION_KEY}
     task_params = {**PARAMS, "table": "custom_tasks", "service_name": "task-service"}
-    account_params = {
-        **PARAMS,
-        "credential_storage": "encrypted",
-        "credential_encryption_key": ENCRYPTION_KEY,
-    }
-    originals = [params.copy() for params in (watch_params, task_params, account_params)]
+    originals = [params.copy() for params in (watch_params, task_params)]
     watch = PostgresWatchStore(service_name="watch-service", params=watch_params)
     task = PostgresTaskWorkStore(params=task_params)
-    account = PostgresAccountStore(service_name="account-service", params=account_params)
     assert watch._tasks.name == "custom_watch"
     assert task._service_name == "task-service"
-    assert account._credential_storage == "encrypted"
-    assert account._credential_cipher is not None
-    assert [watch_params, task_params, account_params] == originals
+    assert [watch_params, task_params] == originals

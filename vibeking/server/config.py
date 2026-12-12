@@ -3,7 +3,6 @@
 """Server configuration for VibeKing HTTP Server."""
 
 import json
-import re
 import sys
 from collections.abc import Mapping
 from typing import Annotated, Any, Dict, List, Literal, Optional
@@ -22,9 +21,6 @@ from pydantic import (
 )
 
 from vibeking.scheduling.expiry.config import ExpiryCacheConfig
-from vibeking.server.auth.ldap_config import LDAPConfig
-from vibeking.server.auth.oidc_config import OIDCConfig
-from vibeking.server.identity import AuthMode
 from vibeking_cli.utils import get_logger
 from vibeking_cli.utils.config.agent_evolution_config import AgentEvolutionConfig
 from vibeking_cli.utils.config.config_loader import (
@@ -40,8 +36,8 @@ from vibeking_cli.utils.config.config_utils import (
 from vibeking_cli.utils.config.consts import (
     DEFAULT_CONFIG_DIR,
     DEFAULT_OV_CONF,
-    VIBEKING_CONFIG_ENV,
     SYSTEM_CONFIG_DIR,
+    VIBEKING_CONFIG_ENV,
 )
 from vibeking_cli.utils.config.ttl_config import TTLConfig
 
@@ -381,9 +377,7 @@ class TTLAdapterConfig(BaseModel):
     """
 
     enabled: bool = False
-    cache: ExpiryCacheConfig = Field(
-        default_factory=lambda: ExpiryCacheConfig(instance="default")
-    )
+    cache: ExpiryCacheConfig = Field(default_factory=lambda: ExpiryCacheConfig(instance="default"))
     config: Dict[str, object] = Field(default_factory=dict)
 
     @model_validator(mode="after")
@@ -465,24 +459,6 @@ class ToolOutputExternalizationConfig(BaseModel):
     failure_mode: Literal["reject", "preserve_raw", "preview_only"] = "preserve_raw"
 
 
-class AccountStoreConfig(BaseModel):
-    """Startup-only selection of the complete account store provider."""
-
-    provider: str = "file"
-    params: Dict[str, Any] = Field(default_factory=dict)
-
-    @field_validator("provider")
-    @classmethod
-    def _validate_provider(cls, value: str) -> str:
-        normalized = value.strip().lower()
-        supported = {"file", "mysql", "redis_mysql", "postgres"}
-        if normalized not in supported:
-            raise ValueError(
-                "account_store.provider must be one of: " + ", ".join(sorted(supported))
-            )
-        return normalized
-
-
 class ServerConfig(BaseModel):
     host: str = "127.0.0.1"
     port: int = 1933
@@ -512,24 +488,9 @@ class ServerConfig(BaseModel):
     # connections the client still believes are reusable, causing sporadic
     # connection-reset / EOF errors.
     timeout_keep_alive: int = 5
-    auth_mode: Optional[str] = None  # If None, auto-detect based on root_api_key
-    root_api_key: Optional[str] = None
-    # OIDC/LDAP authentication configuration
-    oidc: Optional[OIDCConfig] = None
-    ldap: Optional[LDAPConfig] = None
     profile_enabled: bool = False
     cors_origins: List[str] = Field(default_factory=lambda: ["*"])
     encryption_enabled: bool = False  # Whether file-level AES encryption is enabled
-    api_key_hashing_enabled: bool = False  # Whether API key Argon2id hashing is enabled (default: false, rely on file encryption)
-    # When true, poll the shared key store and reload the in-memory index on change so
-    # read replicas pick up writer-side user add/rotate/remove. Default off (single writer).
-    api_key_watch_enabled: bool = False
-    # Poll interval; each check only stats registry files and reads fully on change.
-    api_key_watch_interval_seconds: float = 30.0
-    account_store: AccountStoreConfig = Field(default_factory=AccountStoreConfig)
-    # Trusted-mode identity registration is batched in memory; 0 disables it.
-    trusted_identity_flush_interval_seconds: float = Field(300.0, ge=0)
-    trusted_identity_pending_max_size: int = Field(10_000, gt=0)
     observability: ObservabilityConfig = Field(default_factory=ObservabilityConfig)
     usage_reporter: UsageReporterConfig = Field(default_factory=UsageReporterConfig)
     # Built-in Redis TTL; disabled unless explicitly configured.
@@ -558,20 +519,6 @@ class ServerConfig(BaseModel):
     @classmethod
     def unique_roles(cls, value: list[str]) -> list[str]:
         return list(dict.fromkeys(value))
-
-    def get_effective_auth_mode(self) -> str:
-        """Get effective auth mode, auto-detecting if not explicitly set.
-
-        - If root_api_key is configured (non-empty) and auth_mode is None: api_key
-        - If root_api_key is not configured and auth_mode is None: dev
-        """
-        auth_mode_text = str(self.auth_mode).strip() if self.auth_mode is not None else ""
-        if auth_mode_text:
-            return auth_mode_text
-
-        if self.root_api_key is not None and str(self.root_api_key).strip():
-            return AuthMode.API_KEY.value
-        return AuthMode.DEV.value
 
 
 def map_bind_host_to_loopback(host: str) -> str:
@@ -642,6 +589,20 @@ def _load_event_reporting(reporting: Any) -> EventReportingConfig:
         return EventReportingConfig()
 
 
+def reject_login_settings(server_data: dict) -> None:
+    """Stop instead of silently serving without the login a config still asks for."""
+    present = [key for key in ("root_api_key", "oidc", "ldap") if server_data.get(key) is not None]
+    if server_data.get("auth_mode") not in (None, "", "dev"):
+        present.append("auth_mode")
+    if present:
+        raise ValueError(
+            "Unsupported login settings: "
+            + ", ".join(f"server.{key}" for key in present)
+            + ". VibeKing only serves its own machine and has no login; remove these settings."
+        )
+    server_data.pop("auth_mode", None)
+
+
 def load_server_config(config_path: Optional[str] = None) -> ServerConfig:
     """Load server configuration from ov.conf.
 
@@ -688,36 +649,13 @@ def load_server_config(config_path: Optional[str] = None) -> ServerConfig:
     service_name = normalize_service_name(data.get("service_name", DEFAULT_SERVICE_NAME))
     _inherit_otel_service_names(server_data, service_name)
 
-    # Convert auth_mode string — built-in enums are converted to their string
-    # value; custom modes are kept as-is for plugin extensibility.
-    if "auth_mode" in server_data and isinstance(server_data["auth_mode"], str):
-        try:
-            server_data["auth_mode"] = AuthMode(server_data["auth_mode"]).value
-        except ValueError:
-            # Custom auth mode — keep as string for plugin registration
-            pass
+    try:
+        reject_login_settings(server_data)
+    except ValueError as e:
+        raise ValueError(f"Invalid server config in {path}:\n{e}") from e
 
     # Get encryption enabled from config data directly (for test compatibility)
     encryption_enabled = data.get("encryption", {}).get("enabled", False)
-    # Get API key hashing enabled from config data directly (under encryption namespace)
-    # Default: false - rely on file-level encryption for API key protection
-    api_key_hashing_enabled = (
-        data.get("encryption", {}).get("api_key_hashing", {}).get("enabled", False)
-    )
-
-    # BREAKING CHANGE: Previously, encryption.enabled=true implicitly enabled API key Argon2id hashing.
-    # Now, you must explicitly configure encryption.api_key_hashing.enabled=true to enable hashing.
-    # When encryption.enabled=true but api_key_hashing.enabled=false (default),
-    # API keys will be stored in plaintext within AES-GCM encrypted files.
-    if encryption_enabled and not api_key_hashing_enabled:
-        logger.info(
-            "API key hashing is disabled while file encryption is enabled. "
-            "Previously, encryption.enabled=true implicitly enabled API key Argon2id hashing. "
-            "Now, API keys will be stored in plaintext within AES-GCM encrypted files. "
-            "To maintain the previous behavior, set encryption.api_key_hashing.enabled=true. "
-            "See documentation for more details."
-        )
-
     warn_unknown_config_fields(
         data=server_data,
         model=ServerConfig,
@@ -736,7 +674,6 @@ def load_server_config(config_path: Optional[str] = None) -> ServerConfig:
     return config.model_copy(
         update={
             "encryption_enabled": encryption_enabled,
-            "api_key_hashing_enabled": api_key_hashing_enabled,
             "observability": config.observability.model_copy(
                 update={"reporting": _load_event_reporting(reporting)}
             ),
@@ -745,83 +682,22 @@ def load_server_config(config_path: Optional[str] = None) -> ServerConfig:
 
 
 def validate_server_config(config: ServerConfig) -> None:
-    """Validate server config for safe startup.
+    """Refuse to start when the server would be reachable from another machine.
 
-    Validation is delegated to the auth plugin registered for the effective
-    auth_mode. Built-in plugins (dev, api_key, trusted) preserve the original
-    validation behaviour.
-
-    If auth_mode is not explicitly configured:
-    - If root_api_key is configured (non-empty): auto-select api_key mode
-    - If root_api_key is not configured: auto-select dev mode
+    There is no login, so anyone who can connect can read and change everything.
 
     Raises:
         SystemExit: If the configuration is unsafe.
     """
-    # Check for empty root_api_key
-    if config.root_api_key == "":
-        print(
-            "Invalid server.root_api_key: empty string is not allowed. "
-            "Set a non-empty server.root_api_key in ov.conf and restart. "
-            "Only remove this setting if the selected auth mode does not require a root key; "
-            "trusted and api_key modes require it even on localhost.",
-            file=sys.stderr,
-            flush=True,
-        )
-        sys.exit(1)
+    from vibeking.server.auth import is_loopback_host
 
-    # Reject keys that look like unresolved environment references. expandvars leaves
-    # unset ${NAME} and $NAME as literal text; accepting them would make the placeholder
-    # the live ROOT key.
-    root_key = config.root_api_key
-    if isinstance(root_key, str) and (
-        "${" in root_key or re.fullmatch(r"\$[A-Za-z_][A-Za-z0-9_]*", root_key.strip())
-    ):
-        print(
-            "Invalid server.root_api_key: the value looks like an unresolved environment "
-            "reference (${NAME} or $NAME). Set the environment variable before starting, "
-            "or replace the reference with the real key.",
-            file=sys.stderr,
-            flush=True,
-        )
-        sys.exit(1)
-
-    effective_auth_mode = config.get_effective_auth_mode()
-
-    # Ensure built-in plugins are registered before validation.
-    # If a non-built-in plugin has already claimed a built-in mode name,
-    # log a security warning and forcefully override it.
-    from vibeking.server.auth.plugins import ApiKeyAuthPlugin, DevAuthPlugin, TrustedAuthPlugin
-    from vibeking.server.auth.registry import get_registry
-
-    registry = get_registry()
-    _BUILTIN_PLUGINS = {
-        "dev": DevAuthPlugin,
-        "api_key": ApiKeyAuthPlugin,
-        "trusted": TrustedAuthPlugin,
-    }
-    for mode, plugin_cls in _BUILTIN_PLUGINS.items():
-        existing = registry.get(mode)
-        if existing is None:
-            registry.register(plugin_cls)
-        elif existing is not plugin_cls:
-            logger.warning(
-                "SECURITY: Auth mode %r was registered by %s but is being "
-                "overridden by the built-in %s.",
-                mode,
-                existing.__name__,
-                plugin_cls.__name__,
-            )
-            registry._plugins[mode] = plugin_cls
-
-    plugin_cls = registry.get(effective_auth_mode)
-    if plugin_cls is None:
-        print(
-            "No auth plugin registered for the configured auth mode. "
-            "Check server.auth_mode and the installed authentication plugins.",
-            file=sys.stderr,
-            flush=True,
-        )
-        sys.exit(1)
-
-    plugin_cls().validate_config(config)
+    if is_loopback_host(config.host):
+        return
+    print(
+        "SECURITY: server.host must be a localhost address. VibeKing has no login, so it "
+        "must not be reachable from the network.\n"
+        'Set server.host = "127.0.0.1" in ov.conf, or start with --host 127.0.0.1.',
+        file=sys.stderr,
+        flush=True,
+    )
+    sys.exit(1)

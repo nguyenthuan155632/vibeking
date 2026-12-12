@@ -10,6 +10,7 @@ from unittest.mock import patch
 import httpx
 import pytest
 
+from tests.utils.mock_agfs import MockLocalAGFS
 from vibeking.message import ImagePart, Message, TextPart
 from vibeking.server.app import create_app
 from vibeking.server.config import (
@@ -25,7 +26,6 @@ from vibeking_cli.session.user_id import UserIdentifier
 from vibeking_cli.utils.config import VIBEKING_CONFIG_ENV
 from vibeking_cli.utils.config.memory_config import SessionAutoCommitConfig
 from vibeking_cli.utils.config.vibe_king_config import VibeKingConfigSingleton
-from tests.utils.mock_agfs import MockLocalAGFS
 
 DEFAULT_USER = UserIdentifier.the_default_user()
 TEST_ROOT_KEY = "root-secret-key-for-session-tests"
@@ -333,8 +333,6 @@ async def test_tool_result_externalization_read_and_search(client: httpx.AsyncCl
 
 
 async def test_tool_result_externalization_respects_server_config_disabled(service):
-    from vibeking.server.auth.plugins import DevAuthPlugin
-
     config = ServerConfig(
         tool_output_externalization=ToolOutputExternalizationConfig(enabled=False)
     )
@@ -343,9 +341,6 @@ async def test_tool_result_externalization_respects_server_config_disabled(servi
     service.sessions.set_tool_output_externalization_config(config.tool_output_externalization)
     app = create_app(config=config, service=service)
     set_service(service)
-    # ASGITransport does not run the application lifespan that normally
-    # initializes the configured auth plugin.
-    app.state.auth_plugin = DevAuthPlugin()
 
     transport = httpx.ASGITransport(app=app)
     async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
@@ -1141,14 +1136,7 @@ async def test_add_message_splits_tool_result_aggregate(client: httpx.AsyncClien
 
 
 async def test_add_message_request_persists_peer_id(app, client, monkeypatch):
-    from vibeking.server.auth.plugins import TrustedAuthPlugin
-
-    monkeypatch.setattr(app.state, "auth_plugin", TrustedAuthPlugin())
-    monkeypatch.setattr(
-        app.state, "config", ServerConfig(auth_mode="trusted", root_api_key=TEST_ROOT_KEY)
-    )
     headers = {
-        "X-API-Key": TEST_ROOT_KEY,
         "X-VibeKing-Account": "acct_trusted",
         "X-VibeKing-User": "caller",
     }

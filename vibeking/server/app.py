@@ -25,7 +25,6 @@ from vibeking.server.config import (
 )
 from vibeking.server.dependencies import set_server_config
 from vibeking.server.error_mapping import map_exception
-from vibeking.server.identity import Role
 from vibeking.server.models import ERROR_CODE_TO_HTTP_STATUS, ErrorInfo, Response
 from vibeking.server.profile_middleware import ProfileMiddleware
 from vibeking.server.request_id import REQUEST_ID_HEADER, RequestIdMiddleware
@@ -41,7 +40,6 @@ from vibeking.server.routers import (
     mcps_router,
     metrics_router,
     observer_router,
-    vibeking_assets_router,
     pack_router,
     privacy_configs_router,
     resources_router,
@@ -54,6 +52,7 @@ from vibeking.server.routers import (
     system_router,
     tasks_router,
     user_settings_router,
+    vibeking_assets_router,
     watches_router,
     webdav_router,
 )
@@ -271,8 +270,6 @@ def create_app(
     from vibeking.server.restart import RestartController
 
     app.state.restart_controller = RestartController()
-    app.state.api_key_manager = None
-    app.state.deletion_service = None
     set_server_config(config)
 
     # Body dump middleware must be registered BEFORE observability so it ends up
@@ -450,91 +447,6 @@ def create_app(
     app.include_router(user_settings_router)
     app.include_router(watches_router)
     app.include_router(webdav_router)
-
-    # OAuth 2.1: when enabled, mount the official MCP SDK auth routes
-    # (DCR / authorize / token / metadata) plus our authorize page + consent /
-    # verify endpoints. SDK routes capture their Provider, whose store is opened
-    # and closed by ServerRuntime.
-    try:
-        ov_cfg = get_vibeking_config()
-        if ov_cfg.oauth.enabled:
-            from mcp.server.auth.routes import create_auth_routes
-            from mcp.server.auth.settings import ClientRegistrationOptions, RevocationOptions
-            from pydantic import AnyHttpUrl
-
-            from vibeking.server.oauth.router import router as oauth_router
-
-            # Custom routes (authorize page + consent / verify endpoints).
-            app.include_router(oauth_router)
-
-            # SDK-owned routes (DCR / authorize / token / metadata / revoke).
-            # create_auth_routes captures a Provider by reference.
-            from pathlib import Path as _Path
-
-            from vibeking.server.oauth.provider import VibeKingOAuthProvider
-            from vibeking.server.oauth.storage import OAuthStore
-
-            _workspace = _Path(ov_cfg.storage.workspace).expanduser().resolve()
-            _workspace.mkdir(parents=True, exist_ok=True)
-            _route_store = OAuthStore(_workspace / ov_cfg.oauth.db_filename)
-            # Resolution order for the AS issuer URL:
-            #   1. VIBEKING_PUBLIC_BASE_URL env var (deployment override)
-            #   2. oauth.issuer in ov.conf (operator config)
-            #   3. http://127.0.0.1:1933 (dev default; SDK accepts loopback http)
-            import os as _os
-
-            _route_issuer = (
-                _os.environ.get("VIBEKING_PUBLIC_BASE_URL", "").strip().rstrip("/")
-                or ov_cfg.oauth.issuer
-                or "http://127.0.0.1:1933"
-            )
-
-            async def _registered_account_role(account_id: str, user_id: str) -> Role | None:
-                manager = getattr(app.state, "api_key_manager", None)
-                if manager is None:
-                    return None
-                return await manager.get_registered_user_role(account_id, user_id)
-
-            _route_provider = VibeKingOAuthProvider(
-                store=_route_store,
-                issuer=_route_issuer,
-                access_token_ttl_seconds=ov_cfg.oauth.access_token_ttl_seconds,
-                refresh_token_ttl_seconds=ov_cfg.oauth.refresh_token_ttl_seconds,
-                auth_code_ttl_seconds=ov_cfg.oauth.auth_code_ttl_seconds,
-                role_resolver=_registered_account_role,
-            )
-            # Keep route-time instances and request dependencies identical.
-            app.state.oauth_store = _route_store
-            app.state.oauth_provider = _route_provider
-
-            from vibeking.server.oauth.provider import MCP_SCOPE
-
-            sdk_routes = create_auth_routes(
-                provider=_route_provider,
-                issuer_url=AnyHttpUrl(_route_issuer),
-                # default_scopes covers clients whose DCR omits `scope`
-                # (ChatGPT does): without it they register scope-less and then
-                # fail /authorize with invalid_scope when they request the
-                # "mcp" scope advertised in the PRM document. valid_scopes is
-                # deliberately NOT set — the SDK would 400 any DCR that carries
-                # a scope outside the list, and clients like Claude register
-                # with their own scope strings.
-                client_registration_options=ClientRegistrationOptions(
-                    enabled=True, default_scopes=[MCP_SCOPE]
-                ),
-                revocation_options=RevocationOptions(enabled=True),
-            )
-            app.routes.extend(sdk_routes)
-            app.state.oauth_config = ov_cfg.oauth
-            logger.info(
-                "OAuth 2.1 routes mounted",
-                extra={"total": len(sdk_routes)},
-            )
-    except Exception as e:  # noqa: BLE001
-        logger.info(
-            "OAuth router registration skipped",
-            extra={"error_type": type(e).__name__},
-        )
 
     # Favicon routes — always registered so /favicon.* and /mcp/favicon.* never
     # 404, even when web-studio isn't bundled. Source files live in

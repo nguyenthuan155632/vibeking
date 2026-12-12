@@ -15,33 +15,26 @@ from .base import CollectorConfig, ProbeMetricCollector
 @dataclass
 class ServiceProbeCollector(ProbeMetricCollector):
     """
-    Export top-level service readiness gauges for core service dependencies.
+    Export the top-level service readiness gauge.
 
-    This probe collector intentionally keeps only two global gauges: overall service readiness and
-    API key manager readiness. The values reflect current probe state rather than cumulative
-    activity, so failed refreshes downgrade the gauges through the probe base helper.
+    The value reflects current probe state rather than cumulative activity, so failed refreshes
+    downgrade the gauge through the probe base helper.
     """
 
     DOMAIN_SERVICE: ClassVar[str] = "service"
-    DOMAIN_API_KEY_MANAGER: ClassVar[str] = "api_key_manager"
     # rule: <METRICS_NAMESPACE>_<DOMAIN_SERVICE>_readiness
     # e.g.: vibeking_service_readiness
     SERVICE_READINESS: ClassVar[str] = MetricCollector.metric_name(DOMAIN_SERVICE, "readiness")
-    # rule: <METRICS_NAMESPACE>_<DOMAIN_API_KEY_MANAGER>_readiness
-    # e.g.: vibeking_api_key_manager_readiness
-    API_KEY_MANAGER_READINESS: ClassVar[str] = MetricCollector.metric_name(
-        DOMAIN_API_KEY_MANAGER, "readiness"
-    )
 
     data_source: ServiceProbeDataSource
     config: CollectorConfig = CollectorConfig(timeout_seconds=0.5)
 
     def read_metric_input(self):
-        """Read the latest service-level readiness booleans from the datasource."""
+        """Read the latest service readiness from the datasource."""
         return self.data_source.read_probe_state()
 
     def collect_hook(self, registry, metric_input) -> None:
-        """Translate the service readiness snapshot into validity-labelled 0/1 readiness gauges."""
+        """Translate the service readiness snapshot into a validity-labelled 0/1 gauge."""
         state = metric_input
         self.replace_gauge(
             registry,
@@ -51,28 +44,12 @@ class ServiceProbeCollector(ProbeMetricCollector):
             labels={"valid": "1"},
             label_names=("valid",),
         )
-        self.replace_gauge(
-            registry,
-            self.API_KEY_MANAGER_READINESS,
-            1.0 if bool(state.get("api_key_manager_readiness", False)) else 0.0,
-            match_labels={},
-            labels={"valid": "1"},
-            label_names=("valid",),
-        )
 
     def collect_stale_hook(self, registry, error: Exception) -> None:
-        """Mark both service readiness gauges as stale when probe refresh cannot complete."""
+        """Mark the service readiness gauge as stale when probe refresh cannot complete."""
         self.replace_gauge(
             registry,
             self.SERVICE_READINESS,
-            0.0,
-            match_labels={},
-            labels={"valid": "0"},
-            label_names=("valid",),
-        )
-        self.replace_gauge(
-            registry,
-            self.API_KEY_MANAGER_READINESS,
             0.0,
             match_labels={},
             labels={"valid": "0"},

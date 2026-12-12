@@ -119,41 +119,13 @@ class Role(str):
         return hash(str(self))
 
 
-# Roles that may be assigned when creating an account user. ROOT stays
-# control-plane only; GLOBAL is creation-only and is never a role-change target.
-ACCOUNT_USER_CREATION_ROLES: tuple[Role, ...] = (Role.USER, Role.ADMIN, Role.GLOBAL)
-
-# Roles an existing account user may be changed to. GLOBAL identities are
-# created explicitly by ROOT and cannot be promoted or demoted in place.
-ACCOUNT_USER_ASSIGNABLE_ROLES: tuple[Role, ...] = (Role.USER, Role.ADMIN)
-
-
-class AuthMode(str, Enum):
-    """Authentication modes for VibeKing server.
-
-    Built-in modes. Custom modes are plain strings not in this enum.
-    """
-
-    API_KEY = "api_key"
-    TRUSTED = "trusted"
-    DEV = "dev"
-
-
 @dataclass
 class ResolvedIdentity:
-    """Output of auth middleware: raw identity resolved from API Key."""
+    """The namespace a request works in and the authority it carries."""
 
     role: Role
-    account_id: Optional[str] = None
-    user_id: Optional[str] = None
-    # API-key snapshots provide resolved groups (including empty). Trusted
-    # plugins may supply asserted groups; absent groups use the local registry.
-    group_ids: tuple[str, ...] | None = None
-    # True when this identity was minted from an OAuth-issued bearer token;
-    # downstream checks (e.g. ROOT-requires-explicit-tenant headers) can skip
-    # rules that target raw API-key auth, since OAuth claims already pin
-    # account/user.
-    from_oauth: bool = False
+    account_id: str
+    user_id: str
 
     def __post_init__(self) -> None:
         self.role = Role.parse(self.role)
@@ -303,11 +275,6 @@ class RequestContext:
     # Request-level view filter for the current user's peers collection. This does
     # not change tenant/user identity or session ownership.
     actor_peer_id: Optional[str] = None
-    # Mirrors ResolvedIdentity.from_oauth. Routes that mint OAuth state
-    # (OTP issuance, oauth-verify) reject callers with from_oauth=True to
-    # prevent a stolen access token from laundering itself into a long-lived
-    # refresh-token chain.
-    from_oauth: bool = False
     # Raw API key from the request — used by Connector to call back into OV
     # on behalf of the original user
     api_key: Optional[str] = field(default=None, repr=False)

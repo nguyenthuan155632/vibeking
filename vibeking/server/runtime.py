@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: AGPL-3.0
 """Assembly and lifecycle ownership for one hosted VibeKing execution environment."""
 
-import asyncio
 from contextlib import AsyncExitStack
 
 from fastapi import FastAPI
@@ -16,38 +15,17 @@ from vibeking_cli.utils.logger import init_otel_log_handler_from_server_config
 logger = get_logger(__name__)
 
 
-async def initialize_auth_plugin(
-    app: FastAPI, service: VibeKingService, config: ServerConfig
-) -> None:
-    """Keep request authentication and its private resources in the auth plugin."""
+def _validate_startup_models() -> None:
+    """Fail before serving when the configured models or vector store are incomplete."""
     from vibeking.config.binding import validate_cluster_resources
-    from vibeking.server.auth.plugins import (
-        ApiKeyAuthPlugin,
-        DevAuthPlugin,
-        TrustedAuthPlugin,
-    )
-    from vibeking.server.auth.registry import get_registry
     from vibeking_cli.utils.config import get_vibeking_config
 
-    registry = get_registry()
-    for plugin_cls in (DevAuthPlugin, ApiKeyAuthPlugin, TrustedAuthPlugin):
-        if registry.get(plugin_cls.auth_mode) is None:
-            registry.register(plugin_cls)
-    mode = config.get_effective_auth_mode()
-    plugin_cls = registry.get(mode)
-    if plugin_cls is None:
-        raise RuntimeError(f"Unknown auth_mode: {mode}")
-    if mode in {"dev", "trusted"}:
-        try:
-            validate_cluster_resources(get_vibeking_config())
-        except ValueError as error:
-            raise ValueError(
-                f"server.auth_mode='{mode}' requires valid Cluster VLM, Embedding, "
-                f"and VectorDB configuration: {error}"
-            ) from error
-    app.state.auth_plugin = plugin_cls()
-    await app.state.auth_plugin.initialize(app, service, config)
-    logger.info("Auth plugin initialized: %s", mode)
+    try:
+        validate_cluster_resources(get_vibeking_config())
+    except ValueError as error:
+        raise ValueError(
+            f"The server requires valid VLM, Embedding, and VectorDB configuration: {error}"
+        ) from error
 
 
 class ServerRuntime:
@@ -70,21 +48,12 @@ class ServerRuntime:
             self.app.include_router(router)
 
     async def wire(self) -> None:
-        """Wire host account capabilities and whole deletion before recovery."""
-        await initialize_auth_plugin(self.app, self.service, self.config)
-        self.service.wire_runtime(self.app.state.api_key_manager)
+        """Wire the services that depend on the host before recovery."""
+        _validate_startup_models()
+        self.service.wire_runtime()
         self.app.state.ttl_adapter = self.service.ttl_adapter
         self._mount_ttl_routes()
         await self.service.apply_agent_evolution_config()
-        from vibeking.service.deletion import setup_deletion
-
-        self.app.state.deletion_service = await setup_deletion(
-            service=self.service,
-            manager=self.app.state.api_key_manager,
-            oauth_store=getattr(self.app.state, "oauth_store", None),
-            usage_audit_runtime=getattr(self.app.state, "usage_audit_runtime", None),
-            require_registered_identity=self.config.get_effective_auth_mode() == "api_key",
-        )
 
     async def start(self) -> None:
         from vibeking.server.temp_upload_store import TempUploadStore
@@ -120,30 +89,6 @@ class ServerRuntime:
 
         stack.push_async_callback(stop_reporting)
         app.state.event_reporter = await start_reporting(config.observability.reporting)
-        oauth_store = getattr(app.state, "oauth_store", None)
-        if oauth_store is not None:
-            stack.push_async_callback(oauth_store.close)
-            await oauth_store.initialize()
-
-            async def oauth_gc_loop() -> None:
-                while True:
-                    await asyncio.sleep(60)
-                    try:
-                        await oauth_store.gc_expired()
-                    except Exception as error:
-                        logger.info(
-                            "OAuth expiration cleanup failed; will retry",
-                            extra={"error_type": type(error).__name__},
-                        )
-
-            task = asyncio.create_task(oauth_gc_loop())
-
-            async def stop_oauth_gc() -> None:
-                task.cancel()
-                await asyncio.gather(task, return_exceptions=True)
-
-            stack.push_async_callback(stop_oauth_gc)
-
         from vibeking.telemetry import tracer_module
 
         tracer_module.init_tracer_from_server_config(config)
@@ -155,17 +100,13 @@ class ServerRuntime:
             stack.push_async_callback(self._mcp_stack.aclose)
         await self.wire()
         await service.recover()
-        manager = app.state.api_key_manager
-        if manager is not None and service._config.reconcile_system_assets_on_startup:
-            count = await service.reconcile_system_assets(manager)
-            logger.info("Reconciled system assets for %d active accounts", count)
         await service.start_background(
             queue_worker="queue_worker" in config.roles,
             scheduler="scheduler" in config.roles,
         )
 
     async def close(self) -> None:
-        """Drain execution, close plugins and host stores, then release core resources."""
+        """Drain execution, close host stores, then release core resources."""
         # Do not close dependencies while their execution is still running.
         try:
             await self.service.stop_background()
@@ -175,13 +116,8 @@ class ServerRuntime:
             await self._mcp_stack.aclose()
             raise
         try:
-            plugin = getattr(self.app.state, "auth_plugin", None)
-            if plugin is not None:
-                await plugin.shutdown()
+            await self._stack.aclose()
         finally:
-            try:
-                await self._stack.aclose()
-            finally:
-                await self.service.release_runtime()
-                if self.owns_service:
-                    await self.service.release_storage()
+            await self.service.release_runtime()
+            if self.owns_service:
+                await self.service.release_storage()

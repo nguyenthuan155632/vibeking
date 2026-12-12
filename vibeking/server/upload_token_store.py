@@ -68,7 +68,6 @@ class _TokenInfo:
     skill_names: Optional[list[str]] = None
     list_only: bool = False
     acl: AclSpec | None = None
-    from_oauth: bool = False
     uri: str = ""
     as_item: bool = False
     item_attrs: Optional[dict[str, str]] = None
@@ -94,7 +93,6 @@ class ConsumedUploadToken:
     skill_names: Optional[list[str]] = None
     list_only: bool = False
     acl: AclSpec | None = None
-    from_oauth: bool = False
     uri: str = ""
     as_item: bool = False
     item_attrs: Optional[dict[str, str]] = None
@@ -124,7 +122,6 @@ class UploadTokenStore:
         skill_names: Optional[list[str]] = None,
         list_only: bool = False,
         acl: AclSpec | None = None,
-        from_oauth: bool = False,
         uri: str = "",
         as_item: bool = False,
         item_attrs: Optional[dict[str, str]] = None,
@@ -156,7 +153,6 @@ class UploadTokenStore:
             skill_names,
             list_only,
             acl,
-            from_oauth,
             uri,
             as_item,
             dict(item_attrs) if item_attrs is not None else None,
@@ -194,7 +190,6 @@ class UploadTokenStore:
             skill_names=info.skill_names,
             list_only=info.list_only,
             acl=info.acl,
-            from_oauth=info.from_oauth,
             uri=info.uri,
             as_item=info.as_item,
             item_attrs=dict(info.item_attrs) if info.item_attrs is not None else None,

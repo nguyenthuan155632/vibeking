@@ -10,7 +10,6 @@ from vibeking.privacy.sanitizer import (
     DEFAULT_SANITIZER_MAX_CONTENT_BYTES,
     DEFAULT_SANITIZER_MAX_REPLACEMENTS,
 )
-from vibeking.server.api_keys.key_mgr import generate_api_key
 from vibeking.server.user_config import ResolvedPrivacyConfig
 from vibeking_cli.exceptions import InvalidArgumentError
 
@@ -70,19 +69,6 @@ def test_text_in_other_scripts_does_not_hide_an_adjacent_token():
     matches = find_privacy_matches(content)
     assert [content[m.start : m.end] for m in matches] == [SECRET, SECRET]
     assert find_privacy_matches(f"x{SECRET}") == []
-
-
-@pytest.mark.parametrize(
-    ("account_id", "user_id"),
-    [("default", "default"), ("acme", "alice@example.com"), ("a-b_c.d", "u" * 64)],
-)
-def test_generated_user_keys_match_the_built_in_format(account_id, user_id):
-    for seed in (None, "seed"):
-        key = generate_api_key(account_id, user_id, seed=seed)
-        content = f"X-API-Key: {key}\nexport VIBEKING_API_KEY='{key}'"
-        matches = find_privacy_matches(content)
-        assert [content[m.start : m.end] for m in matches] == [key, key]
-        assert {m.detector_id for m in matches} == {"vibeking_api_key"}
 
 
 @pytest.mark.parametrize("unit", ["x", "中", "🙂"])

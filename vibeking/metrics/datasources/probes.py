@@ -18,18 +18,17 @@ from .vectordb import VectorDBEventDataSource
 class ServiceProbeDataSource(ProbeMetricDataSource):
     """Read high-level readiness probes from the service object and FastAPI application."""
 
-    def __init__(self, *, app=None, service=None) -> None:
-        """Store the optional app and service objects needed to read readiness indicators."""
-        self._app = app
+    def __init__(self, *, service=None) -> None:
+        """Store the optional service whose readiness is reported."""
         self._service = service
 
     def read_probe_state(self) -> ReadEnvelope[dict[str, bool]]:
         """
-        Read coarse service and API-key-manager readiness flags.
+        Read the coarse service readiness flag.
 
         Returns:
             A mapping of probe names to boolean readiness values derived from the current
-            service initialization state and the FastAPI application's API key manager.
+            service initialization state.
         """
 
         def _read():
@@ -37,14 +36,11 @@ class ServiceProbeDataSource(ProbeMetricDataSource):
                 getattr(self._service, "initialized", False)
                 or getattr(self._service, "_initialized", False)
             )
-            api_key_ready = False
-            if self._app is not None:
-                api_key_ready = getattr(self._app.state, "api_key_manager", None) is not None
-            return {"service_readiness": ready, "api_key_manager_readiness": api_key_ready}
+            return {"service_readiness": ready}
 
         return self.safe_value_probe(
             _read,
-            default={"service_readiness": False, "api_key_manager_readiness": False},
+            default={"service_readiness": False},
         )
 
 

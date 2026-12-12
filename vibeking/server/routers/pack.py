@@ -17,12 +17,10 @@ from vibeking.core.path_variables import resolve_path_variables
 from vibeking.core.uri_validation import validate_request_vibe_uri
 from vibeking.server.auth import (
     get_request_context,
-    require_auth_role,
-    require_auth_root_or_admin,
 )
 from vibeking.server.dependencies import get_service
 from vibeking.server.error_mapping import map_exception
-from vibeking.server.identity import RequestContext, Role
+from vibeking.server.identity import RequestContext
 from vibeking.server.models import Response
 from vibeking.server.temp_upload_store import TempUploadStore
 from vibeking.service.pack_tasks import build_store_part_resolver
@@ -112,7 +110,6 @@ def _validate_pack_upload_input(body: ImportRequest | RestoreRequest) -> bool:
 
 
 @router.post("/export")
-@require_auth_role(Role.ROOT, Role.ADMIN, Role.USER)
 async def export_ovpack(
     request: Request,
     body: ExportRequest,
@@ -177,7 +174,6 @@ async def export_ovpack(
 
 
 @router.post("/backup")
-@require_auth_root_or_admin
 async def backup_ovpack(
     request: Request,
     body: BackupRequest | None = None,
@@ -233,7 +229,6 @@ async def backup_ovpack(
 
 
 @router.post("/import")
-@require_auth_role(Role.ROOT, Role.ADMIN, Role.USER)
 async def import_ovpack(
     request: Request,
     body: ImportRequest,
@@ -289,7 +284,6 @@ async def import_ovpack(
 
 
 @router.post("/restore")
-@require_auth_root_or_admin
 async def restore_ovpack(
     request: Request,
     body: RestoreRequest,
@@ -338,7 +332,6 @@ async def restore_ovpack(
 
 
 @router.get("/download/{task_id}")
-@require_auth_role(Role.ROOT, Role.ADMIN, Role.USER)
 async def download_ovpack(
     request: Request, task_id: str, ctx: RequestContext = Depends(get_request_context)
 ):
@@ -354,7 +347,6 @@ async def download_ovpack(
 
 
 @router.get("/download/{task_id}/manifest")
-@require_auth_role(Role.ROOT, Role.ADMIN, Role.USER)
 async def download_ovpack_manifest(
     request: Request, task_id: str, ctx: RequestContext = Depends(get_request_context)
 ):
@@ -370,7 +362,6 @@ async def download_ovpack_manifest(
 
 
 @router.get("/download/{task_id}/parts/{part_index}")
-@require_auth_role(Role.ROOT, Role.ADMIN, Role.USER)
 async def download_ovpack_part(
     request: Request,
     task_id: str,

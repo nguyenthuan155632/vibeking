@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import os
-import re
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -916,112 +915,19 @@ class TestApiKeyMasking:
 
 
 class TestServerWizard:
-    def test_local_mode_returns_loopback_host_and_port(self):
+    @pytest.mark.parametrize(
+        "current",
+        [None, {"host": "127.0.0.1", "port": 2044}, {"host": "0.0.0.0", "root_api_key": "old"}],
+    )
+    def test_always_binds_this_machine(self, current):
         with (
-            patch("vibeking_cli.setup_wizard._prompt_choice", return_value=1),
-            patch("vibeking_cli.setup_wizard._prompt_required_int", return_value=1933),
-            patch("builtins.print"),
-        ):
-            assert _wizard_server() == {"host": "127.0.0.1", "port": 1933}
-
-    def test_local_mode_custom_port(self):
-        with (
-            patch("vibeking_cli.setup_wizard._prompt_choice", return_value=1),
-            patch("vibeking_cli.setup_wizard._prompt_required_int", return_value=8080),
-            patch("builtins.print"),
-        ):
-            assert _wizard_server() == {"host": "127.0.0.1", "port": 8080}
-
-    def test_remote_mode_manual_root_api_key(self):
-        with (
-            # bind=Remote, key source=Enter my own
-            patch("vibeking_cli.setup_wizard._prompt_choice", side_effect=[2, 2]),
-            patch("vibeking_cli.setup_wizard._prompt_required_int", return_value=1933),
             patch(
-                "vibeking_cli.setup_wizard._prompt_required_input",
-                return_value="my-secret-key",
-            ),
-            patch("builtins.print"),
-        ):
-            assert _wizard_server() == {
-                "host": "0.0.0.0",
-                "port": 1933,
-                "root_api_key": "my-secret-key",
-            }
-
-    def test_remote_mode_generates_and_displays_root_api_key(self):
-        with (
-            # bind=Remote, key source=Generate one for me
-            patch("vibeking_cli.setup_wizard._prompt_choice", side_effect=[2, 1]),
-            patch("vibeking_cli.setup_wizard._prompt_required_int", return_value=1933),
-            patch("builtins.print") as mock_print,
-        ):
-            result = _wizard_server()
-
-        assert result is not None
-        key = result["root_api_key"]
-        assert re.fullmatch(r"ovrk_[0-9a-f]{64}", key)
-        assert result == {"host": "0.0.0.0", "port": 1933, "root_api_key": key}
-        # The full key must be displayed to the user exactly once.
-        output = "\n".join(
-            " ".join(str(arg) for arg in call.args) for call in mock_print.call_args_list
-        )
-        assert key in output
-
-    def test_remote_mode_empty_manual_key_cancels(self):
-        with (
-            patch("vibeking_cli.setup_wizard._prompt_choice", side_effect=[2, 2]),
-            patch("vibeking_cli.setup_wizard._prompt_required_int", return_value=1933),
-            patch("vibeking_cli.setup_wizard._prompt_required_input", return_value=""),
-            patch("builtins.print"),
-        ):
-            assert _wizard_server() is None
-
-
-class TestServerWizardCurrentDefaults:
-    CURRENT = {"host": "0.0.0.0", "port": 2044, "root_api_key": "k" * 64}
-
-    def test_current_port_seeds_default(self):
-        with (
-            patch("vibeking_cli.setup_wizard._prompt_choice", side_effect=[1]),
-            patch(
-                "vibeking_cli.setup_wizard._prompt_required_int", return_value=2044
+                "vibeking_cli.setup_wizard._prompt_required_int", return_value=8080
             ) as mock_int,
             patch("builtins.print"),
         ):
-            result = _wizard_server(current={"host": "127.0.0.1", "port": 2044})
-        assert result == {"host": "127.0.0.1", "port": 2044}
-        mock_int.assert_called_once_with("Port", default=2044)
-
-    def test_remote_current_defaults_to_remote_and_keeps_key(self):
-        with (
-            # bind menu (defaults to Remote), key menu option 1 = Keep existing
-            patch("vibeking_cli.setup_wizard._prompt_choice", side_effect=[2, 1]) as mock_choice,
-            patch("vibeking_cli.setup_wizard._prompt_required_int", return_value=2044),
-            patch("builtins.print"),
-        ):
-            result = _wizard_server(current=self.CURRENT)
-
-        assert result == self.CURRENT
-        # Bind menu default seeded to Remote (2) because current host is 0.0.0.0.
-        bind_call = mock_choice.call_args_list[0]
-        assert bind_call.kwargs.get("default") == 2
-        # Key menu offers "Keep existing key" as the first, default option.
-        key_call = mock_choice.call_args_list[1]
-        assert key_call.args[1][0][0] == "Keep existing key"
-
-    def test_remote_current_can_rotate_key(self):
-        with (
-            # bind=Remote, key menu option 2 = Generate one for me (after Keep)
-            patch("vibeking_cli.setup_wizard._prompt_choice", side_effect=[2, 2]),
-            patch("vibeking_cli.setup_wizard._prompt_required_int", return_value=2044),
-            patch("builtins.print"),
-        ):
-            result = _wizard_server(current=self.CURRENT)
-
-        assert result is not None
-        assert result["root_api_key"] != self.CURRENT["root_api_key"]
-        assert re.fullmatch(r"ovrk_[0-9a-f]{64}", result["root_api_key"])
+            assert _wizard_server(current=current) == {"host": "127.0.0.1", "port": 8080}
+        mock_int.assert_called_once_with("Port", default=(current or {}).get("port", 1933))
 
 
 class TestCurrentConfigSeeding:
@@ -1310,39 +1216,18 @@ class TestPartialUpdate:
         assert data["embedding"] == _existing_config()["embedding"]  # untouched
         assert (tmp_path / "ov.conf.bak").exists()  # old config backed up
 
-    def test_update_server_only(self, tmp_path):
+    def test_update_server_drops_login_settings_and_keeps_the_rest(self, tmp_path):
         config_path = tmp_path / "ov.conf"
         original = _existing_config()
         original["server"].update(
-            {"auth_mode": "trusted", "workers": 4, "temp_upload": {"default_mode": "shared"}}
+            {
+                "host": "0.0.0.0",
+                "auth_mode": "api_key",
+                "root_api_key": "rk",
+                "workers": 4,
+                "temp_upload": {"default_mode": "shared"},
+            }
         )
-        config_path.write_text(json.dumps(original), encoding="utf-8")
-
-        with (
-            patch(
-                "vibeking_cli.setup_wizard._wizard_server",
-                return_value={"host": "0.0.0.0", "root_api_key": "rk"},
-            ),
-            patch("vibeking_cli.setup_wizard._prompt_confirm", return_value=True),
-            patch("vibeking_cli.setup_wizard._post_save_actions", return_value=None),
-            patch("builtins.print"),
-        ):
-            assert _update_existing_config(config_path, "server") == 0
-
-        data = json.loads(config_path.read_text(encoding="utf-8"))
-        assert data["server"] == {
-            "host": "0.0.0.0",
-            "root_api_key": "rk",
-            "auth_mode": "trusted",
-            "workers": 4,
-            "temp_upload": {"default_mode": "shared"},
-        }
-        assert data["vlm"] == _existing_config()["vlm"]
-
-    def test_update_server_local_removes_root_key_only(self, tmp_path):
-        config_path = tmp_path / "ov.conf"
-        original = _existing_config()
-        original["server"].update({"auth_mode": "api_key", "root_api_key": "rk", "workers": 4})
         config_path.write_text(json.dumps(original), encoding="utf-8")
 
         with (
@@ -1356,11 +1241,14 @@ class TestPartialUpdate:
         ):
             assert _update_existing_config(config_path, "server") == 0
 
-        assert json.loads(config_path.read_text())["server"] == {
+        data = json.loads(config_path.read_text(encoding="utf-8"))
+        assert data["server"] == {
             "host": "127.0.0.1",
             "port": 1933,
             "workers": 4,
+            "temp_upload": {"default_mode": "shared"},
         }
+        assert data["vlm"] == _existing_config()["vlm"]
 
     def test_embedding_dimension_change_requires_confirmation(self, tmp_path):
         config_path = tmp_path / "ov.conf"

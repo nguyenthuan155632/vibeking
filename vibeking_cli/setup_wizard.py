@@ -10,7 +10,6 @@ import importlib
 import json
 import os
 import re
-import secrets
 import select
 import shutil
 import subprocess
@@ -2038,78 +2037,23 @@ def _wizard_volcengine() -> dict[str, Any] | object:
         return _GO_BACK
 
 
-def _wizard_server(current: dict[str, Any] | None = None) -> dict[str, Any] | None:
-    """Prompt for server binding, port, and auth (root API key when remote).
+def _wizard_server(current: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Prompt for the port; *current* (the existing server config) seeds the default.
 
-    Auth mode is auto-detected by the server from ``root_api_key``: setting a
-    key switches to ``api_key`` mode, no key means ``dev`` mode (which the
-    server only permits on localhost) — so this step never writes
-    ``auth_mode`` explicitly. *current* (the existing server config, if any)
-    seeds all defaults so an update run can keep values by pressing Enter.
+    The server has no login, so it only ever listens on this machine.
     """
     current = current or {}
-    _rule("Server & auth")
+    _rule("Server")
     if current:
         print(f"  {_dim('Current: ' + _summarize_server(current))}")
-    print(f"  {_dim('Local: only this machine can reach the server (no auth, dev mode).')}")
-    print(f"  {_dim('Remote: bind to 0.0.0.0 for Docker / LAN access — requires API-key auth.')}")
-
-    is_remote_now = str(current.get("host") or "127.0.0.1") not in (
-        "127.0.0.1",
-        "localhost",
-        "::1",
-    )
-    mode = _prompt_choice(
-        "Bind server host to:",
-        [
-            ("Local (127.0.0.1)", "(default, safer — no auth needed)"),
-            ("Remote (0.0.0.0)", "(Docker / remote access — root API key required)"),
-        ],
-        default=2 if is_remote_now else 1,
-    )
+    print(f"  {_dim('Only this machine can reach the server.')}")
 
     try:
         port_default = int(current.get("port") or 1933)
     except (TypeError, ValueError):
         port_default = 1933
     port = _prompt_required_int("Port", default=port_default)
-    if port is None:
-        port = port_default
-
-    if mode == 1:
-        return {"host": "127.0.0.1", "port": port}
-
-    print(f"\n  {_dim('Non-local binding switches auth to api_key mode: every client must send')}")
-    print(f"  {_dim('the root API key as a Bearer token (Authorization: Bearer <key>).')}")
-
-    existing_key = str(current.get("root_api_key") or "")
-    key_options: list[tuple[str, str]] = []
-    if existing_key:
-        key_options.append(("Keep existing key", f"({_mask_secret(existing_key)})"))
-    key_options.append(
-        ("Generate one for me", "(recommended — random ovrk_ key, shown once below)")
-    )
-    key_options.append(("Enter my own", ""))
-
-    key_source = _prompt_choice("Root API key:", key_options, default=1)
-    offset = 1 if existing_key else 0
-
-    if existing_key and key_source == 1:
-        root_api_key = existing_key
-    elif key_source == 1 + offset:
-        # The prefix makes the key a recognizable format for privacy detection.
-        root_api_key = "ovrk_" + secrets.token_hex(32)
-        print(f"\n  {_green('Generated root API key — copy it now, clients need it:')}")
-        print(f"\n    {_bold(root_api_key)}\n")
-        print(f"  {_dim('It is also saved in ov.conf (server.root_api_key).')}")
-        print(f"  {_dim('Clients authenticate with: Authorization: Bearer <this key>')}")
-    else:
-        root_api_key = _prompt_api_key("Root API Key")
-        if not root_api_key:
-            print(f"  {_red('Root API key is required for remote binding')}")
-            return None
-
-    return {"host": "0.0.0.0", "port": port, "root_api_key": root_api_key}
+    return {"host": "127.0.0.1", "port": port_default if port is None else port}
 
 
 def _wizard_query_planner(config_dict: dict[str, Any], ollama_running: bool | None = None) -> None:
@@ -2305,17 +2249,13 @@ def _update_existing_config(config_path: Path, section: str) -> int:
     else:  # server
         current_server = _config_section(data, "server")
         server_dict = _wizard_server(current=current_server)
-        if server_dict is None:
-            print("\n  Setup cancelled.\n")
-            return 0
         old_summary, new_summary = (
             _summarize_server(current_server),
             _summarize_server(server_dict),
         )
         updated_server = {**current_server, **server_dict}
-        if server_dict.get("host") == "127.0.0.1":
-            updated_server.pop("auth_mode", None)
-            updated_server.pop("root_api_key", None)
+        for removed in ("auth_mode", "root_api_key", "oidc", "ldap"):
+            updated_server.pop(removed, None)
         data["server"] = updated_server
 
     print(f"\n  {_bold('Change:')} {old_summary}")
@@ -2377,11 +2317,10 @@ def _summarize_model(section: dict[str, Any]) -> str:
 def _summarize_server(server: dict[str, Any]) -> str:
     """One-line, secret-free description of the server config block."""
     if not server:
-        return _dim("(defaults: 127.0.0.1:1933 · auth dev)")
+        return _dim("(defaults: 127.0.0.1:1933)")
     host = server.get("host", "127.0.0.1")
     port = server.get("port", 1933)
-    auth = "api_key (root key set)" if server.get("root_api_key") else "dev (no auth)"
-    return f"{host}:{port} · auth {auth}"
+    return f"{host}:{port}"
 
 
 def _config_section(data: dict[str, Any], *keys: str) -> dict[str, Any]:
@@ -2500,9 +2439,6 @@ def run_init() -> int:
     _wizard_query_planner(config_dict, ollama_running)
 
     server_dict = _wizard_server()
-    if server_dict is None:
-        print("\n  Setup cancelled.\n")
-        return 0
     config_dict["server"] = server_dict
 
     # Summary — providers/models/dimensions are shown, secrets never are.
@@ -2517,8 +2453,6 @@ def run_init() -> int:
     planner = config_dict.get("query_planner", {})
     print(f"    Query planner: {_summarize_model(planner)}")
     print(f"    Server:        {_summarize_server(server_dict)}")
-    if server_dict.get("root_api_key"):
-        print("    Root API key: configured (hidden)")
     print("    Workspace:  configured (hidden)")
     print("    Config:     default config location")
 

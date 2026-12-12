@@ -3,7 +3,6 @@
 """Bootstrap script for VibeKing HTTP Server."""
 
 import argparse
-import asyncio
 import json
 import os
 import signal
@@ -282,20 +281,6 @@ def _main(recovery):
     configure_server_logging()
     configure_uvicorn_logging()
 
-    # 🔍 Authentication health check - CRITICAL: will exit if check fails
-    try:
-        from vibeking.server.auth.health_check import run_startup_health_check_or_exit
-
-        asyncio.run(run_startup_health_check_or_exit(config))
-    except Exception as e:
-        # Don't fail startup if health check itself has issues
-        print(
-            f"Warning: Authentication health check failed to run ({type(e).__name__}).",
-            file=sys.stderr,
-            flush=True,
-        )
-        print("Continuing startup anyway...", file=sys.stderr, flush=True)
-
     # Ensure Ollama is running if configured
     try:
         from vibeking_cli.utils.ollama import detect_ollama_in_config, ensure_ollama_for_server
@@ -344,9 +329,8 @@ def _main(recovery):
     try:
         with _sigterm_runs_finally():
             expiry = getattr(ov_config, "expiry", None)
-            uses_expiry = (
-                (ov_config is not None and ov_config.uses_expiry())
-                or (config.ttl_adapter is not None and config.ttl_adapter.writer_enabled)
+            uses_expiry = (ov_config is not None and ov_config.uses_expiry()) or (
+                config.ttl_adapter is not None and config.ttl_adapter.writer_enabled
             )
             if (
                 "scheduler" in config.roles
@@ -393,9 +377,7 @@ def _main(recovery):
                         else args.config
                     ),
                 )
-                print(
-                    f"VibeKing HTTP Server is running on {config.host}:{config.port}", flush=True
-                )
+                print(f"VibeKing HTTP Server is running on {config.host}:{config.port}", flush=True)
                 restart_requested = _run_restartable_server(
                     app,
                     recovery=recovery,

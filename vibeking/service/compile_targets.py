@@ -827,8 +827,6 @@ class CompileLifecycle:
     def __init__(self, store: CompileStore, vibe_fs: Any) -> None:
         self.store = self._store = store
         self._fs = vibe_fs
-        self.resolve_groups = None
-        self.creation_guard: Callable[[str, str], Awaitable[bool]] | None = None
         self._cleanup_scan: Optional[AsyncIterator[tuple[str, str, str, str]]] = None
         self._cleanup_lock = asyncio.Lock()
 
@@ -872,10 +870,6 @@ class CompileLifecycle:
     ) -> None:
         if isinstance(self._store, CompileStateStore):
             # Hold the legacy state.json lease through preparation and publication.
-            if self.creation_guard is not None and await self.creation_guard(
-                account_id, owner_user_id
-            ):
-                raise FailedPreconditionError("Compile configuration owner is unavailable")
             await self._store.create(
                 account_id,
                 owner_user_id,
@@ -888,10 +882,6 @@ class CompileLifecycle:
             if await self.get_config(account_id, owner_user_id, compile_name) is not None:
                 raise ConflictError("Compile configuration already exists")
             await before_publish()
-            if self.creation_guard is not None and await self.creation_guard(
-                account_id, owner_user_id
-            ):
-                raise FailedPreconditionError("Compile configuration owner is unavailable")
             await self._store.create_config(account_id, owner_user_id, compile_name, record)
 
     async def get_config(
@@ -1032,23 +1022,17 @@ class CompileLifecycle:
         return removed
 
     async def task_ctx(self, task: Any) -> RequestContext:
-        """Restore the accepted executor with current groups and normal ACL checks.
+        """Restore the accepted executor with normal ACL checks.
 
-        Private connection data supplies the authenticated role and fallback groups.
-        Tasks without a saved role have USER privileges. Resolver failures propagate
-        so authorization cannot silently reuse stale group membership.
+        Private connection data supplies the saved role and groups. Tasks without
+        a saved role have USER privileges.
         """
         connection = (task.auth or {}).get("vibeking_connection") or {}
         user_id = _executor_user_id(task)
-        groups = (
-            await self.resolve_groups(task.account_id, user_id)
-            if self.resolve_groups is not None
-            else connection.get("group_ids", ())
-        )
         return RequestContext(
             user=UserIdentifier(account_id=task.account_id, user_id=user_id),
             role=Role.parse(connection.get("role", Role.USER)),
-            group_ids=tuple(groups),
+            group_ids=tuple(connection.get("group_ids", ())),
             bypass_acl=False,
         )
 
@@ -1252,9 +1236,7 @@ class CompileLifecycle:
     async def _source_has_files(self, uri: str, ctx: RequestContext) -> bool:
         """Confirm a zero vector count against the filesystem before skipping a run."""
         path = self._fs._uri_to_path(uri, ctx=ctx)
-        entries = await self._fs._async_agfs.tree_directory(
-            path, show_hidden=False, node_limit=1
-        )
+        entries = await self._fs._async_agfs.tree_directory(path, show_hidden=False, node_limit=1)
         return bool(entries)
 
     async def _sources_are_empty(self, task: Any) -> bool:

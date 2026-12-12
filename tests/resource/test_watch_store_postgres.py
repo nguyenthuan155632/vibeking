@@ -14,14 +14,6 @@ from sqlalchemy import select
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.schema import CreateIndex, CreateTable
 
-from vibeking.resource.watch_store_postgres import PostgresWatchStore
-from vibeking.resource.watch_store_postgres_schema import (
-    POSTGRES_WATCH_INDEX_KEYS,
-    postgres_watch_type_name,
-)
-from vibeking.resource.watch_store_sql import db_now, watch_tables
-from vibeking.resource.watch_types import WatchAuthority, WatchPatch, WatchRunResult
-from vibeking_cli.utils.config.storage_config import StorageConfig, WatchStoreConfig
 from tests.resource.test_watch_store import (
     ACCOUNT,
     ENCRYPTION_KEY,
@@ -32,6 +24,14 @@ from tests.resource.test_watch_store import (
 from tests.resource.test_watch_store import (
     make_store as _make_store,
 )
+from vibeking.resource.watch_store_postgres import PostgresWatchStore
+from vibeking.resource.watch_store_postgres_schema import (
+    POSTGRES_WATCH_INDEX_KEYS,
+    postgres_watch_type_name,
+)
+from vibeking.resource.watch_store_sql import db_now, watch_tables
+from vibeking.resource.watch_types import WatchAuthority, WatchPatch, WatchRunResult
+from vibeking_cli.utils.config.storage_config import StorageConfig, WatchStoreConfig
 
 make_store = _make_store
 postgres_cases = pytest.mark.parametrize("make_store", ["postgres"], indirect=True)
@@ -148,7 +148,6 @@ def test_configuration_builds_postgres_watch_store(tmp_path):
 
 
 def test_watch_and_legacy_mysql_stores_share_one_sql_runtime():
-    from vibeking.server.account_stores.mysql import MySQLAccountStore
     from vibeking.service.task_store_mysql import MySQLTaskWorkStore
     from vibeking.storage.mysql_session import MySQLAsyncSession
     from vibeking.storage.sql_session import SQLAsyncSession
@@ -156,8 +155,7 @@ def test_watch_and_legacy_mysql_stores_share_one_sql_runtime():
     watch = PostgresWatchStore(service_name="deployment", params=PARAMS)
     connection = {"user": "u", "password": "p", "database": "d"}
     tasks = MySQLTaskWorkStore(service_name="deployment", params=connection)
-    accounts = MySQLAccountStore(service_name="deployment", params=connection)
-    assert watch._sql_runtime is tasks._sql_runtime is accounts._sql_runtime
+    assert watch._sql_runtime is tasks._sql_runtime
     assert MySQLAsyncSession is SQLAsyncSession
 
 

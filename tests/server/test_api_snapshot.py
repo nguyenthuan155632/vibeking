@@ -11,6 +11,7 @@ import pytest
 import pytest_asyncio
 
 import vibeking.service.reindex_executor as reindex_mod
+from tests.server.test_api_resources import _wait_task_terminal
 from vibeking.observability.events import register_event_subscriber, unregister_event_subscriber
 from vibeking.observability.reporting import runtime
 from vibeking.pyagfs.exceptions import AGFSNotFoundError
@@ -25,7 +26,6 @@ from vibeking_cli.exceptions import (
     PermissionDeniedError,
 )
 from vibeking_cli.session.user_id import UserIdentifier
-from tests.server.test_api_resources import _wait_task_terminal
 
 pytestmark = pytest.mark.asyncio
 
@@ -744,14 +744,6 @@ async def test_restore_without_project_dir_restores_full_account_tree(
     assert c2_resp.status_code == 200, c2_resp.text
     c2_oid = c2_resp.json()["result"]["commit_oid"]
 
-    from types import SimpleNamespace
-
-    service.privacy_configs.data_policies.bind_account_store(
-        SimpleNamespace(
-            get_frozen_files=AsyncMock(return_value=()),
-            list_frozen_files=AsyncMock(return_value={}),
-        )
-    )
     preflight = AsyncMock(wraps=service.vibe_fs._ensure_restore_plan_access)
     monkeypatch.setattr(service.vibe_fs, "_ensure_restore_plan_access", preflight)
     restore_resp = await client.post(
@@ -953,36 +945,3 @@ async def test_restore_rejects_unknown_field_per_pydantic_forbid(client_with_res
     assert "dryRun" in body["error"]["message"]
 
 
-async def test_full_restore_preserves_frozen_files_for_reserved_name_user(service):
-    from vibeking.server.store_assembly import build_api_key_manager
-
-    account_id, user_id = "frozen-restore", ".sync_log.json"
-    manager = build_api_key_manager(root_key="snapshot-test-root", vibe_fs=service.vibe_fs)
-    await manager.load()
-    manager.bind_data_policy_service(service.privacy_configs.data_policies)
-    try:
-        await manager.create_account(account_id, "admin")
-        await manager.register_user(account_id, user_id)
-        ctx = RequestContext(UserIdentifier(account_id, user_id), Role.ROOT)
-        root = f"vibe://user/{user_id}/resources/project"
-        frozen_uri, free_uri = f"{root}/keep.md", f"{root}/free.md"
-        for uri in (frozen_uri, free_uri):
-            await service.vibe_fs.write_file(uri, "v1", ctx=ctx)
-        v1 = await service.vibe_fs.commit(message="user snapshot v1", paths=[root], ctx=ctx)
-        for uri in (frozen_uri, free_uri):
-            await service.vibe_fs.write_file(uri, "v2", ctx=ctx)
-        await service.vibe_fs.commit(message="user snapshot v2", paths=[root], ctx=ctx)
-        await manager.set_frozen_file(account_id, user_id, "resources/project/keep.md", True)
-
-        with pytest.raises(PermissionDeniedError) as denied:
-            await service.vibe_fs.restore(source_commit=v1["commit_oid"], ctx=ctx)
-        assert denied.value.details["reason"] == "admin_file_frozen"
-        for uri in (frozen_uri, free_uri):
-            assert await service.vibe_fs.read_file(uri, ctx=ctx) == "v2"
-
-        await manager.set_frozen_file(account_id, user_id, "resources/project/keep.md", False)
-        await service.vibe_fs.restore(source_commit=v1["commit_oid"], ctx=ctx)
-        for uri in (frozen_uri, free_uri):
-            assert await service.vibe_fs.read_file(uri, ctx=ctx) == "v1"
-    finally:
-        await manager.close()

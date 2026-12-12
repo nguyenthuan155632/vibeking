@@ -25,8 +25,8 @@ from .config_utils import (
 from .consts import (
     DEFAULT_CONFIG_DIR,
     DEFAULT_OV_CONF,
-    VIBEKING_CONFIG_ENV,
     SYSTEM_CONFIG_DIR,
+    VIBEKING_CONFIG_ENV,
 )
 from .embedding_config import EmbeddingConfig
 from .encryption_config import EncryptionConfig
@@ -37,7 +37,6 @@ from .grep_config import GrepConfig
 from .ingest_config import IngestConfig
 from .log_config import LogConfig
 from .memory_config import MemoryConfig
-from .oauth_config import OAuthConfig
 from .parser_config import (
     AnydocConfig,
     AudioConfig,
@@ -603,9 +602,7 @@ class VibeKingConfig(BaseModel):
             return
         if configured_backend is not None and configured_backend != backend:
             field = "cache" if backend == "redis" else "sqlite"
-            raise ValueError(
-                f"Expiry backend '{backend}' requires expiry.{field} configuration"
-            )
+            raise ValueError(f"Expiry backend '{backend}' requires expiry.{field} configuration")
         if not self.expiry.service_name:
             self.expiry.service_name = self.service_name
         if backend == "sqlite":
@@ -614,10 +611,7 @@ class VibeKingConfig(BaseModel):
                 sqlite = sqlite.model_copy(
                     update={
                         "path": str(
-                            Path(self.storage.workspace)
-                            / "_system"
-                            / "expiry"
-                            / "expiry.db"
+                            Path(self.storage.workspace) / "_system" / "expiry" / "expiry.db"
                         )
                     }
                 )
@@ -632,10 +626,7 @@ class VibeKingConfig(BaseModel):
         return idle.enabled and idle.idle_backend == "redis"
 
     def uses_redis_compile_schedule(self) -> bool:
-        return (
-            self.compile_api.scheduler_enabled
-            and self.compile_api.scheduler_backend == "redis"
-        )
+        return self.compile_api.scheduler_enabled and self.compile_api.scheduler_backend == "redis"
 
     def uses_snapshot_gc_expiry(self) -> bool:
         gc = self.git.snapshot.gc
@@ -661,11 +652,6 @@ class VibeKingConfig(BaseModel):
     agent_evolution: AgentEvolutionConfig = RuntimeField(
         default_factory=AgentEvolutionConfig,
         description="Dynamic cluster default for Agent Evolution.",
-    )
-
-    oauth: OAuthConfig = Field(
-        default_factory=OAuthConfig,
-        description="OAuth 2.1 (MCP) configuration",
     )
 
     telemetry: "TelemetryConfig" = Field(
@@ -699,9 +685,7 @@ class VibeKingConfig(BaseModel):
             config_copy = config.copy()
             expiry = config_copy.get("expiry")
             if isinstance(expiry, dict) and "redis" in expiry:
-                raise ValueError(
-                    "expiry.redis is no longer supported; use expiry.cache.instance"
-                )
+                raise ValueError("expiry.redis is no longer supported; use expiry.cache.instance")
 
             parser_types = [
                 "pdf",
@@ -1039,9 +1023,7 @@ def is_valid_vibeking_config(config: VibeKingConfig) -> bool:
     if not config.default_account or not config.default_account.strip():
         errors.append("Default account identifier cannot be empty")
     if errors:
-        error_message = "Invalid VibeKing configuration:\n" + "\n".join(
-            f"  - {e}" for e in errors
-        )
+        error_message = "Invalid VibeKing configuration:\n" + "\n".join(f"  - {e}" for e in errors)
         raise ValueError(error_message)
 
     return True
@@ -1092,11 +1074,7 @@ def initialize_vibeking_config(
             config.storage.vectordb.path = resolved
         if config._expiry_sqlite_path_derived and config.expiry.sqlite is not None:
             config.expiry.sqlite = config.expiry.sqlite.model_copy(
-                update={
-                    "path": str(
-                        workspace_path / "_system" / "expiry" / "expiry.db"
-                    )
-                }
+                update={"path": str(workspace_path / "_system" / "expiry" / "expiry.db")}
             )
 
     if config.storage.vectordb is not None:

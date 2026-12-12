@@ -13,10 +13,9 @@ from vibeking.core.uri_validation import validate_request_vibe_uri
 from vibeking.pyagfs import AsyncAGFSClient
 from vibeking.server.auth import get_request_context
 from vibeking.server.dependencies import get_service
-from vibeking.server.identity import AuthMode, RequestContext
+from vibeking.server.identity import RequestContext
 from vibeking.server.models import Response
 from vibeking.storage.vibe_fs import get_vibe_fs
-from vibeking_cli.exceptions import UnauthenticatedError
 from vibeking_cli.utils import get_logger
 
 logger = get_logger(__name__)
@@ -53,52 +52,13 @@ async def health_check(request: Request):
     """Health check endpoint (no authentication required)."""
     from vibeking import __version__
 
-    result = {"status": "ok", "healthy": True, "version": __version__}
-
-    try:
-        config = getattr(request.app.state, "config", None)
-        effective_auth_mode = AuthMode.API_KEY.value
-        if config is not None and hasattr(config, "get_effective_auth_mode"):
-            effective_auth_mode = config.get_effective_auth_mode()
-        result["auth_mode"] = effective_auth_mode
-        if effective_auth_mode == AuthMode.TRUSTED.value:
-            result["root_api_key_required"] = True
-
-        x_api_key = request.headers.get("X-API-Key")
-        authorization = request.headers.get("Authorization")
-        account = request.headers.get("X-VibeKing-Account")
-        user = request.headers.get("X-VibeKing-User")
-        trusted_identity = effective_auth_mode == AuthMode.TRUSTED.value and account and user
-
-        if x_api_key or authorization or trusted_identity:
-            try:
-                from vibeking.server.auth import resolve_identity
-
-                identity = await resolve_identity(
-                    request,
-                    x_api_key=x_api_key,
-                    authorization=authorization,
-                    x_vibeking_account=account,
-                    x_vibeking_user=user,
-                )
-                result["account_id"] = str(identity.account_id)
-                result["user_id"] = str(identity.user_id)
-                result["role"] = str(identity.role)
-            except UnauthenticatedError:
-                raise
-            except Exception as e:
-                logger.warning(f"Failed to resolve identity: {e}")
-    except UnauthenticatedError:
-        raise
-    except Exception as e:
-        logger.error(f"Failed to get health check: {e}")
-
-    return result
+    # Clients choose how to connect from auth_mode; "dev" means no credentials.
+    return {"status": "ok", "healthy": True, "version": __version__, "auth_mode": "dev"}
 
 
 @router.get("/ready", tags=["system"])
 async def readiness_check(request: Request):
-    """Readiness probe — checks AGFS, VectorDB, and APIKeyManager.
+    """Readiness probe — checks AGFS and VectorDB.
 
     Returns 200 when all subsystems are operational, 503 otherwise.
     No authentication required (designed for K8s probes).
@@ -152,18 +112,7 @@ async def readiness_check(request: Request):
         logger.debug("VectorDB readiness check failed", exc_info=True)
         checks["vectordb"] = "error"
 
-    # 3. APIKeyManager: check if loaded
-    try:
-        manager = getattr(request.app.state, "api_key_manager", None)
-        if manager is not None:
-            checks["api_key_manager"] = "ok"
-        else:
-            checks["api_key_manager"] = "not_configured"
-    except Exception:
-        logger.debug("API key manager readiness check failed", exc_info=True)
-        checks["api_key_manager"] = "error"
-
-    # 4. Embedding: the provider is initialized by the service startup path.
+    # 3. Embedding: the provider is initialized by the service startup path.
     # There is no Account context on an unauthenticated readiness probe, so do
     # not create or probe a Cluster-scoped embedder here.
     try:

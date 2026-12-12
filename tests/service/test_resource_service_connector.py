@@ -14,6 +14,8 @@ import httpx
 import pytest
 import pytest_asyncio
 
+from tests.utils.mock_agfs import MockLocalAGFS
+from tests.utils.watch_fixtures import shape_watch
 from vibeking.connector import auth
 from vibeking.connector import delegate as connector_delegate_module
 from vibeking.connector.delegate import ConnectorDelegate
@@ -22,9 +24,7 @@ from vibeking.resource.watch_manager import WatchManager
 from vibeking.resource.watch_runtime import WatchRuntime
 from vibeking.resource.watch_store_file import FileWatchStore
 from vibeking.server.identity import RequestContext, Role
-from vibeking.server.store_assembly import build_api_key_manager
 from vibeking.service import resource_service as resource_service_module
-from vibeking.service.deletion import DeletionService
 from vibeking.service.external_task_service import (
     ExternalTaskError,
     ExternalTaskService,
@@ -37,15 +37,11 @@ from vibeking.storage.queuefs.add_resource_msg import AddResourceMsg, AddResourc
 from vibeking.storage.vibe_fs import VibeFS
 from vibeking_cli.exceptions import (
     ConflictError,
-    FailedPreconditionError,
     InvalidArgumentError,
     PermissionDeniedError,
 )
 from vibeking_cli.session.user_id import UserIdentifier
 from vibeking_cli.utils.config.encryption_config import EncryptionConfig
-from tests.server.account_store_fakes import InMemoryAGFS
-from tests.utils.mock_agfs import MockLocalAGFS
-from tests.utils.watch_fixtures import shape_watch
 
 # Deterministic stand-in for the code-hosting predicate: routing tests must
 # not depend on the real hosting-domain configuration.
@@ -369,110 +365,6 @@ async def _settle_background(service):
     await service._watch_runtime.sweep()
     await asyncio.gather(*list(service._watch_runtime._submissions.values()))
     await service._watch_runtime.sweep()
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize(
-    "revoke",
-    ["identity-deletion", "watch-identity-deletion"],
-)
-async def test_first_connector_submission_rejects_a_revoked_watch(
-    monkeypatch, connector_config, ctx, admission_watch_service, revoke
-):
-    service = admission_watch_service.service
-    tracker = admission_watch_service.tracker
-    owner = {"account_id": ctx.account_id, "user_id": ctx.user.user_id}
-    client = SimpleNamespace(submit_doc_add=AsyncMock())
-    _install_connector_dependencies(monkeypatch, tracker, client, discard_monitor=False)
-    monkeypatch.setattr("vibeking.service.deletion.get_task_tracker", lambda: tracker)
-    manager = build_api_key_manager("root", VibeFS(agfs=InMemoryAGFS()))
-    await manager.load()
-    await manager.create_account(ctx.account_id, "admin")
-    await manager.register_user(ctx.account_id, ctx.user.user_id)
-    queue = SimpleNamespace(snapshot=AsyncMock(return_value=[]), set_dequeue_handler=Mock())
-    deletion = DeletionService(
-        service=SimpleNamespace(
-            vibe_fs=service._vibe_fs,
-            watch_manager=service._watch_manager,
-            _queue_manager=SimpleNamespace(DATA_CLEANUP="cleanup", get_queue=lambda _: queue),
-        ),
-        manager=manager,
-        service_loop=asyncio.get_running_loop(),
-    )
-    await deletion.initialize()
-    store = service._get_watch_manager().store
-    target = store if revoke == "watch-identity-deletion" else tracker._store
-    method = "create_task" if target is store else "create"
-    create = getattr(target, method)
-    to_uri = "vibe://resources/first-run"
-
-    async def create_after_revocation(record, **kwargs):
-        # Cleanup finishes after the first check but before the insert lands.
-        user_id = ctx.user.user_id
-        await manager.begin_deletion(
-            ctx.account_id,
-            user_id,
-            task_id="delete-1",
-            owner_account_id="_system",
-            owner_user_id="root",
-        )
-        await service._watch_manager.delete_tasks(ctx.account_id, user_id)
-        return await create(record, **kwargs)
-
-    monkeypatch.setattr(target, method, create_after_revocation)
-    try:
-        with pytest.raises(FailedPreconditionError):
-            await service.add_resource(
-                path="tos://bucket/docs/", ctx=ctx, to=to_uri, watch_interval=5
-            )
-        records = await tracker.list_tasks(**owner, limit=None)
-        assert all(record.is_terminal() for record in records)
-        assert await store.running() == []
-        assert await _watch_at(service, to_uri) is None
-        client.submit_doc_add.assert_not_awaited()
-        monkeypatch.setattr(target, method, create)
-        assert await tracker.create("account_delete", account_id="_system", user_id="root")
-    finally:
-        await manager.close()
-
-
-@pytest.mark.asyncio
-async def test_trusted_submission_allows_an_identity_pending_registration(
-    monkeypatch, connector_config, ctx, admission_watch_service
-):
-    service = admission_watch_service.service
-    tracker = admission_watch_service.tracker
-    manager = SimpleNamespace(
-        get_deletion=AsyncMock(return_value=None),
-        iter_deletions=AsyncMock(return_value=[]),
-    )
-    queue = SimpleNamespace(snapshot=AsyncMock(return_value=[]), set_dequeue_handler=Mock())
-    monkeypatch.setattr("vibeking.service.deletion.get_task_tracker", lambda: tracker)
-    await DeletionService(
-        service=SimpleNamespace(
-            vibe_fs=service._vibe_fs,
-            watch_manager=service._watch_manager,
-            _queue_manager=SimpleNamespace(DATA_CLEANUP="cleanup", get_queue=lambda _: queue),
-        ),
-        manager=manager,
-        service_loop=asyncio.get_running_loop(),
-        require_registered_identity=False,
-    ).initialize()
-    client = SimpleNamespace(
-        submit_doc_add=AsyncMock(return_value={"task_key": "connector-1"}),
-        get_task_info=AsyncMock(return_value={"Status": "succeeded"}),
-    )
-    _install_connector_dependencies(monkeypatch, tracker, client, discard_monitor=False)
-    result = await service.add_resource(
-        path="tos://bucket/docs/",
-        ctx=ctx,
-        to="vibe://resources/docs",
-        watch_interval=5,
-    )
-    await _settle_background(service)
-    record = await tracker.get(result["task_id"], ctx.account_id, ctx.user.user_id)
-    assert record is not None and record.is_terminal()
-    assert (await _watch_at(service, "vibe://resources/docs")).last_status == "completed"
 
 
 @pytest.mark.asyncio

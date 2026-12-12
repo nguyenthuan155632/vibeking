@@ -21,7 +21,6 @@ from vibeking.resource.processing_mode import DEFAULT_PROCESSING_MODE, Processin
 from vibeking.server.auth import (
     get_download_request_context,
     get_request_context,
-    require_role,
 )
 from vibeking.server.dependencies import get_service
 from vibeking.server.error_mapping import map_exception
@@ -31,7 +30,7 @@ from vibeking.server.telemetry import run_operation
 from vibeking.storage.acl import AclSpec
 from vibeking.storage.vector_ids import is_vector_record_id
 from vibeking.telemetry import TelemetryRequest
-from vibeking_cli.exceptions import NotFoundError, VibeKingError, PermissionDeniedError
+from vibeking_cli.exceptions import NotFoundError, PermissionDeniedError, VibeKingError
 from vibeking_cli.utils import get_logger
 
 logger = get_logger(__name__)
@@ -344,9 +343,7 @@ async def batch_write(
     root_uri = validate_request_vibe_uri(resolve_path_variables(request.root_uri), _ctx)
     operations = [operation.model_dump(exclude_none=True) for operation in request.operations]
     for operation in operations:
-        operation["uri"] = validate_request_vibe_uri(
-            resolve_path_variables(operation["uri"]), _ctx
-        )
+        operation["uri"] = validate_request_vibe_uri(resolve_path_variables(operation["uri"]), _ctx)
     execution = await run_operation(
         operation="content.batch_write",
         telemetry=request.telemetry,
@@ -457,7 +454,7 @@ async def ensure_directory_index(
 @router.post("/reindex")
 async def reindex(
     body: ReindexRequest = Body(...),
-    ctx: RequestContext = require_role(Role.ROOT, Role.ADMIN, Role.USER),
+    ctx: RequestContext = Depends(get_request_context),
 ):
     """Reindex semantic/vector artifacts for a URI-scoped maintenance target."""
     uri = validate_request_vibe_uri(resolve_path_variables(body.uri), ctx)

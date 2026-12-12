@@ -34,7 +34,6 @@ from vibeking_cli.utils.config.vlm_config import VLMConfig
 
 PROJECT_ROOT = Path(__file__).parent.parent.parent
 TEST_TMP_DIR = PROJECT_ROOT / "test_data" / "tmp_server"
-SDK_ROOT_API_KEY = "test-root-api-key"
 
 # ---------------------------------------------------------------------------
 # Sample data
@@ -207,8 +206,6 @@ async def service(temp_dir: Path, monkeypatch):
 @pytest_asyncio.fixture(scope="function")
 async def app(service: VibeKingService):
     """Create FastAPI app with pre-initialized service (no auth)."""
-    from vibeking.server.auth.plugins import DevAuthPlugin
-    from vibeking.server.auth.registry import get_registry
     from vibeking.server.dependencies import set_service
     from vibeking.server.temp_upload_store import TempUploadStore
 
@@ -220,13 +217,6 @@ async def app(service: VibeKingService):
     if pack_tasks is not None:
         pack_tasks.upload_store = TempUploadStore.build(fastapi_app.state.config)
     set_service(service)
-    # Manually initialize auth plugin (lifespan not triggered in ASGI tests)
-    registry = get_registry()
-    if registry.get("dev") is None:
-        registry.register(DevAuthPlugin)
-    plugin_cls = registry.get("dev")
-    if plugin_cls is not None:
-        fastapi_app.state.auth_plugin = plugin_cls()
     return fastapi_app
 
 
@@ -275,7 +265,7 @@ async def running_server(temp_dir: Path, monkeypatch):
     svc.vibe_fs.query_embedder = svc._config.embedding.get_embedder()
     _install_session_commit_queue_fallback(svc, monkeypatch)
 
-    config = ServerConfig(root_api_key=SDK_ROOT_API_KEY)
+    config = ServerConfig()
     fastapi_app = create_app(config=config, service=svc)
 
     # Find a free port
@@ -297,24 +287,14 @@ async def running_server(temp_dir: Path, monkeypatch):
         except Exception:
             time.sleep(0.1)
 
-    for _ in range(50):
-        if getattr(fastapi_app.state, "api_key_manager", None) is not None:
-            break
-        time.sleep(0.1)
-    else:
-        raise RuntimeError("APIKeyManager did not initialize for SDK server test")
-
-    manager = fastapi_app.state.api_key_manager
-    sdk_account_id = "sdk_test_account"
-    sdk_user_key = await manager.create_account(sdk_account_id, "sdk_test_user")
     sdk_ctx = RequestContext(
-        user=UserIdentifier(sdk_account_id, "sdk_test_user"),
+        user=UserIdentifier("sdk_test_account", "sdk_test_user"),
         role=Role.ADMIN,
     )
     await svc.initialize_account_directories(sdk_ctx)
     await svc.initialize_user_directories(sdk_ctx)
 
-    yield port, svc, sdk_user_key
+    yield port, svc, sdk_ctx.user
 
     server.should_exit = True
     thread.join(timeout=5)

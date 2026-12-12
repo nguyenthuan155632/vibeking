@@ -10,7 +10,7 @@ import pytest_asyncio
 
 from vibeking.server.identity import ResolvedIdentity, Role
 from vibeking.service.task_tracker import get_task_tracker, set_task_tracker
-from tests.server.test_auth import _build_task_http_test_app, _set_fake_task_tracker
+from tests.server.task_http_helpers import _build_task_http_test_app, _set_fake_task_tracker
 
 OWNER: dict[str, Any] = {"account_id": "acme", "user_id": "alice"}
 

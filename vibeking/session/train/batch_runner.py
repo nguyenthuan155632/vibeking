@@ -13,7 +13,6 @@ from pathlib import Path
 from typing import Any
 
 from vibeking.server.config import load_server_config
-from vibeking.server.identity import AuthMode
 from vibeking.session.train.components.dataset_service import rollout_from_dict, rollout_to_dict
 from vibeking.session.train.components.event_recorder import (
     CompositeEventRecorder,
@@ -312,7 +311,9 @@ async def run_batch_train_eval(config: BatchTrainEvalConfig) -> BatchTrainEvalRe
             latest_pointer_path=_latest_rollouts_path(config),
         )
         remote_executor = getattr(pipeline, "rollout_executor", None)
-        if isinstance(remote_executor, (RemoteRolloutExecutor, CachedEpochZeroTrainRolloutExecutor)):
+        if isinstance(
+            remote_executor, (RemoteRolloutExecutor, CachedEpochZeroTrainRolloutExecutor)
+        ):
             remote_executor.on_rollout_complete = (
                 rollout_artifact_recorder.record_rollout_completion
             )
@@ -536,26 +537,15 @@ def _configure_vibeking_config(config_path: str | None) -> None:
 
 def _build_http_client(config: BatchTrainEvalConfig) -> AsyncHTTPClient:
     server_url = config.server_url
-    api_key = config.api_key
-    auth_mode: AuthMode | None = None
-    if config.config_path or server_url is None or api_key is None:
+    if config.config_path or server_url is None:
         server_config = load_server_config(config.config_path)
-        auth_mode = server_config.get_effective_auth_mode()
         server_url = server_url or f"http://{server_config.host}:{server_config.port}"
-        api_key = api_key or server_config.root_api_key
-    if auth_mode is None:
-        auth_mode = AuthMode.API_KEY
 
-    # Trusted mode uses X-API-Key as the gateway/root key and takes identity from
-    # X-VibeKing-Account/User. In api_key/dev modes, user API keys already pin
-    # identity and account/user assertion headers must not be sent.
-    account = config.account_id if auth_mode == AuthMode.TRUSTED else None
-    user = config.user_id if auth_mode == AuthMode.TRUSTED else None
     return AsyncHTTPClient(
         url=server_url,
-        api_key=api_key,
-        account=account,
-        user=user,
+        api_key=config.api_key,
+        account=config.account_id,
+        user=config.user_id,
         profile_enabled=False,
         timeout=max(60.0, (config.commit_timeout_seconds or 600.0) + 30.0),
     )

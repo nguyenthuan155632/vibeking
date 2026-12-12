@@ -9,24 +9,23 @@ from datetime import datetime, timedelta, timezone
 import pytest
 import pytest_asyncio
 
+from tests.server.conftest import SAMPLE_MD_CONTENT
+from tests.server.ovpack_test_helpers import build_ovpack_bytes
 from vibeking.server.identity import RequestContext, Role
 from vibeking.utils.time_utils import format_iso8601
 from vibeking_cli.client.http import AsyncHTTPClient
 from vibeking_cli.exceptions import ConflictError, NotFoundError, ProcessingError
 from vibeking_cli.session.user_id import UserIdentifier
-from tests.server.conftest import SAMPLE_MD_CONTENT
-from tests.server.ovpack_test_helpers import build_ovpack_bytes
 
 
 @pytest_asyncio.fixture()
 async def http_client(running_server):
     """Create an AsyncHTTPClient connected to the running server."""
-    port, svc, sdk_user_key = running_server
+    port, svc, sdk_user = running_server
     client = AsyncHTTPClient(
         url=f"http://127.0.0.1:{port}",
-        api_key=sdk_user_key,
-        account="",
-        user="",
+        account=sdk_user.account_id,
+        user=sdk_user.user_id,
         timeout=33.0,
         extra_headers={},
         profile_enabled=False,

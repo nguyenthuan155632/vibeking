@@ -61,9 +61,8 @@ from vibeking.storage.queuefs.external_task_processor import ExternalTaskProcess
 from vibeking.storage.queuefs.queue_manager import QueueManager, init_queue_manager
 from vibeking.storage.queuefs.reindex_processor import ReindexProcessor
 from vibeking.storage.queuefs.session_commit_processor import SessionCommitProcessor
-from vibeking.storage.vibe_fs import VibeFS, init_vibe_fs
 from vibeking.storage.vectordb_manager import VectorDBManager
-from vibeking.system_assets.reconcile import AccountLister, SystemAssetReconciler
+from vibeking.storage.vibe_fs import VibeFS, init_vibe_fs
 from vibeking.system_assets.sync import SystemAssetSynchronizer
 from vibeking.utils.agfs_utils import (
     build_runtime_ragfs_binding_config,
@@ -80,11 +79,11 @@ from vibeking_cli.utils.config.config_loader import load_json_config
 from vibeking_cli.utils.config.config_utils import DEFAULT_SERVICE_NAME
 from vibeking_cli.utils.config.git_config import GitConfig
 from vibeking_cli.utils.config.memory_config import SessionAutoCommitConfig
+from vibeking_cli.utils.config.storage_config import StorageConfig
 from vibeking_cli.utils.config.vibe_king_config import (
     VibeKingConfigSingleton,
     initialize_vibeking_config,
 )
-from vibeking_cli.utils.config.storage_config import StorageConfig
 
 logger = get_logger(__name__)
 
@@ -276,11 +275,9 @@ class VibeKingService:
         required_cache_instances: dict[str, str] = {}
         server_config = get_server_config()
         if server_config is not None:
-            account_store = server_config.account_store
             ttl_adapter = getattr(server_config, "ttl_adapter", None)
         elif config_file is not None:
             server = load_json_config(config_file).get("server")
-            account_store = server.get("account_store") if isinstance(server, dict) else None
             raw_ttl_adapter = server.get("ttl_adapter") if isinstance(server, dict) else None
             if raw_ttl_adapter is None:
                 ttl_adapter = None
@@ -308,24 +305,7 @@ class VibeKingService:
                     ),
                 )
         else:
-            account_store = None
             ttl_adapter = None
-        provider = (
-            account_store.get("provider")
-            if isinstance(account_store, dict)
-            else getattr(account_store, "provider", None)
-        )
-        params = (
-            account_store.get("params")
-            if isinstance(account_store, dict)
-            else getattr(account_store, "params", None)
-        )
-        if provider == "redis_mysql":
-            from vibeking.server.account_stores.redis_mysql import RedisMySQLAccountStore
-
-            required_cache_instances["Redis MySQL Account Store"] = (
-                RedisMySQLAccountStore.cache_instance_from_params(params)
-            )
         if ttl_adapter is not None and ttl_adapter.enabled:
             required_cache_instances["Directory TTL"] = ttl_adapter.cache.instance
 
@@ -490,7 +470,7 @@ class VibeKingService:
 
     @property
     def _agfs(self) -> Any:
-        """Internal access to AGFS client for APIKeyManager."""
+        """Internal access to the AGFS client."""
         return self._agfs_client
 
     @property
@@ -622,25 +602,11 @@ class VibeKingService:
             self._server_config.user_config_defaults.auto_commit_policy
         )
 
-    def wire_runtime(self, manager: Any) -> None:
-        """Bind account capabilities without taking ownership of the auth plugin."""
+    def wire_runtime(self) -> None:
+        """Install the capabilities that need the host configuration."""
         from vibeking.ttl.wiring import build_ttl_adapter, install_ttl_hook, set_ttl_adapter
 
-        if manager is not None:
-            assert self._privacy_config_service is not None
-            manager.bind_data_policy_service(self._privacy_config_service.data_policies)
-        self._compile_service.lifecycle.resolve_groups = (
-            manager.get_user_group_ids if manager is not None else None
-        )
-        if self._compile_scheduler is not None:
-            self._compile_scheduler.set_identity_resolver(
-                manager.resolve_identity if manager is not None else None,
-                manager.get_user_group_ids if manager is not None else None,
-            )
         if self._server_config is not None:
-            if manager is not None and self._server_config.get_effective_auth_mode() == "api_key":
-                self._pack_tasks.resolve_role = manager.get_registered_user_role
-                self._pack_tasks.resolve_groups = manager.get_user_group_ids
             ttl_config = self._server_config.ttl_adapter
             cache_runtime = (
                 self.cache_runtime(ttl_config.cache.instance)
@@ -650,29 +616,12 @@ class VibeKingService:
             self._ttl_adapter = build_ttl_adapter(ttl_config, cache_runtime=cache_runtime)
             set_ttl_adapter(self._ttl_adapter)
             if self._ttl_adapter is not None:
-                self._ttl_adapter.bind_runtime(self, manager)
+                self._ttl_adapter.bind_runtime(self)
                 install_ttl_hook(self._vibe_fs, self._ttl_adapter)
 
     def detach_runtime(self) -> None:
         """Remove host callbacks after draining, before their owners close."""
         self._pack_tasks.upload_store = None
-        self._pack_tasks.resolve_role = None
-        self._pack_tasks.resolve_groups = None
-        if self._compile_service.lifecycle is not None:
-            self._compile_service.lifecycle.resolve_groups = None
-            self._compile_service.lifecycle.creation_guard = None
-        if self._compile_scheduler is not None:
-            self._compile_scheduler.set_identity_resolver(None, None)
-        if self._vibe_fs is not None:
-            self._vibe_fs.set_deletion_guard(None)
-            if self._privacy_config_service is not None:
-                self._privacy_config_service.data_policies.bind_account_store(None)
-        get_task_tracker().set_deletion_guard(None)
-        if self._watch_manager is not None:
-            self._watch_manager.set_deletion_guard(None)
-        if self._shared_initialized and self._queue_manager is not None:
-            queue = self._queue_manager.get_queue(self._queue_manager.DATA_CLEANUP)
-            queue.set_dequeue_handler(None)
 
     @property
     def ttl_adapter(self) -> Optional["TTLAdapter"]:
@@ -1445,19 +1394,6 @@ class VibeKingService:
                 return await self._directory_initializer.initialize_account_workspace(
                     ctx, lease_ref=lease
                 )
-
-    async def reconcile_system_assets(self, account_lister: AccountLister) -> int:
-        """Synchronize packaged system assets for every active account."""
-        self._ensure_initialized()
-        if not self._system_asset_synchronizer or not self._vibe_fs:
-            return 0
-        return await SystemAssetReconciler(
-            self._system_asset_synchronizer,
-            account_lister,
-            self._vibe_fs._async_agfs,
-            user_id=self._config.default_user or self._user.user_id,
-            skip_account_ids={self._user.account_id},
-        ).sync_if_changed()
 
     async def initialize_user_directories(self, ctx: RequestContext) -> int:
         """Initialize the user's preset directories under one user Tree lease."""

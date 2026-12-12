@@ -10,7 +10,7 @@ import tempfile
 import time
 from contextlib import asynccontextmanager, suppress
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, AsyncIterator, Awaitable, Callable, Iterable
+from typing import TYPE_CHECKING, Any, AsyncIterator
 from zipfile import BadZipFile
 
 from vibeking.pyagfs.exceptions import AGFSNotFoundError
@@ -99,8 +99,6 @@ class PackTasks(DequeueHandlerBase):
     def __init__(self, pack: PackService) -> None:
         self._pack = pack
         self.upload_store: Any = None
-        self.resolve_role: Callable[[str, str], Awaitable[Role | None]] | None = None
-        self.resolve_groups: Callable[[str, str], Awaitable[Iterable[str]]] | None = None
 
     async def submit(
         self, operation: str, args: dict[str, Any], ctx: RequestContext
@@ -137,7 +135,6 @@ class PackTasks(DequeueHandlerBase):
                 "role": str(ctx.role),
                 "group_ids": list(ctx.group_ids),
                 "actor_peer_id": ctx.actor_peer_id,
-                "from_oauth": ctx.from_oauth,
                 **owner,
             }
             try:
@@ -205,7 +202,6 @@ class PackTasks(DequeueHandlerBase):
             role=Role(payload["role"]),
             group_ids=tuple(payload["group_ids"]),
             actor_peer_id=payload["actor_peer_id"],
-            from_oauth=payload["from_oauth"],
         )
         tracker = get_task_tracker()
         task_id = metadata.task_id
@@ -240,12 +236,6 @@ class PackTasks(DequeueHandlerBase):
                 raise FailedPreconditionError(
                     "OVPack write was interrupted; submit a fresh overwrite task to retry."
                 )
-            if ctx.role != Role.ROOT and self.resolve_role is not None:
-                current_role = await self.resolve_role(ctx.account_id, ctx.user.user_id)
-                if current_role is None or not current_role.allows_token_role(ctx.role):
-                    raise PermissionDeniedError("OVPack task owner's permissions have changed.")
-            if ctx.role != Role.ROOT and self.resolve_groups is not None:
-                ctx.group_ids = tuple(await self.resolve_groups(ctx.account_id, ctx.user.user_id))
             operation = payload["operation"]
             args = dict(payload["args"])
             write_callbacks = {"on_write": record_write}

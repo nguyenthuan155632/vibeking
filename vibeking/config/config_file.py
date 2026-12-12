@@ -63,10 +63,16 @@ def _revision(data: bytes) -> str:
 
 def _validate(content: str, server_overrides: dict | None = None) -> VibeKingConfig:
     try:
-        from vibeking.server.config import ServerConfig, validate_server_config
+        from vibeking.server.config import (
+            ServerConfig,
+            reject_login_settings,
+            validate_server_config,
+        )
 
         expanded = json.loads(expand_config_environment(content.lstrip("\ufeff")))
         server = expanded.get("server")
+        if isinstance(server, dict):
+            reject_login_settings(server)
         server_config = ServerConfig.model_validate({} if server is None else server)
         # The CLI reapplies these arguments after loading ov.conf on every restart.
         if server_overrides:

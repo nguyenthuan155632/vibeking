@@ -245,7 +245,7 @@ def test_partial_embedding_credentials_preserve_legacy_backend(config_file, null
 
 def test_full_file_draft_preserves_other_sections_and_does_not_publish(config_file):
     path, raw = config_file
-    raw["server"] = {"port": 1933, "root_api_key": "dummy-review-key"}
+    raw["server"] = {"port": 1933}
     path.write_text(json.dumps(raw))
     before = path.read_bytes()
     revision = read_config_file()["revision"]
@@ -278,7 +278,7 @@ def test_full_file_draft_preserves_other_sections_and_does_not_publish(config_fi
         "[]",
         '{"server":{"port":"invalid"}}',
         '{"server":[]}',
-        '{"server":{"root_api_key":""}}',
+        '{"server":{"root_api_key":"k"}}',
         '{"server":{"auth_mode":"api_key"}}',
         '{"server":{"auth_mode":"dev","host":"0.0.0.0"}}',
     ],

@@ -941,7 +941,6 @@ const READY_FIXES = {
   embedding: "the server cannot embed with the configured provider — check embedding.dense.{provider,model,api_key,api_base} in ov.conf; `vibeking-server doctor` shows the provider's reply",
   vectordb: "the vector index is unhealthy — check <storage.workspace>/vectordb and the server log; stop duplicate servers on the same workspace",
   agfs: "the content filesystem failed — check <storage.workspace>/vibe, free disk space and the server log",
-  api_key_manager: "the api key store failed to load — check <storage.workspace>/vibe/_system and the server log",
   ollama: "start Ollama (or fix its host/port in ov.conf) — the server cannot reach it",
 };
 
