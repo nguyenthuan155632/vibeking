@@ -241,10 +241,14 @@ it.each([
     ).toBe(destination)
     if (role === 'root') {
       expect(screen.queryByRole('link', { name: 'Home' })).toBeNull()
-      expect(screen.getByRole('link', { name: 'Users' })).toBeTruthy()
+      expect(
+        screen.getByRole('link', { name: 'Server configuration' }),
+      ).toBeTruthy()
     } else {
       expect(screen.queryByRole('link', { name: 'Home' })).toBeNull()
-      expect(screen.queryByRole('link', { name: 'Users' })).toBeNull()
+      expect(
+        screen.queryByRole('link', { name: 'Server configuration' }),
+      ).toBeNull()
     }
   },
 )
@@ -259,7 +263,9 @@ it('keeps management navigation out of the workbench even when a Root credential
       <span />
     </IdentityScopedAppShell>,
   )
-  expect(screen.queryByRole('link', { name: 'Users' })).toBeNull()
+  expect(
+    screen.queryByRole('link', { name: 'Server configuration' }),
+  ).toBeNull()
   expect(
     screen.queryByRole('link', { name: 'VibeKing configuration' }),
   ).toBeNull()

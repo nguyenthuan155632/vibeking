@@ -20,47 +20,19 @@ export function isConnectionSettingsPath(pathname: string): boolean {
     pathname.startsWith('/admin/connections/')
   )
 }
-export function isSharedStudioPath(pathname: string): boolean {
-  return pathname === '/oauth/verify'
-}
 export function isServerConfigurationPath(pathname: string): boolean {
   return pathname.replace(/\/+$/, '') === '/admin/configuration/server'
 }
 export function hasStudioAccountScope(pathname: string): boolean {
   return !isServerConfigurationPath(pathname)
 }
-export function resolveStudioMode(
-  pathname: string,
-  remembered: StudioMode = 'workbench',
-): StudioMode {
-  if (isManagementPath(pathname)) return 'management'
-  return isSharedStudioPath(pathname) ? remembered : 'workbench'
-}
-export function readRememberedStudioMode(
-  profileId: string,
-  fallback: StudioMode = 'workbench',
-): StudioMode {
-  try {
-    const stored = sessionStorage.getItem(`ov_studio_surface:${profileId}`)
-    return stored === 'management' || stored === 'workbench' ? stored : fallback
-  } catch {
-    return fallback
-  }
-}
-export function rememberStudioMode(profileId: string, mode: StudioMode): void {
-  try {
-    sessionStorage.setItem(`ov_studio_surface:${profileId}`, mode)
-  } catch {
-    /* Mode history is optional. */
-  }
+export function resolveStudioMode(pathname: string): StudioMode {
+  return isManagementPath(pathname) ? 'management' : 'workbench'
 }
 export function connectionSettingsPath(
   pathname: string,
-  remembered: StudioMode = 'workbench',
 ): '/settings' | '/admin/settings' {
-  return resolveStudioMode(pathname, remembered) === 'management'
-    ? '/admin/settings'
-    : '/settings'
+  return isManagementPath(pathname) ? '/admin/settings' : '/settings'
 }
 export function canOpenManagement(input: {
   provider: ServiceProvider

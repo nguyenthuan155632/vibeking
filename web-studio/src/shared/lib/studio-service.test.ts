@@ -52,7 +52,7 @@ describe('service and permission boundaries', () => {
     }
   })
   it('guards nested deep links with the same domain as navigation', () => {
-    expect(featureForPath('/admin/users/memory-templates')?.domain).toBe(
+    expect(featureForPath('/admin/configuration/server')?.domain).toBe(
       'management',
     )
     expect(featureForPath('/filesystem')?.domain).toBe('workspace')
@@ -66,7 +66,7 @@ describe('feature visibility', () => {
     '/arranger',
     '/compile',
     '/monitoring',
-    '/admin/users',
+    '/admin/configuration',
     '/filesystem',
   ])('shows %s for a self-run server', (path) => {
     expect(isStudioFeatureVisible('opensource', featureForPath(path)!)).toBe(
@@ -74,7 +74,12 @@ describe('feature visibility', () => {
     )
   })
   it('keeps only workspace navigation while the server is unconfirmed', () => {
-    for (const path of ['/home', '/arranger', '/monitoring', '/admin/users'])
+    for (const path of [
+      '/home',
+      '/arranger',
+      '/monitoring',
+      '/admin/configuration',
+    ])
       expect(isStudioFeatureVisible('unknown', featureForPath(path)!)).toBe(
         false,
       )

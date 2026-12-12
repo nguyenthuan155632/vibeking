@@ -6,9 +6,6 @@ import {
   canOpenManagement,
   isConnectionSettingsPath,
   connectionSettingsPath,
-  isSharedStudioPath,
-  readRememberedStudioMode,
-  rememberStudioMode,
   resolveStudioMode,
 } from '#/features/connection/lib/studio-mode'
 import { createConnectionHealthHeaders } from '#/features/connection/lib/auth'
@@ -166,15 +163,7 @@ export function AppConnectionProvider({
   const [generatedCredential, setGeneratedCredential] =
     React.useState<GeneratedCredential | null>(null)
 
-  const studioMode = resolveStudioMode(
-    pathname,
-    readRememberedStudioMode(
-      profileState.activeId,
-      rawConnection.adminApiKey && !rawConnection.apiKey
-        ? 'management'
-        : 'workbench',
-    ),
-  )
+  const studioMode = resolveStudioMode(pathname)
   const [surface, setSurface] = React.useState({
     profileId: profileState.activeId,
     mode: studioMode,
@@ -222,12 +211,6 @@ export function AppConnectionProvider({
     queryClient,
     storeProfiles,
   ])
-
-  React.useEffect(() => {
-    if (pathname !== '/' && !isSharedStudioPath(pathname)) {
-      rememberStudioMode(profileState.activeId, resolveStudioMode(pathname))
-    }
-  }, [pathname, profileState.activeId])
 
   // Child effects may issue requests before provider effects run. Restrict the
   // shared client synchronously when crossing the management/workbench boundary.
@@ -286,11 +269,11 @@ export function AppConnectionProvider({
   ])
 
   const openConnectionSettings = React.useCallback(() => {
-    const to = connectionSettingsPath(pathname, studioMode)
+    const to = connectionSettingsPath(pathname)
     if (pathname !== to) {
       void navigate({ to })
     }
-  }, [navigate, pathname, studioMode])
+  }, [navigate, pathname])
   const onBootstrapAuthError = React.useEffectEvent(() => {
     openConnectionSettings()
   })

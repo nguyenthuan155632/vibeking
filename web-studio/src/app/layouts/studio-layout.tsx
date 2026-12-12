@@ -13,7 +13,6 @@ import { useStudioService } from '#/features/connection/hooks/use-studio-service
 import {
   connectionSettingsPath,
   isManagementPath,
-  isSharedStudioPath,
 } from '#/features/connection/lib/studio-mode'
 import {
   featureForPath,
@@ -43,17 +42,12 @@ export function StudioLayout({ children }: { children: React.ReactNode }) {
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   })
-  const { connectionRole, serverMode, studioMode } = useAppConnection()
+  const { connectionRole } = useAppConnection()
   const service = useStudioService()
   const { provider } = service
   const { canManage } = useStudioMode()
-  const managementMode =
-    isManagementPath(pathname) ||
-    (isSharedStudioPath(pathname) && canManage && studioMode === 'management')
-  const settingsPath = connectionSettingsPath(
-    pathname,
-    managementMode ? 'management' : 'workbench',
-  )
+  const managementMode = isManagementPath(pathname)
+  const settingsPath = connectionSettingsPath(pathname)
   const visibleNavItems = NAV_ITEMS.filter((item) => {
     const feature = featureForPath(item.to)
     return (
@@ -82,7 +76,6 @@ export function StudioLayout({ children }: { children: React.ReactNode }) {
               <StudioManagementNavigation
                 pathname={pathname}
                 isRoot={connectionRole === 'root'}
-                developmentMode={serverMode === 'dev'}
               />
             ) : null}
             {!managementMode &&

@@ -765,19 +765,11 @@ export function AccountSwitcher({
                 )}
               </div>
               <Link
-                to={
-                  accountsVisible && accountAccessReady
-                    ? '/admin/users'
-                    : settingsPath
-                }
+                to={settingsPath}
                 onClick={() => setOpen(false)}
                 className="mt-auto flex h-11 shrink-0 items-center border-t px-4 text-xs hover:bg-accent"
               >
-                {t(
-                  accountsVisible && accountAccessReady
-                    ? 'accountSettings'
-                    : 'manageConnections',
-                )}
+                {t('manageConnections')}
               </Link>
             </div>
           </div>

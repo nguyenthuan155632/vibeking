@@ -7,7 +7,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 const state = vi.hoisted(() => ({
   canManage: false,
   loading: false,
-  pathname: '/admin/users',
+  pathname: '/admin',
   serverMode: 'api_key',
 }))
 vi.mock('#/features/connection/hooks/use-studio-mode', () => ({
@@ -36,7 +36,7 @@ afterEach(() => {
   cleanup()
   state.canManage = false
   state.loading = false
-  state.pathname = '/admin/users'
+  state.pathname = '/admin'
   state.serverMode = 'api_key'
 })
 async function mount() {
@@ -46,7 +46,7 @@ async function mount() {
   await Admin.preload?.()
   render(<Admin />)
 }
-it.each(['/admin/users', '/admin/configuration'])(
+it.each(['/admin', '/admin/configuration'])(
   'blocks direct management URL %s without mounting its effects',
   async (pathname) => {
     state.pathname = pathname

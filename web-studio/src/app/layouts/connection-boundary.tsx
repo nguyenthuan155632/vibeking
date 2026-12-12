@@ -16,8 +16,7 @@ export function IdentityScopedAppShell({
 }: {
   children: React.ReactNode
 }) {
-  const { identityScopeKey, activeProfileId, serverMode, studioMode } =
-    useAppConnection()
+  const { identityScopeKey, activeProfileId, serverMode } = useAppConnection()
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   })
@@ -34,7 +33,7 @@ export function IdentityScopedAppShell({
         <Button
           nativeButton={false}
           variant="outline"
-          render={<Link to={connectionSettingsPath(pathname, studioMode)} />}
+          render={<Link to={connectionSettingsPath(pathname)} />}
         >
           {studioI18n.t('studio:connectionSettings')}
         </Button>

@@ -112,33 +112,15 @@ it('isolates optional entry preferences by service and account', () => {
   ).toBeNull()
 })
 
-it('keeps shared operational pages in the preceding mode without affecting business routes', async () => {
+it('derives the mode and its settings page from the path', async () => {
   const { resolveStudioMode, connectionSettingsPath } =
     await import('#/features/connection/lib/studio-mode')
-  for (const path of ['/oauth/verify']) {
-    expect(resolveStudioMode(path, 'management')).toBe('management')
-    expect(connectionSettingsPath(path, 'management')).toBe('/admin/settings')
-    expect(resolveStudioMode(path, 'workbench')).toBe('workbench')
+  expect(resolveStudioMode('/home')).toBe('workbench')
+  expect(connectionSettingsPath('/home')).toBe('/settings')
+  for (const path of ['/admin', '/admin/configuration/server']) {
+    expect(resolveStudioMode(path)).toBe('management')
+    expect(connectionSettingsPath(path)).toBe('/admin/settings')
   }
-  expect(resolveStudioMode('/home', 'management')).toBe('workbench')
-  for (const path of [
-    '/admin/users',
-    '/admin/configuration',
-    '/admin/users/groups',
-  ]) {
-    expect(resolveStudioMode(path, 'workbench')).toBe('management')
-    expect(connectionSettingsPath(path, 'workbench')).toBe('/admin/settings')
-  }
-})
-it('isolates remembered mode by profile and defaults a Root-only profile to management', async () => {
-  const { readRememberedStudioMode, rememberStudioMode } =
-    await import('#/features/connection/lib/studio-mode')
-  sessionStorage.clear()
-  expect(readRememberedStudioMode('root', 'management')).toBe('management')
-  rememberStudioMode('root', 'management')
-  expect(readRememberedStudioMode('root')).toBe('management')
-  expect(readRememberedStudioMode('ordinary-user')).toBe('workbench')
-  sessionStorage.clear()
 })
 
 it.each([

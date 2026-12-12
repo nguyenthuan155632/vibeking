@@ -45,13 +45,6 @@ export const STUDIO_FEATURES = [
   { id: 'watches', domain: 'extensions', to: '/watches' },
   { id: 'monitoring', domain: 'extensions', to: '/monitoring' },
   { id: 'configuration', domain: 'management', to: '/admin/configuration' },
-  {
-    id: 'agentEvolutionSettings',
-    domain: 'management',
-    to: '/admin/agent-evolution',
-  },
-  { id: 'users', domain: 'management', to: '/admin/users' },
-  { id: 'permissions', domain: 'management', to: '/permissions' },
 ] as const satisfies ReadonlyArray<{
   id: string
   domain: StudioDomain

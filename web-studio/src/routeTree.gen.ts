@@ -9,7 +9,6 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as UsersRouteImport } from './routes/users'
 import { Route as PlaygroundRouteImport } from './routes/playground'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as MemoriesRouteImport } from './routes/memories'
@@ -21,7 +20,6 @@ import { Route as SettingsRouteRouteImport } from './routes/settings/route'
 import { Route as SessionsRouteRouteImport } from './routes/sessions/route'
 import { Route as RetrievalRouteRouteImport } from './routes/retrieval/route'
 import { Route as RequestLogsRouteRouteImport } from './routes/request-logs/route'
-import { Route as PermissionsRouteRouteImport } from './routes/permissions/route'
 import { Route as MonitoringRouteRouteImport } from './routes/monitoring/route'
 import { Route as HomeRouteRouteImport } from './routes/home/route'
 import { Route as FilesystemRouteRouteImport } from './routes/filesystem/route'
@@ -34,9 +32,6 @@ import { Route as SessionsIndexRouteImport } from './routes/sessions/index'
 import { Route as CompileIndexRouteImport } from './routes/compile/index'
 import { Route as AgentExperienceIndexRouteImport } from './routes/agent-experience/index'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
-import { Route as UsersSplatRouteImport } from './routes/users.$'
-import { Route as OauthVerifyRouteImport } from './routes/oauth/verify'
-import { Route as OauthConsentRouteImport } from './routes/oauth/consent'
 import { Route as ConnectionsUserKeyRouteImport } from './routes/connections/user-key'
 import { Route as ConnectionsNewRouteImport } from './routes/connections/new'
 import { Route as ConnectionsProfileIdRouteImport } from './routes/connections/$profileId'
@@ -44,25 +39,12 @@ import { Route as CompileNewRouteImport } from './routes/compile/new'
 import { Route as AgentExperienceExperienceUriRouteImport } from './routes/agent-experience/$experienceUri'
 import { Route as AdminSettingsRouteImport } from './routes/admin/settings'
 import { Route as AdminConfigurationRouteImport } from './routes/admin/configuration'
-import { Route as AdminUsersRouteRouteImport } from './routes/admin/users/route'
-import { Route as AdminUsersIndexRouteImport } from './routes/admin/users/index'
 import { Route as AdminConfigurationIndexRouteImport } from './routes/admin/configuration/index'
-import { Route as AdminAgentEvolutionIndexRouteImport } from './routes/admin/agent-evolution/index'
 import { Route as CompileTasksTaskIdRouteImport } from './routes/compile/tasks/$taskId'
-import { Route as AdminUsersPermissionsRouteImport } from './routes/admin/users/permissions'
-import { Route as AdminUsersMemoryTemplatesRouteImport } from './routes/admin/users/memory-templates'
-import { Route as AdminUsersGroupsRouteImport } from './routes/admin/users/groups'
-import { Route as AdminOauthVerifyRouteImport } from './routes/admin/oauth/verify'
-import { Route as AdminOauthConsentRouteImport } from './routes/admin/oauth/consent'
 import { Route as AdminConnectionsNewRouteImport } from './routes/admin/connections/new'
 import { Route as AdminConnectionsProfileIdRouteImport } from './routes/admin/connections/$profileId'
 import { Route as AdminConfigurationServerRouteImport } from './routes/admin/configuration/server'
 
-const UsersRoute = UsersRouteImport.update({
-  id: '/users',
-  path: '/users',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const PlaygroundRoute = PlaygroundRouteImport.update({
   id: '/playground',
   path: '/playground',
@@ -116,11 +98,6 @@ const RetrievalRouteRoute = RetrievalRouteRouteImport.update({
 const RequestLogsRouteRoute = RequestLogsRouteRouteImport.update({
   id: '/request-logs',
   path: '/request-logs',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PermissionsRouteRoute = PermissionsRouteRouteImport.update({
-  id: '/permissions',
-  path: '/permissions',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MonitoringRouteRoute = MonitoringRouteRouteImport.update({
@@ -183,21 +160,6 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRouteRoute,
 } as any)
-const UsersSplatRoute = UsersSplatRouteImport.update({
-  id: '/$',
-  path: '/$',
-  getParentRoute: () => UsersRoute,
-} as any)
-const OauthVerifyRoute = OauthVerifyRouteImport.update({
-  id: '/oauth/verify',
-  path: '/oauth/verify',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OauthConsentRoute = OauthConsentRouteImport.update({
-  id: '/oauth/consent',
-  path: '/oauth/consent',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ConnectionsUserKeyRoute = ConnectionsUserKeyRouteImport.update({
   id: '/connections/user-key',
   path: '/connections/user-key',
@@ -234,57 +196,15 @@ const AdminConfigurationRoute = AdminConfigurationRouteImport.update({
   path: '/configuration',
   getParentRoute: () => AdminRouteRoute,
 } as any)
-const AdminUsersRouteRoute = AdminUsersRouteRouteImport.update({
-  id: '/users',
-  path: '/users',
-  getParentRoute: () => AdminRouteRoute,
-} as any)
-const AdminUsersIndexRoute = AdminUsersIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AdminUsersRouteRoute,
-} as any)
 const AdminConfigurationIndexRoute = AdminConfigurationIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AdminConfigurationRoute,
 } as any)
-const AdminAgentEvolutionIndexRoute =
-  AdminAgentEvolutionIndexRouteImport.update({
-    id: '/agent-evolution/',
-    path: '/agent-evolution/',
-    getParentRoute: () => AdminRouteRoute,
-  } as any)
 const CompileTasksTaskIdRoute = CompileTasksTaskIdRouteImport.update({
   id: '/compile/tasks/$taskId',
   path: '/compile/tasks/$taskId',
   getParentRoute: () => rootRouteImport,
-} as any)
-const AdminUsersPermissionsRoute = AdminUsersPermissionsRouteImport.update({
-  id: '/permissions',
-  path: '/permissions',
-  getParentRoute: () => AdminUsersRouteRoute,
-} as any)
-const AdminUsersMemoryTemplatesRoute =
-  AdminUsersMemoryTemplatesRouteImport.update({
-    id: '/memory-templates',
-    path: '/memory-templates',
-    getParentRoute: () => AdminUsersRouteRoute,
-  } as any)
-const AdminUsersGroupsRoute = AdminUsersGroupsRouteImport.update({
-  id: '/groups',
-  path: '/groups',
-  getParentRoute: () => AdminUsersRouteRoute,
-} as any)
-const AdminOauthVerifyRoute = AdminOauthVerifyRouteImport.update({
-  id: '/oauth/verify',
-  path: '/oauth/verify',
-  getParentRoute: () => AdminRouteRoute,
-} as any)
-const AdminOauthConsentRoute = AdminOauthConsentRouteImport.update({
-  id: '/oauth/consent',
-  path: '/oauth/consent',
-  getParentRoute: () => AdminRouteRoute,
 } as any)
 const AdminConnectionsNewRoute = AdminConnectionsNewRouteImport.update({
   id: '/connections/new',
@@ -313,7 +233,6 @@ export interface FileRoutesByFullPath {
   '/filesystem': typeof FilesystemRouteRoute
   '/home': typeof HomeRouteRoute
   '/monitoring': typeof MonitoringRouteRoute
-  '/permissions': typeof PermissionsRouteRoute
   '/request-logs': typeof RequestLogsRouteRoute
   '/retrieval': typeof RetrievalRouteRoute
   '/sessions': typeof SessionsRouteRouteWithChildren
@@ -325,8 +244,6 @@ export interface FileRoutesByFullPath {
   '/memories': typeof MemoriesRoute
   '/onboarding': typeof OnboardingRoute
   '/playground': typeof PlaygroundRoute
-  '/users': typeof UsersRouteWithChildren
-  '/admin/users': typeof AdminUsersRouteRouteWithChildren
   '/admin/configuration': typeof AdminConfigurationRouteWithChildren
   '/admin/settings': typeof AdminSettingsRoute
   '/agent-experience/$experienceUri': typeof AgentExperienceExperienceUriRoute
@@ -334,9 +251,6 @@ export interface FileRoutesByFullPath {
   '/connections/$profileId': typeof ConnectionsProfileIdRoute
   '/connections/new': typeof ConnectionsNewRoute
   '/connections/user-key': typeof ConnectionsUserKeyRoute
-  '/oauth/consent': typeof OauthConsentRoute
-  '/oauth/verify': typeof OauthVerifyRoute
-  '/users/$': typeof UsersSplatRoute
   '/admin/': typeof AdminIndexRoute
   '/agent-experience/': typeof AgentExperienceIndexRoute
   '/compile/': typeof CompileIndexRoute
@@ -344,15 +258,8 @@ export interface FileRoutesByFullPath {
   '/admin/configuration/server': typeof AdminConfigurationServerRoute
   '/admin/connections/$profileId': typeof AdminConnectionsProfileIdRoute
   '/admin/connections/new': typeof AdminConnectionsNewRoute
-  '/admin/oauth/consent': typeof AdminOauthConsentRoute
-  '/admin/oauth/verify': typeof AdminOauthVerifyRoute
-  '/admin/users/groups': typeof AdminUsersGroupsRoute
-  '/admin/users/memory-templates': typeof AdminUsersMemoryTemplatesRoute
-  '/admin/users/permissions': typeof AdminUsersPermissionsRoute
   '/compile/tasks/$taskId': typeof CompileTasksTaskIdRoute
-  '/admin/agent-evolution/': typeof AdminAgentEvolutionIndexRoute
   '/admin/configuration/': typeof AdminConfigurationIndexRoute
-  '/admin/users/': typeof AdminUsersIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -361,7 +268,6 @@ export interface FileRoutesByTo {
   '/filesystem': typeof FilesystemRouteRoute
   '/home': typeof HomeRouteRoute
   '/monitoring': typeof MonitoringRouteRoute
-  '/permissions': typeof PermissionsRouteRoute
   '/request-logs': typeof RequestLogsRouteRoute
   '/retrieval': typeof RetrievalRouteRoute
   '/settings': typeof SettingsRouteRoute
@@ -372,16 +278,12 @@ export interface FileRoutesByTo {
   '/memories': typeof MemoriesRoute
   '/onboarding': typeof OnboardingRoute
   '/playground': typeof PlaygroundRoute
-  '/users': typeof UsersRouteWithChildren
   '/admin/settings': typeof AdminSettingsRoute
   '/agent-experience/$experienceUri': typeof AgentExperienceExperienceUriRoute
   '/compile/new': typeof CompileNewRoute
   '/connections/$profileId': typeof ConnectionsProfileIdRoute
   '/connections/new': typeof ConnectionsNewRoute
   '/connections/user-key': typeof ConnectionsUserKeyRoute
-  '/oauth/consent': typeof OauthConsentRoute
-  '/oauth/verify': typeof OauthVerifyRoute
-  '/users/$': typeof UsersSplatRoute
   '/admin': typeof AdminIndexRoute
   '/agent-experience': typeof AgentExperienceIndexRoute
   '/compile': typeof CompileIndexRoute
@@ -389,15 +291,8 @@ export interface FileRoutesByTo {
   '/admin/configuration/server': typeof AdminConfigurationServerRoute
   '/admin/connections/$profileId': typeof AdminConnectionsProfileIdRoute
   '/admin/connections/new': typeof AdminConnectionsNewRoute
-  '/admin/oauth/consent': typeof AdminOauthConsentRoute
-  '/admin/oauth/verify': typeof AdminOauthVerifyRoute
-  '/admin/users/groups': typeof AdminUsersGroupsRoute
-  '/admin/users/memory-templates': typeof AdminUsersMemoryTemplatesRoute
-  '/admin/users/permissions': typeof AdminUsersPermissionsRoute
   '/compile/tasks/$taskId': typeof CompileTasksTaskIdRoute
-  '/admin/agent-evolution': typeof AdminAgentEvolutionIndexRoute
   '/admin/configuration': typeof AdminConfigurationIndexRoute
-  '/admin/users': typeof AdminUsersIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -409,7 +304,6 @@ export interface FileRoutesById {
   '/filesystem': typeof FilesystemRouteRoute
   '/home': typeof HomeRouteRoute
   '/monitoring': typeof MonitoringRouteRoute
-  '/permissions': typeof PermissionsRouteRoute
   '/request-logs': typeof RequestLogsRouteRoute
   '/retrieval': typeof RetrievalRouteRoute
   '/sessions': typeof SessionsRouteRouteWithChildren
@@ -421,8 +315,6 @@ export interface FileRoutesById {
   '/memories': typeof MemoriesRoute
   '/onboarding': typeof OnboardingRoute
   '/playground': typeof PlaygroundRoute
-  '/users': typeof UsersRouteWithChildren
-  '/admin/users': typeof AdminUsersRouteRouteWithChildren
   '/admin/configuration': typeof AdminConfigurationRouteWithChildren
   '/admin/settings': typeof AdminSettingsRoute
   '/agent-experience/$experienceUri': typeof AgentExperienceExperienceUriRoute
@@ -430,9 +322,6 @@ export interface FileRoutesById {
   '/connections/$profileId': typeof ConnectionsProfileIdRoute
   '/connections/new': typeof ConnectionsNewRoute
   '/connections/user-key': typeof ConnectionsUserKeyRoute
-  '/oauth/consent': typeof OauthConsentRoute
-  '/oauth/verify': typeof OauthVerifyRoute
-  '/users/$': typeof UsersSplatRoute
   '/admin/': typeof AdminIndexRoute
   '/agent-experience/': typeof AgentExperienceIndexRoute
   '/compile/': typeof CompileIndexRoute
@@ -440,15 +329,8 @@ export interface FileRoutesById {
   '/admin/configuration/server': typeof AdminConfigurationServerRoute
   '/admin/connections/$profileId': typeof AdminConnectionsProfileIdRoute
   '/admin/connections/new': typeof AdminConnectionsNewRoute
-  '/admin/oauth/consent': typeof AdminOauthConsentRoute
-  '/admin/oauth/verify': typeof AdminOauthVerifyRoute
-  '/admin/users/groups': typeof AdminUsersGroupsRoute
-  '/admin/users/memory-templates': typeof AdminUsersMemoryTemplatesRoute
-  '/admin/users/permissions': typeof AdminUsersPermissionsRoute
   '/compile/tasks/$taskId': typeof CompileTasksTaskIdRoute
-  '/admin/agent-evolution/': typeof AdminAgentEvolutionIndexRoute
   '/admin/configuration/': typeof AdminConfigurationIndexRoute
-  '/admin/users/': typeof AdminUsersIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -461,7 +343,6 @@ export interface FileRouteTypes {
     | '/filesystem'
     | '/home'
     | '/monitoring'
-    | '/permissions'
     | '/request-logs'
     | '/retrieval'
     | '/sessions'
@@ -473,8 +354,6 @@ export interface FileRouteTypes {
     | '/memories'
     | '/onboarding'
     | '/playground'
-    | '/users'
-    | '/admin/users'
     | '/admin/configuration'
     | '/admin/settings'
     | '/agent-experience/$experienceUri'
@@ -482,9 +361,6 @@ export interface FileRouteTypes {
     | '/connections/$profileId'
     | '/connections/new'
     | '/connections/user-key'
-    | '/oauth/consent'
-    | '/oauth/verify'
-    | '/users/$'
     | '/admin/'
     | '/agent-experience/'
     | '/compile/'
@@ -492,15 +368,8 @@ export interface FileRouteTypes {
     | '/admin/configuration/server'
     | '/admin/connections/$profileId'
     | '/admin/connections/new'
-    | '/admin/oauth/consent'
-    | '/admin/oauth/verify'
-    | '/admin/users/groups'
-    | '/admin/users/memory-templates'
-    | '/admin/users/permissions'
     | '/compile/tasks/$taskId'
-    | '/admin/agent-evolution/'
     | '/admin/configuration/'
-    | '/admin/users/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -509,7 +378,6 @@ export interface FileRouteTypes {
     | '/filesystem'
     | '/home'
     | '/monitoring'
-    | '/permissions'
     | '/request-logs'
     | '/retrieval'
     | '/settings'
@@ -520,16 +388,12 @@ export interface FileRouteTypes {
     | '/memories'
     | '/onboarding'
     | '/playground'
-    | '/users'
     | '/admin/settings'
     | '/agent-experience/$experienceUri'
     | '/compile/new'
     | '/connections/$profileId'
     | '/connections/new'
     | '/connections/user-key'
-    | '/oauth/consent'
-    | '/oauth/verify'
-    | '/users/$'
     | '/admin'
     | '/agent-experience'
     | '/compile'
@@ -537,15 +401,8 @@ export interface FileRouteTypes {
     | '/admin/configuration/server'
     | '/admin/connections/$profileId'
     | '/admin/connections/new'
-    | '/admin/oauth/consent'
-    | '/admin/oauth/verify'
-    | '/admin/users/groups'
-    | '/admin/users/memory-templates'
-    | '/admin/users/permissions'
     | '/compile/tasks/$taskId'
-    | '/admin/agent-evolution'
     | '/admin/configuration'
-    | '/admin/users'
   id:
     | '__root__'
     | '/'
@@ -556,7 +413,6 @@ export interface FileRouteTypes {
     | '/filesystem'
     | '/home'
     | '/monitoring'
-    | '/permissions'
     | '/request-logs'
     | '/retrieval'
     | '/sessions'
@@ -568,8 +424,6 @@ export interface FileRouteTypes {
     | '/memories'
     | '/onboarding'
     | '/playground'
-    | '/users'
-    | '/admin/users'
     | '/admin/configuration'
     | '/admin/settings'
     | '/agent-experience/$experienceUri'
@@ -577,9 +431,6 @@ export interface FileRouteTypes {
     | '/connections/$profileId'
     | '/connections/new'
     | '/connections/user-key'
-    | '/oauth/consent'
-    | '/oauth/verify'
-    | '/users/$'
     | '/admin/'
     | '/agent-experience/'
     | '/compile/'
@@ -587,15 +438,8 @@ export interface FileRouteTypes {
     | '/admin/configuration/server'
     | '/admin/connections/$profileId'
     | '/admin/connections/new'
-    | '/admin/oauth/consent'
-    | '/admin/oauth/verify'
-    | '/admin/users/groups'
-    | '/admin/users/memory-templates'
-    | '/admin/users/permissions'
     | '/compile/tasks/$taskId'
-    | '/admin/agent-evolution/'
     | '/admin/configuration/'
-    | '/admin/users/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -607,7 +451,6 @@ export interface RootRouteChildren {
   FilesystemRouteRoute: typeof FilesystemRouteRoute
   HomeRouteRoute: typeof HomeRouteRoute
   MonitoringRouteRoute: typeof MonitoringRouteRoute
-  PermissionsRouteRoute: typeof PermissionsRouteRoute
   RequestLogsRouteRoute: typeof RequestLogsRouteRoute
   RetrievalRouteRoute: typeof RetrievalRouteRoute
   SessionsRouteRoute: typeof SessionsRouteRouteWithChildren
@@ -619,26 +462,16 @@ export interface RootRouteChildren {
   MemoriesRoute: typeof MemoriesRoute
   OnboardingRoute: typeof OnboardingRoute
   PlaygroundRoute: typeof PlaygroundRoute
-  UsersRoute: typeof UsersRouteWithChildren
   CompileNewRoute: typeof CompileNewRoute
   ConnectionsProfileIdRoute: typeof ConnectionsProfileIdRoute
   ConnectionsNewRoute: typeof ConnectionsNewRoute
   ConnectionsUserKeyRoute: typeof ConnectionsUserKeyRoute
-  OauthConsentRoute: typeof OauthConsentRoute
-  OauthVerifyRoute: typeof OauthVerifyRoute
   CompileIndexRoute: typeof CompileIndexRoute
   CompileTasksTaskIdRoute: typeof CompileTasksTaskIdRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/users': {
-      id: '/users'
-      path: '/users'
-      fullPath: '/users'
-      preLoaderRoute: typeof UsersRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/playground': {
       id: '/playground'
       path: '/playground'
@@ -714,13 +547,6 @@ declare module '@tanstack/react-router' {
       path: '/request-logs'
       fullPath: '/request-logs'
       preLoaderRoute: typeof RequestLogsRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/permissions': {
-      id: '/permissions'
-      path: '/permissions'
-      fullPath: '/permissions'
-      preLoaderRoute: typeof PermissionsRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/monitoring': {
@@ -807,27 +633,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRouteRoute
     }
-    '/users/$': {
-      id: '/users/$'
-      path: '/$'
-      fullPath: '/users/$'
-      preLoaderRoute: typeof UsersSplatRouteImport
-      parentRoute: typeof UsersRoute
-    }
-    '/oauth/verify': {
-      id: '/oauth/verify'
-      path: '/oauth/verify'
-      fullPath: '/oauth/verify'
-      preLoaderRoute: typeof OauthVerifyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/oauth/consent': {
-      id: '/oauth/consent'
-      path: '/oauth/consent'
-      fullPath: '/oauth/consent'
-      preLoaderRoute: typeof OauthConsentRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/connections/user-key': {
       id: '/connections/user-key'
       path: '/connections/user-key'
@@ -877,20 +682,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminConfigurationRouteImport
       parentRoute: typeof AdminRouteRoute
     }
-    '/admin/users': {
-      id: '/admin/users'
-      path: '/users'
-      fullPath: '/admin/users'
-      preLoaderRoute: typeof AdminUsersRouteRouteImport
-      parentRoute: typeof AdminRouteRoute
-    }
-    '/admin/users/': {
-      id: '/admin/users/'
-      path: '/'
-      fullPath: '/admin/users/'
-      preLoaderRoute: typeof AdminUsersIndexRouteImport
-      parentRoute: typeof AdminUsersRouteRoute
-    }
     '/admin/configuration/': {
       id: '/admin/configuration/'
       path: '/'
@@ -898,54 +689,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminConfigurationIndexRouteImport
       parentRoute: typeof AdminConfigurationRoute
     }
-    '/admin/agent-evolution/': {
-      id: '/admin/agent-evolution/'
-      path: '/agent-evolution'
-      fullPath: '/admin/agent-evolution/'
-      preLoaderRoute: typeof AdminAgentEvolutionIndexRouteImport
-      parentRoute: typeof AdminRouteRoute
-    }
     '/compile/tasks/$taskId': {
       id: '/compile/tasks/$taskId'
       path: '/compile/tasks/$taskId'
       fullPath: '/compile/tasks/$taskId'
       preLoaderRoute: typeof CompileTasksTaskIdRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/admin/users/permissions': {
-      id: '/admin/users/permissions'
-      path: '/permissions'
-      fullPath: '/admin/users/permissions'
-      preLoaderRoute: typeof AdminUsersPermissionsRouteImport
-      parentRoute: typeof AdminUsersRouteRoute
-    }
-    '/admin/users/memory-templates': {
-      id: '/admin/users/memory-templates'
-      path: '/memory-templates'
-      fullPath: '/admin/users/memory-templates'
-      preLoaderRoute: typeof AdminUsersMemoryTemplatesRouteImport
-      parentRoute: typeof AdminUsersRouteRoute
-    }
-    '/admin/users/groups': {
-      id: '/admin/users/groups'
-      path: '/groups'
-      fullPath: '/admin/users/groups'
-      preLoaderRoute: typeof AdminUsersGroupsRouteImport
-      parentRoute: typeof AdminUsersRouteRoute
-    }
-    '/admin/oauth/verify': {
-      id: '/admin/oauth/verify'
-      path: '/oauth/verify'
-      fullPath: '/admin/oauth/verify'
-      preLoaderRoute: typeof AdminOauthVerifyRouteImport
-      parentRoute: typeof AdminRouteRoute
-    }
-    '/admin/oauth/consent': {
-      id: '/admin/oauth/consent'
-      path: '/oauth/consent'
-      fullPath: '/admin/oauth/consent'
-      preLoaderRoute: typeof AdminOauthConsentRouteImport
-      parentRoute: typeof AdminRouteRoute
     }
     '/admin/connections/new': {
       id: '/admin/connections/new'
@@ -971,24 +720,6 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface AdminUsersRouteRouteChildren {
-  AdminUsersGroupsRoute: typeof AdminUsersGroupsRoute
-  AdminUsersMemoryTemplatesRoute: typeof AdminUsersMemoryTemplatesRoute
-  AdminUsersPermissionsRoute: typeof AdminUsersPermissionsRoute
-  AdminUsersIndexRoute: typeof AdminUsersIndexRoute
-}
-
-const AdminUsersRouteRouteChildren: AdminUsersRouteRouteChildren = {
-  AdminUsersGroupsRoute: AdminUsersGroupsRoute,
-  AdminUsersMemoryTemplatesRoute: AdminUsersMemoryTemplatesRoute,
-  AdminUsersPermissionsRoute: AdminUsersPermissionsRoute,
-  AdminUsersIndexRoute: AdminUsersIndexRoute,
-}
-
-const AdminUsersRouteRouteWithChildren = AdminUsersRouteRoute._addFileChildren(
-  AdminUsersRouteRouteChildren,
-)
-
 interface AdminConfigurationRouteChildren {
   AdminConfigurationServerRoute: typeof AdminConfigurationServerRoute
   AdminConfigurationIndexRoute: typeof AdminConfigurationIndexRoute
@@ -1003,27 +734,19 @@ const AdminConfigurationRouteWithChildren =
   AdminConfigurationRoute._addFileChildren(AdminConfigurationRouteChildren)
 
 interface AdminRouteRouteChildren {
-  AdminUsersRouteRoute: typeof AdminUsersRouteRouteWithChildren
   AdminConfigurationRoute: typeof AdminConfigurationRouteWithChildren
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminConnectionsProfileIdRoute: typeof AdminConnectionsProfileIdRoute
   AdminConnectionsNewRoute: typeof AdminConnectionsNewRoute
-  AdminOauthConsentRoute: typeof AdminOauthConsentRoute
-  AdminOauthVerifyRoute: typeof AdminOauthVerifyRoute
-  AdminAgentEvolutionIndexRoute: typeof AdminAgentEvolutionIndexRoute
 }
 
 const AdminRouteRouteChildren: AdminRouteRouteChildren = {
-  AdminUsersRouteRoute: AdminUsersRouteRouteWithChildren,
   AdminConfigurationRoute: AdminConfigurationRouteWithChildren,
   AdminSettingsRoute: AdminSettingsRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminConnectionsProfileIdRoute: AdminConnectionsProfileIdRoute,
   AdminConnectionsNewRoute: AdminConnectionsNewRoute,
-  AdminOauthConsentRoute: AdminOauthConsentRoute,
-  AdminOauthVerifyRoute: AdminOauthVerifyRoute,
-  AdminAgentEvolutionIndexRoute: AdminAgentEvolutionIndexRoute,
 }
 
 const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
@@ -1055,16 +778,6 @@ const SessionsRouteRouteWithChildren = SessionsRouteRoute._addFileChildren(
   SessionsRouteRouteChildren,
 )
 
-interface UsersRouteChildren {
-  UsersSplatRoute: typeof UsersSplatRoute
-}
-
-const UsersRouteChildren: UsersRouteChildren = {
-  UsersSplatRoute: UsersSplatRoute,
-}
-
-const UsersRouteWithChildren = UsersRoute._addFileChildren(UsersRouteChildren)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRouteRoute: AdminRouteRouteWithChildren,
@@ -1074,7 +787,6 @@ const rootRouteChildren: RootRouteChildren = {
   FilesystemRouteRoute: FilesystemRouteRoute,
   HomeRouteRoute: HomeRouteRoute,
   MonitoringRouteRoute: MonitoringRouteRoute,
-  PermissionsRouteRoute: PermissionsRouteRoute,
   RequestLogsRouteRoute: RequestLogsRouteRoute,
   RetrievalRouteRoute: RetrievalRouteRoute,
   SessionsRouteRoute: SessionsRouteRouteWithChildren,
@@ -1086,13 +798,10 @@ const rootRouteChildren: RootRouteChildren = {
   MemoriesRoute: MemoriesRoute,
   OnboardingRoute: OnboardingRoute,
   PlaygroundRoute: PlaygroundRoute,
-  UsersRoute: UsersRouteWithChildren,
   CompileNewRoute: CompileNewRoute,
   ConnectionsProfileIdRoute: ConnectionsProfileIdRoute,
   ConnectionsNewRoute: ConnectionsNewRoute,
   ConnectionsUserKeyRoute: ConnectionsUserKeyRoute,
-  OauthConsentRoute: OauthConsentRoute,
-  OauthVerifyRoute: OauthVerifyRoute,
   CompileIndexRoute: CompileIndexRoute,
   CompileTasksTaskIdRoute: CompileTasksTaskIdRoute,
 }

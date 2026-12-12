@@ -5,7 +5,6 @@ import {
   isConnectionSettingsPath,
   isManagementPath,
   isServerConfigurationPath,
-  isSharedStudioPath,
 } from '#/features/connection/lib/studio-mode'
 import { resolveStudioManagementCapabilities } from '#/features/connection/lib/studio-permissions'
 import { featureForPath } from '#/shared/lib/studio-service'
@@ -17,13 +16,8 @@ import { useTranslation } from 'react-i18next'
 export function StudioFeatureBoundary({ children }: { children: ReactNode }) {
   const { t } = useTranslation('studio')
   const pathname = useRouterState({ select: (s) => s.location.pathname })
-  const {
-    connection,
-    connectionRole,
-    isConnectionRoleLoading,
-    serverMode,
-    studioMode,
-  } = useAppConnection()
+  const { connection, connectionRole, isConnectionRoleLoading, serverMode } =
+    useAppConnection()
   const service = useStudioService()
   const feature = featureForPath(pathname)
   if (isConnectionSettingsPath(pathname) || pathname === '/') return children
@@ -54,7 +48,6 @@ export function StudioFeatureBoundary({ children }: { children: ReactNode }) {
   if (
     !reason &&
     !isManagementPath(pathname) &&
-    !isSharedStudioPath(pathname) &&
     serverMode === 'api_key' &&
     !connection.apiKey &&
     connection.adminApiKey
@@ -73,7 +66,7 @@ export function StudioFeatureBoundary({ children }: { children: ReactNode }) {
       <div className="flex flex-wrap gap-2">
         <Button
           nativeButton={false}
-          render={<Link to={connectionSettingsPath(pathname, studioMode)} />}
+          render={<Link to={connectionSettingsPath(pathname)} />}
         >
           {t('connectionSettings')}
         </Button>

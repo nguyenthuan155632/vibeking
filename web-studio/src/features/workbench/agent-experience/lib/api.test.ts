@@ -1,10 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
-  fetchAgentEvolutionStatus,
-  setAgentEvolutionEnabled,
-} from '#/features/admin/account-configuration/experience-api'
-import {
   fetchExperiences,
   searchExperiences,
 } from '#/features/workbench/agent-experience/lib/api'
@@ -122,58 +118,5 @@ describe('experience search', () => {
       page: 1,
       pageSize: 1,
     })
-  })
-})
-
-describe('account-scoped evolution settings', () => {
-  beforeEach(() => {
-    get.mockReset()
-    patch.mockReset()
-  })
-
-  it('reads the selected account effective value instead of its override', async () => {
-    get.mockResolvedValue({
-      account_id: 'acme',
-      settings: { agent_evolution: { enabled: true } },
-    })
-    const signal = new AbortController().signal
-    expect(await fetchAgentEvolutionStatus('acme', signal)).toEqual({
-      accountId: 'acme',
-      enabled: true,
-    })
-    expect(get).toHaveBeenCalledWith({
-      url: '/api/v1/admin/accounts/acme/configuration',
-      signal,
-    })
-    await fetchAgentEvolutionStatus('other')
-    expect(get).toHaveBeenLastCalledWith({
-      url: '/api/v1/admin/accounts/other/configuration',
-      signal: undefined,
-    })
-  })
-
-  it('patches only evolution for the selected account and reads the effective response', async () => {
-    patch.mockResolvedValue({
-      account_id: 'acme',
-      settings: { agent_evolution: { enabled: false }, acl: { enabled: true } },
-    })
-    expect(await setAgentEvolutionEnabled('acme', false)).toEqual({
-      accountId: 'acme',
-      enabled: false,
-    })
-    expect(patch).toHaveBeenCalledWith({
-      url: '/api/v1/admin/accounts/acme/configuration',
-      body: { settings: { agent_evolution: { enabled: false } } },
-    })
-  })
-
-  it('preserves the returned account so the UI can reject a scope mismatch', async () => {
-    get.mockResolvedValue({
-      account_id: 'default',
-      settings: { agent_evolution: { enabled: true } },
-    })
-    expect((await fetchAgentEvolutionStatus('acme')).accountId).toBe('default')
-    get.mockResolvedValue({ settings: { agent_evolution: { enabled: true } } })
-    expect((await fetchAgentEvolutionStatus('acme')).accountId).toBeUndefined()
   })
 })

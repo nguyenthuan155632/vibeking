@@ -1,6 +1,5 @@
-import { VibeKingConfigurationPage } from '#/features/admin/account-configuration/page'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Navigate } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/admin/configuration/')({
-  component: VibeKingConfigurationPage,
+  component: () => <Navigate replace to="/admin/configuration/server" />,
 })
