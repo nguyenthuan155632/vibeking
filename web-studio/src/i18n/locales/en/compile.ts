@@ -100,7 +100,6 @@ export default {
     'Sources must be readable folders. Please select them again.',
   submissionSummary:
     'Use {{skill}} to compile {{count}} source folder(s) into “{{folder}}” in {{space}}.',
-  compileThisFolder: 'Compile this folder',
   viewGenerated: 'View generated content',
   outputHint: 'Open the destination to view generated or updated files.',
   capability: {

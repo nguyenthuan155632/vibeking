@@ -12,7 +12,6 @@ import {
   PencilIcon,
   TerminalIcon,
   Trash2Icon,
-  WandSparkles,
 } from 'lucide-react'
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -615,29 +614,6 @@ function FilesystemWorkbench() {
             >
               <ClipboardIcon className="size-4" />
             </Button>
-            {canUseLocalTools &&
-              selectedIsDirectory &&
-              /^vibe:\/\/(?:resources(?:\/|$)|user\/[^/]+\/resources(?:\/|$))/.test(
-                selectedUri,
-              ) && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  aria-label={t('compile:compileThisFolder')}
-                  onClick={() =>
-                    void navigate({
-                      to: '/compile/new',
-                      search: { from: selectedUri },
-                    })
-                  }
-                >
-                  <WandSparkles className="size-4" />
-                  <span className="hidden sm:inline">
-                    {t('compile:compileThisFolder')}
-                  </span>
-                </Button>
-              )}
             {canDeleteSelectedUri ? (
               <DropdownMenu>
                 <DropdownMenuTrigger

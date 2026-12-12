@@ -11,14 +11,7 @@ it('lists the workspace destinations in order, including the arranger', () => {
     NAV_ITEMS.filter((item) => item.section === 'workspace').map(
       (item) => item.to,
     ),
-  ).toEqual([
-    '/home',
-    '/filesystem',
-    '/retrieval',
-    '/skills',
-    '/compile',
-    '/arranger',
-  ])
+  ).toEqual(['/home', '/filesystem', '/retrieval', '/skills', '/arranger'])
 })
 
 it('gives every entry a unique id, a known section and a translated title', () => {
