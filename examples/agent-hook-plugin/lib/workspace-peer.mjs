@@ -13,6 +13,8 @@
  * The old behaviour is still one word away, byte for byte.
  */
 
+import { basename, dirname } from "node:path";
+
 import { legacySanitize, resolveWorkspaceIdentity, sanitizePeerId } from "./workspace-identity.mjs";
 
 /**
@@ -98,6 +100,25 @@ export function resolvePluginPeerId({
   if (sources?.peerId === "ov.conf") return trimmed(settings?.peerId);
 
   return "";
+}
+
+/**
+ * Where this repository's own files live when it was added as a resource.
+ *
+ * A repository is added under its directory name. A linked worktree has a name
+ * of its own, so the main checkout's directory is used, and the remote's name
+ * covers a clone that was renamed. A URI nothing was added under matches nothing.
+ */
+export function workspaceResourceUris({ cfg = {}, cwd = "", env = process.env } = {}) {
+  const { gitKind, gitCommonDir, gitRoot, remote } = resolveWorkspaceIdentity({
+    cwd,
+    env: cfg.stateDir ? { ...env, VIBEKING_STATE_DIR: cfg.stateDir } : env,
+  });
+  const mainRoot = gitKind === "worktree" ? dirname(gitCommonDir) : gitRoot;
+  const names = [basename(mainRoot || ""), basename(remote || "")];
+  return [...new Set(names)]
+    .filter((name) => /^[A-Za-z0-9_][A-Za-z0-9_.-]*$/.test(name))
+    .map((name) => `vibe://resources/${name}`);
 }
 
 export function deriveWorkspacePeerId(cwd) {

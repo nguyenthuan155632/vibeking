@@ -21,6 +21,7 @@ from vibeking.retrieve.context_assembler.params import (
     ORIGIN_ORDER,
     OTHER_MEMORY_CATEGORY,
     OTHER_PEER_OVERFETCH,
+    PREFERRED_URI_BOOST,
     READ_CONCURRENCY,
     REPORTED_CATEGORY_KEYS,
     RERANK_CANDIDATE_MULTIPLIER,
@@ -223,6 +224,7 @@ async def gather_candidates(
     penalties: Optional[Mapping[str, float]] = None,
     excluded: Optional[Set[str]] = None,
     cooled: Optional[Set[str]] = None,
+    preferred: Sequence[str] = (),
     reranker: Optional[Reranker] = None,
     rerank_query: str = "",
 ) -> Tuple[List[Candidate], Dict[str, Any]]:
@@ -230,6 +232,10 @@ async def gather_candidates(
 
     With a ``reranker``, the merged candidate pool is rescored against
     ``rerank_query`` in one call before quotas, backfill and the flat cut run.
+
+    Each ``preferred`` URI is also searched on its own, so its best resources are
+    candidates even when the account-wide search is full, and they rank slightly
+    higher than equally good resources elsewhere.
     """
     peer_scope = "actor" if peer_scope == "actor" else "all"
     user_root = canonical_user_root(ctx)
@@ -284,6 +290,8 @@ async def gather_candidates(
             origin = origin_for_uri(base_uri, ctx.actor_peer_id, user_root)
             score = _score(item)
             penalty = penalties.get(category, 0.0) if origin == "other_peer" else 0.0
+            if category == "resources" and any(_is_under(base_uri, root) for root in preferred):
+                penalty -= PREFERRED_URI_BOOST
             built.append(
                 Candidate(
                     uri=uri,
@@ -335,6 +343,8 @@ async def gather_candidates(
 
     async def gather_bucket(bucket: str, quota: int, width: int) -> List[Candidate]:
         targets = category_targets(bucket, ctx)
+        if bucket == "resources":
+            targets = [*targets, *preferred]
         context_type = {
             "resources": ContextType.RESOURCE,
             "skills": ContextType.SKILL,
@@ -427,10 +437,11 @@ async def gather_candidates(
             _find(
                 query=query,
                 find_ctx=ctx,
-                target_uri="",
+                target_uri=target,
                 find_limit=_overfetch(width),
             )
             for query in planned
+            for target in ("", *preferred)
         ]
         peer_offset = len(searches)
         if peer_scope == "all":

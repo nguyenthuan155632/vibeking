@@ -13,7 +13,7 @@ import { buildRecallBlockDetailed, isRecallEnabled } from "./recall-core.mjs";
 import { buildPluginConfig } from "./plugin-config.mjs";
 import { isRetryableFailure } from "./retryable.mjs";
 import { deriveHarnessSessionId, isBypassed } from "./session-model.mjs";
-import { resolveEffectivePeerId } from "./workspace-peer.mjs";
+import { resolveEffectivePeerId, workspaceResourceUris } from "./workspace-peer.mjs";
 
 const STATE_VERSION = 1;
 const STATE_DIR_MODE = 0o700;
@@ -376,6 +376,7 @@ export async function recallDetailsForPrompt(fetchJSON, cfg, prompt, cwd, log = 
     // and the cross-turn dedup ledger for these thin harnesses.
     sessionId: options.sessionId || "",
     excludeUris: cfg.recallExcludeUris,
+    preferredUris: workspaceResourceUris({ cfg, cwd }),
     log,
     ...(options.runCompressor ? { runCompressor: options.runCompressor, localCompressorAvailable: true } : {}),
   });

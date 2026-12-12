@@ -19,6 +19,7 @@ from vibeking.retrieve.context_assembler import (
     DEFAULT_LIMIT,
     DEFAULT_MAX_TOKENS,
     MAX_EXCLUDE_URIS,
+    MAX_PREFERRED_URIS,
     REPORTED_CATEGORY_KEYS,
     AssembleParams,
     DetailRequest,
@@ -196,6 +197,7 @@ CONTEXT_ONLY_FIELDS = (
     "detail",
     "dedup_turns",
     "exclude_uris",
+    "preferred_uris",
     "peer_scope",
     "other_peer_penalty",
     "rewrite",
@@ -268,6 +270,7 @@ class SearchRequest(BaseModel):
     detail: Optional[DetailRequest] = None
     dedup_turns: int = Field(default=0, ge=0, le=100)
     exclude_uris: List[str] = Field(default_factory=list, max_length=MAX_EXCLUDE_URIS)
+    preferred_uris: List[str] = Field(default_factory=list, max_length=MAX_PREFERRED_URIS)
     peer_scope: Literal["actor", "all"] = "all"
     other_peer_penalty: Optional[Union[float, Dict[str, float]]] = None
     rewrite: Union[bool, Literal["auto"]] = False
@@ -500,6 +503,7 @@ async def _search_context(
         detail=request.detail,
         dedup_turns=request.dedup_turns,
         exclude_uris=_resolve_uri_list(request.exclude_uris, ctx),
+        preferred_uris=_resolve_uri_list(request.preferred_uris, ctx),
         peer_scope=request.peer_scope,
         other_peer_penalty=request.other_peer_penalty,
         rewrite=request.rewrite,

@@ -1,4 +1,9 @@
 export function deriveWorkspacePeerId(cwd: unknown): string;
+export function workspaceResourceUris(input?: {
+  cfg?: { stateDir?: string };
+  cwd?: string;
+  env?: Record<string, string | undefined>;
+}): string[];
 export function resolvePluginPeerId(input?: {
   settings?: { peerId?: string };
   configured?: { has(name: string): boolean } | null;

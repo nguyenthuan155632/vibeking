@@ -12,6 +12,7 @@ export type ContextSearchBody = {
   query_expansion?: "off" | "auto";
   dedup_turns?: number;
   exclude_uris?: string[];
+  preferred_uris?: string[];
   rewrite?: boolean | "auto";
   rewrite_max_bullets?: number;
 };
@@ -29,6 +30,7 @@ export function buildContextSearchBody(
   options?: {
     sessionId?: string;
     excludeUris?: string[];
+    preferredUris?: string[];
     localCompressorAvailable?: boolean;
   },
 ): ContextSearchBody;

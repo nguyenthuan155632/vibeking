@@ -48,6 +48,10 @@ such as `mcp__vibeking__find` or `vibeking_find`; they are the same tools.
   want raw hits to triage yourself rather than an assembled digest.
 - `search` in its default list mode — deeper than `find`: intent analysis,
   optionally session-aware. Use it when `find` comes back thin or off-target.
+  For both, when the question is about the repository you are working in, pass
+  `target_uri="vibe://resources/<repository directory name>"`. Many repositories
+  hold near-identical files, so an unscoped search often returns another one's.
+  Search everywhere when the question spans repositories, or the scope is empty.
 - `grep` / `glob` — exact text or filename matching over `vibe://` content.
   Reach for these when you know the literal string, identifier, or file name;
   semantic search would fuzz it.

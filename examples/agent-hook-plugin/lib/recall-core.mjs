@@ -135,6 +135,9 @@ export function buildContextSearchBody(cfg = {}, options = {}) {
   const excludeUris = Array.isArray(options.excludeUris) ? options.excludeUris.slice(0, 200) : [];
   if (excludeUris.length) body.exclude_uris = excludeUris;
 
+  const preferredUris = Array.isArray(options.preferredUris) ? options.preferredUris.slice(0, 8) : [];
+  if (preferredUris.length) body.preferred_uris = preferredUris;
+
   if (rewriteMode === "server") body.rewrite = true;
   else if (rewriteMode === "auto" && !options.localCompressorAvailable) body.rewrite = "auto";
   const rewriteMaxBullets = Math.max(

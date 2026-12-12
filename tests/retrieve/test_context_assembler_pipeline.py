@@ -1095,6 +1095,30 @@ def _bucket_service(hits_by_target, finds=None):
     )
 
 
+@pytest.mark.parametrize("quotas", [{"resources": 2}, None])
+async def test_preferred_resources_win_near_ties_but_not_clearly_better_hits(quotas):
+    mine = "vibe://resources/mine"
+    everywhere = [
+        _hit("vibe://resources/other/best.rb", 0.90),
+        _hit("vibe://resources/other/close.rb", 0.82),
+        _hit("vibe://resources/mine-too/close.rb", 0.81),
+    ]
+    service = _bucket_service(
+        {"": everywhere, "vibe://resources": everywhere, mine: [_hit(f"{mine}/a.rb", 0.80)]}
+    )
+
+    async def served(preferred):
+        result = await assemble_context(
+            service=service,
+            ctx=_ctx(),
+            params=AssembleParams(query="q", quotas=quotas, limit=2, preferred_uris=preferred),
+        )
+        return [entry.uri for entry in result.entries]
+
+    assert await served(()) == [everywhere[0]["uri"], everywhere[1]["uri"]]
+    assert await served((mine,)) == [everywhere[0]["uri"], f"{mine}/a.rb"]
+
+
 async def test_preset_scope_directories_are_not_served():
     project = "vibe://resources/proj"
     doc = f"{USER_ROOT}/resources/doc.md"

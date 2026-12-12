@@ -171,6 +171,7 @@ async def assemble_context(
             penalties=penalties,
             excluded=excluded,
             cooled=cooled,
+            preferred=params.preferred_uris,
             reranker=reranker,
             # An anaphoric query may only name its topic through a session
             # expansion, so the one rerank call scores against every planned query.

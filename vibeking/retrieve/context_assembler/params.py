@@ -34,6 +34,11 @@ PINNABLE_TIERS: Tuple[Detail, ...] = ("abstract", "overview", "full")
 DEFAULT_MAX_TOKENS = 1600
 DEFAULT_LIMIT = 10
 MAX_EXCLUDE_URIS = 200
+MAX_PREFERRED_URIS = 8
+# Added to the ranking of resources under a preferred URI. Cosine scores of good
+# and mediocre hits sit a few hundredths apart, so this puts the caller's own
+# repository first among similar hits and still lets a clearly better one win.
+PREFERRED_URI_BOOST = 0.04
 MAX_PLANNED_QUERIES = 3
 READ_CONCURRENCY = 8
 OTHER_PEER_OVERFETCH = 4
@@ -141,6 +146,7 @@ class AssembleParams:
     detail: Any = None
     dedup_turns: int = 0
     exclude_uris: Sequence[str] = field(default_factory=tuple)
+    preferred_uris: Sequence[str] = field(default_factory=tuple)
     peer_scope: Literal["actor", "all"] = "all"
     other_peer_penalty: Any = None
 
