@@ -11,7 +11,9 @@ from __future__ import annotations
 import asyncio
 import base64
 import json
-from datetime import datetime, timedelta
+import os
+import re
+from datetime import datetime, timedelta, tzinfo
 from typing import Any, Dict, Optional
 from zoneinfo import ZoneInfo
 
@@ -30,7 +32,21 @@ from vibeking_cli.utils import get_logger
 
 logger = get_logger(__name__)
 
-TZ = ZoneInfo("Asia/Shanghai")
+
+
+def _local_zone() -> tzinfo:
+    """The machine's own time zone: ``TZ`` first, then ``/etc/localtime``."""
+    name = os.environ.get("TZ", "").lstrip(":")
+    if not name:
+        match = re.search(r"zoneinfo[^/]*/(.+)$", os.path.realpath("/etc/localtime"))
+        name = match.group(1) if match else ""
+    try:
+        return ZoneInfo(name) if name else datetime.now().astimezone().tzinfo
+    except (ValueError, OSError):
+        return datetime.now().astimezone().tzinfo
+
+
+TZ = _local_zone()
 COMPILE_TARGET_ITEM_TYPE = "compile_target"
 COMPENSATION_SCAN_SECONDS = 6 * 3600.0
 CREDENTIAL_PROVIDER = "encrypted_api_key"
@@ -45,7 +61,7 @@ def _period(schedule: Dict[str, Any]) -> timedelta:
 
 
 def current_slot(schedule: Dict[str, Any], now: datetime) -> datetime:
-    """Most recent Beijing-time trigger of ``schedule`` not after ``now``."""
+    """Most recent local-time trigger of ``schedule`` not after ``now``."""
     local = now.astimezone(TZ)
     slot = local.replace(hour=schedule["hour"], minute=schedule["minute"], second=0, microsecond=0)
     if schedule["frequency"] == "weekly":

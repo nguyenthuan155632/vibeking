@@ -25,7 +25,7 @@ description: |
   Conversation facts:
   - They proposed having dinner on Friday.
   - They confirmed a meeting for next Monday.
-  - Xiaoming promised to bring the projector.
+  - Alex promised to bring the projector.
   Bad extraction:
   - event_name: team_arrangements
     summary: They discussed team arrangements, including dinner, next week's meeting, and equipment preparation.
@@ -39,7 +39,7 @@ description: |
   - event_name: next_monday_meeting_confirmed
     summary: A meeting for next Monday was confirmed.
   - event_name: projector_commitment
-    summary: Xiaoming committed to bring the projector.
+    summary: Alex committed to bring the projector.
   Why good:
   - Each event contains one decision/proposal/commitment only.
 

@@ -882,15 +882,15 @@ async def test_patch_merge_policy_optimizer_merges_all_patch_gradients_once(monk
     root = policy_set.root_uri
     gradients = [
         _patch_gradient(
-            name="重复预订处理",
-            uri=f"{root}/重复预订处理.md",
+            name="duplicate_booking_handling",
+            uri=f"{root}/duplicate_booking_handling.md",
             before=None,
-            after="核对订单后只取消重复订单",
+            after="Check the orders, then cancel only the duplicate",
             base_version=None,
             rationale="r1",
             links=[
                 StoredLink(
-                    from_uri=f"{root}/重复预订处理.md",
+                    from_uri=f"{root}/duplicate_booking_handling.md",
                     to_uri="vibe://user/u/memories/trajectories/traj1.md",
                     link_type="derived_from",
                     weight=1.0,
@@ -899,15 +899,15 @@ async def test_patch_merge_policy_optimizer_merges_all_patch_gradients_once(monk
             confidence=0.8,
         ),
         _patch_gradient(
-            name="处理酒店重复预订",
-            uri=f"{root}/处理酒店重复预订.md",
+            name="handle_hotel_duplicate_booking",
+            uri=f"{root}/handle_hotel_duplicate_booking.md",
             before=None,
-            after="识别有效订单并取消重复订单",
+            after="Find the valid order and cancel the duplicate",
             base_version=None,
             rationale="r2",
             links=[
                 StoredLink(
-                    from_uri=f"{root}/处理酒店重复预订.md",
+                    from_uri=f"{root}/handle_hotel_duplicate_booking.md",
                     to_uri="vibe://user/u/memories/trajectories/traj2.md",
                     link_type="derived_from",
                     weight=1.0,
@@ -932,11 +932,11 @@ async def test_patch_merge_policy_optimizer_merges_all_patch_gradients_once(monk
                         ResolvedOperation(
                             old_memory_file_content=None,
                             memory_fields={
-                                "experience_name": "重复预订处理",
-                                "content": "合并后的重复预订处理经验",
+                                "experience_name": "duplicate_booking_handling",
+                                "content": "Merged duplicate booking handling experience",
                             },
                             memory_type="experiences",
-                            uris=[f"{root}/重复预订处理.md"],
+                            uris=[f"{root}/duplicate_booking_handling.md"],
                         )
                     ],
                     delete_file_contents=[],
@@ -958,20 +958,22 @@ async def test_patch_merge_policy_optimizer_merges_all_patch_gradients_once(monk
     assert captured["constructed"] == 1
     provider = captured["context_provider"]
     assert provider.required_file_uris == [
-        f"{root}/重复预订处理.md",
-        f"{root}/处理酒店重复预订.md",
+        f"{root}/duplicate_booking_handling.md",
+        f"{root}/handle_hotel_duplicate_booking.md",
     ]
     assert len(provider.patches) == 2
     assert captured["prefetch_messages"][-1]["content"].count("\nPatch ") == 2
     assert plan.metadata["optimizer"] == "patch_merge"
     assert plan.metadata["patch_gradient_count"] == 2
     assert len(plan.items) == 1
-    assert plan.items[0].target_name == "重复预订处理"
+    assert plan.items[0].target_name == "duplicate_booking_handling"
     assert [link.to_uri for link in plan.items[0].links] == [
         "vibe://user/u/memories/trajectories/traj1.md",
         "vibe://user/u/memories/trajectories/traj2.md",
     ]
-    assert {link.from_uri for link in plan.items[0].links} == {f"{root}/重复预订处理.md"}
+    assert {link.from_uri for link in plan.items[0].links} == {
+        f"{root}/duplicate_booking_handling.md"
+    }
 
 
 @pytest.mark.asyncio
@@ -985,14 +987,14 @@ async def test_patch_merge_policy_optimizer_keeps_distinct_output_source_links_s
     root = policy_set.root_uri
     gradients = [
         _patch_gradient(
-            name="取消资格核验",
-            uri=f"{root}/取消资格核验.md",
+            name="cancellation_eligibility_check",
+            uri=f"{root}/cancellation_eligibility_check.md",
             before=None,
-            after="取消前核验资格",
+            after="Verify eligibility before cancelling",
             base_version=None,
             links=[
                 StoredLink(
-                    from_uri=f"{root}/取消资格核验.md",
+                    from_uri=f"{root}/cancellation_eligibility_check.md",
                     to_uri="vibe://user/u/memories/trajectories/traj_cancel.md",
                     link_type="derived_from",
                     weight=1.0,
@@ -1000,14 +1002,14 @@ async def test_patch_merge_policy_optimizer_keeps_distinct_output_source_links_s
             ],
         ),
         _patch_gradient(
-            name="退款总额传达",
-            uri=f"{root}/退款总额传达.md",
+            name="refund_total_report",
+            uri=f"{root}/refund_total_report.md",
             before=None,
-            after="多笔退款后传达总额",
+            after="Report the total after several refunds",
             base_version=None,
             links=[
                 StoredLink(
-                    from_uri=f"{root}/退款总额传达.md",
+                    from_uri=f"{root}/refund_total_report.md",
                     to_uri="vibe://user/u/memories/trajectories/traj_refund.md",
                     link_type="derived_from",
                     weight=1.0,
@@ -1034,8 +1036,8 @@ async def test_patch_merge_policy_optimizer_keeps_distinct_output_source_links_s
                         ResolvedOperation(
                             old_memory_file_content=None,
                             memory_fields={
-                                "experience_name": "取消资格核验",
-                                "content": "取消前核验资格",
+                                "experience_name": "cancellation_eligibility_check",
+                                "content": "Verify eligibility before cancelling",
                             },
                             memory_type="experiences",
                             uris=[],
@@ -1043,11 +1045,11 @@ async def test_patch_merge_policy_optimizer_keeps_distinct_output_source_links_s
                         ResolvedOperation(
                             old_memory_file_content=None,
                             memory_fields={
-                                "experience_name": "退款总额传达",
-                                "content": "多笔退款后传达总额",
+                                "experience_name": "refund_total_report",
+                                "content": "Report the total after several refunds",
                             },
                             memory_type="experiences",
-                            uris=[f"{root}/退款总额传达.md"],
+                            uris=[f"{root}/refund_total_report.md"],
                         ),
                     ],
                     delete_file_contents=[],
@@ -1071,19 +1073,22 @@ async def test_patch_merge_policy_optimizer_keeps_distinct_output_source_links_s
         for item in plan.items
     }
     assert links_by_name == {
-        "取消资格核验": {"vibe://user/u/memories/trajectories/traj_cancel.md", shared_uri},
-        "退款总额传达": {"vibe://user/u/memories/trajectories/traj_refund.md", shared_uri},
+        "cancellation_eligibility_check": {
+            "vibe://user/u/memories/trajectories/traj_cancel.md",
+            shared_uri,
+        },
+        "refund_total_report": {"vibe://user/u/memories/trajectories/traj_refund.md", shared_uri},
     }
     assert {
         item.target_name: {link.from_uri for link in item.links if "/cases/" in link.from_uri}
         for item in plan.items
     } == {
-        "取消资格核验": {"vibe://user/u/memories/cases/cancel.md"},
-        "退款总额传达": {"vibe://user/u/memories/cases/refund.md"},
+        "cancellation_eligibility_check": {"vibe://user/u/memories/cases/cancel.md"},
+        "refund_total_report": {"vibe://user/u/memories/cases/refund.md"},
     }
     assert {item.target_name: item.target_uri for item in plan.items} == {
-        "取消资格核验": f"{root}/new_experience.md",
-        "退款总额传达": f"{root}/退款总额传达.md",
+        "cancellation_eligibility_check": f"{root}/cancellation_eligibility_check.md",
+        "refund_total_report": f"{root}/refund_total_report.md",
     }
     for item in plan.items:
         assert all(
@@ -1114,20 +1119,22 @@ async def test_patch_merge_policy_optimizer_single_canonical_output_inherits_all
             content="old insight",
             status="production",
             links=[
-                StoredLink(from_uri=old_uri, to_uri=old_history, link_type="derived_from").model_dump()
+                StoredLink(
+                    from_uri=old_uri, to_uri=old_history, link_type="derived_from"
+                ).model_dump()
             ],
         )
     )
     gradients = [
         _patch_gradient(
-            name="重复预订处理",
-            uri=f"{root}/重复预订处理.md",
+            name="duplicate_booking_handling",
+            uri=f"{root}/duplicate_booking_handling.md",
             before=None,
-            after="核对订单后只取消重复订单",
+            after="Check the orders, then cancel only the duplicate",
             base_version=None,
             links=[
                 StoredLink(
-                    from_uri=f"{root}/重复预订处理.md",
+                    from_uri=f"{root}/duplicate_booking_handling.md",
                     to_uri="vibe://user/u/memories/trajectories/traj1.md",
                     link_type="derived_from",
                     weight=1.0,
@@ -1135,14 +1142,14 @@ async def test_patch_merge_policy_optimizer_single_canonical_output_inherits_all
             ],
         ),
         _patch_gradient(
-            name="处理酒店重复预订",
-            uri=f"{root}/处理酒店重复预订.md",
+            name="handle_hotel_duplicate_booking",
+            uri=f"{root}/handle_hotel_duplicate_booking.md",
             before=None,
-            after="识别有效订单并取消重复订单",
+            after="Find the valid order and cancel the duplicate",
             base_version=None,
             links=[
                 StoredLink(
-                    from_uri=f"{root}/处理酒店重复预订.md",
+                    from_uri=f"{root}/handle_hotel_duplicate_booking.md",
                     to_uri="vibe://user/u/memories/trajectories/traj2.md",
                     link_type="derived_from",
                     weight=1.0,
@@ -1168,11 +1175,11 @@ async def test_patch_merge_policy_optimizer_single_canonical_output_inherits_all
                         ResolvedOperation(
                             old_memory_file_content=None,
                             memory_fields={
-                                "experience_name": "重复预订处理",
-                                "content": "合并后的重复预订处理经验",
+                                "experience_name": "duplicate_booking_handling",
+                                "content": "Merged duplicate booking handling experience",
                             },
                             memory_type="experiences",
-                            uris=[f"{root}/重复预订处理.md"],
+                            uris=[f"{root}/duplicate_booking_handling.md"],
                         )
                     ],
                     delete_file_contents=[],

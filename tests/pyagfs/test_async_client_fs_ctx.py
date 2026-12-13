@@ -133,7 +133,7 @@ async def test_async_client_types_native_invalid_pathlock_handoff() -> None:
             del ctx, handoff_ref
             raise ValueError(
                 "invalid lock request: handoff coverage '/local/default/resources/"
-                "信贷风险管理_1.md' does not map to lock path "
+                "しんようリスクかんり_1.md' does not map to lock path "
                 "'/local/default/resources/.exact.vklock.1.md.deadbeef'"
             )
 

@@ -24,7 +24,7 @@ def _webdav_path_from_uri(uri: str) -> str:
 
 async def test_webdav_get_content_length_uses_delivered_body_size(client, service, monkeypatch):
     uri = "vibe://resources/scratch/notes.md"
-    body = "Hello 你好".encode()
+    body = "Hello こんにちは".encode()
     await service.vibe_fs.write_file_bytes(uri, body)
     stat = service.fs.stat
 

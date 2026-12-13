@@ -26,14 +26,19 @@ rules:
     recursive: true
 ---
 
-# 给 Global Agent 的留言
-只用于回答项目问题。
+# Global Agent へのメモ
+プロジェクトのしつもんにだけこたえる.
 """
 
 
 @pytest.mark.parametrize(
     "path",
-    ["resources/public", "memories/projects/vibeking", "resources/项目资料/a b.md", "privacy"],
+    [
+        "resources/public",
+        "memories/projects/vibeking",
+        "resources/プロジェクトしりょう/a b.md",
+        "privacy",
+    ],
 )
 def test_policy_paths_are_literal_user_relative_paths(path):
     assert validate_global_policy_path(path) == path

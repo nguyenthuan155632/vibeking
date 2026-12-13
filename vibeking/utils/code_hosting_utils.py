@@ -44,7 +44,6 @@ _NON_REPO_PATH_SEGMENTS = frozenset(
 # category. These are URL parsing profiles, not additional allowlists: the host
 # must still be configured in ``code_hosting_domains`` before they apply.
 _KNOWN_PLATFORM_NON_REPO_PATH_SEGMENTS = {
-    "gitcode.com": frozenset({"blob", "raw"}),
     "bitbucket.org": frozenset({"src"}),
     "codeberg.org": frozenset({"src"}),
     "gitea.com": frozenset({"src"}),
@@ -53,9 +52,7 @@ _KNOWN_PLATFORM_NON_REPO_PATH_SEGMENTS = {
 # Public platforms where ``owner/repo/tree/ref/...`` is an unambiguous browse
 # route. This profile must not be applied to generic configured Git hosts:
 # there, a nested repository can legitimately contain a ``tree`` namespace.
-_KNOWN_PLATFORM_TREE_ROUTE_HOSTS = frozenset(
-    {"atomgit.com", "git.sr.ht", "gitcode.com", "gitee.com"}
-)
+_KNOWN_PLATFORM_TREE_ROUTE_HOSTS = frozenset({"git.sr.ht"})
 
 # Top-level namespaces reserved by each hosting platform. Keeping these rules
 # attached to platform categories prevents generic custom hosts from inheriting
@@ -98,13 +95,9 @@ _PLATFORM_RESERVED_TOP_LEVEL_SEGMENTS = {
 # Public-platform URL profiles are parsing rules, not an allowlist. A host must
 # still be present in one of the configured domain lists before these apply.
 _KNOWN_PLATFORM_RESERVED_TOP_LEVEL_SEGMENTS = {
-    "gitcode.com": _COMMON_RESERVED_TOP_LEVEL_SEGMENTS | frozenset({"explore"}),
-    "gitee.com": _COMMON_RESERVED_TOP_LEVEL_SEGMENTS
-    | frozenset({"enterprise", "explore", "organizations"}),
     "bitbucket.org": _COMMON_RESERVED_TOP_LEVEL_SEGMENTS | frozenset({"account", "product"}),
     "codeberg.org": _COMMON_RESERVED_TOP_LEVEL_SEGMENTS | frozenset({"explore"}),
     "gitea.com": _COMMON_RESERVED_TOP_LEVEL_SEGMENTS | frozenset({"explore"}),
-    "atomgit.com": _COMMON_RESERVED_TOP_LEVEL_SEGMENTS | frozenset({"explore"}),
 }
 
 # Generic Git hosts may use nested namespaces when a clone URL ends in .git.
@@ -762,7 +755,7 @@ def is_git_repo_url(url: str) -> bool:
     Accepted http(s) shapes:
     - owner/repo, with or without a .git suffix
     - nested clone URLs ending in .git, e.g. GitLab subgroups or
-      GitCode/Gitee nested groups (host/group/subgroup/repo.git)
+      nested groups on other hosts (host/group/subgroup/repo.git)
     - browser tree URLs with an unambiguous single-segment ref:
       owner/repo/tree/<ref> and GitLab-style group/.../repo/-/tree/<ref>
     - commit pins: owner/repo/commit/<sha> and group/.../repo/-/commit/<sha>

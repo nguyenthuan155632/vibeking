@@ -124,35 +124,6 @@ describe('resource import request builders', () => {
     })
   })
 
-  it('keeps TOS selectable but emits only its supported request fields', () => {
-    expect(
-      buildResourceImportCommonBody({
-        ...BASE_FORM_STATE,
-        additionalOptions: {
-          ...BASE_FORM_STATE.additionalOptions,
-          parseMode: 'no_split',
-          processingMode: 'vectors_only',
-          wait: true,
-        },
-        destinationMode: 'parent',
-        instruction: 'ignored',
-        remoteResourceKind: 'tos',
-        strict: true,
-        targetUri: ' vibe://resources/tos-item ',
-        watchEnabled: true,
-      }),
-    ).toEqual({
-      add_type: 'tos',
-      create_parent: true,
-      directly_upload_media: true,
-      processing_mode: 'semantic_and_vectors',
-      strict: false,
-      telemetry: true,
-      to: 'vibe://resources/tos-item',
-      wait: false,
-    })
-  })
-
   it('preserves source-specific remote options', () => {
     expect(
       buildRemoteResourceRequest(' https://example.com/docs/doc ', {
@@ -197,7 +168,7 @@ describe('resource import request builders', () => {
   it('removes remote-only scheduling and routing fields from uploads', () => {
     expect(
       buildUploadedResourceRequest(' temp-id ', 'guide.pdf', {
-        add_type: 'tos',
+        add_type: 'git',
         args: { parse_mode: 'no_split' },
         parent: 'vibe://resources/docs',
         watch_interval: 60,

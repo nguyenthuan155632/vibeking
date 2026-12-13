@@ -136,8 +136,8 @@ async def test_flat_file_refreshes_parent_semantics_and_vectorizes_via_summary(
 
     result = await processor.finish_prepared_resource(
         {
-            "root_uri": "vibe://resources/神雕_副本.md",
-            "temp_uri": "vibe://resources/神雕_副本.md",
+            "root_uri": "vibe://resources/ものがたり_コピー.md",
+            "temp_uri": "vibe://resources/ものがたり_コピー.md",
             "source_committed": True,
             "root_is_file": True,
         },
@@ -149,10 +149,10 @@ async def test_flat_file_refreshes_parent_semantics_and_vectorizes_via_summary(
 
     assert result == {
         "status": "success",
-        "root_uri": "vibe://resources/神雕_副本.md",
+        "root_uri": "vibe://resources/ものがたり_コピー.md",
     }
     summarizer.refresh_file_parent.assert_awaited_once_with(
-        file_uri="vibe://resources/神雕_副本.md",
+        file_uri="vibe://resources/ものがたり_コピー.md",
         ctx=ctx,
         skip_vectorization=False,
         ingest_options=IngestOptions(),
@@ -204,8 +204,8 @@ async def test_flat_file_skips_all_post_processing_when_build_index_false(
 
     await processor.finish_prepared_resource(
         {
-            "root_uri": "vibe://resources/神雕_副本.md",
-            "temp_uri": "vibe://resources/神雕_副本.md",
+            "root_uri": "vibe://resources/ものがたり_コピー.md",
+            "temp_uri": "vibe://resources/ものがたり_コピー.md",
             "source_committed": True,
             "root_is_file": True,
         },
@@ -700,8 +700,8 @@ async def test_vectors_only_replaces_preexisting_flat_file_without_directory_syn
 
     result = await processor.finish_prepared_resource(
         {
-            "root_uri": "vibe://resources/神雕_副本.md",
-            "temp_uri": "vibe://temp/神雕_副本.md",
+            "root_uri": "vibe://resources/ものがたり_コピー.md",
+            "temp_uri": "vibe://temp/ものがたり_コピー.md",
             "temp_dir_path": "vibe://temp/job-1",
             "source_committed": False,
             "target_preexisting": True,
@@ -715,11 +715,11 @@ async def test_vectors_only_replaces_preexisting_flat_file_without_directory_syn
 
     assert result == {
         "status": "success",
-        "root_uri": "vibe://resources/神雕_副本.md",
+        "root_uri": "vibe://resources/ものがたり_コピー.md",
     }
     vibe_fs.persist_temp_tree.assert_awaited_once_with(
-        "vibe://temp/神雕_副本.md",
-        "vibe://resources/神雕_副本.md",
+        "vibe://temp/ものがたり_コピー.md",
+        "vibe://resources/ものがたり_コピー.md",
         ctx=ctx,
         lease_ref=lock,
     )

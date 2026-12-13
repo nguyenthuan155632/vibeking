@@ -7,17 +7,17 @@ import pytest
 from vibeking_cli.utils.config.vibeking_config import ConnectorConfig, VibeKingConfig
 
 
-def test_connector_config_is_opt_in_and_tos_only_by_default():
+def test_connector_config_is_opt_in_and_allows_no_types_by_default():
     config = ConnectorConfig()
 
     assert config.enable is False
-    assert config.allowed_add_types == ["tos"]
+    assert config.allowed_add_types == []
 
 
 def test_connector_config_accepts_arbitrary_add_types():
-    config = ConnectorConfig(allowed_add_types=["tos", "git", "custom"])
+    config = ConnectorConfig(allowed_add_types=["git", "custom"])
 
-    assert config.allowed_add_types == ["tos", "git", "custom"]
+    assert config.allowed_add_types == ["git", "custom"]
 
 
 def test_vibeking_config_parses_connector_section():
@@ -29,7 +29,7 @@ def test_vibeking_config_parses_connector_section():
                 "tracker": "https://connector.example/task/info",
                 "timeout_seconds": 120,
                 "poll_interval_ms": 250,
-                "allowed_add_types": ["tos"],
+                "allowed_add_types": ["git"],
             }
         }
     )
@@ -41,7 +41,7 @@ def test_vibeking_config_parses_connector_section():
         "auth": "",
         "timeout_seconds": 120,
         "poll_interval_ms": 250,
-        "allowed_add_types": ["tos"],
+        "allowed_add_types": ["git"],
     }
 
 

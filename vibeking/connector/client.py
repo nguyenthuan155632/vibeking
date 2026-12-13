@@ -91,7 +91,6 @@ class ConnectorClient:
         add_type: str,
         api_key: str,
         *,
-        tos_path: Optional[str] = None,
         to: Optional[str] = None,
         include_child: bool = True,
         param_config: Optional[Dict[str, Any]] = None,
@@ -114,8 +113,6 @@ class ConnectorClient:
             "backend": "vk",
             "include_child": include_child,
         }
-        if tos_path is not None:
-            payload["tos_path"] = tos_path
         if to is not None:
             payload["to"] = to
         if param_config:

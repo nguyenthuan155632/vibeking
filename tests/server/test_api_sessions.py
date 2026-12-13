@@ -111,9 +111,9 @@ async def test_create_session(client: httpx.AsyncClient, service):
     body = resp.json()
     assert body["status"] == "ok"
     assert "session_id" in body["result"]
-    assert {
-        entry["name"] for entry in await service.vibe_fs.ls("vibe://user/alice", ctx=ctx)
-    } == {"sessions"}
+    assert {entry["name"] for entry in await service.vibe_fs.ls("vibe://user/alice", ctx=ctx)} == {
+        "sessions"
+    }
     session_id = body["result"]["session_id"]
     assert (
         await service.vibe_fs.read_file(
@@ -817,7 +817,7 @@ async def test_session_load_recovers_message_count_from_live_messages(service):
     await service.initialize_user_directories(ctx)
 
     session = await service.sessions.create(ctx)
-    session.add_message("user", [TextPart("我爱吃西瓜")])
+    session.add_message("user", [TextPart("スイカがだいすき")])
 
     session = await service.sessions.get(session.session_id, ctx, auto_create=False)
     session.meta.message_count = 0

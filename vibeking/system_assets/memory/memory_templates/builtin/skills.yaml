@@ -1,6 +1,6 @@
 memory_type: skills
 description: |
-  Record all skills uses，
+  Record all skills uses,
 directory: "vibe://user/{{ user_space }}/memories/skills"
 filename_template: "{{ skill_name }}.md"
 abstract_template: "Experience using configured skills, including when and how to apply them."

@@ -311,7 +311,7 @@ Parameters:
 
 | Parameter | Required | Description |
 | --- | --- | --- |
-| `timezone` | No | IANA time zone name (e.g. `Asia/Shanghai`); falls back to the server time zone when omitted; used to determine the time zone boundary of "today" |
+| `timezone` | No | IANA time zone name (e.g. `Asia/Tokyo`); falls back to the server time zone when omitted; used to determine the time zone boundary of "today" |
 
 Example response:
 
@@ -365,7 +365,7 @@ Parameters:
 | `start_date` | Yes | Start date in `YYYY-MM-DD` format (interpreted in the time zone given by `timezone`) |
 | `end_date` | Yes | End date in `YYYY-MM-DD` format (interpreted in the time zone given by `timezone`) |
 | `bucket` | No | Only `day` is supported at the moment |
-| `timezone` | No | IANA time zone name (e.g. `Asia/Shanghai`); falls back to the server time zone when omitted; the returned `date` buckets follow this time zone |
+| `timezone` | No | IANA time zone name (e.g. `Asia/Tokyo`); falls back to the server time zone when omitted; the returned `date` buckets follow this time zone |
 
 Dates in the range that have no data are filled in the response.
 
@@ -382,7 +382,7 @@ Parameters:
 | `start_date` | Yes | Start date in `YYYY-MM-DD` format (interpreted in the time zone given by `timezone`) |
 | `end_date` | Yes | End date in `YYYY-MM-DD` format (interpreted in the time zone given by `timezone`) |
 | `bucket` | No | `hour` or `4h`, defaults to `hour` |
-| `timezone` | No | IANA time zone name (e.g. `Asia/Shanghai`); falls back to the server time zone when omitted; the returned `date` / `hour` buckets follow this time zone |
+| `timezone` | No | IANA time zone name (e.g. `Asia/Tokyo`); falls back to the server time zone when omitted; the returned `date` / `hour` buckets follow this time zone |
 
 Buckets in the date and hour range that have no data are filled in the response.
 

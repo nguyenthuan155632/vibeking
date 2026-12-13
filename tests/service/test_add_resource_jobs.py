@@ -314,7 +314,7 @@ async def test_add_resource_job_defers_target_and_expands_prepared_response():
     service._execute_resource_ingestion = AsyncMock(
         return_value={
             "status": "success",
-            "root_uri": "vibe://resources/真实文档标题",
+            "root_uri": "vibe://resources/ほんとうのドキュメントタイトル",
         }
     )
     msg = AddResourceMsg(
@@ -343,7 +343,7 @@ async def test_add_resource_job_defers_target_and_expands_prepared_response():
     assert call.kwargs["to"] is None
     assert call.kwargs["parent"] == "vibe://resources/docs"
     assert call.kwargs[PREPARED_RESPONSE_ID_ARG] == "response-1"
-    assert result["root_uri"] == "vibe://resources/真实文档标题"
+    assert result["root_uri"] == "vibe://resources/ほんとうのドキュメントタイトル"
 
 
 @pytest.mark.asyncio
@@ -459,7 +459,7 @@ async def test_prepared_add_resource_job_forwards_processing_mode():
 async def test_add_resource_processor_persists_final_uri_and_cleans_staged_source(
     monkeypatch,
 ):
-    final_uri = "vibe://resources/真实文档标题"
+    final_uri = "vibe://resources/ほんとうのドキュメントタイトル"
     telemetry_id = "telemetry-final-resource"
     task_tracker = SimpleNamespace(
         create=AsyncMock(return_value=SimpleNamespace(status=TaskStatus.PENDING)),

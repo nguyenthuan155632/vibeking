@@ -180,7 +180,7 @@ class TestWatchManager:
         states = {"documents": {"cursor": {"sync_checkpoint": "2026-09-01T00:00:00+00:00"}}}
         task = await _create(
             watch_manager,
-            path="tos://bucket/docs/",
+            path="https://github.com/org/docs",
             auth_state=dict(_CONNECTOR_AUTH),
             connector_states=states,
         )
@@ -307,7 +307,7 @@ class TestSharedConnectorTargets:
                 await _create(
                     watch_manager,
                     to_uri,
-                    path=f"tos://bucket/{index}/",
+                    path=f"https://github.com/org/repo-{index}",
                     user_id=owner,
                     auth_state=dict(_CONNECTOR_AUTH),
                 )
@@ -324,9 +324,17 @@ class TestSharedConnectorTargets:
     @pytest.mark.asyncio
     async def test_connector_move_may_land_on_connector_target(self, watch_manager):
         auth = dict(_CONNECTOR_AUTH)
-        await _create(watch_manager, "vibe://resources/target", path="tos://a/", auth_state=auth)
+        await _create(
+            watch_manager,
+            "vibe://resources/target",
+            path="https://github.com/org/a",
+            auth_state=auth,
+        )
         moving = await _create(
-            watch_manager, "vibe://resources/source", path="tos://b/", auth_state=auth
+            watch_manager,
+            "vibe://resources/source",
+            path="https://github.com/org/b",
+            auth_state=auth,
         )
 
         await watch_manager.move(

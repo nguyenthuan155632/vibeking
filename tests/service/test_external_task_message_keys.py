@@ -65,10 +65,10 @@ async def test_connector_monitors_for_same_target_can_be_dequeued_independently(
     try:
         target = "vibe://resources/target"
         first_task = await provider.create(
-            "tos://doc-bucket/first.md", ctx, target, create_parent=True
+            "https://github.com/org/first", ctx, target, create_parent=True
         )
         second_task = await provider.create(
-            "tos://doc-bucket/second.md", ctx, target, create_parent=True
+            "https://github.com/org/second", ctx, target, create_parent=True
         )
         assert first_task["connector_task_key"] == "remote-first"
         assert second_task["connector_task_key"] == "remote-second"
@@ -91,17 +91,17 @@ def test_explicit_provider_key_preserves_account_and_task_type_scope():
     task = TaskRecord(
         task_id="A",
         task_type="compile",
-        account_id="租户",
+        account_id="テナント",
         user_id="alice",
-        meta={"request": {"to": "vibe://resources/目标"}},
+        meta={"request": {"to": "vibe://resources/ターゲット"}},
     )
-    expected = '["租户","compile","target","vibe://resources/目标"]'
+    expected = '["テナント","compile","target","vibe://resources/ターゲット"]'
     assert service.queue_serial_key(task) == expected
     task.user_id = "bob"
     task.task_id = "B"
     assert service.queue_serial_key(task) == expected
     task.account_id = "other"
     assert service.queue_serial_key(task) != expected
-    task.account_id = "租户"
+    task.account_id = "テナント"
     task.task_type = "other"
     assert service.queue_serial_key(task) != expected

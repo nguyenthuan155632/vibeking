@@ -345,7 +345,7 @@ const PARAMETER_META: Partial<
 }
 
 function extractVibeUris(text: string): string[] {
-  return text.match(/vibe:\/\/[^\s,，)）\]}】'"`]+/g) ?? []
+  return text.match(/vibe:\/\/[^\s,\uff0c)\uff09\]}\u3011'"`]+/g) ?? []
 }
 
 function formatJson(value: unknown): string {

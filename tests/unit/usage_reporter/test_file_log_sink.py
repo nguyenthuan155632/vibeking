@@ -18,7 +18,7 @@ from vibeking.usage_reporter.models import UsageEvent
 def recall_event():
     return UsageEvent(
         event_type="memory.recalled",
-        resource_uri="vibe://user/default/memories/experiences/请假=delivered.md",
+        resource_uri="vibe://user/default/memories/experiences/きゅうか=delivered.md",
         resource_type="experience",
         account_id="default",
         user_id="default",

@@ -306,7 +306,7 @@ def _policy_to_memory_file(policy: Policy | None) -> MemoryFile | None:
 def _safe_skill_dirname(name: str) -> str:
     import re
 
-    cleaned = re.sub(r"[^a-zA-Z0-9_\-一-鿿]+", "_", name.strip()).strip("._-")
+    cleaned = re.sub(r"[^a-zA-Z0-9_\-\u3040-\u30ff\u4e00-\u9fff]+", "_", name.strip()).strip("._-")
     return cleaned or "new_skill"
 
 

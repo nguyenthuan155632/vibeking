@@ -17,7 +17,6 @@ from __future__ import annotations
 
 import base64
 import json
-import re
 import time
 from dataclasses import replace
 from typing import Any, Awaitable, Callable, Dict, List, Mapping, Optional, Set, Tuple
@@ -78,33 +77,7 @@ from vibeking_cli.utils.config.vibeking_config import get_vibeking_config
 
 logger = get_logger(__name__)
 
-_TOS_BUCKET_PATTERN = re.compile(r"^[a-z0-9](?:[a-z0-9-]{1,61}[a-z0-9])$")
 CONNECTOR_DISPLAY_RESOURCE_CONFIG_ARG = "resource_config"
-
-
-def _validate_tos_uri(
-    value: Any,
-    field: str,
-    *,
-    allow_bucket_without_slash: bool = False,
-) -> None:
-    """Validate the bucket and URI shape while preserving the literal object key."""
-    error = InvalidArgumentError(f"{field} must be a valid TOS URI.")
-    if (
-        not isinstance(value, str)
-        or not value.startswith("tos://")
-        or any(ord(char) < 0x20 or ord(char) == 0x7F for char in value)
-    ):
-        raise error
-
-    # TOS keys are literal names: do not URL-decode them or reinterpret '?' and '#'.
-    bucket, separator, key = value[len("tos://") :].partition("/")
-    if (
-        not _TOS_BUCKET_PATTERN.fullmatch(bucket)
-        or (not separator and not allow_bucket_without_slash)
-        or key.startswith("/")
-    ):
-        raise error
 
 
 def _is_resource_target(to: str) -> bool:
@@ -255,7 +228,7 @@ class ConnectorDelegate:
         """Resolve the Connector ``(add_type, connector_only)`` for *path*.
 
         Probes the path when no add_type is declared. A declared add_type is
-        validated against the probe: registry types (tos/git) must match it
+        validated against the probe: registry types (git) must match it
         exactly, and other types must not claim a path that probes as a
         registry type. A declared request is an explicit routing instruction,
         so it is always connector-only: it never degrades to the standard
@@ -310,8 +283,8 @@ class ConnectorDelegate:
         Returns True to delegate to the Connector, False to route to the
         standard pipeline. Source types are detected the same way the
         standard pipeline routes them (see connector.routing), not by raw
-        URL scheme. A source type only the Connector can import (tos)
-        raises InvalidArgumentError when the Connector is disabled, does
+        URL scheme. A source type only the Connector can import (any
+        declared add_type) raises InvalidArgumentError when the Connector is disabled, does
         not allow the type, or cannot honor the request parameters —
         degrading such a request would only fail later with a misleading
         parse error. Source types the standard pipeline can also handle
@@ -446,8 +419,6 @@ class ConnectorDelegate:
         if kwargs.get("strict"):
             unsupported.append("strict=true (Connector imports fail per file, not all-or-nothing)")
         for field in ("ignore_dirs", "include", "exclude"):
-            if field == "exclude" and add_type == "tos" and field in connector_args:
-                continue
             if kwargs.get(field):
                 unsupported.append(f"{field} (Connector imports cannot filter the source tree)")
         if kwargs.get("preserve_structure") is False:
@@ -548,8 +519,6 @@ class ConnectorDelegate:
         if resolved is None:
             raise InvalidArgumentError(f"'{path}' does not match any Connector source type.")
         add_type, _ = resolved
-        if add_type == "tos":
-            _validate_tos_uri(path, "path", allow_bucket_without_slash=True)
 
         task_resource_id = to or ""
         if not task_resource_id:
@@ -559,9 +528,7 @@ class ConnectorDelegate:
             # Match the native pipeline default: unless create_parent=true is
             # given, the parent of the exact target must pre-exist.
             parent_uri, _, _ = task_resource_id.rpartition("/")
-            if parent_uri.startswith("vibe://") and not await self._vibe_fs.exists(
-                parent_uri, ctx
-            ):
+            if parent_uri.startswith("vibe://") and not await self._vibe_fs.exists(parent_uri, ctx):
                 raise InvalidArgumentError(
                     f"Parent directory '{parent_uri}' does not exist; "
                     "pass create_parent=true to create it."
@@ -622,38 +589,8 @@ class ConnectorDelegate:
                 )
             auth_config = await resolve_connector_auth_config(credential_reference, ctx)
 
-        tos_path: Optional[str] = None
         param_config: Optional[Dict[str, Any]] = None
-        if add_type == "tos":
-            tos_args = connector_args or {}
-            if "tos_prefix" not in tos_args:
-                if "exclude" in tos_args:
-                    raise InvalidArgumentError("args.exclude requires args.tos_prefix.")
-                source_path = path[len("tos://") :].strip()
-                if not source_path:
-                    raise InvalidArgumentError(
-                        "Connector TOS import requires path='tos://<bucket>/<path>'."
-                    )
-                tos_path = source_path
-            else:
-                tos_prefix = tos_args["tos_prefix"]
-                if not isinstance(tos_prefix, list) or not tos_prefix:
-                    raise InvalidArgumentError(
-                        "args.tos_prefix must be a non-empty list of TOS URIs."
-                    )
-                for index, source in enumerate(tos_prefix):
-                    _validate_tos_uri(source, f"args.tos_prefix[{index}]")
-                if tos_prefix[0] != path:
-                    raise InvalidArgumentError("path must equal the first item in args.tos_prefix.")
-                exclude = tos_args.get("exclude", [])
-                if not isinstance(exclude, list):
-                    raise InvalidArgumentError("args.exclude must be a list of TOS URIs.")
-                for index, source in enumerate(exclude):
-                    _validate_tos_uri(source, f"args.exclude[{index}]")
-                param_config = {"tos_prefix": tos_prefix}
-                if exclude:
-                    param_config["exclude"] = exclude
-        elif add_type == "git":
+        if add_type == "git":
             from vibeking.parse.accessors.git_accessor import GitAccessor
 
             # Source-specific settings stay in param_config. The exact target
@@ -691,7 +628,6 @@ class ConnectorDelegate:
 
         submit_kwargs: Dict[str, Any] = {
             "add_type": add_type,
-            "tos_path": tos_path,
             "to": task_resource_id,
             "include_child": True,
             "param_config": param_config,

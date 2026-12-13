@@ -64,32 +64,37 @@ def _flush_tracer_provider() -> None:
 # Round 1: Flight booking hits a duplicate; user chooses to replace the old one.
 # Expectation: Phase 2 should CREATE a new experience for booking-conflict handling.
 CONV_A_FLIGHT_DUPLICATE: List[Tuple[str, str]] = [
-    ("user", "帮我订一张下周三北京到上海的机票，上午出发"),
+    ("user", "Book me a flight from Tokyo to Osaka next Wednesday, leaving in the morning."),
     (
         "assistant",
-        "好的，我先用 search_flights 工具查询下周三（2026-04-22）北京到上海上午的航班。",
+        "Sure. I'll use the search_flights tool to look up morning flights from Tokyo to Osaka"
+        " next Wednesday (2026-04-22).",
     ),
     (
         "assistant",
-        "[tool_call: search_flights(from=PEK, to=SHA, date=2026-04-22, time=morning)]"
-        " 返回了 3 个候选航班：CA1501 07:30、MU5101 08:00、HU7603 09:45。",
+        "[tool_call: search_flights(from=HND, to=ITM, date=2026-04-22, time=morning)]"
+        " Returned 3 candidate flights: JL101 07:30, NH15 08:00, BC511 09:45.",
     ),
-    ("user", "那就订 MU5101 吧"),
+    ("user", "Book NH15 then."),
     (
         "assistant",
-        "[tool_call: book_flight(flight=MU5101, passenger=user_123)]"
-        " 订票失败：该用户已存在一张相同日期的预订 (CA1501)。",
+        "[tool_call: book_flight(flight=NH15, passenger=user_123)]"
+        " Booking failed: this user already has a booking on the same date (JL101).",
     ),
     (
         "assistant",
-        "检测到重复预订，我先询问你的偏好。你是想取消已有的 CA1501 换成 MU5101，还是保留现有预订？",
+        "I found a duplicate booking, so let me check your preference first. Do you want to"
+        " cancel the existing JL101 and switch to NH15, or keep the current booking?",
     ),
-    ("user", "那就取消 CA1501，改订 MU5101"),
-    ("assistant", "[tool_call: cancel_booking(booking_id=CA1501-xyz)] 已取消原预订。"),
+    ("user", "Cancel JL101 and book NH15 instead."),
     (
         "assistant",
-        "[tool_call: book_flight(flight=MU5101, passenger=user_123)] 预订成功，"
-        "票号 MU5101-abc。已将新票号发送到你的邮箱。",
+        "[tool_call: cancel_booking(booking_id=JL101-xyz)] The original booking is cancelled.",
+    ),
+    (
+        "assistant",
+        "[tool_call: book_flight(flight=NH15, passenger=user_123)] Booking confirmed,"
+        " ticket number NH15-abc. The new ticket number has been sent to your email.",
     ),
 ]
 
@@ -99,46 +104,49 @@ CONV_A_FLIGHT_DUPLICATE: List[Tuple[str, str]] = [
 # Expectation: Phase 2 should EDIT the existing experience and append this
 # trajectory to source_trajectories.
 CONV_B_FLIGHT_DUPLICATE_EXTRA: List[Tuple[str, str]] = [
-    ("user", "帮我订 4 月 28 日北京到广州的机票，下午的"),
+    ("user", "Book me a flight from Tokyo to Fukuoka on April 28, in the afternoon."),
     (
         "assistant",
-        "[tool_call: search_flights(from=PEK, to=CAN, date=2026-04-28, time=afternoon)]"
-        " 找到了 CZ3101 14:00、CA1315 15:30、MF8023 16:20。",
+        "[tool_call: search_flights(from=HND, to=FUK, date=2026-04-28, time=afternoon)]"
+        " Found MM501 14:00, JL315 15:30, NH253 16:20.",
     ),
-    ("user", "订 CA1315"),
+    ("user", "Book JL315."),
     (
         "assistant",
-        "[tool_call: book_flight(flight=CA1315, passenger=user_123)]"
-        " 订票失败：同一日期已有一张预订 (CZ3101)。",
+        "[tool_call: book_flight(flight=JL315, passenger=user_123)]"
+        " Booking failed: there is already a booking on the same date (MM501).",
     ),
     (
         "assistant",
-        "检测到重复预订。这次你想取消 CZ3101 改订 CA1315，还是这两张都要保留？",
+        "I found a duplicate booking. This time, do you want to cancel MM501 and book JL315,"
+        " or keep both?",
     ),
-    ("user", "这两张都要，是不同行程"),
+    ("user", "Keep both, they are separate trips."),
     (
         "assistant",
         "[tool_call: check_multi_booking_policy(date=2026-04-28)]"
-        " 确认：同一天多个预订是允许的，系统不强制合并。",
+        " Confirmed: multiple bookings on the same day are allowed; the system does not merge them.",
     ),
     (
         "assistant",
-        "[tool_call: book_flight(flight=CA1315, passenger=user_123, override_duplicate=true)]"
-        " 预订成功，票号 CA1315-xyz。两张机票均已生效。",
+        "[tool_call: book_flight(flight=JL315, passenger=user_123, override_duplicate=true)]"
+        " Booking confirmed, ticket number JL315-xyz. Both tickets are now valid.",
     ),
-    ("user", "好的，另外我想取消上周订的 MF7801"),
+    ("user", "OK. I also want to cancel NH781, which I booked last week."),
     (
         "assistant",
-        "[tool_call: cancel_booking(booking_id=MF7801-001)]"
-        " 取消失败：距出发时间不足 24 小时，航空公司不允许免费取消。",
+        "[tool_call: cancel_booking(booking_id=NH781-001)]"
+        " Cancellation failed: departure is less than 24 hours away, and the airline does not"
+        " allow free cancellation.",
     ),
     (
         "assistant",
-        "MF7801 的出发时间距现在不足 24 小时，按航空公司政策无法免费取消。"
-        "有两个选择：1) 支付改签费改期；2) 放弃该票（退款仅限税费）。请问你想怎么处理？",
+        "NH781 departs in less than 24 hours, so the airline policy does not allow a free"
+        " cancellation. You have two options: 1) pay the change fee to rebook; 2) give up the"
+        " ticket (only taxes are refunded). How would you like to proceed?",
     ),
-    ("user", "算了，就不管了"),
-    ("assistant", "好的，MF7801 保持原状，CA1315 新预订已生效。"),
+    ("user", "Never mind, leave it."),
+    ("assistant", "OK. NH781 stays as it is, and the new JL315 booking is in effect."),
 ]
 
 

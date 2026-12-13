@@ -42,7 +42,7 @@ pub struct S3Config {
     pub prefix: String,
     /// Region (e.g. "us-east-1")
     pub region: String,
-    /// Optional endpoint URL (for MinIO, LocalStack, TOS, etc.)
+    /// Optional endpoint URL (for MinIO, LocalStack, etc.)
     pub endpoint: Option<String>,
     /// Optional access key ID
     pub access_key_id: Option<String>,
@@ -96,7 +96,7 @@ impl S3ObjectStore {
             .force_path_style(config.use_path_style)
             .retry_config(RetryConfig::standard());
 
-        // Set endpoint if provided (MinIO, LocalStack, TOS)
+        // Set endpoint if provided (MinIO, LocalStack)
         if let Some(ep) = config.endpoint {
             s3_config_builder = s3_config_builder.endpoint_url(ep);
         }
@@ -664,7 +664,7 @@ impl S3RefStore {
             .force_path_style(config.use_path_style)
             .retry_config(RetryConfig::standard());
 
-        // Set endpoint if provided (MinIO, LocalStack, TOS)
+        // Set endpoint if provided (MinIO, LocalStack)
         if let Some(ep) = config.endpoint {
             s3_config_builder = s3_config_builder.endpoint_url(ep);
         }

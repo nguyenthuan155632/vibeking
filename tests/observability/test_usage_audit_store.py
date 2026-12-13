@@ -566,7 +566,7 @@ async def test_sqlite_usage_audit_store_success_filter_includes_3xx(tmp_path):
 async def test_usage_queries_rebucket_utc_events_to_viewer_timezones(tmp_path):
     store = SQLiteUsageAuditStore(tmp_path / "usage.sqlite3")
     await store.initialize()
-    shanghai = ZoneInfo("Asia/Shanghai")
+    singapore = ZoneInfo("Asia/Singapore")
     may13 = "2026-05-13"
     late_utc = datetime(2026, 5, 12, 23, 30, tzinfo=UTC)
     try:
@@ -575,14 +575,14 @@ async def test_usage_queries_rebucket_utc_events_to_viewer_timezones(tmp_path):
                 _tokens(7, ts=datetime(2026, 5, 12, 3, tzinfo=UTC)),  # May 11 in New York
                 _tokens(11, ts=late_utc),
                 _tokens(22, ts=datetime(2026, 5, 13, 4, 30, tzinfo=UTC)),
-                _tokens(9999, ts=datetime(2026, 5, 13, 16, 30, tzinfo=UTC)),  # May 14 in Shanghai
+                _tokens(9999, ts=datetime(2026, 5, 13, 16, 30, tzinfo=UTC)),  # May 14 in Singapore
                 _request("req-late", "/api/v1/sessions/{session_id}/messages", ts=late_utc),
             ]
         )
 
-        sh_today = await store.get_today_tokens(account_id="acct-1", user_date=may13, tz=shanghai)
+        sg_today = await store.get_today_tokens(account_id="acct-1", user_date=may13, tz=singapore)
         utc_today = await store.get_today_tokens(account_id="acct-1", user_date=may13, tz=UTC)
-        assert sh_today["vlm_input"] == sh_today["total"] == 33
+        assert sg_today["vlm_input"] == sg_today["total"] == 33
         assert utc_today["vlm_input"] == 22 + 9999
 
         series = await store.get_token_series(
@@ -604,7 +604,7 @@ async def test_usage_queries_rebucket_utc_events_to_viewer_timezones(tmp_path):
             start_user_date=may13,
             end_user_date=may13,
             bucket="hour",
-            tz=shanghai,
+            tz=singapore,
         )
         assert [row["hour"] for row in hours] == list(range(24))
         assert {row["hour"]: row["vlm_input"] for row in hours if row["vlm_input"]} == {
@@ -617,7 +617,7 @@ async def test_usage_queries_rebucket_utc_events_to_viewer_timezones(tmp_path):
             start_user_date=may13,
             end_user_date=may13,
             bucket="hour",
-            tz=shanghai,
+            tz=singapore,
         )
         assert [
             (row["date"], row["hour"], row["session_add_message"], row["total"])

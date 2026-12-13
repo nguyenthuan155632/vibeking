@@ -166,7 +166,7 @@ VK · 14 sources · … · 1 read in full  [Collapse]
   ⚙ vibeking-release · auto-recalled
   …
 Claude's own lookups
-  ⌕ Searched “lark-daemon release” · 6 results
+  ⌕ Searched “sync-daemon release” · 6 results
   ▤ Read 10/3 release checklist additions
 ```
 

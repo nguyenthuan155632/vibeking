@@ -31,11 +31,7 @@ from vibeking_cli.utils.ollama import (
 )
 
 _DEFAULT_CODEX_BASE_URL = "https://chatgpt.com/backend-api/codex"
-_DEFAULT_KIMI_BASE_URL = "https://api.kimi.com/coding"
-_DEFAULT_GLM_BASE_URL = "https://api.z.ai/api/coding/paas/v4"
 _DEFAULT_CODEX_MODEL = "gpt-5.6-terra"
-_DEFAULT_KIMI_MODEL = "kimi-code"
-_DEFAULT_GLM_MODEL = "glm-4.6v"
 
 # Sentinel returned by flows that hand the user off to manual config editing;
 # distinguishes "handled elsewhere" from "cancelled" (None).
@@ -353,8 +349,6 @@ def _stdin_stdout_tty() -> bool:
 # the internal provider string.
 _PROVIDER_ENV_KEYS: dict[str, list[str]] = {
     "openai": ["OPENAI_API_KEY"],
-    "kimi": ["KIMI_API_KEY", "MOONSHOT_API_KEY"],
-    "glm": ["GLM_API_KEY", "ZHIPUAI_API_KEY"],
 }
 
 
@@ -744,14 +738,12 @@ CLOUD_PROVIDERS: list[CloudProvider] = [
 _WIZARD_VLM_OPTIONS: list[tuple[str, str]] = [
     ("OpenAI", "(API)"),
     ("OpenAI Codex", "(Subscription)"),
-    ("Kimi", "(Subscription API Key)"),
-    ("GLM", "(Subscription API Key)"),
     ("Custom (OpenAI-compatible)", "(Any OpenAI-compatible endpoint)"),
     ("Local via Ollama", "(no API key, runs on this machine)"),
 ]
 
-_WIZARD_VLM_OLLAMA_CHOICE = 6  # index of "Local via Ollama" in _WIZARD_VLM_OPTIONS
-_WIZARD_VLM_CUSTOM_CHOICE = 5  # index of "Custom (OpenAI-compatible)" in _WIZARD_VLM_OPTIONS
+_WIZARD_VLM_OLLAMA_CHOICE = 4  # index of "Local via Ollama" in _WIZARD_VLM_OPTIONS
+_WIZARD_VLM_CUSTOM_CHOICE = 3  # index of "Custom (OpenAI-compatible)" in _WIZARD_VLM_OPTIONS
 
 
 # ---------------------------------------------------------------------------
@@ -768,7 +760,7 @@ class LocalGGUFPreset:
 
 
 LOCAL_GGUF_PRESETS: list[LocalGGUFPreset] = [
-    LocalGGUFPreset("BGE-small-zh v1.5 (f16)", "bge-small-zh-v1.5-f16", 512, "~24 MB"),
+    LocalGGUFPreset("Nomic Embed Text v1.5 (Q8)", "nomic-embed-text-v1.5-q8", 768, "~146 MB"),
 ]
 
 
@@ -1075,10 +1067,6 @@ def _vlm_option_index_for(current: dict[str, Any]) -> int:
     model = str(current.get("model") or "")
     if provider == "openai-codex":
         return 2
-    if provider == "kimi":
-        return 3
-    if provider == "glm":
-        return 4
     if provider == "litellm" and model.startswith("ollama/"):
         return _WIZARD_VLM_OLLAMA_CHOICE
     if provider == "openai":
@@ -1213,28 +1201,6 @@ def _prompt_cloud_vlm(
         vlm_api_base = _DEFAULT_CODEX_BASE_URL
         vlm_api_key = None
         vlm_provider = "openai-codex"
-    elif vlm_mode == 3:
-        print(f"\n  {_bold('Kimi VLM configuration')}")
-        vlm_api_key = _prompt_vlm_api_key("kimi", reuse_key, reuse_prompt)
-        if not vlm_api_key:
-            print(f"  {_red('API key is required')}")
-            return None, None
-        vlm_model = _prompt_required_input(
-            "Model", default=_default_model("kimi", _DEFAULT_KIMI_MODEL)
-        )
-        vlm_api_base = _DEFAULT_KIMI_BASE_URL
-        vlm_provider = "kimi"
-    elif vlm_mode == 4:
-        print(f"\n  {_bold('GLM VLM configuration')}")
-        vlm_api_key = _prompt_vlm_api_key("glm", reuse_key, reuse_prompt)
-        if not vlm_api_key:
-            print(f"  {_red('API key is required')}")
-            return None, None
-        vlm_model = _prompt_required_input(
-            "Model", default=_default_model("glm", _DEFAULT_GLM_MODEL)
-        )
-        vlm_api_base = _DEFAULT_GLM_BASE_URL
-        vlm_provider = "glm"
 
     vlm_config: dict[str, Any] = {
         "provider": vlm_provider,

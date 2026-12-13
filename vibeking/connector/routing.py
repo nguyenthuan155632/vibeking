@@ -4,9 +4,8 @@
 
 Detection mirrors the standard pipeline's own routing (accessor
 ``can_handle`` predicates) instead of raw URL schemes, so a Connector
-add_type matches exactly the sources its plugin can import: ``tos`` by the
-``tos://`` prefix, ``git`` by the same repository-URL predicate the
-standard ``GitAccessor`` uses (``git@``/``ssh://``/``git://`` and code
+add_type matches exactly the sources its plugin can import: ``git`` by the
+same repository-URL predicate the standard ``GitAccessor`` uses (``git@``/``ssh://``/``git://`` and code
 hosting ``http(s)`` URLs).
 """
 
@@ -23,7 +22,6 @@ from vibeking.utils import is_git_repo_url
 # the set flow into the unsupported-parameter framework: connector-only
 # sources reject them, shared sources degrade to the standard pipeline.
 CONNECTOR_SUPPORTED_ARGS: Dict[str, FrozenSet[str]] = {
-    "tos": frozenset({"tos_prefix", "exclude"}),
     "git": frozenset({"branch", "ref", "commit"}),
 }
 
@@ -38,7 +36,6 @@ CONNECTOR_SUPPORTED_ARGS: Dict[str, FrozenSet[str]] = {
 # The standard pipeline accepts its separate nested ``args.auth_config``
 # contract and stores that state only in the private task-auth field.
 CONNECTOR_CREDENTIAL_ARGS: Dict[str, FrozenSet[str]] = {
-    "tos": frozenset(),
     "git": frozenset({"token", "username"}),
 }
 
@@ -78,8 +75,6 @@ def detect_connector_add_type(path: str) -> Optional[Tuple[str, bool]]:
     """
     if not isinstance(path, str):
         return None
-    if path.startswith("tos://"):
-        return ("tos", True)
     if is_git_repo_url(path):
         return ("git", False)
     return None

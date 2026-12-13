@@ -20,19 +20,19 @@ def test_assistant_peer_with_and_without_provider():
 
 def test_external_peer_readable_and_sanitized():
     assert safe_external_peer("alice") == "alice"
-    assert safe_external_peer("zhengxiao.wu@bytedance.com") == "zhengxiao.wu@bytedance.com"
+    assert safe_external_peer("taro.yamada@example.com") == "taro.yamada@example.com"
     assert safe_external_peer("foo/bar baz") == "foo-bar-baz"
     assert safe_external_peer("") is None
 
 
 def test_external_peer_encoded_namespace_cannot_be_impersonated_by_ascii_name():
-    mixed_script = safe_external_peer("张三 Alice")
-    ascii_lookalike = safe_external_peer("ext-5byg5LiJIEFsaWNl")
-    sanitized_lookalike = safe_external_peer("ext 5byg5LiJIEFsaWNl")
+    mixed_script = safe_external_peer("たろう Alice")
+    ascii_lookalike = safe_external_peer("ext-44Gf44KN44GGIEFsaWNl")
+    sanitized_lookalike = safe_external_peer("ext 44Gf44KN44GGIEFsaWNl")
 
-    assert mixed_script == "ext-5byg5LiJIEFsaWNl"
-    assert ascii_lookalike == "ext-ZXh0LTVieWc1TGlKSUVGc2FXTmw"
-    assert sanitized_lookalike == "ext-ZXh0IDVieWc1TGlKSUVGc2FXTmw"
+    assert mixed_script == "ext-44Gf44KN44GGIEFsaWNl"
+    assert ascii_lookalike == "ext-ZXh0LTQ0R2Y0NEtONDRHR0lFRnNhV05s"
+    assert sanitized_lookalike == "ext-ZXh0IDQ0R2Y0NEtONDRHR0lFRnNhV05s"
     assert len({mixed_script, ascii_lookalike, sanitized_lookalike}) == 3
 
 

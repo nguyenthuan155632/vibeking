@@ -197,30 +197,12 @@
         "temperature": 0.0,
         "max_retries": 2
     },
-    "vlm_kimi_example": {
-        "_comment": "For Kimi Coding subscription. VibeKing applies the recommended provider defaults automatically.",
-        "provider": "kimi",
-        "model": "kimi-code",
-        "api_key": "{your-kimi-subscription-api-key}",
-        "api_base": "https://api.kimi.com/coding",
-        "temperature": 0.0,
-        "max_retries": 2
-    },
-    "vlm_glm_example": {
-        "_comment": "For GLM Coding Plan via Z.AI subscription API key. Use a vision-capable model for multimodal parsing.",
-        "provider": "glm",
-        "model": "glm-4.6v",
-        "api_key": "{your-zai-api-key}",
-        "api_base": "https://api.z.ai/api/coding/paas/v4",
-        "temperature": 0.0,
-        "max_retries": 2
-    },
     "rerank_openai_example": {
-        "_comment": "For OpenAI-compatible rerank providers (e.g. DashScope qwen3-rerank):",
+        "_comment": "For OpenAI-compatible rerank providers (Cohere-style request body):",
         "provider": "openai",
         "api_key": "{your-api-key}",
-        "api_base": "https://dashscope.aliyuncs.com/compatible-api/v1/reranks",
-        "model": "qwen3-rerank",
+        "api_base": "https://{your-rerank-host}/v1/rerank",
+        "model": "rerank-v3.5",
         "threshold": 0.1
     },
     "rerank_jev_example": {
@@ -305,12 +287,9 @@
             "code_hosting_domains": [
                 "github.com",
                 "gitlab.com",
-                "gitcode.com",
-                "gitee.com",
                 "bitbucket.org",
                 "codeberg.org",
                 "gitea.com",
-                "atomgit.com",
                 "git.sr.ht"
             ],
             "github_domains": ["github.com", "www.github.com"],

@@ -20,8 +20,7 @@ from vibeking_cli.utils import get_logger
 logger = get_logger(__name__)
 
 DEFAULT_LOCAL_MODEL_CACHE_DIR = "~/.cache/vibeking/models"
-DEFAULT_LOCAL_DENSE_MODEL = "bge-small-zh-v1.5-f16"
-DEFAULT_BGE_ZH_QUERY_INSTRUCTION = "为这个句子生成表示以用于检索相关文章："
+DEFAULT_LOCAL_DENSE_MODEL = "nomic-embed-text-v1.5-q8"
 
 
 @dataclass(frozen=True)
@@ -36,15 +35,13 @@ class LocalModelSpec:
 LOCAL_DENSE_MODEL_SPECS: Dict[str, LocalModelSpec] = {
     DEFAULT_LOCAL_DENSE_MODEL: LocalModelSpec(
         model_name=DEFAULT_LOCAL_DENSE_MODEL,
-        dimension=512,
-        filename="bge-small-zh-v1.5-f16.gguf",
+        dimension=768,
+        filename="nomic-embed-text-v1.5.Q8_0.gguf",
         download_url=(
-            "https://huggingface.co/CompendiumLabs/bge-small-zh-v1.5-gguf/resolve/main/"
-            "bge-small-zh-v1.5-f16.gguf?download=true"
+            "https://huggingface.co/nomic-ai/nomic-embed-text-v1.5-GGUF/resolve/main/"
+            "nomic-embed-text-v1.5.Q8_0.gguf?download=true"
         ),
-        query_instruction=DEFAULT_BGE_ZH_QUERY_INSTRUCTION,
-    )
-}
+    )}
 
 
 def get_local_model_spec(model_name: str) -> LocalModelSpec:

@@ -10,7 +10,7 @@ import pytest
 
 from vibeking_cli.setup_wizard import (
     _CUSTOM_SETUP,
-    _DEFAULT_KIMI_MODEL,
+    _DEFAULT_CODEX_MODEL,
     _GO_BACK,
     CLOUD_PROVIDERS,
     EMBEDDING_PRESETS,
@@ -152,9 +152,9 @@ class TestConfigBuilding:
 
     def test_prompt_required_input_uses_default_on_empty(self):
         with patch("builtins.input", return_value=""):
-            value = _prompt_required_input("Model", default=_DEFAULT_KIMI_MODEL)
+            value = _prompt_required_input("Model", default=_DEFAULT_CODEX_MODEL)
 
-        assert value == _DEFAULT_KIMI_MODEL
+        assert value == _DEFAULT_CODEX_MODEL
 
     def test_prompt_required_int_uses_default_on_empty(self):
         with patch("builtins.input", return_value=""):
@@ -582,7 +582,7 @@ class TestCustomVlm:
 
         answers = {"API Base URL": "https://my.proxy/v1", "Model": "my-vlm"}
         with (
-            patch("vibeking_cli.setup_wizard._prompt_choice", return_value=5),
+            patch("vibeking_cli.setup_wizard._prompt_choice", return_value=3),
             patch(
                 "vibeking_cli.setup_wizard._prompt_required_input",
                 side_effect=lambda prompt, default=None, **kw: answers.get(prompt, default),
@@ -604,20 +604,20 @@ class TestCustomVlm:
         from vibeking_cli.setup_wizard import _prompt_cloud_vlm
 
         with (
-            # Custom -> !back at the URL prompt -> provider menu -> GLM
-            patch("vibeking_cli.setup_wizard._prompt_choice", side_effect=[5, 4]),
+            # Custom -> !back at the URL prompt -> provider menu -> OpenAI
+            patch("vibeking_cli.setup_wizard._prompt_choice", side_effect=[3, 1]),
             patch(
                 "vibeking_cli.setup_wizard._prompt_required_input",
                 side_effect=lambda prompt, default=None, **kw: (
                     _GO_BACK if prompt == "API Base URL" else default
                 ),
             ),
-            patch("vibeking_cli.setup_wizard._prompt_api_key_with_env", return_value="glm-key"),
+            patch("vibeking_cli.setup_wizard._prompt_api_key_with_env", return_value="sk-key"),
             patch("builtins.print"),
         ):
             vlm_config, _ = _prompt_cloud_vlm()
 
-        assert vlm_config["provider"] == "glm"
+        assert vlm_config["provider"] == "openai"
 
     def test_required_input_back_token(self):
         with patch("builtins.input", return_value="!back"):
@@ -763,10 +763,8 @@ class TestCurrentConfigSeeding:
             == 1
         )
         assert _vlm_option_index_for({"provider": "openai-codex"}) == 2
-        assert _vlm_option_index_for({"provider": "kimi"}) == 3
-        assert _vlm_option_index_for({"provider": "glm"}) == 4
-        assert _vlm_option_index_for({"provider": "openai", "api_base": "https://my.proxy"}) == 5
-        assert _vlm_option_index_for({"provider": "litellm", "model": "ollama/qwen3.6:27b"}) == 6
+        assert _vlm_option_index_for({"provider": "openai", "api_base": "https://my.proxy"}) == 3
+        assert _vlm_option_index_for({"provider": "litellm", "model": "ollama/qwen3.6:27b"}) == 4
 
     def test_run_init_menu_shows_current_values(self, tmp_path):
         config_path = tmp_path / "vk.conf"
@@ -793,7 +791,7 @@ class TestCurrentConfigSeeding:
     def test_update_section_shows_change_diff(self, tmp_path):
         config_path = tmp_path / "vk.conf"
         config_path.write_text(json.dumps(_existing_config()), encoding="utf-8")
-        new_vlm = {"provider": "kimi", "model": "kimi-code", "api_base": "https://new"}
+        new_vlm = {"provider": "openai-codex", "model": "gpt-5.6-terra", "api_base": "https://new"}
         with (
             patch("vibeking_cli.setup_wizard._prompt_cloud_vlm", return_value=(new_vlm, None)),
             patch("vibeking_cli.setup_wizard._prompt_confirm", return_value=True),
@@ -807,7 +805,7 @@ class TestCurrentConfigSeeding:
         )
         assert "Change:" in output
         assert "openai · old-vlm" in output
-        assert "kimi · kimi-code" in output
+        assert "openai-codex · gpt-5.6-terra" in output
 
 
 # ---------------------------------------------------------------------------
@@ -986,7 +984,7 @@ class TestPartialUpdate:
     def test_update_vlm_only(self, tmp_path):
         config_path = tmp_path / "vk.conf"
         config_path.write_text(json.dumps(_existing_config()), encoding="utf-8")
-        new_vlm = {"provider": "kimi", "model": "kimi-code", "api_base": "https://new"}
+        new_vlm = {"provider": "openai-codex", "model": "gpt-5.6-terra", "api_base": "https://new"}
 
         with (
             patch("vibeking_cli.setup_wizard._prompt_cloud_vlm", return_value=(new_vlm, None)),
@@ -1039,7 +1037,7 @@ class TestPartialUpdate:
         config_path = tmp_path / "vk.conf"
         original = _existing_config()
         config_path.write_text(json.dumps(original), encoding="utf-8")
-        new_dense = {"provider": "local", "model": "bge-small-zh-v1.5-f16", "dimension": 512}
+        new_dense = {"provider": "local", "model": "nomic-embed-text-v1.5-q8", "dimension": 512}
 
         with (
             patch(
@@ -1194,7 +1192,7 @@ class TestVLMKeyReuse:
             ),
             patch("builtins.print"),
         ):
-            vlm_config, _ = _prompt_cloud_vlm(reuse_key=("glm", "other-key"))
+            vlm_config, _ = _prompt_cloud_vlm(reuse_key=("openai-codex", "other-key"))
 
         assert vlm_config["api_key"] == "typed-key"
         mock_confirm.assert_not_called()

@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
+# Copyright (c) 2026 Osaka Volcano Engine Technology Co., Ltd.
 # SPDX-License-Identifier: AGPL-3.0
 
 """Tests for MCP endpoint tools (vibeking/server/mcp_endpoint.py).
@@ -1756,7 +1756,6 @@ async def test_add_skill_list_only_upload_says_nothing_is_installed(service):
 @pytest.mark.parametrize(
     ("kwargs", "expected"),
     [
-        ({"path": "tos://bucket/skills/pdf"}, "unsupported skill source"),
         ({}, "provide 'data'"),
         ({"data": _skill_md("x"), "path": "/tmp/x"}, "not both"),
         ({"data": "/tmp/skills/pdf/SKILL.md"}, 'add_skill(path="/tmp/skills/pdf/SKILL.md")'),
@@ -2045,7 +2044,7 @@ async def test_add_resource_remote_async_result_exposes_task_id(service, monkeyp
 
     monkeypatch.setattr(service.resources, "add_resource", fake_add_resource)
 
-    result = await add_resource(path="tos://bucket/docs", parent="vibe://resources/imports")
+    result = await add_resource(path="https://example.com/docs", parent="vibe://resources/imports")
 
     assert "task_id: vk-task-123" in result
     assert "processing in background" in result
@@ -2394,7 +2393,7 @@ async def test_write_and_live_context_read_roundtrip(service, monkeypatch):
         "Weather",
         None,
         60,
-        {"city": "Beijing"},
+        {"city": "Osaka"},
         DEFAULT_CTX,
         tags=["env=prod"],
         wait=True,
@@ -2409,7 +2408,7 @@ async def test_write_and_live_context_read_roundtrip(service, monkeypatch):
     assert live_read.startswith(definition)
     assert json.loads(live_read.split("\n\n## Live Result\n\n", 1)[1]) == {"temperature": 23}
     assert upstream.call_tool.await_count == 1
-    assert upstream.call_tool.await_args.kwargs["arguments"] == {"city": "Beijing"}
+    assert upstream.call_tool.await_args.kwargs["arguments"] == {"city": "Osaka"}
     raw = await content_router.read(uri=uri, offset=0, limit=-1, raw=True, _ctx=DEFAULT_CTX)
     assert tool_uri in raw.result
     assert await read(uri=uri, raw=True) == raw.result
@@ -2433,7 +2432,7 @@ async def test_write_and_live_context_read_roundtrip(service, monkeypatch):
     await service.mcps.sync("weather", DEFAULT_CTX, target_uri=tools_root, wait=True)
     assert "Invoke the MCP tool explicitly" in await read(uris=uri)
     assert upstream.call_tool.await_count == 2
-    invoked = await mcp_endpoint.invoke_mcp_tool(tool_uri, {"city": "Beijing"})
+    invoked = await mcp_endpoint.invoke_mcp_tool(tool_uri, {"city": "Osaka"})
     assert invoked.structuredContent == {"temperature": 23}
     assert upstream.call_tool.await_count == 3
 

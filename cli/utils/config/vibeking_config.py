@@ -77,7 +77,7 @@ class ConnectorConfig(BaseModel):
     auth: str = ""
     timeout_seconds: int = 3600
     poll_interval_ms: int = 5000
-    allowed_add_types: List[str] = Field(default_factory=lambda: ["tos"])
+    allowed_add_types: List[str] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _validate(self) -> "ConnectorConfig":
@@ -437,7 +437,7 @@ class VibeKingConfig(BaseModel):
             "When non-empty, bypasses content-based language detection for memory extraction "
             "and semantic summaries/overviews and forces this language instead. Use when your "
             "corpus is mixed-language but you want summaries pinned to a single language "
-            "(e.g., 'en', 'zh-CN', 'ja'). Leave empty (default) to auto-detect per content."
+            "(e.g., 'en', 'ja', 'ko'). Leave empty (default) to auto-detect per content."
         ),
     )
 
@@ -697,7 +697,7 @@ class VibeKingConfig(BaseModel):
             warn_unknown_config_fields(
                 data=config_copy,
                 model=cls,
-                extra_valid_fields={"server", "bot", "gateway", "feishu", "parsers"},
+                extra_valid_fields={"server", "bot", "gateway", "parsers"},
                 logger=_get_config_logger(),
             )
 
@@ -706,7 +706,6 @@ class VibeKingConfig(BaseModel):
             # Sections of removed features may remain in existing files; ignore them.
             config_copy.pop("bot", None)
             config_copy.pop("gateway", None)
-            config_copy.pop("feishu", None)
 
             # Handle parser configurations from nested "parsers" section
             parser_configs = {}

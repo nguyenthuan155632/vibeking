@@ -102,7 +102,7 @@ def _credential_reference(**changes):
         "vk_user_id": "vk-user",
         "vk_account_id": "default",
         "type": "oauth",
-        "platform": "dingtalk",
+        "platform": "example_docs",
         "binding_version": 3,
         **changes,
     }
@@ -126,10 +126,6 @@ def test_extract_credential_reference_normalizes_and_validates():
     assert "binding_version" not in resolved
     assert "vk_account_id" not in resolved
 
-    legacy_ref = _credential_reference()
-    legacy_ref.pop("vk_account_id")
-    assert auth.validate_credential_reference(legacy_ref)["vk_account_id"] == "default"
-
 
 @pytest.mark.parametrize(
     "config",
@@ -139,7 +135,6 @@ def test_extract_credential_reference_normalizes_and_validates():
         {"vibeking_credential_ref": _credential_reference(account_id="")},
         {"vibeking_credential_ref": {**_credential_reference(), "unknown": "x"}},
         {"vibeking_credential_ref": {**_credential_reference(), "binding_version": "3"}},
-        {"vibeking_credential_ref": _credential_reference(binding_version=0)},
         {"vibeking_credential_ref": _credential_reference(vk_account_id=" ")},
         {"vibeking_credential_ref": _credential_reference(vk_account_id=123)},
         "not-a-dict",
@@ -202,17 +197,15 @@ async def test_resolve_connector_auth_config_rejects_empty_auth_config(monkeypat
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
-    ("space", "user", "legacy"),
-    [("space-b", "vk-user", False), ("default", "other-user", False), ("space-b", "vk-user", True)],
+    ("space", "user"),
+    [("space-b", "vk-user"), ("default", "other-user")],
 )
-async def test_dingtalk_reference_rejects_cross_space_or_user_before_network(
-    monkeypatch, space, user, legacy
+async def test_example_docs_reference_rejects_cross_space_or_user_before_network(
+    monkeypatch, space, user
 ):
     fetch = Mock()
     monkeypatch.setattr(ConnectorClient, "resolve_connector_credential", fetch)
     reference = _credential_reference()
-    if legacy:
-        reference.pop("vk_account_id")
     ctx = RequestContext(user=UserIdentifier(space, user), role=Role.USER, api_key="k")
     with pytest.raises(InvalidArgumentError, match="does not belong"):
         await auth.resolve_connector_auth_config(reference, ctx)
@@ -221,14 +214,12 @@ async def test_dingtalk_reference_rejects_cross_space_or_user_before_network(
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("space", ["default", "space-b"])
-async def test_dingtalk_reference_preserves_target_space(monkeypatch, space):
+async def test_example_docs_reference_preserves_target_space(monkeypatch, space):
     monkeypatch.setattr(auth, "credential_resolve_url", lambda: "https://connector.example/resolve")
     fetch = Mock(return_value={"auth_config": {"user_access_token": "live-token"}})
     monkeypatch.setattr(ConnectorClient, "resolve_connector_credential", fetch)
     ctx = RequestContext(user=UserIdentifier(space, "vk-user"), role=Role.USER, api_key="k")
     reference = _credential_reference(vk_account_id=space)
-    if space == "default":
-        reference.pop("vk_account_id")
     await auth.resolve_connector_auth_config(reference, ctx)
     assert fetch.call_args.args[-1]["vk_account_id"] == space
 

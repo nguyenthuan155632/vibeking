@@ -26,7 +26,7 @@ const CONTENT_IMAGE_TYPES = new Set(["image", "inputimage", "outputimage"]);
 // guards against pathological payloads.
 const DEFAULT_TOOL_MAX_CHARS = 1000000;
 
-const ACK_RE = /^(?:ok|okay|k|yes|yep|no|nope|thanks|thank you|thx|done|收到|好的|好|嗯|可以|继续|不用|不需要|没了|好了)[.!?。！？\s]*$/i;
+const ACK_RE = /^(?:ok|okay|k|yes|yep|no|nope|thanks|thank you|thx|done)[.!?\u3002\uff01\uff1f\s]*$/i;
 const SLASH_COMMAND_RE = /^\/[a-z0-9_-]{1,64}\b/i;
 const METADATA_KEYS = [
   "session_id",
@@ -514,11 +514,9 @@ export function shapeCapturePayload(payload, role, cfg = {}, { toolNameById = {}
 // preferences and decisions, facts about themselves, contact details.
 const CAPTURE_TRIGGERS = [
   /\b(?:remember|memorize|store|save|capture|note|record)\b|preference|prefer|important|decision|decided|always|never/i,
-  /记住|保存|记录|记忆|偏好|喜欢|喜爱|崇拜|讨厌|害怕|重要|决定|总是|永远|优先|习惯|爱好|擅长|最爱|不喜欢/i,
   /[\w.-]+@[\w.-]+\.\w+/,
   /\+\d{10,}/,
-  /(?:我|my)\s*(?:是|叫|名字|name|住在|live|来自|from|生日|birthday|电话|phone|邮箱|email)/i,
-  /(?:我|i)\s*(?:喜欢|崇拜|讨厌|害怕|擅长|不会|爱|恨|想要|需要|希望|觉得|认为|相信)/i,
+  /my\s*(?:name|live|from|birthday|phone|email)/i,
   /(?:favorite|favourite|love|hate|enjoy|dislike|admire|idol|fan of)/i,
 ];
 

@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
+# Copyright (c) 2026 Osaka Volcano Engine Technology Co., Ltd.
 # SPDX-License-Identifier: AGPL-3.0
 
 from __future__ import annotations
@@ -141,7 +141,7 @@ async def test_patch_merge_context_provider_prefetch_searches_and_reads_extra_ca
                 after_file=_memory_file(
                     name="books",
                     uri="vibe://user/u/memories/experiences/books.md",
-                    content="用户喜欢阅读科幻书籍，尤其是太空歌剧。",
+                    content="The user enjoys reading science fiction, especially space opera.",
                 ),
             )
         ],
@@ -190,9 +190,7 @@ async def test_patch_merge_context_provider_skips_extra_candidates_for_existing_
             )
         ],
     )
-    provider.search_files = AsyncMock(
-        return_value=["vibe://user/u/memories/experiences/other.md"]
-    )
+    provider.search_files = AsyncMock(return_value=["vibe://user/u/memories/experiences/other.md"])
     provider.read_file = AsyncMock(
         return_value={
             "memory_type": "experiences",
@@ -227,7 +225,7 @@ async def test_patch_merge_context_provider_caps_extra_candidate_reads_at_ten():
                 after_file=_memory_file(
                     name="books",
                     uri="vibe://user/u/memories/experiences/books.md",
-                    content="用户喜欢阅读科幻书籍，尤其是太空歌剧。",
+                    content="The user enjoys reading science fiction, especially space opera.",
                 ),
             )
         ],
@@ -459,7 +457,7 @@ def test_patch_merge_context_provider_instruction_mentions_path_field_normalizat
 
 
 def test_patch_merge_context_provider_detects_language_from_patch_content(monkeypatch):
-    monkeypatch.setenv("TZ", "Asia/Shanghai")
+    monkeypatch.setenv("TZ", "Asia/Tokyo")
     provider = PatchMergeContextProvider(
         memory_type="preferences",
         required_file_uris=[],
@@ -485,7 +483,7 @@ def test_patch_merge_context_provider_detects_language_from_patch_content(monkey
 
 
 def test_patch_merge_context_provider_empty_patches_fallback_to_english(monkeypatch):
-    monkeypatch.setenv("TZ", "Asia/Shanghai")
+    monkeypatch.setenv("TZ", "Asia/Tokyo")
     provider = PatchMergeContextProvider(
         memory_type="preferences",
         required_file_uris=[],
@@ -496,7 +494,7 @@ def test_patch_merge_context_provider_empty_patches_fallback_to_english(monkeypa
 
 
 def test_patch_merge_context_provider_ignores_before_file_language(monkeypatch):
-    monkeypatch.setenv("TZ", "Asia/Shanghai")
+    monkeypatch.setenv("TZ", "Asia/Tokyo")
     provider = PatchMergeContextProvider(
         memory_type="preferences",
         required_file_uris=[],
@@ -504,9 +502,9 @@ def test_patch_merge_context_provider_ignores_before_file_language(monkeypatch):
             PatchMergePatch(
                 before_file=MemoryFile(
                     uri="vibe://user/u/memories/preferences/old.md",
-                    content="用户偏好简洁实现。",
+                    content="The user prefers concise implementations.",
                     memory_type="preferences",
-                    extra_fields={"memory_type": "preferences", "topic": "代码风格"},
+                    extra_fields={"memory_type": "preferences", "topic": "code_style"},
                 ),
                 after_file=MemoryFile(
                     uri="vibe://user/u/memories/preferences/old.md",

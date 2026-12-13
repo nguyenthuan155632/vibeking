@@ -1104,10 +1104,10 @@ mod cache_tests {
             assert!(store.get("/outside")?.is_none());
             assert_eq!(store.read_queries, reads, "prefix sibling stays cached");
             // Root bounds also cover every descendant, including Unicode.
-            store.put("/中文/stale", &value("other", 10))?;
+            store.put("/日本語/stale", &value("other", 10))?;
             assert_eq!(store.remove_stale("/", true, "owner", 100)?, 2);
             assert!(store.get("/ab")?.is_none());
-            assert!(store.get("/中文/stale")?.is_none());
+            assert!(store.get("/日本語/stale")?.is_none());
             assert!(store.get("/a/live")?.is_some());
             assert!(store.get("/a/owned")?.is_some());
             for path in ["/a/live", "/a/owned"] {

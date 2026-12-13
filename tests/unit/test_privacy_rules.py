@@ -13,17 +13,17 @@ from vibeking.privacy.sanitizer import (
 from vibeking.server.user_config import ResolvedPrivacyConfig
 from vibeking_cli.exceptions import InvalidArgumentError
 
-SECRET = "AKLT" + "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rU"
+SECRET = "ghp_" + "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rU"
 BODY = "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rU"
 HEX = "0a1b2c3d4e5f60718293a4b5c6d7e8f9"
 
 
 def test_unicode_spans_preserve_markdown_and_existing_references():
     reference = "{{ vk_privacy:alice:vibe://~/privacy/credential/" + SECRET + "#/values/key }}"
-    content = f"标题🙂 `API_KEY={SECRET}`；{reference}\nAuthorization: Bearer {SECRET}"
+    content = f"タイトル🙂 `API_KEY={SECRET}`; {reference}\nAuthorization: Bearer {SECRET}"
     matches = find_privacy_matches(content)
     assert [content[m.start : m.end] for m in matches] == [SECRET, SECRET]
-    assert {m.detector_id for m in matches} == {"volcengine_ak"}
+    assert {m.detector_id for m in matches} == {"github"}
     assert is_sensitive_value(SECRET)
     assert not is_sensitive_value(f"API_KEY={SECRET}")
 
@@ -32,7 +32,7 @@ def test_unicode_spans_preserve_markdown_and_existing_references():
     "content",
     [
         "OPENAI_API_KEY=sample\n# Example service\nDocs: https://sample.example.test",
-        'password="staging"; token=Optional[str]; secret=示例文本; api_key=placeholder',
+        'password="staging"; token=Optional[str]; secret=サンプルテキスト; api_key=placeholder',
         r"API_KEY=$LOCAL_TOKEN\"; token=$TOKEN; password=$(cat settings.env); key=read_setting(17)",
         'api_key="${API_KEY}"; password=$PASSWORD; api_key=<your_api_key>',
         'password="***"; token=[REDACTED]; Authorization: Bearer ab****yz',
@@ -65,13 +65,13 @@ def test_vibeking_and_provider_tokens_are_detected_in_context(detector_id, value
 
 
 def test_text_in_other_scripts_does_not_hide_an_adjacent_token():
-    content = f"我的key是{SECRET}请保存，另一个是{SECRET}。"
+    content = f"わたしのkeyは{SECRET}をほぞんして, もうひとつは{SECRET}."
     matches = find_privacy_matches(content)
     assert [content[m.start : m.end] for m in matches] == [SECRET, SECRET]
     assert find_privacy_matches(f"x{SECRET}") == []
 
 
-@pytest.mark.parametrize("unit", ["x", "中", "🙂"])
+@pytest.mark.parametrize("unit", ["x", "あ", "🙂"])
 def test_extractor_accepts_sanitizer_byte_budget_and_rejects_overflow(unit):
     remaining = DEFAULT_SANITIZER_MAX_CONTENT_BYTES - len(SECRET) - 1
     unit_bytes = len(unit.encode("utf-8"))

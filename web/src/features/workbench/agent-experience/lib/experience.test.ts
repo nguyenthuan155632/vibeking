@@ -20,8 +20,8 @@ describe('buildExperiencesUri', () => {
     expect(buildExperiencesUri('default')).toBe(
       'vibe://user/default/memories/experiences',
     )
-    expect(buildExperiencesUri('glm-4.7')).toBe(
-      'vibe://user/glm-4.7/memories/experiences',
+    expect(buildExperiencesUri('gemma-3')).toBe(
+      'vibe://user/gemma-3/memories/experiences',
     )
   })
 

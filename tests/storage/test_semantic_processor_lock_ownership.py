@@ -89,7 +89,7 @@ async def test_memory_semantic_directory_does_not_release_borrowed_lock(monkeypa
 
 @pytest.mark.asyncio
 async def test_semantic_lock_reacquires_unicode_coverage_after_provider_change(monkeypatch):
-    covered_path = "/local/default/resources/agent-memory/credit-risk/信贷风险管理_1.md"
+    covered_path = "/local/default/resources/agent-memory/credit-risk/しんようリスクかんり_1.md"
     lock_path = (
         "/local/default/resources/agent-memory/credit-risk/.exact.vklock.1.md.14dd8bad93aaa5b0"
     )

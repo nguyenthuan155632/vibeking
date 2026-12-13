@@ -8,7 +8,6 @@ import re
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Union
-from urllib.parse import urlparse
 
 import httpx
 
@@ -32,12 +31,6 @@ from ..base import ToolCall, ToolResultMediaMode, VLMBase, VLMResponse
 from ..registry import DEFAULT_AZURE_API_VERSION
 
 logger = get_logger(__name__)
-
-
-_DASHSCOPE_HOSTS = {
-    "dashscope.aliyuncs.com",
-    "dashscope-intl.aliyuncs.com",
-}
 
 
 # These names select existing OpenAI request defaults, not general reasoning capability.
@@ -166,24 +159,6 @@ class OpenAIVLM(VLMBase):
             self._sync_client.close()
         self._async_client_cache.close_all_with_close()
 
-    def _supports_enable_thinking(self) -> bool:
-        """Return True for OpenAI-compatible DashScope endpoints that accept enable_thinking."""
-        if self.provider != "openai":
-            return False
-
-        if isinstance(self.model, str) and self.model.lower().startswith("dashscope/"):
-            return True
-
-        if not self.api_base:
-            return False
-
-        try:
-            host = urlparse(self.api_base).hostname or ""
-        except ValueError:
-            return False
-
-        return host.lower() in _DASHSCOPE_HOSTS
-
     def _apply_completion_params(
         self,
         kwargs: Dict[str, Any],
@@ -213,8 +188,6 @@ class OpenAIVLM(VLMBase):
             kwargs["reasoning_effort"] = effective_reasoning_effort
 
         extra_body = dict(self.extra_request_body)
-        if self._supports_enable_thinking():
-            extra_body["enable_thinking"] = bool(thinking)
         if extra_body:
             kwargs["extra_body"] = extra_body
 

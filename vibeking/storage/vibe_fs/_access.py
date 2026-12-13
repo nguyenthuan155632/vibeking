@@ -1099,8 +1099,8 @@ class _AccessMixin:
             return data.decode("utf-8")
         except UnicodeDecodeError:
             try:
-                # Try common encoding for Windows/legacy files in China
-                return data.decode("gbk")
+                # Try common encoding for Windows/legacy files in Japan
+                return data.decode("cp932")
             except UnicodeDecodeError:
                 try:
                     return data.decode("latin-1")

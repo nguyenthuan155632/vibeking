@@ -28,7 +28,6 @@ from vibeking.models.embedder.base import (
     SparseEmbedderBase,
 )
 from vibeking.models.embedder.cohere_embedders import CohereDenseEmbedder
-from vibeking.models.embedder.dashscope_embedders import DashScopeDenseEmbedder
 
 try:
     from vibeking.models.embedder.gemini_embedders import GeminiDenseEmbedder
@@ -41,7 +40,6 @@ try:
     from vibeking.models.embedder.litellm_embedders import LiteLLMDenseEmbedder
 except ImportError:
     LiteLLMDenseEmbedder = None  # litellm not installed
-from vibeking.models.embedder.minimax_embedders import MinimaxDenseEmbedder
 from vibeking.models.embedder.openai_embedders import OpenAIDenseEmbedder
 from vibeking.models.embedder.retry_embedder import RetryEmbedder
 from vibeking.models.embedder.voyage_embedders import VoyageDenseEmbedder
@@ -49,8 +47,6 @@ from vibeking.models.embedder.voyage_embedders import VoyageDenseEmbedder
 __all__ = [
     # Cohere implementations
     "CohereDenseEmbedder",
-    # DashScope implementations
-    "DashScopeDenseEmbedder",
     # Base classes
     "EmbedResult",
     "EmbedderBase",
@@ -68,8 +64,6 @@ __all__ = [
     "LocalDenseEmbedder",
     # LiteLLM implementations
     "LiteLLMDenseEmbedder",
-    # MiniMax implementations
-    "MinimaxDenseEmbedder",
     # OpenAI implementations
     "OpenAIDenseEmbedder",
     # Voyage implementations

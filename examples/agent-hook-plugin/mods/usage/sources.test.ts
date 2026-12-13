@@ -35,11 +35,11 @@ describe("tool calls", () => {
   test("vk find is a search, vk read opens files, writes and other commands are not lookups", () => {
     expect(
       classifyCall("Bash", {
-        command: `ls ~/.vibeking; vk find "lark web port" -n 3 2>&1 | head`,
+        command: `ls ~/.vibeking; vk find "sync web port" -n 3 2>&1 | head`,
       }),
     ).toEqual({
       opened: [],
-      query: "lark web port",
+      query: "sync web port",
     });
     expect(classifyCall("Bash", { command: `vk read ${DOC}` })).toEqual({
       opened: [DOC],

@@ -316,8 +316,6 @@ class UnifiedResourceProcessor:
             and self._has_prepared_understanding_response(kwargs)
         ):
             parse_kwargs = dict(kwargs)
-            parse_kwargs.pop("tos_signature", None)
-            parse_kwargs.pop("tos_access", None)
             parse_kwargs["instruction"] = instruction
             parse_kwargs["vlm_processor"] = self._get_vlm_processor()
             parse_kwargs["storage"] = self.storage
@@ -358,8 +356,6 @@ class UnifiedResourceProcessor:
             # them into parser kwargs, parse results, or later queue payloads.
             parse_kwargs.pop("auth_config", None)
             parse_kwargs.pop("github_token", None)
-            parse_kwargs.pop("tos_signature", None)
-            parse_kwargs.pop("tos_access", None)
             parse_kwargs["instruction"] = instruction
             parse_kwargs["_source_meta"] = local_resource.meta
             parse_kwargs["resolved_extension"] = kwargs.get(

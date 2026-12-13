@@ -9,7 +9,7 @@ import {
 import { describe, expect, it } from 'vitest'
 
 const base = {
-  model: 'z-ai/glm-5.3-flash',
+  model: 'mistralai/mistral-small-3.2',
   api_base: 'https://openrouter.ai/api/v1',
 }
 const none = {
@@ -107,8 +107,8 @@ describe('OpenRouter routing', () => {
   })
 
   it('builds the public endpoints URL', () => {
-    expect(endpointsUrl('z-ai/glm-5.3-flash')).toBe(
-      'https://openrouter.ai/api/v1/models/z-ai/glm-5.3-flash/endpoints',
+    expect(endpointsUrl('mistralai/mistral-small-3.2')).toBe(
+      'https://openrouter.ai/api/v1/models/mistralai/mistral-small-3.2/endpoints',
     )
   })
 

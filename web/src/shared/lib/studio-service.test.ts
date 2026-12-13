@@ -35,7 +35,7 @@ describe('service and permission boundaries', () => {
   it('accepts only the service selections that still exist', () => {
     for (const value of [undefined, 'auto', 'opensource'])
       expect(isSupportedServiceSelection(value)).toBe(true)
-    for (const value of ['volcengine', 'other', null, 1])
+    for (const value of ['legacy-cloud', 'other', null, 1])
       expect(isSupportedServiceSelection(value)).toBe(false)
   })
   it('never maps an unknown admin/root data identity into native management', () => {

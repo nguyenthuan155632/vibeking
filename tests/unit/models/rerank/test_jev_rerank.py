@@ -324,7 +324,7 @@ class TestIsolatedNoulRerank:
     @pytest.mark.parametrize("count", [1, 3, 50])
     @patch("vibeking.models.rerank.jev_rerank.httpx.Client")
     def test_candidates_only_appear_in_their_own_questions(self, mock_client_class, count):
-        documents = [f'candidate-{index:03d}: "内容"\nnext line' for index in range(count)]
+        documents = [f'candidate-{index:03d}: "ないよう"\nnext line' for index in range(count)]
         expected_scores = [(index + 1) / count for index in range(count)]
         payload = _systemone_payload(expected_scores)
         payload["answers"] = dict(reversed(payload["answers"].items()))
@@ -355,7 +355,9 @@ class TestIsolatedNoulRerank:
             "https://api.typesafe.ai/v1/systemone", json=body
         )
         # Caller-owned documents are not modified while building isolated questions.
-        assert documents == [f'candidate-{index:03d}: "内容"\nnext line' for index in range(count)]
+        assert documents == [
+            f'candidate-{index:03d}: "ないよう"\nnext line' for index in range(count)
+        ]
 
     @patch("vibeking.models.rerank.jev_rerank.httpx.Client")
     def test_duplicate_and_empty_candidates_keep_distinct_question_ids(self, mock_client_class):

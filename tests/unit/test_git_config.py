@@ -241,11 +241,11 @@ class TestGitS3ConfigParsing:
         cfg = GitConfig(
             enabled=True,
             backend="s3",
-            s3=GitS3Config(bucket="b", region="cn-beijing"),
+            s3=GitS3Config(bucket="b", region="us-west-2"),
         )
         assert cfg.backend == "s3"
         assert cfg.s3.bucket == "b"
-        assert cfg.s3.region == "cn-beijing"
+        assert cfg.s3.region == "us-west-2"
 
     def test_enabled_backend_s3_without_s3_section_rejected(self):
         with pytest.raises(ValidationError):
@@ -253,7 +253,7 @@ class TestGitS3ConfigParsing:
 
     def test_enabled_backend_s3_missing_bucket_rejected(self):
         with pytest.raises(ValidationError):
-            GitConfig(enabled=True, backend="s3", s3=GitS3Config(region="cn-beijing"))
+            GitConfig(enabled=True, backend="s3", s3=GitS3Config(region="us-west-2"))
 
     def test_enabled_backend_s3_missing_region_rejected(self):
         # region has a non-empty default, so explicitly blank it to trigger the check.
@@ -287,7 +287,7 @@ class TestBuildGitConfigDictS3:
     """A5.2 — _build_git_config_dict output for the s3 backend."""
 
     def _build_s3(self, **s3_kwargs):
-        s3_defaults = {"bucket": "my-bucket", "region": "cn-beijing"}
+        s3_defaults = {"bucket": "my-bucket", "region": "us-west-2"}
         s3_defaults.update(s3_kwargs)
         cfg = GitConfig(enabled=True, backend="s3", s3=GitS3Config(**s3_defaults))
         return _build_git_config_dict(cfg, Path("/tmp/storage"))
@@ -299,12 +299,12 @@ class TestBuildGitConfigDictS3:
         assert "local" not in out
 
     def test_builds_required_s3_keys(self):
-        out = self._build_s3(prefix="gitobj", endpoint="https://tos.example.com")
+        out = self._build_s3(prefix="gitobj", endpoint="https://s3.example.com")
         s3 = out["s3"]
         assert s3["bucket"] == "my-bucket"
-        assert s3["region"] == "cn-beijing"
+        assert s3["region"] == "us-west-2"
         assert s3["prefix"] == "gitobj"
-        assert s3["endpoint"] == "https://tos.example.com"
+        assert s3["endpoint"] == "https://s3.example.com"
         assert s3["cas_mode"] == "native"
 
     def test_use_path_style_is_bool(self):
@@ -328,7 +328,7 @@ class TestBuildGitConfigDictS3:
         cfg = GitConfig(
             enabled=True,
             backend="s3",
-            s3=GitS3Config(bucket="my-bucket", region="cn-beijing"),
+            s3=GitS3Config(bucket="my-bucket", region="us-west-2"),
             snapshot=GitSnapshotConfig(
                 log=GitSnapshotLogConfig(
                     provider="mysql",

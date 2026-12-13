@@ -48,7 +48,7 @@ def test_search_tag_allows_dot_dash_underscore():
     [
         "team=search platform",  # internal space
         "team=with/slash",
-        "team=值",  # non-ascii
+        "team=あたい",  # non-ascii
         "-team=search",
         "team=-search",
         "team=search,platform",

@@ -217,7 +217,7 @@ it('ignores a saved profile of a service type that no longer exists', () => {
           id: 'removed',
           name: 'Removed',
           connection: {
-            serviceSelection: 'volcengine',
+            serviceSelection: 'legacy-cloud',
             baseUrl: 'https://saved.removed.test/vk',
             apiKey: 'saved-user-key',
             adminApiKey: '',

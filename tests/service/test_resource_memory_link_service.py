@@ -211,7 +211,7 @@ async def test_on_resource_added_bridges_reason_through_fixed_session(request_co
     session_service = _FakeSessionService()
     service = ResourceMemoryLinkService(
         vibe_fs=_FakeVibeFS(
-            {"vibe://resources/images/2026/06/11/.abstract.md": "动漫角色照片合集"}
+            {"vibe://resources/images/2026/06/11/.abstract.md": "アニメキャラのしゃしんしゅう"}
         ),
         session_service=session_service,
     )
@@ -219,7 +219,7 @@ async def test_on_resource_added_bridges_reason_through_fixed_session(request_co
     result = await service.on_resource_added(
         ctx=request_context,
         resource_uri=resource_uri,
-        reason="这是越前龙马的照片",
+        reason="これはエチゼンリョーマのしゃしん",
         source_name="yueqian.jpeg",
     )
 
@@ -249,9 +249,9 @@ async def test_on_resource_added_bridges_reason_through_fixed_session(request_co
     assert session_service.deleted == []
     message_text = session_service.session.messages[0]["parts"][0].text
     assert resource_uri in message_text
-    assert "这是越前龙马的照片" in message_text
+    assert "これはエチゼンリョーマのしゃしん" in message_text
     assert "yueqian.jpeg" in message_text
-    assert "动漫角色照片合集" in message_text
+    assert "アニメキャラのしゃしんしゅう" in message_text
 
 
 @pytest.mark.asyncio
@@ -280,7 +280,7 @@ async def test_on_resource_added_returns_once_reason_commit_is_queued(request_co
         service.on_resource_added(
             ctx=request_context,
             resource_uri="vibe://resources/images/ryoma.jpeg",
-            reason="这是越前龙马的照片",
+            reason="これはエチゼンリョーマのしゃしん",
         ),
         timeout=3,
     )
@@ -314,7 +314,7 @@ async def test_on_resource_added_reuses_same_reason_session(request_context):
         return await service.on_resource_added(
             ctx=request_context,
             resource_uri=f"vibe://resources/images/{name}.jpeg",
-            reason=f"这是{name}的照片",
+            reason=f"これは{name}のしゃしん",
             source_name=f"{name}.jpeg",
         )
 
@@ -345,7 +345,7 @@ async def test_on_resource_added_reuses_same_reason_session(request_context):
     messages = [item["parts"][0].text for item in session_service.session.messages]
     assert len(messages) == 3
     for name in ("ryoma", "fuji", "tezuka"):
-        assert any(f"这是{name}的照片" in message for message in messages)
+        assert any(f"これは{name}のしゃしん" in message for message in messages)
 
 
 @pytest.mark.asyncio
@@ -364,7 +364,7 @@ async def test_on_resource_added_routes_reason_to_actor_peer(request_context):
     result = await service.on_resource_added(
         ctx=peer_ctx,
         resource_uri="vibe://resources/images/ryoma.jpeg",
-        reason="这是越前龙马的照片",
+        reason="これはエチゼンリョーマのしゃしん",
         source_name="ryoma.jpeg",
     )
 
@@ -396,7 +396,7 @@ async def test_on_resource_added_routes_peer_resource_uri_to_peer(request_contex
     await service.on_resource_added(
         ctx=request_context,
         resource_uri=resource_uri,
-        reason="这是越前龙马的照片",
+        reason="これはエチゼンリョーマのしゃしん",
         source_name="ryoma.jpeg",
     )
 
@@ -441,7 +441,9 @@ async def test_on_resource_deleted_bridges_through_fixed_session(request_context
 @pytest.mark.asyncio
 async def test_read_resource_directory_abstract_uses_parent_abstract(request_context):
     service = ResourceMemoryLinkService(
-        vibe_fs=_FakeVibeFS({"vibe://resources/images/.abstract.md": "动漫角色照片合集"})
+        vibe_fs=_FakeVibeFS(
+            {"vibe://resources/images/.abstract.md": "アニメキャラのしゃしんしゅう"}
+        )
     )
 
     abstract = await service._read_resource_directory_abstract(
@@ -449,7 +451,7 @@ async def test_read_resource_directory_abstract_uses_parent_abstract(request_con
         request_context,
     )
 
-    assert abstract == "动漫角色照片合集"
+    assert abstract == "アニメキャラのしゃしんしゅう"
 
 
 @pytest.mark.asyncio
@@ -488,13 +490,13 @@ async def test_find_referencing_memories_uses_memory_refs(request_context):
     memory_uri = "vibe://user/alice/memories/entities/wang.md"
     resource_uri = "vibe://resources/docs/id_card.pdf"
     raw = (
-        "王大锤资料。\n\n"
+        "ヤマダタロウのしりょう.\n\n"
         "<!-- MEMORY_FIELDS\n"
         "{\n"
         '  "resource_refs": [\n'
         "    {\n"
         f'      "resource_uri": "{resource_uri}",\n'
-        '      "reason": "这是王大锤的身份证"\n'
+        '      "reason": "これはヤマダタロウのみぶんしょう"\n'
         "    }\n"
         "  ]\n"
         "}\n"
@@ -522,12 +524,12 @@ async def test_find_referencing_memories_uses_grep_candidates_without_tree_scan(
     raw = MemoryFileUtils.write(
         MemoryFile(
             uri=memory_uri,
-            content="王大锤资料。",
+            content="ヤマダタロウのしりょう.",
             extra_fields={
                 "resource_refs": [
                     {
                         "resource_uri": resource_uri,
-                        "reason": "这是王大锤的身份证",
+                        "reason": "これはヤマダタロウのみぶんしょう",
                     }
                 ]
             },
@@ -535,8 +537,8 @@ async def test_find_referencing_memories_uses_grep_candidates_without_tree_scan(
     )
     store = {
         memory_uri: raw,
-        unrelated_uri: "不会命中的普通记忆",
-        overview_uri: f"- [王大锤]({memory_uri})",
+        unrelated_uri: "ヒットしないふつうのきおく",
+        overview_uri: f"- [ヤマダタロウ]({memory_uri})",
     }
     vibe_fs = _FakeGrepVibeFS(
         store,
@@ -576,13 +578,13 @@ async def test_find_referencing_memories_scans_actor_peer_memory(request_context
     memory_uri = "vibe://user/alice/peers/web-visitor-alice/memories/entities/wang.md"
     resource_uri = "vibe://resources/docs/id_card.pdf"
     raw = (
-        "王大锤资料。\n\n"
+        "ヤマダタロウのしりょう.\n\n"
         "<!-- MEMORY_FIELDS\n"
         "{\n"
         '  "resource_refs": [\n'
         "    {\n"
         f'      "resource_uri": "{resource_uri}",\n'
-        '      "reason": "这是王大锤的身份证"\n'
+        '      "reason": "これはヤマダタロウのみぶんしょう"\n'
         "    }\n"
         "  ]\n"
         "}\n"
@@ -606,13 +608,13 @@ async def test_before_resource_delete_commits_then_unlinks_stale_refs(request_co
     memory_uri = "vibe://user/alice/memories/entities/wang.md"
     resource_uri = "vibe://resources/id_card.pdf"
     raw = (
-        "王大锤资料。\n\n"
+        "ヤマダタロウのしりょう.\n\n"
         "<!-- MEMORY_FIELDS\n"
         "{\n"
         '  "resource_refs": [\n'
         "    {\n"
         f'      "resource_uri": "{resource_uri}",\n'
-        '      "reason": "这是王大锤的身份证"\n'
+        '      "reason": "これはヤマダタロウのみぶんしょう"\n'
         "    }\n"
         "  ]\n"
         "}\n"
@@ -644,12 +646,12 @@ async def test_before_resource_delete_commits_then_unlinks_stale_refs(request_co
 
 @pytest.mark.asyncio
 async def test_unlink_memory_reference_keeps_visible_text_and_no_schema_metadata(request_context):
-    memory_uri = "vibe://user/ryoma/memories/entities/动漫角色/不二周助-write-test3.md"
-    resource_uri = "vibe://resources/images/2026/06/10/不二周助_jpeg"
+    memory_uri = "vibe://user/ryoma/memories/entities/アニメキャラ/フジシュウスケ-write-test3.md"
+    resource_uri = "vibe://resources/images/2026/06/10/フジシュウスケ_jpeg"
     original_raw = MemoryFileUtils.write(
         MemoryFile(
             uri=memory_uri,
-            content=f"今天是清明节。[用户保存了一张不二周助的照片]({resource_uri})",
+            content=f"きょうはおぼんです.[ユーザーがフジシュウスケのしゃしんをほぞんした]({resource_uri})",
             extra_fields={
                 "resource_refs": [
                     {
@@ -672,7 +674,7 @@ async def test_unlink_memory_reference_keeps_visible_text_and_no_schema_metadata
 
     assert result.edited_uris == [memory_uri]
     mf = MemoryFileUtils.read(store[memory_uri], uri=memory_uri)
-    assert mf.content == "今天是清明节。用户保存了一张不二周助的照片"
+    assert mf.content == "きょうはおぼんです.ユーザーがフジシュウスケのしゃしんをほぞんした"
     assert "resource_refs" not in mf.extra_fields
     assert mf.memory_type is None
 
@@ -681,15 +683,15 @@ async def test_unlink_memory_reference_keeps_visible_text_and_no_schema_metadata
 async def test_unlink_memory_reference_does_not_delete_event_memory(
     request_context,
 ):
-    memory_uri = "vibe://user/ryoma/memories/events/2026/06/11/越前龙马.md"
+    memory_uri = "vibe://user/ryoma/memories/events/2026/06/11/エチゼンリョーマ.md"
     resource_uri = "vibe://resources/images/2026/06/11/yueqian_jpeg"
     original_raw = MemoryFileUtils.write(
         MemoryFile(
             uri=memory_uri,
-            content=f"[用户保存了一张越前龙马的照片]({resource_uri})",
+            content=f"[ユーザーがエチゼンリョーマのしゃしんをほぞんした]({resource_uri})",
             extra_fields={
-                "category": "动漫角色",
-                "name": "越前龙马",
+                "category": "アニメキャラ",
+                "name": "エチゼンリョーマ",
                 "user_id": "ryoma",
                 "memory_type": "entities",
             },
@@ -710,7 +712,7 @@ async def test_unlink_memory_reference_does_not_delete_event_memory(
     assert result.edited_uris == [memory_uri]
     assert result.deleted_uris == []
     mf = MemoryFileUtils.read(store[memory_uri], uri=memory_uri)
-    assert mf.content == "用户保存了一张越前龙马的照片"
+    assert mf.content == "ユーザーがエチゼンリョーマのしゃしんをほぞんした"
 
 
 @pytest.mark.asyncio
@@ -723,7 +725,7 @@ async def test_before_resource_delete_cleans_visible_uri_without_resource_refs(
         MemoryFile(
             uri=memory_uri,
             content=(
-                f"今天是清明节。\n用户昨晚查看了[越前龙马照片]({resource_uri})，之后可参考该资源。"
+                f"きょうはおぼんです.\nユーザーはゆうべ[エチゼンリョーマのしゃしん]({resource_uri})をみた, あとでさんしょうできる."
             ),
             extra_fields={"memory_type": "events"},
         )
@@ -739,7 +741,10 @@ async def test_before_resource_delete_cleans_visible_uri_without_resource_refs(
     assert result["status"] == "success"
     assert result["memory_uris"] == [memory_uri]
     mf = MemoryFileUtils.read(store[memory_uri], uri=memory_uri)
-    assert mf.content == "今天是清明节。\n用户昨晚查看了越前龙马照片，之后可参考该资源。"
+    assert (
+        mf.content
+        == "きょうはおぼんです.\nユーザーはゆうべエチゼンリョーマのしゃしんをみた, あとでさんしょうできる."
+    )
     assert "resource_refs" not in mf.extra_fields
 
 
@@ -754,7 +759,7 @@ async def test_before_resource_delete_exact_keeps_child_resource_refs(
         MemoryFile(
             uri=memory_uri,
             content=(
-                f"用户保存了[相册资源]({resource_uri})。\n用户保存了[相册里的子图]({child_uri})。"
+                f"ユーザーがほぞんした[アルバムしげん]({resource_uri}).\nユーザーがほぞんした[アルバムのこがぞう]({child_uri})."
             ),
             extra_fields={
                 "resource_refs": [
@@ -775,9 +780,9 @@ async def test_before_resource_delete_exact_keeps_child_resource_refs(
 
     assert result["status"] == "success"
     mf = MemoryFileUtils.read(store[memory_uri], uri=memory_uri)
-    assert f"[相册资源]({resource_uri})" not in mf.content
-    assert "用户保存了相册资源。" in mf.content
-    assert f"[相册里的子图]({child_uri})" in mf.content
+    assert f"[アルバムしげん]({resource_uri})" not in mf.content
+    assert "ユーザーがほぞんしたアルバムしげん." in mf.content
+    assert f"[アルバムのこがぞう]({child_uri})" in mf.content
     refs = mf.extra_fields["resource_refs"]
     assert refs == [{"resource_uri": child_uri, "source": "content.write"}]
 

@@ -262,11 +262,11 @@ mod tests {
         assert_eq!(safe_name("hello world"), "hello_world");
         assert_eq!(safe_name("a/b"), "a_b");
         assert_eq!(safe_name("ok.txt"), "ok.txt");
-        assert_eq!(safe_name("中文名"), "path");
+        assert_eq!(safe_name("日本語名"), "path");
         assert_eq!(safe_name(""), "path");
         assert_eq!(
-            prefixed_exact_lock_path("/data/中文 name..txt"),
-            "/data/.exact.vklock.name..txt.591847f8876e86f7"
+            prefixed_exact_lock_path("/data/日本語 name..txt"),
+            "/data/.exact.vklock.name..txt.0c0d4582a0649b22"
         );
     }
 }

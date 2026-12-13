@@ -333,9 +333,7 @@ async def test_reindex_memory_semantic_request_survives_write_deduplication(monk
     root = "vibe://user/bob/memories/events"
     ctx = RequestContext(user=UserIdentifier("test", "bob"), role=Role.USER)
     queue_fs = SimpleNamespace(mkdir=AsyncMock(), write=AsyncMock(return_value="queued"))
-    monkeypatch.setattr(
-        "vibeking.storage.queuefs.named_queue.AsyncAGFSClient", lambda _: queue_fs
-    )
+    monkeypatch.setattr("vibeking.storage.queuefs.named_queue.AsyncAGFSClient", lambda _: queue_fs)
     queue = SemanticQueue(object(), "/queue", "Semantic")
     manager = SimpleNamespace(SEMANTIC="Semantic", get_queue=lambda *args, **kw: queue)
     monkeypatch.setattr("vibeking.storage.queuefs.get_queue_manager", lambda: manager)
@@ -489,7 +487,7 @@ async def test_reindex_memory_l2_strips_memory_fields_from_abstract(monkeypatch)
     seen = {}
     raw_body = (
         "User has a preference for watermelon, as mentioned in the conversation: "
-        '\'我爱吃西瓜\'. <!-- MEMORY_FIELDS { "user": "user", "topic": "food_preference" } -->'
+        '\'スイカがだいすき\'. <!-- MEMORY_FIELDS { "user": "user", "topic": "food_preference" } -->'
     )
 
     async def fake_read_memory_body(self, uri, *, ctx):
@@ -525,7 +523,7 @@ async def test_reindex_memory_l2_strips_memory_fields_from_abstract(monkeypatch)
     msg = seen["vibe://user/default/memories/preferences/food_preference.md"]
     assert (
         msg.context_data["abstract"]
-        == "User has a preference for watermelon, as mentioned in the conversation: '我爱吃西瓜'."
+        == "User has a preference for watermelon, as mentioned in the conversation: 'スイカがだいすき'."
     )
     assert msg.message == raw_body
 

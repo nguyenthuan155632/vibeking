@@ -83,8 +83,7 @@ const resources = {
       exact: 'At an exact address',
       parentHint:
         'The name comes from the source and is placed in this folder.',
-      exactHint: 'Saved at exactly this address. TOS needs this.',
-      tosHint: 'TOS needs an exact address, as it has no name to use.',
+      exactHint: 'Saved at exactly this address.',
     },
     advancedOptions: 'More options',
     upload: 'From this computer',
@@ -126,8 +125,6 @@ const resources = {
         'Supports public or private Git repositories with an optional branch or commit.',
       remoteFile: 'Remote File',
       remoteFileHint: 'The remote file will be downloaded and parsed.',
-      tos: 'TOS',
-      tosHint: 'Imports a TOS path through the configured Connector.',
       webFeed: 'Site / Feed',
       webFeedHint: 'Imports content from a Sitemap, RSS, or Atom feed.',
       webPage: 'Web Page',
@@ -146,9 +143,6 @@ const resources = {
       remoteFile: 'Remote File',
       remoteFileHint: 'PDF, Office, Markdown, media files, and more',
       remoteFileExample: 'https://example.com/file.pdf',
-      tos: 'TOS',
-      tosHint: 'Requires the TOS Connector to be enabled and allowed',
-      tosExample: 'tos://bucket/path',
     },
     configurationGuide: {
       title: 'How do I set this up?',
@@ -198,26 +192,11 @@ const resources = {
     watch: {
       enabled: 'Keep it up to date',
       hint: 'Read the source again on a schedule.',
-      unsupported: 'TOS sources cannot be kept up to date.',
+      unsupported: 'This source cannot be kept up to date.',
       requiredUnsupported:
         'This source cannot be read on a schedule. Choose another one.',
       interval: 'Every … minutes',
       intervalHint: '60 is hourly, 1440 is daily.',
-    },
-    tosOptions: {
-      title: 'TOS Import',
-      hint: 'Import an object or prefix from a TOS URI.',
-      limitations:
-        'The TOS Connector must be enabled and allowed by the server. Imports use an exact destination and do not support Auto-sync or parse-layout options.',
-      configuration: {
-        service: 'Deploy a Connector service that handles TOS imports.',
-        endpoints:
-          'Set connector.enable=true in vk.conf. Set connector.connector to the full doc/add endpoint URL and connector.tracker to the full job/info endpoint URL.',
-        allow: 'Add tos to connector.allowed_add_types.',
-        restart: 'Restart VibeKing, then import with tos://bucket/path.',
-        noDocumentation:
-          'Your Connector deployment provides the service endpoints; VibeKing does not fill them automatically. A dedicated TOS Connector deployment guide is not currently available.',
-      },
     },
     strict: 'Stop on unknown types',
     'strict.hint':

@@ -4,7 +4,6 @@ export type RemoteResourceKind =
   | 'webFeed'
   | 'webPage'
   | 'remoteFile'
-  | 'tos'
 
 export type RemoteResourceTypeSelection =
   | 'auto'
@@ -15,9 +14,6 @@ const CODE_HOSTS = new Set([
   'gitlab.com',
   'bitbucket.org',
   'codeberg.org',
-  'gitee.com',
-  'gitcode.com',
-  'atomgit.com',
   'git.sr.ht',
 ])
 const AZURE_DEVOPS_HOSTS = new Set(['dev.azure.com'])
@@ -106,7 +102,6 @@ export function detectRemoteResourceKind(
 ): RemoteResourceKind {
   const source = rawSource.trim()
   if (!source) return 'unknown'
-  if (source.startsWith('tos://')) return 'tos'
   if (/^git@[^:]+:.+/.test(source)) return 'git'
 
   let url: URL

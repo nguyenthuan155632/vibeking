@@ -32,8 +32,8 @@ class TestBytesRow(unittest.TestCase):
             id=2**40,
             score=0.9375,
             active=True,
-            name="你好，世界！🌍",
-            tags=["AI", "向量"],
+            name="こんにちは, せかい!🌍",
+            tags=["AI", "ベクトル"],
             embedding=[0.125, -0.25, 0.5],
             counts=[1, -10, 100],
             raw=b"\x00\x01\xff\xfe",
@@ -76,8 +76,8 @@ class TestBytesRow(unittest.TestCase):
             py_row.serialize({"tags": ["x" * 65536, "ok"]})
 
         # A list of in-bounds strings (including multibyte) still round-trips.
-        blob = py_row.serialize({"tags": ["hello", "世界"]})
-        self.assertEqual(py_row.deserialize_field(blob, "tags"), ["hello", "世界"])
+        blob = py_row.serialize({"tags": ["hello", "せかい"]})
+        self.assertEqual(py_row.deserialize_field(blob, "tags"), ["hello", "せかい"])
 
     def test_schema_id_validation(self):
         with self.assertRaises(ValueError):
@@ -166,7 +166,7 @@ class TestBytesRowConsistency(unittest.TestCase):
         data = {
             "label": 2**40 + 17,
             "vector": [0.125, -0.875, 0.5],
-            "sparse_raw_terms": ["a", "向量"],
+            "sparse_raw_terms": ["a", "ベクトル"],
             "sparse_values": [0.375, 1.25],
             "fields": '{"key": "value"}',
             "expire_ns_ts": 1234567890,
@@ -201,7 +201,7 @@ class TestTextFieldType(unittest.TestCase):
 
     def _make_data(self):
         # Well beyond the 65535-byte STRING limit, plus multibyte content.
-        return {"label": 42, "body": ("你好x" * 40000)}
+        return {"label": 42, "body": ("こんx" * 40000)}
 
     def test_large_unicode_text_is_readable_by_both_codecs(self):
         data = self._make_data()
@@ -213,7 +213,7 @@ class TestTextFieldType(unittest.TestCase):
             self.assertEqual(row.deserialize_field(encoded, "label"), data["label"])
 
     def test_upgraded_text_schema_reads_legacy_rows_and_rejects_bad_versions(self):
-        legacy_data = {"label": 42, "body": "升级前的记录"}
+        legacy_data = {"label": 42, "body": "アップグレードまえのきろく"}
         readers = []
         for fields, field_type, schema, row in (
             (self.cpp_fields, engine.FieldType, engine.Schema, engine.BytesRow),

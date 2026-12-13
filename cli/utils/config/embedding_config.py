@@ -79,7 +79,7 @@ class EmbeddingModelConfig(BaseModel):
     provider: Optional[str] = Field(
         default="openai",
         description=(
-            "Provider type: 'openai', 'jina', 'ollama', 'gemini', 'voyage', 'dashscope', 'minimax', 'cohere', 'litellm', 'local'. "
+            "Provider type: 'openai', 'jina', 'ollama', 'gemini', 'voyage', 'cohere', 'litellm', 'local'. "
             "For OpenRouter or other OpenAI-compatible providers, use 'litellm' with "
             "api_base and api_key, or 'openai' with api_base and extra_headers."
         ),
@@ -129,18 +129,6 @@ class EmbeddingModelConfig(BaseModel):
         default=None,
         description="Local model cache directory for provider='local'.",
     )
-    enable_fusion: Optional[bool] = Field(
-        default=None,
-        description="Enable multimodal fusion for DashScope provider (multimodal models only).",
-    )
-    res_level: Optional[int] = Field(
-        default=None,
-        description="Resolution level for DashScope multimodal models (multimodal models only).",
-    )
-    max_video_frames: Optional[int] = Field(
-        default=None,
-        description="Maximum video frames for DashScope multimodal models (multimodal models only).",
-    )
 
     # New multi-credential configuration
     credentials: List[EmbeddingCredential] = Field(
@@ -177,8 +165,6 @@ class EmbeddingModelConfig(BaseModel):
         "ollama",
         "gemini",
         "voyage",
-        "dashscope",
-        "minimax",
         "cohere",
         "litellm",
         "local",
@@ -229,18 +215,14 @@ class EmbeddingModelConfig(BaseModel):
             "jina",
             "gemini",
             "voyage",
-            "minimax",
             "cohere",
-            "dashscope",
         }:
             if not api_key:
                 provider_label = {
                     "jina": "Jina",
                     "gemini": "Gemini",
                     "voyage": "Voyage",
-                    "minimax": "MiniMax",
                     "cohere": "Cohere",
-                    "dashscope": "DashScope",
                 }[provider]
                 raise ValueError(f"{label}: {provider_label} provider requires 'api_key' to be set")
         # ollama / litellm / local: no auth requirement enforced here
@@ -284,7 +266,7 @@ class EmbeddingModelConfig(BaseModel):
 
         These rules depend on the provider/model pair and on parent-level
         fields (``query_param``, ``document_param``, ``input``, ``dimension``,
-        ``enable_fusion``, etc.) that are shared across all credentials. They
+        etc.) that are shared across all credentials. They
         must run for both the single-credential path (using ``self.provider``)
         and the multi-credential path (using each credential's resolved
         provider/model), otherwise invalid configurations slip past startup
@@ -315,17 +297,6 @@ class EmbeddingModelConfig(BaseModel):
                         f"Valid task_types: {', '.join(sorted(_GEMINI_TASK_TYPES))}"
                     )
 
-        elif provider == "dashscope":
-            if self.input == "text" and (
-                self.enable_fusion is not None
-                or self.res_level is not None
-                or self.max_video_frames is not None
-            ):
-                raise ValueError(
-                    f"{label}: parameters enable_fusion, res_level, and max_video_frames "
-                    "only apply to multimodal input mode"
-                )
-
         elif provider == "litellm":
             # litellm handles auth via env vars or explicit api_key; no strict requirement
             if not self.dimension:
@@ -346,7 +317,7 @@ class EmbeddingModelConfig(BaseModel):
         meet that provider's required fields. The parent-level provider/api_key
         are used as fallbacks where appropriate. Provider-specific options that
         depend on parent-level fields (e.g. LiteLLM dimension, Gemini task
-        types, DashScope multimodal-only params) are also re-checked per
+        types) are also re-checked per
         resolved credential so the credentials path enforces the same invariants
         as the single-credential path.
         """
@@ -459,15 +430,6 @@ class EmbeddingModelConfig(BaseModel):
 
             return get_local_model_default_dimension(model)
 
-        if provider == "dashscope":
-            try:
-                from vibeking.models.embedder.dashscope_embedders import (
-                    get_dashscope_model_default_dimension,
-                )
-
-                return get_dashscope_model_default_dimension(model)
-            except ImportError:
-                return 1024
 
         # Providers without a known dimension lookup (e.g.
         # ollama for unlisted models) cannot be cross-checked
@@ -580,16 +542,6 @@ class EmbeddingModelConfig(BaseModel):
 
             return get_local_model_default_dimension(effective_model)
 
-        if provider == "dashscope":
-            try:
-                from vibeking.models.embedder.dashscope_embedders import (
-                    get_dashscope_model_default_dimension,
-                )
-
-                return get_dashscope_model_default_dimension(effective_model)
-            except ImportError:
-                # Fallback dimension if dashscope_embedders module doesn't exist yet
-                return 1024
 
         return 2048
 
@@ -683,7 +635,7 @@ class EmbeddingConfig(BaseModel):
             data = dict(data)
             data["dense"] = {
                 "provider": "local",
-                "model": "bge-small-zh-v1.5-f16",
+                "model": "nomic-embed-text-v1.5-q8",
             }
         return data
 
@@ -720,12 +672,10 @@ class EmbeddingConfig(BaseModel):
         """
         from vibeking.models.embedder import (
             CohereDenseEmbedder,
-            DashScopeDenseEmbedder,
             GeminiDenseEmbedder,
             JinaDenseEmbedder,
             LiteLLMDenseEmbedder,
             LocalDenseEmbedder,
-            MinimaxDenseEmbedder,
             OpenAIDenseEmbedder,
             RetryEmbedder,
             VoyageDenseEmbedder,
@@ -851,41 +801,6 @@ class EmbeddingConfig(BaseModel):
                     "api_base": cfg.api_base,
                     "dimension": cfg.dimension,
                     "config": dict(runtime_config),
-                },
-            ),
-            ("minimax", "dense"): (
-                MinimaxDenseEmbedder,
-                lambda cfg: {
-                    "model_name": cfg.model,
-                    "api_key": cfg.api_key,
-                    "api_base": cfg.api_base,
-                    "dimension": cfg.dimension,
-                    "config": dict(runtime_config),
-                    **({"query_param": cfg.query_param} if cfg.query_param else {}),
-                    **({"document_param": cfg.document_param} if cfg.document_param else {}),
-                    **({"extra_headers": cfg.extra_headers} if cfg.extra_headers else {}),
-                },
-            ),
-            ("dashscope", "dense"): (
-                DashScopeDenseEmbedder,
-                lambda cfg: {
-                    "model_name": cfg.model,
-                    "api_key": cfg.api_key,
-                    "api_base": cfg.api_base,
-                    "dimension": cfg.dimension,
-                    "input_type": cfg.input,
-                    "config": dict(runtime_config),
-                    **(
-                        {"enable_fusion": cfg.enable_fusion}
-                        if cfg.enable_fusion is not None
-                        else {}
-                    ),
-                    **({"res_level": cfg.res_level} if cfg.res_level is not None else {}),
-                    **(
-                        {"max_video_frames": cfg.max_video_frames}
-                        if cfg.max_video_frames is not None
-                        else {}
-                    ),
                 },
             ),
             ("cohere", "dense"): (
@@ -1021,9 +936,6 @@ class EmbeddingConfig(BaseModel):
                 extra_body=config.extra_body,
                 model_path=config.model_path,
                 cache_dir=config.cache_dir,
-                enable_fusion=config.enable_fusion,
-                res_level=config.res_level,
-                max_video_frames=config.max_video_frames,
                 **({"input": config.input} if "input" in config.model_fields_set else {}),
             )
             provider = self._require_provider(merged_config.provider)

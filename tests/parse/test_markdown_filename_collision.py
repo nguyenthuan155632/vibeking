@@ -12,7 +12,7 @@ from vibeking_cli.utils.config.parser_config import ParserConfig
 
 async def test_repeated_headings_with_different_section_sizes_preserve_all_groups(tmp_path):
     source = tmp_path / "notes.md"
-    sections = [f"# Repeated heading\n\nSection {i} " + ("内容" * (22 + i)) for i in range(8)]
+    sections = [f"# Repeated heading\n\nSection {i} " + ("メモ" * (22 + i)) for i in range(8)]
     source.write_text("\n\n".join(sections), encoding="utf-8")
     store = LocalParseOutputStore(str(tmp_path / "out"))
     registry = ParserRegistry({"markdown": ParserConfig(max_section_chars=180)})

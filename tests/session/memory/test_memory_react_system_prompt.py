@@ -101,7 +101,7 @@ class TestProviderInstruction:
 
     def test_instruction_omits_resource_uri_handling_without_resource_uri(self):
         provider = SessionExtractContextProvider(
-            messages=[Message(id="m1", role="user", parts=[TextPart("我喜欢越前龙马。")])]
+            messages=[Message(id="m1", role="user", parts=[TextPart("I like Ryoma Echizen.")])]
         )
 
         instruction = provider.instruction()
@@ -117,7 +117,7 @@ class TestProviderInstruction:
                     role="user",
                     parts=[
                         TextPart(
-                            "这张图是越前龙马："
+                            "This picture shows Ryoma Echizen: "
                             "vibe://user/ryoma/peers/fuji/resources/images/yueqian_jpeg"
                         )
                     ],
@@ -252,7 +252,7 @@ class TestSessionConversationToolFiltering:
                         tool_name="read",
                         tool_uri="vibe://user/default/sessions/test/tools/tool_1",
                         tool_input={"file_path": "README.md"},
-                        tool_output="这是中文工具输出",
+                        tool_output="これは\u65e5\u672c\u8a9eのツール\u51fa\u529bです",
                         tool_status="completed",
                     )
                 ],
@@ -268,7 +268,11 @@ class TestSessionConversationToolFiltering:
             Message(
                 id="m1",
                 role="user",
-                parts=[TextPart("请把记忆保持为中文，继续优化。")],
+                parts=[
+                    TextPart(
+                        "\u8a18\u61b6は\u65e5\u672c\u8a9eのままにして\u3001\u6700\u9069\u5316を\u7d9aけてください\u3002"
+                    )
+                ],
             ),
             Message(
                 id="m2",
@@ -279,7 +283,7 @@ class TestSessionConversationToolFiltering:
 
         provider = SessionExtractContextProvider(messages=messages)
 
-        assert provider._detect_language() == "zh-CN"
+        assert provider._detect_language() == "ja"
 
     async def test_prepare_extraction_messages_replaces_image_part_with_vlm_description(self):
         class FakeVisionVLM:
@@ -307,11 +311,11 @@ class TestSessionConversationToolFiltering:
         provider = SessionExtractContextProvider(
             messages=messages,
             vlm_config=fake_vlm,
-            output_language_override="zh-CN",
+            output_language_override="ja",
         )
 
         await provider.prepare_extraction_messages()
-        assert provider.get_output_language() == "zh-CN"
+        assert provider.get_output_language() == "ja"
         prompt_message = provider._build_conversation_message()
 
         assert "Please remember this image." in prompt_message["content"]
@@ -403,7 +407,7 @@ class TestSessionConversationToolFiltering:
 
 
 def test_session_provider_empty_messages_still_uses_environment_fallback(monkeypatch):
-    monkeypatch.setenv("TZ", "Asia/Shanghai")
+    monkeypatch.setenv("TZ", "Asia/Tokyo")
     provider = SessionExtractContextProvider(messages=[])
 
-    assert provider.get_output_language() == "zh-CN"
+    assert provider.get_output_language() == "ja"

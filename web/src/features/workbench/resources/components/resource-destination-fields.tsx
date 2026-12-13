@@ -73,11 +73,9 @@ export function ResourceDestinationFields({
         </Button>
       </div>
       <p className="text-xs text-muted-foreground">
-        {exactOnly
-          ? t('destination.tosHint')
-          : mode === 'parent'
-            ? t('destination.parentHint')
-            : t('destination.exactHint')}
+        {mode === 'parent' && !exactOnly
+          ? t('destination.parentHint')
+          : t('destination.exactHint')}
       </p>
     </div>
   )

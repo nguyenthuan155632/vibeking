@@ -1116,23 +1116,23 @@ mod tests {
             backend.create_queue("mixed").unwrap();
             backend.create_queue("other").unwrap();
             for message in [
-                keyed_message("s1", true, "用户:A"),
-                keyed_message("s2", true, "用户:A"),
-                keyed_message("g1", false, "用户:A"),
-                keyed_message("g2", false, "用户:A"),
+                keyed_message("s1", true, "ユーザー:A"),
+                keyed_message("s2", true, "ユーザー:A"),
+                keyed_message("g1", false, "ユーザー:A"),
+                keyed_message("g2", false, "ユーザー:A"),
                 Message::new(b"plain".to_vec()),
                 keyed_message("different", true, "B"),
             ] {
                 backend.enqueue("mixed", message).unwrap();
             }
             backend
-                .enqueue("other", keyed_message("s1", true, "用户:A"))
+                .enqueue("other", keyed_message("s1", true, "ユーザー:A"))
                 .unwrap();
             assert_eq!(backend.dequeue("other").unwrap().unwrap().id, "s1");
             for (expected, group, serial) in [
-                ("s1", None, Some("用户:A")),
-                ("g1", Some("用户:A"), None),
-                ("g2", Some("用户:A"), None),
+                ("s1", None, Some("ユーザー:A")),
+                ("g1", Some("ユーザー:A"), None),
+                ("g2", Some("ユーザー:A"), None),
                 ("plain", None, None),
                 ("different", None, Some("B")),
             ] {
@@ -1158,12 +1158,12 @@ mod tests {
             let second = backend.dequeue("mixed").unwrap().unwrap();
             assert_eq!(second.id, "s2");
             backend
-                .enqueue("mixed", keyed_message("s3", true, "用户:A"))
+                .enqueue("mixed", keyed_message("s3", true, "ユーザー:A"))
                 .unwrap();
             assert!(!backend.ack("mixed", "s1").unwrap());
             assert!(backend.dequeue("mixed").unwrap().is_none());
             for message in [
-                keyed_message("s2", true, "用户:A"),
+                keyed_message("s2", true, "ユーザー:A"),
                 keyed_message("empty", false, ""),
                 keyed_message("long", true, &"a".repeat(4097)),
             ] {
@@ -1181,7 +1181,7 @@ mod tests {
                 }
             );
             backend
-                .enqueue("mixed", keyed_message("s1", true, "用户:A"))
+                .enqueue("mixed", keyed_message("s1", true, "ユーザー:A"))
                 .unwrap();
             assert_eq!(backend.dequeue("mixed").unwrap().unwrap().id, "s1");
             backend.remove_queue("mixed").unwrap();

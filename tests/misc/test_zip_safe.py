@@ -80,7 +80,8 @@ class TestContainsCJK:
     """Verify CJK character detection."""
 
     def test_detects_cjk_unified_ideographs(self) -> None:
-        assert _contains_cjk("文件.txt") is True
+        # Japanese kanji for "documents", written as escapes.
+        assert _contains_cjk("\u66f8\u985e.txt") is True
 
     def test_detects_cjk_extension_a(self) -> None:
         assert _contains_cjk("\u3400test") is True
@@ -112,8 +113,9 @@ class TestContainsCommonMojibake:
         assert _contains_common_mojibake(mojibake) is True
 
     def test_detects_cp437_micro_sign_from_cjk_utf8(self) -> None:
-        mojibake = "怀".encode("utf-8").decode("cp437")
-        assert mojibake == "µÇÇ"
+        # Japanese kanji for "sentence" (U+6587); UTF-8 lead byte 0xE6.
+        mojibake = "\u6587".encode("utf-8").decode("cp437")
+        assert mojibake == "µûç"
         assert _contains_common_mojibake(mojibake) is True
 
     def test_detects_math_operators(self) -> None:
@@ -126,7 +128,7 @@ class TestContainsCommonMojibake:
         assert _contains_common_mojibake("normal.txt") is False
 
     def test_rejects_cjk_chars(self) -> None:
-        assert _contains_common_mojibake("文件.txt") is False
+        assert _contains_common_mojibake("\u66f8\u985e.txt") is False
 
     def test_rejects_empty_string(self) -> None:
         assert _contains_common_mojibake("") is False
@@ -156,7 +158,7 @@ class TestNormalizeZipFilenames:
             normalize_zip_filenames(zf)
             assert zf.infolist()[0].filename == "readme.txt"
 
-    @pytest.mark.parametrize("cjk_name", ["测试文件.txt", "怀.txt"])
+    @pytest.mark.parametrize("cjk_name", ["\u8cc7\u6599ファイル.txt", "\u6587.txt"])
     def test_repairs_cjk_filename_from_cp437_mojibake(
         self,
         cjk_name: str,

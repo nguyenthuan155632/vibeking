@@ -49,7 +49,7 @@ async def dashboard_summary(
     request: Request,
     timezone: Optional[str] = Query(
         None,
-        description="IANA viewer timezone (e.g. Asia/Shanghai). Defaults to server tz.",
+        description="IANA viewer timezone (e.g. Asia/Tokyo). Defaults to server tz.",
     ),
     _ctx: RequestContext = Depends(get_request_context),
 ):
@@ -68,7 +68,7 @@ async def token_series(
     bucket: str = Query("day", pattern="^(day|hour)$"),
     timezone: Optional[str] = Query(
         None,
-        description="IANA viewer timezone (e.g. Asia/Shanghai). Defaults to server tz.",
+        description="IANA viewer timezone (e.g. Asia/Tokyo). Defaults to server tz.",
     ),
     _ctx: RequestContext = Depends(get_request_context),
 ):
@@ -94,7 +94,7 @@ async def context_commits(
     bucket: str = Query("hour", pattern="^(hour|4h)$"),
     timezone: Optional[str] = Query(
         None,
-        description="IANA viewer timezone (e.g. Asia/Shanghai). Defaults to server tz.",
+        description="IANA viewer timezone (e.g. Asia/Tokyo). Defaults to server tz.",
     ),
     _ctx: RequestContext = Depends(get_request_context),
 ):

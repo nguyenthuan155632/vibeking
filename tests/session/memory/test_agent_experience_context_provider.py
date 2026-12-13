@@ -43,7 +43,7 @@ def test_create_tool_context_uses_extract_context_page_id_map():
 
 
 def test_user_memory_provider_splits_but_trajectory_provider_keeps_messages_whole():
-    text = "第一句很长很长很长很长很长很长很长很长很长很长很长。" * 8
+    text = "The first sentence is very very very very very very very very long. " * 8
     messages = [Message(id="1", role="user", parts=[TextPart(text=text)])]
 
     user_provider = SessionExtractContextProvider(messages=messages)
@@ -59,7 +59,7 @@ def test_agent_only_schemas_are_excluded_from_peer_user_memory_extraction():
         Message(
             id="1",
             role="user",
-            parts=[TextPart(text="帮我导出 B 站投稿数据")],
+            parts=[TextPart(text="Export my video upload stats from the video site")],
             peer_id="case_demo_peer",
         )
     ]
@@ -208,9 +208,7 @@ async def test_experience_history_keeps_outcome_diversity_without_cross_case_or_
                 "current_archive",
                 "failure",
                 "Another task from the current archive.",
-                {
-                    "source_archive_uri": "vibe://user/user_1/sessions/current/history/archive_001/"
-                },
+                {"source_archive_uri": "vibe://user/user_1/sessions/current/history/archive_001/"},
             ),
             (
                 "unrelated",

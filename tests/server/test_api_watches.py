@@ -205,7 +205,7 @@ def test_credential_state_contract_rejects_invalid_fields(change, error_type):
         "vk_user_id": "default",
         "vk_account_id": "default",
         "type": "oauth",
-        "platform": "dingtalk",
+        "platform": "example_docs",
         "version": 8,
         "authorized": False,
         **change,
@@ -225,13 +225,13 @@ async def test_patch_credential_state(client: httpx.AsyncClient, watch_manager):
         "vk_user_id": "default",
         "vk_account_id": "default",
         "type": "oauth",
-        "platform": "dingtalk",
+        "platform": "example_docs",
         "version": 8,
         "authorized": False,
     }
     reference = {key: value for key, value in state.items() if key not in {"version", "authorized"}}
     reference["binding_version"] = 3
-    task = await _seed(watch_manager, source_type="dingtalk", path="dingtalk://node")
+    task = await _seed(watch_manager, source_type="example_docs", path="example_docs://node")
     await watch_manager.update_auth_state(
         task.task_id,
         {
@@ -239,7 +239,7 @@ async def test_patch_credential_state(client: httpx.AsyncClient, watch_manager):
             "request": {
                 "api_key": "test-key",
                 "account_id": "default",
-                "add_type": "dingtalk",
+                "add_type": "example_docs",
                 "path": task.path,
                 "connector_args": {},
                 "connector_auth_config": {"vibeking_credential_ref": reference},

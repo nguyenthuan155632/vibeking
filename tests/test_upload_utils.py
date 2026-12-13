@@ -110,9 +110,9 @@ class TestDetectAndConvertEncoding:
         result = detect_and_convert_encoding(content, "test.py")
         assert result == content
 
-    def test_gbk_to_utf8(self) -> None:
-        text = "你好世界"
-        content = text.encode("gbk")
+    def test_shift_jis_to_utf8(self) -> None:
+        text = "\u65e5\u672c\u8a9e\u306e\u30c6\u30ad\u30b9\u30c8\u3067\u3059"
+        content = text.encode("shift_jis")
         result = detect_and_convert_encoding(content, "test.py")
         assert result.decode("utf-8") == text
 
@@ -326,8 +326,8 @@ class TestUploadDirectory:
 
 class TestDetectAndConvertEncodingEdgeCases:
     def test_extensionless_text_file_encoding(self) -> None:
-        text = "你好世界"
-        content = text.encode("gbk")
+        text = "\u65e5\u672c\u8a9e\u306e\u30c6\u30ad\u30b9\u30c8\u3067\u3059"
+        content = text.encode("shift_jis")
         result = detect_and_convert_encoding(content, "LICENSE")
         # LICENSE is now recognized as text, so encoding conversion should happen
         assert result.decode("utf-8") == text

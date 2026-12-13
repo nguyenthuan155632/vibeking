@@ -8,7 +8,6 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from vibeking.parse.accessors.base import LocalResource, SourceType
 from vibeking.resource.watch_manager import WatchManager
 from vibeking.resource.watch_types import WatchRunResult
 from vibeking.server.identity import RequestContext, Role
@@ -204,10 +203,10 @@ async def test_accepts_parse_mode_inside_args_without_mutating_input(
     ctx: RequestContext,
 ):
     args = {"parse_mode": "no_split", "site": False}
-    target = "vibe://resources/0803_shendiao_01"
+    target = "vibe://resources/0803_document_01"
 
     await service.add_resource(
-        path="/test/神雕.md",
+        path="/test/ドキュメント.md",
         ctx=ctx,
         to=target,
         args=args,
@@ -232,78 +231,6 @@ async def test_rejects_invalid_parse_mode(service: ResourceService, ctx: Request
             to="vibe://resources/test",
             args={"parse_mode": "unsupported"},
         )
-
-
-@pytest.mark.asyncio
-async def test_tos_auth_args_require_http_resource_url(
-    service: ResourceService,
-    ctx: RequestContext,
-):
-    with pytest.raises(
-        InvalidArgumentError, match=r"tos_signature and tos_access are only supported"
-    ):
-        await service.add_resource(
-            path="/test/path",
-            ctx=ctx,
-            to="vibe://resources/test",
-            args={"tos_signature": "signed-value"},
-        )
-
-
-@pytest.mark.asyncio
-async def test_tos_auth_args_are_mutually_exclusive(
-    service: ResourceService,
-    ctx: RequestContext,
-):
-    with pytest.raises(InvalidArgumentError, match="cannot both be provided"):
-        await service.add_resource(
-            path="https://tos.example.com/object",
-            ctx=ctx,
-            to="vibe://resources/test",
-            args={
-                "tos_signature": "signed-value",
-                "tos_access": "access-key",
-            },
-        )
-
-
-@pytest.mark.asyncio
-async def test_tos_auth_args_are_snapshotted_and_omitted_from_queue(
-    service: ResourceService,
-    ctx: RequestContext,
-    tmp_path,
-    watch_vfs,
-):
-    url = "https://tos.example.com/object.txt"
-    snapshot = tmp_path / "object.txt"
-    snapshot.write_bytes(b"content fetched using the signed request")
-    prepare_durable_source = AsyncMock(
-        return_value=LocalResource(
-            path=snapshot, source_type=SourceType.HTTP, original_source=url, is_temporary=False
-        )
-    )
-    service._resource_processor.prepare_durable_source = prepare_durable_source
-    service._resource_processor.should_use_understanding_api = lambda _prepared: False
-
-    await service.add_resource(
-        path=url,
-        ctx=ctx,
-        to="vibe://resources/test",
-        args={"tos_signature": "signed-value"},
-        allow_local_path_resolution=False,
-    )
-
-    assert prepare_durable_source.await_args.kwargs["snapshot_required"] is True
-    assert prepare_durable_source.await_args.kwargs["tos_signature"] == "signed-value"
-    message = service._enqueue_add_resource_job.await_args.args[0]
-    assert message.staged_source["original_source"] == url
-    assert (
-        await watch_vfs.read_file_bytes(message.staged_source["source_uri"], ctx=ctx)
-        == snapshot.read_bytes()
-    )
-    assert "tos_signature" not in message.args
-    assert "tos_access" not in message.args
-    assert "signed-value" not in str(message.to_dict())
 
 
 @pytest.mark.asyncio

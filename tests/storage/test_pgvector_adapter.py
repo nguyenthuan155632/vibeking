@@ -960,10 +960,10 @@ def test_normalized_path_scope_uses_index_with_acl_and_preserves_results(adapter
 
     raw = adapter.get_collection()._Collection__collection
     paths = [
-        " vibe://resources/中文_%/ ",
-        "vibe://resources/中文_%/child/",
-        "vibe://resources/中文_%/child/deep",
-        "vibe://resources/中文XY/child",
+        " vibe://resources/にほんご_%/ ",
+        "vibe://resources/にほんご_%/child/",
+        "vibe://resources/にほんご_%/child/deep",
+        "vibe://resources/にほんごXY/child",
         "/",
         " /// ",
         " ",
@@ -991,9 +991,9 @@ def test_normalized_path_scope_uses_index_with_acl_and_preserves_results(adapter
 
     name = raw._scalar_index_definitions("default", "uri")[1][0]
     cases = [
-        ("vibe://resources/中文_%/", 0, ["edge_0"]),
-        ("vibe://resources/中文_%", 1, ["edge_0", "edge_1"]),
-        ("vibe://resources/中文_%", -1, ["edge_0", "edge_1", "edge_2"]),
+        ("vibe://resources/にほんご_%/", 0, ["edge_0"]),
+        ("vibe://resources/にほんご_%", 1, ["edge_0", "edge_1"]),
+        ("vibe://resources/にほんご_%", -1, ["edge_0", "edge_1", "edge_2"]),
         ("/", 0, ["edge_4", "edge_5", "edge_6"]),
         ("/", 1, ["edge_4", "edge_5", "edge_6", "edge_8"]),
     ]
@@ -1216,7 +1216,7 @@ def test_cosine_zero_vectors_after_dense_pagination(adapter, offset):
 @pytest.mark.parametrize("depth", [-1, 0, 1])
 def test_cosine_zero_vectors_scoped_pagination_and_ranked(adapter, depth):
     collection = adapter.get_collection()._Collection__collection
-    path = "vibe://resources/目录_%"
+    path = "vibe://resources/ディレクトリ_%"
     records = [
         {
             "id": f"mine_{i:02d}",

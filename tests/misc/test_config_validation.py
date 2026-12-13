@@ -79,7 +79,7 @@ def test_postgres_queuefs_binding_without_redis(tmp_path):
     assert "db_path" not in plugins["queuefs"]["config"]
 
 
-@pytest.mark.parametrize("value", [None, "", "  ", "dsn-url://secret", "9ENV", "非ASCII", 42])
+@pytest.mark.parametrize("value", [None, "", "  ", "dsn-url://secret", "9ENV", "テスト", 42])
 def test_postgres_queuefs_requires_dsn_environment_name(value):
     with pytest.raises(ValueError):
         AGFSConfig(queuefs={"backend": "postgres", "postgres_dsn_env": value})
@@ -156,7 +156,7 @@ def test_agfs_s3_normalize_encoding_chars_is_forwarded_to_ragfs_plugin_config():
 def test_s3_cache_setting_reaches_primary_and_backup_plugins(tmp_path, cache_enabled):
     s3 = {
         "bucket": "test-bucket",
-        "region": "cn-beijing",
+        "region": "us-east-1",
         "access_key": "test-access",
         "secret_key": "test-secret",
         "endpoint": "https://s3.example.com",
@@ -878,10 +878,10 @@ def test_generate_plugin_config_strips_legacy_multiwrite_fields(tmp_path):
                     "backend": "s3",
                     "s3": {
                         "bucket": "backup-bucket",
-                        "region": "cn-beijing",
+                        "region": "us-east-1",
                         "access_key": "test-access-key",
                         "secret_key": "test-secret-key",
-                        "endpoint": "https://tos.example.com",
+                        "endpoint": "https://s3.example.com",
                         "prefix": "backup-prefix",
                         "use_ssl": False,
                         "use_path_style": False,
@@ -914,10 +914,10 @@ def test_generate_plugin_config_strips_legacy_multiwrite_fields(tmp_path):
     assert s3_backup["backend"] == "s3fs"
     assert s3_backup["params"] == {
         "bucket": "backup-bucket",
-        "region": "cn-beijing",
+        "region": "us-east-1",
         "access_key_id": "test-access-key",
         "secret_access_key": "test-secret-key",
-        "endpoint": "https://tos.example.com",
+        "endpoint": "https://s3.example.com",
         "prefix": "backup-prefix",
         "disable_ssl": True,
         "use_path_style": False,
@@ -1268,7 +1268,7 @@ def test_vectordb_validation():
         print(f"   Correctly raised exception: {e}")
 
 
-@pytest.mark.parametrize("backend", ["qdrant", "volcengine", "volcengine_api_key"])
+@pytest.mark.parametrize("backend", ["qdrant", "milvus"])
 def test_removed_vectordb_backends_are_rejected(backend):
     with pytest.raises(ValueError) as exc_info:
         VectorDBBackendConfig(backend=backend)
@@ -1431,7 +1431,7 @@ def test_vlm_validation():
     print("Test VLM config validation")
     print("=" * 60)
 
-    embedding = {"dense": {"provider": "local", "model": "bge-small-zh-v1.5-f16"}}
+    embedding = {"dense": {"provider": "local", "model": "nomic-embed-text-v1.5-q8"}}
     with pytest.raises(ValueError, match="api_key"):
         VLMConfig(model="gpt-4")
 

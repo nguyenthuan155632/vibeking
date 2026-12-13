@@ -9,7 +9,7 @@ from vibeking.storage.vectordb.collection.local_collection import (
 
 def test_str_to_uint64_preserves_stable_utf8_hashes():
     assert subject.str_to_uint64("abc") == 4952883123889572249
-    assert subject.str_to_uint64("部署") == 4215394785105220848
+    assert subject.str_to_uint64("デプロイ") == 8951333299981047620
 
 
 def test_local_collection_round_trips_string_primary_keys():
@@ -27,18 +27,18 @@ def test_local_collection_round_trips_string_primary_keys():
     inserted = collection.upsert_data(
         [
             {
-                "id": "部署-1",
+                "id": "デプロイ-1",
                 "uri": "vibe://resources/string-pk",
                 "vector": [1.0, 0.0, 0.0, 0.0],
             }
         ]
     )
-    fetched = collection.fetch_data(["部署-1"])
-    collection.delete_data(["部署-1"])
-    missing = collection.fetch_data(["部署-1"])
+    fetched = collection.fetch_data(["デプロイ-1"])
+    collection.delete_data(["デプロイ-1"])
+    missing = collection.fetch_data(["デプロイ-1"])
 
-    assert inserted.ids == ["部署-1"]
+    assert inserted.ids == ["デプロイ-1"]
     assert [(item.id, item.fields["uri"]) for item in fetched.items] == [
-        ("部署-1", "vibe://resources/string-pk")
+        ("デプロイ-1", "vibe://resources/string-pk")
     ]
-    assert missing.ids_not_exist == ["部署-1"]
+    assert missing.ids_not_exist == ["デプロイ-1"]

@@ -475,11 +475,11 @@ class TestIncludeExclude:
 
         rel_paths = [f.rel_path for f in result.processable + result.unsupported]
 
-        # ignore_dirs: drafts/ 整个目录被跳过
+        # ignore_dirs: the whole drafts/ directory is skipped
         assert not any(p.startswith("drafts/") for p in rel_paths)
-        # include: .md 仍然被保留
+        # include: .md files are still kept
         assert "readme.md" in rel_paths
-        # exclude: main.py 被排除
+        # exclude: main.py is excluded
         assert "main.py" not in rel_paths
 
         skipped_reasons = " ".join(result.skipped)

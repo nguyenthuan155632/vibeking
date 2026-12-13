@@ -47,23 +47,23 @@ class _FakeVibeFS:
     [
         "plain",
         "space name",
-        "中文 图",
+        "にほんご ず",
         "percent%20",
         "hash#image",
         "plus+image",
-        "中文",
+        "にほんご",
         "closing)paren",
     ],
 )
 async def test_build_artifact_image_mappings_uses_existing_sibling_images(tmp_path: Path, stem):
-    chapter = tmp_path / "章节"
+    chapter = tmp_path / "しょう"
     chapter.mkdir()
     png, jpg = f"{stem}.png", f"{stem}.jpg"
     Image.new("RGB", (64, 64), "red").save(chapter / png)
     Image.new("RGB", (64, 64), "blue").save(chapter / jpg)
     Image.new("RGB", (64, 64), "green").save(tmp_path / "secret.png")
     png_ref, jpg_ref = quote(png), f"./{quote(jpg)}"
-    source = chapter / "正文.md"
+    source = chapter / "ほんぶん.md"
     source.write_text(
         "\n".join(
             [
@@ -82,7 +82,7 @@ async def test_build_artifact_image_mappings_uses_existing_sibling_images(tmp_pa
     )
 
     assert build_artifact_image_mappings(tmp_path) == {
-        "章节/正文.md": {
+        "しょう/ほんぶん.md": {
             png_ref: png,
             jpg_ref: jpg,
         }
@@ -93,7 +93,7 @@ async def test_build_artifact_image_mappings_uses_existing_sibling_images(tmp_pa
     assert result.artifact_ref is not None
     root = Path(result.artifact_ref.root) / result.artifact_ref.resource_rel
     mappings = json.loads((root / IMAGE_MAPPINGS_FILENAME).read_text(encoding="utf-8"))
-    assert mappings == {"正文.md": {png_ref: png, jpg_ref: jpg}}
+    assert mappings == {"ほんぶん.md": {png_ref: png, jpg_ref: jpg}}
     for name in (png, jpg):
         assert (root / name).read_bytes() == (chapter / name).read_bytes()
     assert not (root / "secret.png").exists()
@@ -101,7 +101,7 @@ async def test_build_artifact_image_mappings_uses_existing_sibling_images(tmp_pa
         source.read_text(encoding="utf-8"),
         "vibe://resources/doc",
         {png, jpg},
-        mappings["正文.md"],
+        mappings["ほんぶん.md"],
     )
     assert count == 2
     rendered = BeautifulSoup(MarkdownIt("commonmark").render(rewritten), "html.parser")
@@ -122,8 +122,8 @@ async def test_build_artifact_image_mappings_uses_existing_sibling_images(tmp_pa
 async def test_unpack_artifact_writes_image_mapping_sidecar(tmp_path: Path):
     zip_path = tmp_path / "artifact.zip"
     with zipfile.ZipFile(zip_path, "w") as archive:
-        archive.writestr("artifact/Vk测试_1.md", "![image](Vk测试_1_img1.png)\n")
-        archive.writestr("artifact/Vk测试_1_img1.png", b"png")
+        archive.writestr("artifact/Vkテスト_1.md", "![image](Vkテスト_1_img1.png)\n")
+        archive.writestr("artifact/Vkテスト_1_img1.png", b"png")
         archive.writestr(
             f"artifact/{IMAGE_MAPPINGS_FILENAME}",
             '{"untrusted.md":{"bad.png":"bad.png"}}',
@@ -138,9 +138,9 @@ async def test_unpack_artifact_writes_image_mapping_sidecar(tmp_path: Path):
     assert artifact_ref.resource_rel == "resource"
     sidecar_uri = f"{artifact_ref.root}/resource/{IMAGE_MAPPINGS_FILENAME}"
     assert json.loads(fake_fs.files[sidecar_uri]) == {
-        "Vk测试_1.md": {"Vk测试_1_img1.png": "Vk测试_1_img1.png"}
+        "Vkテスト_1.md": {"Vkテスト_1_img1.png": "Vkテスト_1_img1.png"}
     }
-    assert fake_fs.files[f"{artifact_ref.root}/resource/Vk测试_1_img1.png"] == b"png"
+    assert fake_fs.files[f"{artifact_ref.root}/resource/Vkテスト_1_img1.png"] == b"png"
 
 
 @pytest.mark.asyncio

@@ -4,7 +4,7 @@
 import type { Lookup, Turn } from "./types";
 
 // A vibe:// URI stops at whitespace, quotes, brackets or CJK punctuation.
-const URI = /vibe:\/\/(?:~|[A-Za-z][\w.-]*)(?:\/[^\s"'<>)\]`,，。；：！？、（）《》“”]*)?/g;
+const URI = /vibe:\/\/(?:~|[A-Za-z][\w.-]*)(?:\/[^\s"'<>)\]`,\uff0c\u3002\uff1b\uff1a\uff01\uff1f\u3001\uff08\uff09\u300a\u300b\u201c\u201d]*)?/g;
 
 // Top-level directories: a URI ending in one of them is a directory, not a source.
 const DIRS = new Set(["resources", "user", "agent", "session", "memories", "skills", "peers"]);

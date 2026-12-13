@@ -122,7 +122,11 @@ async def stored(service):
     )
     await _commit(service, SID)
     await _add(
-        service, SID, "user", TextPart("数据库连接超时了，端口是多少？"), at="2026-11-01T11:00:00Z"
+        service,
+        SID,
+        "user",
+        TextPart("データベースのせつぞくがタイムアウトした, ポートはなんばん?"),
+        at="2026-11-01T11:00:00Z",
     )
     await _add(
         service,
@@ -217,8 +221,8 @@ async def test_search_order_role_and_bounds(stored):
     assert _ids(bounded) == [f"{H}#2"]
     miss = await _call(action="search", query="not-saved", from_id=f"{H}#2", to_id=f"{H}#4")
     assert f"in 3 searched items ({H}#2 to {H}#4)" in miss
-    assert _printed(await _call(action="search", query="连接超时")) == [
-        (f"{H}#4", 0, "数据库连接超时了，端口是多少？")
+    assert _printed(await _call(action="search", query="せつぞくがタイムアウト")) == [
+        (f"{H}#4", 0, "データベースのせつぞくがタイムアウトした, ポートはなんばん?")
     ]
 
     limited = await _call(action="search", query="deploy.sh", limit=1)
@@ -517,12 +521,12 @@ async def test_budget_cut_search_keeps_the_phrase_and_continues(service, monkeyp
 async def test_caps_hold_for_cjk_long_lines_and_long_fields(service):
     sid = "hist-caps-cjk"
     session = await service.sessions.open(sid, CTX, auto_create=True)
-    records = [_record(i, "数据" * 6_000 + f" needle{i}") for i in range(8)]
+    records = [_record(i, "デー" * 6_000 + f" needle{i}") for i in range(8)]
     records.append(_record(10, "needle", at="T" * 20_000))
     await _write_jsonl(service, CTX, f"{session.uri}/messages.jsonl", records)
     for kwargs in (
         {"action": "read", "id": "3", "before": 2, "after": 6, "limit": 16_000},
-        {"action": "search", "query": "数据", "limit": 50},
+        {"action": "search", "query": "デー", "limit": 50},
         {"action": "overview"},
     ):
         text = await _call(session=sid, **kwargs)

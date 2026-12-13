@@ -120,7 +120,7 @@ async fn submits_once_and_polls_file_directory_url_and_connector() {
         (file.to_str().unwrap(), None, true),
         (dir.path().to_str().unwrap(), None, true),
         ("https://example.com/docs", None, false),
-        ("tos://bucket/docs", Some("tos".into()), false),
+        ("https://github.com/org/repo", Some("git".into()), false),
     ] {
         let mut replies = Vec::new();
         if local {

@@ -33,7 +33,7 @@ def test_should_use_understanding_api_for_signed_video_url(monkeypatch):
     router = ParserRouter(parser_registry=object())
 
     assert router.should_use_understanding_api(
-        "https://example.com/media/video.mp4?X-Tos-Signature=abc&X-Tos-Expires=60"
+        "https://example.com/media/video.mp4?X-Amz-Signature=abc&X-Amz-Expires=60"
     )
 
 

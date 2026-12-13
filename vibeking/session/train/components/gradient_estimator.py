@@ -212,8 +212,8 @@ def _task_evaluation(analysis: RolloutAnalysis) -> RubricEvaluation | None:
 _EVALUATION_SECTION = re.compile(
     r"(?im)^(?:"
     r"<!--[ \t]*POST_TASK_EVALUATION[ \t]*-->[ \t]*\n(?:[ \t]*\n)*##[ \t]+[^\n]+"
-    r"|#{1,2}[ \t]+(?:Post[- ](?:task|hoc) Evaluation|事后评测(?:反馈)?|"
-    r"(?:VibeKing )?OutcomeEvaluation|Rollout Evaluation)[ \t]*[:：]?[ \t]*"
+    r"|#{1,2}[ \t]+(?:Post[- ](?:task|hoc) Evaluation|"
+    r"(?:VibeKing )?OutcomeEvaluation|Rollout Evaluation)[ \t]*[:\uff1a]?[ \t]*"
     r"|\[Rollout Evaluation\]"
     r")[ \t]*\n"
 )

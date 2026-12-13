@@ -212,7 +212,7 @@ def test_collect_read_experience_uris_ignores_removed_dedicated_tool():
     "uri",
     [
         "vibe://user/alice/memories/experiences/cfg_streaming.md",
-        "vibe://user/alice/memories/experiences/无订单号换货处理.md",
+        "vibe://user/alice/memories/experiences/exchange_without_order_number.md",
         "vibe://user/alice/memories/experiences/vectordb_fe_repo_workflows.md",
         "vibe://user/alice/memories/experiences/" + "nested/" * 40 + "workflow.md",
     ],

@@ -245,7 +245,7 @@ def public_resource_dns(monkeypatch):
             "example.org",
             "github.com",
             "docs.example.com",
-            "alidocs.dingtalk.com",
+            "docs.example.com",
         }:
             host = "93.184.215.14"
         return resolve(host, port, *args, **kwargs)

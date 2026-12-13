@@ -87,15 +87,15 @@ async def test_long_markdown_no_split_plans_one_complete_file(
     layout = await parser._compute_layout(
         content,
         "vibe://temp/test",
-        source_path="/tmp/社交网络中英文剧本.pdf",
-        resource_name="社交网络中英文剧本",
+        source_path="/tmp/ソーシャルネットワーク_にちえいきゃくほん.pdf",
+        resource_name="ソーシャルネットワーク_にちえいきゃくほん",
         split_content=False,
     )
 
     writes = [op for op in layout.ops if op.kind == "write"]
     assert [(op.uri, op.content) for op in writes] == [
         (
-            "vibe://temp/test/社交网络中英文剧本/社交网络中英文剧本.md",
+            "vibe://temp/test/ソーシャルネットワーク_にちえいきゃくほん/ソーシャルネットワーク_にちえいきゃくほん.md",
             content,
         )
     ]
@@ -169,7 +169,7 @@ async def test_pdf_no_split_converts_to_one_complete_markdown(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    source = tmp_path / "社交网络中英文剧本.pdf"
+    source = tmp_path / "ソーシャルネットワーク_にちえいきゃくほん.pdf"
     source.write_bytes(b"%PDF-fixture")
     content = _long_markdown(with_headings=True)
     fake_fs = _FakeVibeFS()
@@ -188,13 +188,15 @@ async def test_pdf_no_split_converts_to_one_complete_markdown(
 
     result = await parser.parse(
         source,
-        resource_name="社交网络中英文剧本",
+        resource_name="ソーシャルネットワーク_にちえいきゃくほん",
         split_content=False,
     )
 
     assert result.parser_name == "PDFParser"
     assert (
-        fake_fs.files["vibe://temp/pdf-no-split/社交网络中英文剧本/社交网络中英文剧本.md"]
+        fake_fs.files[
+            "vibe://temp/pdf-no-split/ソーシャルネットワーク_にちえいきゃくほん/ソーシャルネットワーク_にちえいきゃくほん.md"
+        ]
         == content
     )
     assert not any(uri.endswith(".pdf") for uri in fake_fs.files)

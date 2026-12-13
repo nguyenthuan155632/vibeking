@@ -88,7 +88,7 @@ async def test_probe_deadline_cancels_request_and_closes(vlm, monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "provider", ["jina", "gemini", "voyage", "dashscope", "minimax", "cohere", "litellm"]
+    "provider", ["jina", "gemini", "voyage", "cohere", "litellm"]
 )
 async def test_embedding_api_key_providers_use_existing_adapter(provider, monkeypatch):
     instance = Mock(
@@ -163,38 +163,6 @@ async def test_cancelled_probe_releases_instance(vlm):
     vlm.close.assert_called_once()
 
 
-async def test_minimax_dimension_discovery_does_not_block_event_loop(monkeypatch):
-    from vibeking.models.embedder.base import EmbedResult
-    from vibeking.models.embedder.minimax_embedders import MinimaxDenseEmbedder
-
-    loop = asyncio.get_running_loop()
-    started = asyncio.Event()
-    release = threading.Event()
-    requests = []
-
-    def post(*args, **kwargs):
-        requests.append(threading.get_ident())
-        loop.call_soon_threadsafe(started.set)
-        assert release.wait(2), "event loop blocked during dimension discovery"
-        return Mock(json=lambda: {"base_resp": {"status_code": 0}, "vectors": [[0.1]]})
-
-    monkeypatch.setattr("requests.Session.post", post)
-    embedding = AsyncMock(return_value=EmbedResult(dense_vector=[0.1]))
-    monkeypatch.setattr(MinimaxDenseEmbedder, "embed_async", embedding)
-    task = asyncio.create_task(
-        probe_model("embedding", {"provider": "minimax", "api_key": "draft"}, {"model": "embo-01"})
-    )
-    try:
-        await asyncio.wait_for(started.wait(), 1)
-        assert len(requests) == 1
-        assert requests[0] != threading.get_ident()
-        assert not task.done()
-    finally:
-        release.set()
-    assert (await asyncio.wait_for(task, 2))["ok"]
-    embedding.assert_awaited_once_with("connection test", is_query=False)
-
-
 @pytest.mark.parametrize("cancel", [False, True])
 async def test_unfinished_embedding_initialization_closes_late_client(monkeypatch, cancel):
     loop = asyncio.get_running_loop()
@@ -217,7 +185,7 @@ async def test_unfinished_embedding_initialization_closes_late_client(monkeypatc
     )
     monkeypatch.setattr(asyncio, "wait_for", short_deadline)
     task = asyncio.create_task(
-        probe_model("embedding", {"provider": "minimax", "api_key": "draft"}, {"model": "embo-01"})
+        probe_model("embedding", {"provider": "jina", "api_key": "draft"}, {"model": "jina-embeddings-v3"})
     )
     try:
         await wait_for(started.wait(), 1)

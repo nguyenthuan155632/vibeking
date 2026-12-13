@@ -101,7 +101,7 @@ mod tests {
         assert_eq!(plain.data, payload);
         assert!(plain.group_key.is_none() && plain.serial_key.is_none());
         for kind in [GROUP_KEY, SERIAL_KEY] {
-            for key in ["用户:A".to_string(), "界".repeat(1365) + "a"] {
+            for key in ["ユーザー:A".to_string(), "あ".repeat(1365) + "a"] {
                 let message = decode(&frame(
                     id,
                     &[(kind, REQUIRED, key.as_bytes()), (99, 0, b"x")],

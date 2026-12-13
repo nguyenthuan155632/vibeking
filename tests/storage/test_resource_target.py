@@ -71,7 +71,7 @@ class TestAgfsResourceTarget:
         vfs = _FakeVibeFS()
         target = _target(vfs)
 
-        artifact_bytes = "你好".encode("gbk")
+        artifact_bytes = "こんにちは".encode("shift_jis")
         await target.write_file("a.py", artifact_bytes)
 
         assert vfs.files[f"{_ROOT}/a.py"] == artifact_bytes

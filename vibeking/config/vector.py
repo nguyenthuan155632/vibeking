@@ -31,8 +31,8 @@ PROVIDER_BINDING = frozenset(
 # Provider-specific fields that must not leak from Cluster once an Account takes
 # over the provider binding. ``extra_body`` can carry provider routing/selection
 # and ``model_path`` is the local model identity, so both belong to the tenant
-# binding. Cluster-maintained runtime switches (encoding_format, cache_dir,
-# enable_fusion, res_level, max_video_frames) are intentionally not listed: they
+# binding. Cluster-maintained runtime switches (encoding_format, cache_dir) are
+# intentionally not listed: they
 # are behavior/infra defaults, not tenant routing or credentials.
 PROVIDER_SPECIFIC_ISOLATED = frozenset({"extra_body", "model_path"})
 BACKEND_CONNECTIONS = frozenset(
@@ -210,9 +210,6 @@ def resolve_account_vector_settings(account: Any, cluster: Any) -> VectorRuntime
                 "version": section.version,
                 "extra_body": section.extra_body,
                 "model_path": section.model_path,
-                "enable_fusion": section.enable_fusion,
-                "res_level": section.res_level,
-                "max_video_frames": section.max_video_frames,
             }
     profile = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
     return VectorRuntimeSettings(embedding, vectordb, profile, account.vectordb is not None)

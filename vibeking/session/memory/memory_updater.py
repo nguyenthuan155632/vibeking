@@ -68,13 +68,13 @@ logger = get_logger(__name__)
 
 _MEMORY_ABSTRACT_MAX_BYTES = 50_000
 _EXTRACTION_CHUNK_MIN_CHARS = 100
-_EXTRACTION_CHUNK_BOUNDARY_RE = re.compile(r"(\n+|[。！？；!?;]+|(?<!\d)\.(?!\d))")
+_EXTRACTION_CHUNK_BOUNDARY_RE = re.compile(r"(\n+|[\u3002\uff01\uff1f\uff1b!?;]+|(?<!\d)\.(?!\d))")
 _RESOURCE_ADDITION_FIELD_RE = re.compile(
     r"^(Resource URI|Source name|Added at|Resource abstract|User reason):\s*(.*)$",
     re.MULTILINE,
 )
 _RESOURCE_URI_MARKER_RE = re.compile(
-    r"[，,；;：:\s]*(?:资源\s*URI\s*为|资源\s*URI|Resource\s+URI)\s*[:：为]?\s*",
+    r"[\uff0c,\uff1b;\uff1a:\s]*(?:Resource\s+URI(?:\s+is)?)\s*[:\uff1a]?\s*",
     re.IGNORECASE,
 )
 
@@ -596,9 +596,8 @@ class ExtractContext:
         if resource_uri in text:
             return cls._replace_bare_resource_uri(text, resource_uri, addition)
         label = cls._resource_label_from_addition(addition)
-        return cls._finish_sentence(
-            f"{text.rstrip('。.!')}, related resource: [{label}]({resource_uri})."
-        )
+        trimmed = text.rstrip("\u3002.!")
+        return cls._finish_sentence(f"{trimmed}, related resource: [{label}]({resource_uri}).")
 
     @classmethod
     def _replace_bare_resource_uri(
@@ -614,7 +613,7 @@ class ExtractContext:
         suffix = text[uri_start + len(resource_uri) :]
         marker = _RESOURCE_URI_MARKER_RE.search(prefix)
         if marker:
-            visible_prefix = prefix[: marker.start()].rstrip("，,；;：: ")
+            visible_prefix = prefix[: marker.start()].rstrip("\uff0c,\uff1b;\uff1a: ")
             label = cls._resource_clause_from_summary_prefix(visible_prefix)
             if not label:
                 label = cls._resource_label_from_addition(addition)
@@ -629,18 +628,14 @@ class ExtractContext:
 
     @staticmethod
     def _resource_clause_from_summary_prefix(prefix: str) -> str:
-        text = prefix.strip("，,；;：: ")
-        tail = re.split(r"[，,；;。.!?？]", text)[-1].strip()
+        text = prefix.strip("\uff0c,\uff1b;\uff1a: ")
+        tail = re.split(r"[\uff0c,\uff1b;\u3002.!?\uff1f]", text)[-1].strip()
         return tail if 0 < len(tail) <= 120 else ""
 
     @classmethod
     def _resource_label_from_addition(cls, addition: Dict[str, str]) -> str:
         reason = addition.get("User reason", "").strip()
-        for prefix in ("这是一张", "这是一个", "该资源是", "这个是", "这是"):
-            if reason.startswith(prefix):
-                reason = reason[len(prefix) :].strip()
-                break
-        reason = reason.strip("。.!！ ")
+        reason = reason.strip("\u3002.!\uff01 ")
         if reason:
             return reason[:80]
         source_name = addition.get("Source name", "").strip()
@@ -657,10 +652,10 @@ class ExtractContext:
 
     @staticmethod
     def _finish_sentence(text: str) -> str:
-        text = text.strip("，,；;：: ")
-        if text.endswith(("。", ".", "！", "!", "？", "?")):
+        text = text.strip("\uff0c,\uff1b;\uff1a: ")
+        if text.endswith(("\u3002", ".", "\uff01", "!", "\uff1f", "?")):
             return text
-        return text + "。"
+        return text + "."
 
     def read_message_ranges(self, ranges_str: str) -> "MessageRange":
         """Parse ranges string like "0-10,50-60" or "7,9,11,13" and return combined MessageRange.

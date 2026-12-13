@@ -1,11 +1,11 @@
 ---
 name: vk-session-report
-description: Analyze local Q&A session JSONL files and produce a complete, auditable English Markdown weekly report over consecutive time windows, with all data required for downstream Feishu document and whiteboard rendering. Use for requests such as "analyze the latest week of sessions," "generate a community Q&A weekly report," or "compare with last week." This skill does not ingest other message sources or create/upload online documents.
+description: Analyze local Q&A session JSONL files and produce a complete, auditable English Markdown weekly report over consecutive time windows, with all data required for downstream document and whiteboard rendering. Use for requests such as "analyze the latest week of sessions," "generate a community Q&A weekly report," or "compare with last week." This skill does not ingest other message sources or create/upload online documents.
 ---
 
 # VibeKing Session Q&A Weekly Report
 
-Read only the session data supplied by the user. Clean and normalize it, apply time windows, compute metrics, classify topics, review risks, compare with the previous period, and produce one self-contained Markdown file. The default timezone is `Asia/Shanghai`.
+Read only the session data supplied by the user. Clean and normalize it, apply time windows, compute metrics, classify topics, review risks, compare with the previous period, and produce one self-contained Markdown file. The default timezone is `Asia/Tokyo`.
 
 ## Delivery Boundary
 
@@ -65,7 +65,7 @@ Choose the cutoff in this order:
 
 1. An explicit cutoff supplied by the user.
 2. For an established weekly series, the previous report's `current_end + 7 days`.
-3. When the user says "up to now," the current time in `Asia/Shanghai`.
+3. When the user says "up to now," the current time in `Asia/Tokyo`.
 4. Use the latest message timestamp only when the user explicitly states that the directory is a point-in-time export snapshot.
 
 Comparison requirements:
@@ -102,7 +102,7 @@ Use a real JSON parser on every line:
 - Count malformed lines in `bad_lines`. Keep filenames and line numbers for local auditing, but do not expose them in the final report.
 - Skip non-message rows such as `_type=metadata`, while still using their session identifiers and contextual metadata.
 - Try timestamp fields in this order: `timestamp`, `created_at`, `create_time`, `time`. Support numeric timestamps in both seconds and milliseconds.
-- Convert timezone-aware values to `Asia/Shanghai`. Treat timezone-naive values as `Asia/Shanghai` and disclose that assumption.
+- Convert timezone-aware values to `Asia/Tokyo`. Treat timezone-naive values as `Asia/Tokyo` and disclose that assumption.
 - Prefer plain string message bodies. For structured bodies, retain the original object during analysis and extract readable text through its structured fields rather than fragile string slicing.
 - Store the original role, normalized role, timestamp, session key, message key, internal speaker key, display-name candidates, and normalized text.
 
@@ -132,7 +132,7 @@ An effective discussion contains a real technical question, failure, design comp
 Display names may come only from the session files:
 
 1. An explicit display-name field on the message.
-2. A stable `[Name]:` or `[Name]：` prefix repeatedly associated with the same internal identity.
+2. A stable `[Name]:` prefix (ASCII or full-width colon) repeatedly associated with the same internal identity.
 3. If neither is available, use `Name unavailable`. Never guess a name or display an internal identity key.
 
 When one identity has multiple display-name candidates, review frequency, temporal continuity, and context. Keep identities separate when the evidence is insufficient.
@@ -351,7 +351,7 @@ Required fields:
   "report": {
     "title": "VibeKing Community Q&A Weekly Report: YYYY-MM-DD to YYYY-MM-DD",
     "generated_at": "YYYY-MM-DDTHH:mm:ss+08:00",
-    "timezone": "Asia/Shanghai",
+    "timezone": "Asia/Tokyo",
     "window": {
       "current": {"start": "YYYY-MM-DDTHH:mm:ss+08:00", "end": "YYYY-MM-DDTHH:mm:ss+08:00"},
       "previous": {"start": "YYYY-MM-DDTHH:mm:ss+08:00", "end": "YYYY-MM-DDTHH:mm:ss+08:00"}
@@ -523,7 +523,7 @@ When previous-period data is unavailable, set `metrics.previous` to `null`; set 
 ---
 report_schema: qa-report.v3
 report_type: vibeking_qa_weekly
-timezone: Asia/Shanghai
+timezone: Asia/Tokyo
 current_start: YYYY-MM-DDTHH:mm:ss+08:00
 current_end: YYYY-MM-DDTHH:mm:ss+08:00
 previous_start: YYYY-MM-DDTHH:mm:ss+08:00

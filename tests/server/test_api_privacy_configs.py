@@ -265,8 +265,7 @@ async def test_privacy_field_reference_is_safe_by_default_and_reveal_is_explicit
         "version": 1,
         "configured": True,
         "reference": (
-            f"{{{{vk_privacy:{owner}:vibe://~/privacy/credential/"
-            "github-prod#/values/api%2Fkey}}"
+            f"{{{{vk_privacy:{owner}:vibe://~/privacy/credential/github-prod#/values/api%2Fkey}}}}"
         ),
     }
     assert "value" not in reference
@@ -681,15 +680,15 @@ async def test_privacy_seal_replaces_a_new_token_typed_next_to_cjk_text(client: 
     token = _github_token("cjk-adjacent")
     response = await _seal(
         client,
-        {"text": f"密钥是{token}请保存", "enroll": True},
-        f"历史消息里的{token}也要替换",
+        {"text": f"ひみつは{token}をほぞんして", "enroll": True},
+        f"りれきの{token}もおきかえて",
     )
     assert response.status_code == 200, response.text
     sealed, history = response.json()["result"]["texts"]
     reference = sealed["replaced"][0]["reference"]
     assert sealed["replaced"][0]["created"] is True
-    assert sealed["text"] == f"密钥是{reference}请保存"
-    assert history["text"] == f"历史消息里的{reference}也要替换"
+    assert sealed["text"] == f"ひみつは{reference}をほぞんして"
+    assert history["text"] == f"りれきの{reference}もおきかえて"
 
 
 async def test_privacy_seal_enrolls_new_tokens_once(client: httpx.AsyncClient, service):

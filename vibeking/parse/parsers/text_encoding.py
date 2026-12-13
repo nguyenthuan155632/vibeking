@@ -24,11 +24,6 @@ _BOM_ENCODINGS = (
 )
 
 _DETECTION_ENCODINGS = (
-    "gb18030",
-    "gbk",
-    "gb2312",
-    "big5",
-    "cp950",
     "cp932",
     "shift_jis",
     "euc_jp",
@@ -40,11 +35,9 @@ _DETECTION_ENCODINGS = (
 
 # These values use codecs.lookup(...).name canonical forms because candidates
 # are canonicalized before set membership checks.
-_CHINESE_ENCODINGS = {"gb18030", "gbk", "gb2312", "big5", "cp950"}
-_CHINESE_ENCODING_PREFERENCE = ("gb18030", "gbk", "gb2312", "big5", "cp950")
 _JAPANESE_ENCODINGS = {"cp932", "shift_jis", "euc_jp"}
 _KOREAN_ENCODINGS = {"euc_kr", "cp949"}
-_CJK_ENCODINGS = _CHINESE_ENCODINGS | _JAPANESE_ENCODINGS | _KOREAN_ENCODINGS
+_CJK_ENCODINGS = _JAPANESE_ENCODINGS | _KOREAN_ENCODINGS
 # Very short CJK samples can decode into plausible text under several legacy
 # code pages. Require a few script-specific characters before overriding the
 # detector's rank with Korean script evidence.
@@ -209,16 +202,9 @@ def _choose_candidate(candidates: Iterable[_EncodingCandidate]) -> Optional[_Enc
     if first.encoding not in _CJK_ENCODINGS:
         return first
 
-    # Short CJK-only samples can remain ambiguous across Chinese, Japanese, and
-    # Korean encodings without source charset or language metadata.
-    preferred_chinese = _preferred_chinese_candidate(consistent)
-    detected_chinese = _preferred_chinese_candidate(consistent, from_detector_only=True)
+    # Short CJK-only samples can remain ambiguous between Japanese and Korean
+    # encodings without source charset or language metadata.
     if first.encoding in _JAPANESE_ENCODINGS:
-        # Big5 bytes also decode as runs of halfwidth katakana under CP932.
-        # Real Japanese text carries hiragana or fullwidth katakana, so when
-        # the detector also offers a clean Chinese decode, prefer that one.
-        if detected_chinese is not None and _has_only_halfwidth_kana(first.decoded):
-            return detected_chinese
         return first
 
     for candidate in consistent:
@@ -230,44 +216,11 @@ def _choose_candidate(candidates: Iterable[_EncodingCandidate]) -> Optional[_Enc
         ):
             return candidate
 
-    first_profile = _script_profile(first.decoded)
-    # Short Simplified Chinese can be misranked as mixed Hangul/CJK under CP949.
-    # Only rescue to Chinese when charset-normalizer also emitted a Chinese
-    # candidate and the Korean-looking decode is not Hanja-dominant.
-    if (
-        first.encoding in _KOREAN_ENCODINGS
-        and detected_chinese is not None
-        and first_profile.hangul_syllables > 0
-        and first_profile.cjk > 0
-        and first_profile.hangul_syllables >= first_profile.cjk
-    ):
-        return detected_chinese
-
-    if first.encoding in _CHINESE_ENCODINGS and preferred_chinese is not None:
-        return preferred_chinese
-
     return first
-
-
-def _preferred_chinese_candidate(
-    candidates: Iterable[_EncodingCandidate],
-    *,
-    from_detector_only: bool = False,
-) -> Optional[_EncodingCandidate]:
-    for encoding in _CHINESE_ENCODING_PREFERENCE:
-        for candidate in candidates:
-            if candidate.encoding == encoding and (
-                not from_detector_only or candidate.from_detector
-            ):
-                return candidate
-    return None
 
 
 def _is_script_consistent(candidate: _EncodingCandidate) -> bool:
     profile = _script_profile(candidate.decoded)
-
-    if candidate.encoding in _CHINESE_ENCODINGS:
-        return profile.kana == 0 and profile.hangul_syllables == 0 and profile.hangul_jamo == 0
 
     if candidate.encoding in _JAPANESE_ENCODINGS:
         return profile.hangul_syllables == 0 and profile.hangul_jamo == 0
@@ -294,11 +247,6 @@ def _is_cjk(char: str) -> bool:
 
 def _is_kana(char: str) -> bool:
     return "\u3040" <= char <= "\u30ff" or "\uff66" <= char <= "\uff9f"
-
-
-def _has_only_halfwidth_kana(decoded: str) -> bool:
-    kana = [char for char in decoded[:1000] if _is_kana(char)]
-    return bool(kana) and all("\uff66" <= char <= "\uff9f" for char in kana)
 
 
 def _is_hangul_jamo(char: str) -> bool:

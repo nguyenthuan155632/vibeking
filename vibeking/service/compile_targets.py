@@ -89,9 +89,9 @@ def _is_retryable_finalize_error(error: BaseException) -> bool:
     return isinstance(error, Exception) and is_compile_lock_conflict(error)
 
 
-# Pin the supported Unified_Ideograph ranges and 〇 so schema consumers need no Unicode property tables.
+# Pin the supported Unified_Ideograph ranges and U+3007 so schema consumers need no Unicode property tables.
 _HAN = (
-    "〇\u3400-\u4dbf\u4e00-\u9fff\ufa0e-\ufa0f\ufa11\ufa13-\ufa14\ufa1f\ufa21\ufa23-\ufa24\ufa27-\ufa29"
+    "\u3007\u3400-\u4dbf\u4e00-\u9fff\ufa0e-\ufa0f\ufa11\ufa13-\ufa14\ufa1f\ufa21\ufa23-\ufa24\ufa27-\ufa29"
     "\U00020000-\U0002a6df\U0002a700-\U0002b739\U0002b740-\U0002b81d\U0002b820-\U0002cea1"
     "\U0002ceb0-\U0002ebe0\U0002ebf0-\U0002ee5d\U00030000-\U0003134a\U00031350-\U000323af"
 )
@@ -191,14 +191,14 @@ def execution_signature(record: Mapping[str, Any]) -> str:
 
 @with_config(ConfigDict(extra="forbid"))
 class ScheduleTime(TypedDict, total=False):
-    """Beijing wall-clock time. Omit both parts to assign a minute before 04:00."""
+    """Local wall-clock time. Omit both parts to assign a minute before 04:00."""
 
     hour: Annotated[int, Field(ge=0, le=23)]
     minute: Annotated[int, Field(ge=0, le=59)]
 
 
 class DailySchedule(ScheduleTime):
-    """Run every day at the same Beijing time."""
+    """Run every day at the same local time."""
 
     frequency: Literal["daily"]
 

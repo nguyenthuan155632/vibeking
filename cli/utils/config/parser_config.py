@@ -215,12 +215,9 @@ class CodeHostingConfig(ParserConfig):
             self.code_hosting_domains = [
                 "github.com",
                 "gitlab.com",
-                "gitcode.com",
-                "gitee.com",
                 "bitbucket.org",
                 "codeberg.org",
                 "gitea.com",
-                "atomgit.com",
                 "git.sr.ht",
             ]
         if self.github_domains is None:

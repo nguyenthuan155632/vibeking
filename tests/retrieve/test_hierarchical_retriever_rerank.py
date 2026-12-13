@@ -166,7 +166,7 @@ async def test_retrieve_reranks_global_candidates_once(monkeypatch):
     "oversized_document",
     [
         "summary-start " + ("filler " * 600) + " relevant-tail",
-        "摘要开头" + ("填充内容" * 600) + "相关结论",
+        "まとめのはじめ" + ("うめくさ" * 600) + "かんれんけつろん",
     ],
 )
 async def test_retrieve_rerank_bounds_oversized_documents_and_preserves_tail(
@@ -197,8 +197,8 @@ async def test_retrieve_rerank_bounds_oversized_documents_and_preserves_tail(
     rerank_query, rerank_documents = fake_client.calls[0]
     bounded_document = rerank_documents[0]
     assert estimate_text_tokens(rerank_query) + estimate_text_tokens(bounded_document) <= 128
-    assert "summary-start" in bounded_document or "摘要开头" in bounded_document
-    assert "relevant-tail" in bounded_document or "相关结论" in bounded_document
+    assert "summary-start" in bounded_document or "まとめのはじめ" in bounded_document
+    assert "relevant-tail" in bounded_document or "かんれんけつろん" in bounded_document
     assert bounded_document != oversized_document
 
 

@@ -403,7 +403,7 @@ freshness:
 
 # Source
 
-[chapter](vibe://resources/source/%E7%AB%A0%E8%8A%82.md)
+[chapter](vibe://resources/source/%E3%81%97%E3%82%87%E3%81%86.md)
 """
     source_abstract = b"""---
 directory: vibe://resources/source/
@@ -438,7 +438,7 @@ Back to vibe://resources/source/data.bin.
         "kind": "url",
         "uri": "https://example.com/original",
     }
-    assert "[chapter](vibe://resources/target/章节.md)" in overview_doc.body
+    assert "[chapter](vibe://resources/target/しょう.md)" in overview_doc.body
     assert "vibe://resources/source" not in target_overview.decode()
 
     target_abstract = agfs.files["/local/acct/resources/target/.abstract.md"]

@@ -26,7 +26,7 @@ from vibeking.server.user_config import patch_user_config
 from vibeking_cli.exceptions import InvalidArgumentError, ResourceExhaustedError
 from vibeking_cli.session.user_id import UserIdentifier
 
-SECRET = "AKLT" + "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rU"
+SECRET = "ghp_" + "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rU"
 SECOND_SECRET = "ghp_" + "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rU"
 
 
@@ -216,7 +216,7 @@ async def test_batch_repeated_text_values_allow_later_messages(service, ctx):
     assert [json.loads(line)["parts"][0]["text"] for line in restored.splitlines()] == texts
 
 
-@pytest.mark.parametrize("sid", ["markdown-restatement", "中文会话"])
+@pytest.mark.parametrize("sid", ["markdown-restatement", "にほんごセッション"])
 @pytest.mark.usefixtures("auto_privacy")
 async def test_markdown_restatement_reuses_references_without_new_versions(service, ctx, sid):
     session = await service.sessions.create(ctx, sid)
@@ -298,7 +298,7 @@ async def test_session_and_skill_choose_canonical_reference_or_reject_strictly(
 async def test_batch_discovery_protects_all_payloads_without_mutating_inputs(service, ctx):
     await service.privacy_configs.upsert(ctx, "credential", "github", {"pat": "registered-value"})
     fresh = SECRET
-    credentials = {"api_key": SECOND_SECRET, "items": [False, None, "中文"]}
+    credentials = {"api_key": SECOND_SECRET, "items": [False, None, "にほんご"]}
     specs = [
         {
             "role": "assistant",
@@ -410,7 +410,7 @@ async def test_auto_created_session_extracts_before_persistence(service, ctx):
 
 @pytest.mark.parametrize(
     "sid",
-    ["中文会话", "x" * 300, "group:100%~"],
+    ["にほんごセッション", "x" * 300, "group:100%~"],
 )
 @pytest.mark.usefixtures("auto_privacy")
 async def test_custom_session_ids_keep_discoveries_in_their_own_session(service, ctx, sid):
@@ -654,7 +654,5 @@ async def test_short_reference_resolves_only_current_users_session_config(servic
         restored = json.loads(await service.fs.read(session.uri + "/messages.jsonl", ctx=ctx))
         assert restored["parts"][0]["text"] == f"{user}-private"
     alice = RequestContext(user=UserIdentifier("default", "alice"), role=Role.USER)
-    restored = await service.fs.read(
-        "vibe://user/alice/sessions/same-id/messages.jsonl", ctx=alice
-    )
+    restored = await service.fs.read("vibe://user/alice/sessions/same-id/messages.jsonl", ctx=alice)
     assert json.loads(restored)["parts"][0]["text"] == "alice-private"

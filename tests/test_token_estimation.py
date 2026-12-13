@@ -12,8 +12,8 @@ from vibeking.utils.token_estimation import (
 
 
 def test_message_estimated_tokens_is_cjk_aware():
-    """Chinese text should not be estimated with the ASCII chars/4 fallback."""
-    msg = Message(id="msg-cjk", role="user", parts=[TextPart("\u4f60\u597d\u4e16\u754c")])
+    """CJK text should not be estimated with the ASCII chars/4 fallback."""
+    msg = Message(id="msg-cjk", role="user", parts=[TextPart("\u6771\u4eac\u5927\u5b66")])
 
     assert msg.estimated_tokens == 6
     assert estimate_text_tokens("abcd") == 1
@@ -21,7 +21,7 @@ def test_message_estimated_tokens_is_cjk_aware():
 
 
 def test_truncate_text_to_token_budget_preserves_head_and_tail():
-    text = "summary-start " + ("填充内容" * 100) + " relevant-tail"
+    text = "summary-start " + ("\u65e5\u672c\u8a9e\u306e\u6587\u7ae0" * 100) + " relevant-tail"
 
     truncated = truncate_text_to_token_budget(text, 32)
 

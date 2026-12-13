@@ -1,7 +1,7 @@
 export default {
   schedule: {
     listDescription:
-      'Turn automatic updates on or off, or adjust the schedule here. Schedules use Beijing time (Asia/Shanghai).',
+      'Turn automatic updates on or off, or adjust the schedule here. Schedules use the local time of this machine.',
     autoUpdate: 'Automatic updates',
     adjust: 'Adjust time',
     setUp: 'Set schedule',
@@ -28,10 +28,10 @@ export default {
     neverRun: 'Not run yet',
     name: 'Plan name',
     nameHint:
-      'Identifies this plan. Use letters, digits, Chinese characters, underscores or hyphens (no leading hyphen); up to 64 characters, or 32 with Chinese characters.',
+      'Identifies this plan. Use letters, digits, kanji, underscores or hyphens (no leading hyphen); up to 64 characters, or 32 with kanji.',
     nameRequired: 'Enter a plan name.',
     nameInvalid:
-      'Use letters, digits, Chinese characters, underscores or hyphens, without a leading hyphen, within the length limit.',
+      'Use letters, digits, kanji, underscores or hyphens, without a leading hyphen, within the length limit.',
     tasksTab: 'Execution history',
     plansTab: 'Scheduled plans',
     enabled: 'Scheduled automatic updates',
@@ -42,7 +42,7 @@ export default {
     time: 'Run at',
     hour: 'Hour',
     minute: 'Minute',
-    timezone: 'Beijing time (Asia/Shanghai)',
+    timezone: 'Local time',
     weekdays: {
       1: 'Monday',
       2: 'Tuesday',

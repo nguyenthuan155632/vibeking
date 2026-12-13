@@ -879,7 +879,7 @@ class TestResolutionRepair:
         profile_uri = "vibe://user/alice/memories/profile.md"
         context_provider = Mock()
         context_provider.get_memory_schemas.return_value = [schema, profile_schema]
-        context_provider.get_output_language.return_value = "zh-CN"
+        context_provider.get_output_language.return_value = "ja"
         context_provider.get_tools.return_value = []
         context_provider.get_extract_context.return_value = SimpleNamespace(page_id_map=PageIdMap())
         context_provider.prefetch = AsyncMock(return_value=[])
@@ -1172,7 +1172,7 @@ class TestResolutionRepair:
         profile_uri = "vibe://user/alice/memories/profile.md"
         context_provider = Mock()
         context_provider.get_memory_schemas.return_value = [event_schema, profile_schema]
-        context_provider.get_output_language.return_value = "zh-CN"
+        context_provider.get_output_language.return_value = "ja"
         context_provider.get_tools.return_value = []
         context_provider.get_extract_context.return_value = SimpleNamespace(page_id_map=PageIdMap())
         context_provider.prefetch = AsyncMock(return_value=[])
@@ -1269,7 +1269,7 @@ class TestPageIdInstruction:
         context_provider.get_memory_schemas.return_value = [
             MemoryTypeSchema(memory_type="experiences")
         ]
-        context_provider.get_output_language.return_value = "zh-CN"
+        context_provider.get_output_language.return_value = "ja"
         context_provider.get_tools.return_value = []
         extract_context = Mock()
         extract_context.page_id_map = PageIdMap()
@@ -1344,7 +1344,7 @@ class TestPageIdInstruction:
         context_provider.get_memory_schemas.return_value = [
             MemoryTypeSchema(memory_type="experiences")
         ]
-        context_provider.get_output_language.return_value = "zh-CN"
+        context_provider.get_output_language.return_value = "ja"
         context_provider.get_tools.return_value = []
         extract_context = Mock()
         extract_context.page_id_map = PageIdMap()
@@ -1412,7 +1412,7 @@ class TestFinalOperationsHydration:
         context_provider = Mock()
         schema = MemoryTypeSchema(memory_type="experiences", fields=[])
         context_provider.get_memory_schemas.return_value = [schema]
-        context_provider.get_output_language.return_value = "zh-CN"
+        context_provider.get_output_language.return_value = "ja"
         context_provider.get_tools.return_value = []
         extract_context = Mock()
         extract_context.page_id_map = PageIdMap()

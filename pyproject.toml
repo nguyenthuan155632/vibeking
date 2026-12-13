@@ -13,9 +13,6 @@ name = "vibeking"
 dynamic = ["version", "readme"]
 description = "An Agent-native context database"
 requires-python = ">=3.10"
-authors = [
-    {name = "ByteDance", email = "noreply@bytedance.com"}
-]
 license = "AGPL-3.0"
 license-files = ["LICENSE", "crates/ragfs/src/BETTERLEAKS_LICENSE.txt"]
 classifiers = [
@@ -206,7 +203,6 @@ git_describe_command = "git describe --dirty --tags --long --match v[0-9]*"
 
 [tool.setuptools.package-data]
 "vibeking.scheduling.expiry" = ["lua/*.lua"]
-"vibeking.parse.parsers.code.ast" = ["assets/parsers.ghproxy.json"]
 vibeking = [
     "prompts/templates/**/*.yaml",
     "system_assets/**/*",

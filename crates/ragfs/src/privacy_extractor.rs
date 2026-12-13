@@ -495,8 +495,8 @@ mod tests {
             for (prefix, suffix) in [
                 ("", ""),
                 ("key=\"", "\"&m=1"),
-                ("令牌：", "，"),
-                ("密钥是", "请保存"),
+                ("トークン：", "、"),
+                ("キーは", "保存して"),
                 ("(", ")."),
             ] {
                 let text = format!("{prefix}{value}{suffix}");
@@ -532,7 +532,7 @@ mod tests {
     #[test]
     fn unicode_offsets_and_references_preserve_complete_values() {
         let extractor = PrivacyExtractor::new().unwrap();
-        let secret = ["AKLT", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rU"].concat();
+        let secret = ["ghp_", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rU"].concat();
         let pem = [
             "-----BEGIN PRIVATE KEY-----\n",
             "YWJjZGVmZw==\n",
@@ -540,7 +540,7 @@ mod tests {
         ]
         .concat();
         let reference = ["{{vk_privacy:skill:", &secret, ":key}}"].concat();
-        let text = format!("标题🙂 \"{secret}\"；{reference}\n{pem}");
+        let text = format!("見出し🙂 \"{secret}\"、{reference}\n{pem}");
         let chars: Vec<_> = text.chars().collect();
         let values: Vec<String> = extractor
             .extract(&text)
@@ -554,14 +554,14 @@ mod tests {
     #[test]
     fn extraction_limits_are_enforced() {
         let extractor = PrivacyExtractor::new().unwrap();
-        for unit in ["x", "中", "🙂"] {
+        for unit in ["x", "日", "🙂"] {
             let mut text = unit.repeat(MAX_CONTENT_BYTES / unit.len());
             text.push_str(&" ".repeat(MAX_CONTENT_BYTES % unit.len()));
             assert!(extractor.extract(&text).unwrap().is_empty());
             text.push(' ');
             assert!(extractor.extract(&text).unwrap_err().contains("text limit"));
         }
-        let secret = ["AKLT", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rU", " "].concat();
+        let secret = ["ghp_", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rU", " "].concat();
         assert_eq!(
             extractor
                 .extract(&secret.repeat(MAX_MATCHES))

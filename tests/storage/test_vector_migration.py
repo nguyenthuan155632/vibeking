@@ -98,15 +98,15 @@ def test_rewrite_vector_record_for_move_preserves_metadata(level):
 def test_rewrite_vector_record_updates_generated_l1_uri_references(mode):
     record = {
         "id": "old-id",
-        "uri": "vibe://resources/业务域",
+        "uri": "vibe://resources/ぎょうむりょういき",
         "level": 1,
         "vector": [0.1],
-        "abstract": "[chapter](vibe://resources/业务域/章节.md)",
+        "abstract": "[chapter](vibe://resources/ぎょうむりょういき/しょう.md)",
         "content": """---
-directory: vibe://resources/业务域/
+directory: vibe://resources/ぎょうむりょういき/
 ---
 
-[chapter](vibe://resources/%E4%B8%9A%E5%8A%A1%E5%9F%9F/%E7%AB%A0%E8%8A%82.md)
+[chapter](vibe://resources/%E3%81%8E%E3%82%87%E3%81%86%E3%82%80%E3%82%8A%E3%82%87%E3%81%86%E3%81%84%E3%81%8D/%E3%81%97%E3%82%87%E3%81%86.md)
 """,
         "created_at": 10,
         "updated_at": 11,
@@ -115,14 +115,14 @@ directory: vibe://resources/业务域/
 
     result = vector_migration.rewrite_vector_record(
         record,
-        source_uri="vibe://resources/业务域",
-        target_uri="vibe://resources/归档域",
+        source_uri="vibe://resources/ぎょうむりょういき",
+        target_uri="vibe://resources/アーカイブりょういき",
         ctx=_ctx(),
         mode=mode,
         timestamp=123,
     )
 
-    assert result["abstract"] == "[chapter](vibe://resources/归档域/章节.md)"
+    assert result["abstract"] == "[chapter](vibe://resources/アーカイブりょういき/しょう.md)"
     content_doc = parse_abstract_overview(result["content"])
-    assert content_doc.metadata["directory"] == "vibe://resources/归档域/"
-    assert content_doc.body.strip() == "[chapter](vibe://resources/归档域/章节.md)"
+    assert content_doc.metadata["directory"] == "vibe://resources/アーカイブりょういき/"
+    assert content_doc.body.strip() == "[chapter](vibe://resources/アーカイブりょういき/しょう.md)"

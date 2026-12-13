@@ -338,12 +338,9 @@ def test_generic_code_hosting_domains_include_supported_platforms():
     assert config.code_hosting_domains == [
         "github.com",
         "gitlab.com",
-        "gitcode.com",
-        "gitee.com",
         "bitbucket.org",
         "codeberg.org",
         "gitea.com",
-        "atomgit.com",
         "git.sr.ht",
     ]
 

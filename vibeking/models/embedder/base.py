@@ -549,10 +549,10 @@ class EmbedderBase(ABC):
         if not text:
             return 0
         # Approximate: 1 token ≈ 4 characters
-        # For Chinese characters, 1 token ≈ 1-2 characters
-        chinese_chars = sum(1 for c in text if "\u4e00" <= c <= "\u9fff")
-        other_chars = len(text) - chinese_chars
-        return max(1, (chinese_chars // 1) + (other_chars // 4))
+        # For CJK ideographs (Japanese Kanji), 1 token ≈ 1-2 characters
+        ideograph_chars = sum(1 for c in text if "\u4e00" <= c <= "\u9fff")
+        other_chars = len(text) - ideograph_chars
+        return max(1, (ideograph_chars // 1) + (other_chars // 4))
 
 
 class DenseEmbedderBase(EmbedderBase):

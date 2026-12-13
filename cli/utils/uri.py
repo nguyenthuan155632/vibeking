@@ -255,7 +255,7 @@ class VibeURI:
         """
         Sanitize text for use in URI segment.
 
-        Preserves CJK characters (Chinese, Japanese, Korean) and other common scripts
+        Preserves CJK characters (Japanese, Korean) and other common scripts
         while replacing special characters.
 
         Args:
@@ -269,7 +269,7 @@ class VibeURI:
         # - Latin-1 Supplement, Latin Extended-A/B (Western European languages: Spanish, Portuguese, French, German, etc.)
         # - Cyrillic (Russian, Bulgarian, Serbian, etc.)
         # - Arabic (Arabic, Persian, Urdu, etc.)
-        # - CJK Unified Ideographs (Chinese, Japanese Kanji, Korean Hanja)
+        # - CJK Unified Ideographs (Japanese Kanji, Korean Hanja)
         # - Hiragana and Katakana (Japanese)
         # - Hangul Syllables (Korean)
         # - CJK Unified Ideographs Extension A/B

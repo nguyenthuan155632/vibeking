@@ -2,10 +2,10 @@
 # SPDX-License-Identifier: AGPL-3.0
 
 """End-to-end tests for the git_commit/git_restore/git_show PyO3 bindings on
-the **S3/TOS** backend (audit plan §A4).
+the **S3** backend (audit plan §A4).
 
 These mirror the local-backend flow in ``test_git_binding.py`` but wire the
-binding to a real S3-compatible store (TOS / MinIO / LocalStack):
+binding to a real S3-compatible store (AWS S3 / MinIO / LocalStack):
 
 * git objects/refs go to ``[git.s3]`` (namespaced under ``{prefix}/_it/{uuid}``)
 * the working tree is an ``s3fs`` mount at ``/local`` (namespaced under a
@@ -20,7 +20,7 @@ discoverable. Resolution order (first hit wins):
   1. ``VK_GIT_S3_CONF`` env var (explicit path to an ``vk.conf`` JSON file)
   2. ``VIBEKING_CONFIG_FILE`` env var
 
-Run against TOS::
+Run against an S3-compatible store::
 
     VK_GIT_S3_CONF=/path/to/vk.conf \
       python -m pytest tests/agfs/test_git_binding_s3.py -q
@@ -224,25 +224,33 @@ def test_restore_roundtrip_s3(client):
     account = _acct()
     _write(client, account, "resources/proj/a.md", b"v1-content")
     v1 = client.git_commit(
-        account=account, branch="main", message="v1",
-        author_name="a", author_email="a@e",
+        account=account,
+        branch="main",
+        message="v1",
+        author_name="a",
+        author_email="a@e",
         paths=["resources/proj/a.md"],
     )
     v1_oid = v1["commit_oid"]
 
     _write(client, account, "resources/proj/a.md", b"v2-content")
     v2 = client.git_commit(
-        account=account, branch="main", message="v2",
-        author_name="a", author_email="a@e",
+        account=account,
+        branch="main",
+        message="v2",
+        author_name="a",
+        author_email="a@e",
         paths=["resources/proj/a.md"],
     )
     v2_oid = v2["commit_oid"]
 
     restored = client.git_restore(
-        account=account, branch="main",
+        account=account,
+        branch="main",
         project_dir="resources/proj",
         source_commit=v1_oid,
-        author_name="a", author_email="a@e",
+        author_name="a",
+        author_email="a@e",
     )
     assert restored["result"] == "applied"
     assert restored["source_commit"] == v1_oid
@@ -264,15 +272,21 @@ def test_commit_noop_when_unchanged_s3(client):
     account = _acct()
     _write(client, account, "resources/a.md", b"stable")
     first = client.git_commit(
-        account=account, branch="main", message="first",
-        author_name="a", author_email="a@e",
+        account=account,
+        branch="main",
+        message="first",
+        author_name="a",
+        author_email="a@e",
         paths=["resources/a.md"],
     )
     assert first["result"] == "created"
 
     second = client.git_commit(
-        account=account, branch="main", message="second",
-        author_name="a", author_email="a@e",
+        account=account,
+        branch="main",
+        message="second",
+        author_name="a",
+        author_email="a@e",
         paths=["resources/a.md"],
     )
     assert second["result"] == "noop"
@@ -288,26 +302,34 @@ def test_cross_scope_atomic_snapshot_s3(client):
     _write(client, account, "knowledge/note.md", b"knowledge body")
 
     resp = client.git_commit(
-        account=account, branch="main", message="snapshot both scopes",
-        author_name="a", author_email="a@e",
+        account=account,
+        branch="main",
+        message="snapshot both scopes",
+        author_name="a",
+        author_email="a@e",
         paths=["resources/doc.md", "knowledge/note.md"],
     )
     assert resp["result"] == "created"
 
-    assert client.git_show(
-        account=account, target_ref="main", path="resources/doc.md"
-    )["bytes"] == b"resource body"
-    assert client.git_show(
-        account=account, target_ref="main", path="knowledge/note.md"
-    )["bytes"] == b"knowledge body"
+    assert (
+        client.git_show(account=account, target_ref="main", path="resources/doc.md")["bytes"]
+        == b"resource body"
+    )
+    assert (
+        client.git_show(account=account, target_ref="main", path="knowledge/note.md")["bytes"]
+        == b"knowledge body"
+    )
 
 
 def test_restore_leaves_unversioned_derived_file_on_s3(client):
     account = _acct()
     _write(client, account, "resources/proj/a.md", b"A v1")
     src = client.git_commit(
-        account=account, branch="main", message="source",
-        author_name="a", author_email="a@e",
+        account=account,
+        branch="main",
+        message="source",
+        author_name="a",
+        author_email="a@e",
         paths=["resources/proj/a.md"],
     )
 
@@ -315,16 +337,21 @@ def test_restore_leaves_unversioned_derived_file_on_s3(client):
     _write(client, account, "resources/proj/a.md", b"A v2")
     _write(client, account, "resources/proj/.abstract.md", b"derived summary")
     client.git_commit(
-        account=account, branch="main", message="head",
-        author_name="a", author_email="a@e",
+        account=account,
+        branch="main",
+        message="head",
+        author_name="a",
+        author_email="a@e",
         paths=["resources/proj/a.md", "resources/proj/.abstract.md"],
     )
 
     restored = client.git_restore(
-        account=account, branch="main",
+        account=account,
+        branch="main",
         project_dir="resources/proj",
         source_commit=src["commit_oid"],
-        author_name="a", author_email="a@e",
+        author_name="a",
+        author_email="a@e",
     )
     assert restored["result"] == "applied"
     assert restored["deleted"] == 0

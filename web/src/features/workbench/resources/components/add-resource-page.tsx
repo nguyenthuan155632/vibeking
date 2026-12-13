@@ -18,7 +18,6 @@ import { GitResourceOptions } from '#/features/workbench/resources/components/gi
 import { RemoteResourceFields } from '#/features/workbench/resources/components/remote-resource-fields'
 import type { ResourceDestinationMode } from '#/features/workbench/resources/components/resource-destination-fields'
 import { ResourceDestinationFields } from '#/features/workbench/resources/components/resource-destination-fields'
-import { TosResourceOptions } from '#/features/workbench/resources/components/tos-resource-options'
 import type { SelectedUploadFile } from '#/features/workbench/resources/components/upload-resource-fields'
 import { UploadResourceFields } from '#/features/workbench/resources/components/upload-resource-fields'
 import type { WebResourceOptionsValue } from '#/features/workbench/resources/components/web-resource-options'
@@ -333,7 +332,6 @@ export function AddResourceForm({
                 value={webOptions}
               />
             ) : null}
-            {remoteResourceKind === 'tos' ? <TosResourceOptions t={t} /> : null}
           </RemoteResourceFields>
         )}
 

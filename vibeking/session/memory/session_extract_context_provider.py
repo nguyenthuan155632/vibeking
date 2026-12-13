@@ -63,9 +63,7 @@ _PREFETCH_SEARCH_QUERY_MAX_CHARS = 5000
 _PREFETCH_SEARCH_TEXT_PART_MAX_CHARS = 1000
 _PREFETCH_SEARCH_ASSISTANT_TEXT_PART_MAX_CHARS = 500
 _PREFETCH_SEARCH_TOOL_FIELD_MAX_CHARS = 500
-_RESOURCE_REASON_LANGUAGE_RE = re.compile(
-    r"(?im)^\s*(?:User reason|用户说明|用户原因|用户理由)[:：]\s*(.+?)\s*$"
-)
+_RESOURCE_REASON_LANGUAGE_RE = re.compile(r"(?im)^\s*(?:User reason)[:\uff1a]\s*(.+?)\s*$")
 
 
 class SessionExtractContextProvider(ExtractContextProvider):

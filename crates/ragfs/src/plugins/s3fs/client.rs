@@ -1,7 +1,7 @@
 //! S3 Client wrapper
 //!
 //! Provides a filesystem-oriented abstraction over the AWS S3 SDK.
-//! Supports AWS S3 and S3-compatible services (MinIO, LocalStack, TOS).
+//! Supports AWS S3 and S3-compatible services (MinIO, LocalStack).
 
 use crate::core::{ConfigValue, Error, Result};
 use aws_sdk_s3::config::http::HttpResponse;
@@ -76,7 +76,7 @@ fn build_s3_error_message(
     output
 }
 
-/// Map known S3/TOS quota and throttling responses to bounded RAGFS error kinds.
+/// Map known S3 quota and throttling responses to bounded RAGFS error kinds.
 ///
 /// The full formatted message remains on the error for logs and traceability, but metrics only
 /// export the resulting stable kind.  Do not turn request IDs, bucket names, keys, or raw service
@@ -155,7 +155,7 @@ fn is_s3_compatible_not_found_code<E>(err: &E) -> bool
 where
     E: ProvideErrorMetadata,
 {
-    // AWS S3 uses the modeled NoSuchKey error; some TOS direct backends return NotFound.
+    // AWS S3 uses the modeled NoSuchKey error; some S3-compatible backends return NotFound.
     err.code()
         .map(|code| code == "NotFound")
         .unwrap_or(false)
@@ -356,7 +356,7 @@ pub enum DirectoryMarkerMode {
     None,
     /// Zero-byte marker objects (default, works with AWS S3 and MinIO)
     Empty,
-    /// Single-byte newline marker (for services that reject zero-byte objects like TOS)
+    /// Single-byte newline marker (for services that reject zero-byte objects)
     NonEmpty,
 }
 
@@ -540,7 +540,7 @@ impl S3Client {
             // strategy (same defaults aws_config::defaults would load).
             .retry_config(RetryConfig::standard());
 
-        // Set endpoint if provided (MinIO, LocalStack, TOS)
+        // Set endpoint if provided (MinIO, LocalStack)
         if let Some(ep) = endpoint {
             s3_config_builder = s3_config_builder.endpoint_url(ep.to_string());
         }
@@ -853,8 +853,8 @@ impl S3Client {
 
     /// Batch delete objects (up to 1000 per call)
     /// If disable_batch_delete is true, use sequential single-object deletes
-    /// for S3-compatible services (e.g., Alibaba Cloud OSS) that require
-    /// Content-MD5 for DeleteObjects but AWS SDK v2 does not send it by default.
+    /// for S3-compatible services that require Content-MD5 for DeleteObjects,
+    /// which AWS SDK v2 does not send by default.
     pub async fn delete_objects(&self, keys: &[String]) -> Result<()> {
         if keys.is_empty() {
             return Ok(());
@@ -1364,19 +1364,19 @@ mod tests {
 
     #[test]
     fn test_key_codec_preserves_non_target_characters_including_unicode() {
-        let path = "dir//safe-_.*/@scope+pkg/客户看板 file/";
+        let path = "dir//safe-_.*/@scope+pkg/顧客ボード file/";
         let encoded = encode_path(path, "?#%+@");
 
-        assert_eq!(encoded, "dir//safe-_.*/!40scope!2Bpkg/客户看板 file/");
+        assert_eq!(encoded, "dir//safe-_.*/!40scope!2Bpkg/顧客ボード file/");
         assert_eq!(decode_path(&encoded, "?#%+@"), path);
     }
 
     #[test]
     fn test_key_codec_leaves_other_characters_unchanged() {
-        let path = "目录/@scope&name=1";
+        let path = "フォルダ/@scope&name=1";
 
-        assert_eq!(encode_path(path, "?#%+@"), "目录/!40scope&name=1");
-        assert_eq!(decode_path("目录/!40scope&name=1", "?#%+@"), path);
+        assert_eq!(encode_path(path, "?#%+@"), "フォルダ/!40scope&name=1");
+        assert_eq!(decode_path("フォルダ/!40scope&name=1", "?#%+@"), path);
     }
 
     #[test]

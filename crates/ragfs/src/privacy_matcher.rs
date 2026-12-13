@@ -463,7 +463,7 @@ fn is_match_boundary(content: &str, at: usize) -> bool {
         content[at..].chars().next(),
     )
 }
-// ASCII next to another script, such as a token typed right after Chinese text, is not one word.
+// ASCII next to another script, such as a token typed right after Japanese text, is not one word.
 fn joins_word(left: Option<char>, right: Option<char>) -> bool {
     matches!((left, right), (Some(l), Some(r))
         if word_char(l) && word_char(r) && l.is_ascii() == r.is_ascii())
@@ -499,17 +499,17 @@ mod tests {
             ("pass123", vec!["short"]),
             ("pass123-v2", vec!["long"]),
             ("秘密", vec!["short"]),
-            ("秘密值", vec!["long"]),
+            ("秘密値", vec!["long"]),
             ("session", vec!["ref-b", "ref-a", "ref-a"]),
             ("default", vec!["owner-ref"]),
         ]);
         assert_eq!(
             matcher
-                .sanitize("pass123-v2x pass123-v2 中pass123 pass123_ pass123² 秘密值们 x秘密")
+                .sanitize("pass123-v2x pass123-v2 日pass123 pass123_ pass123² 秘密値たち x秘密")
                 .content,
-            "short-v2x long 中short pass123_ short² 秘密值们 xshort"
+            "short-v2x long 日short pass123_ short² 秘密値たち xshort"
         );
-        let input = format!("🙂秘密值 {reference} session default");
+        let input = format!("🙂秘密値 {reference} session default");
         let (found, exceeded) = matcher.find_limited(&input, 3);
         assert!(!exceeded);
         let spans: Vec<_> = found

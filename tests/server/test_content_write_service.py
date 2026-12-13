@@ -460,7 +460,7 @@ async def test_memory_write_adds_resource_refs_for_markdown_resource_link(servic
     ctx = RequestContext(user=service.user, role=Role.USER)
     memory_uri = f"vibe://user/{ctx.user.user_space_name()}/memories/entities/ryoma.md"
     resource_uri = "vibe://resources/images/2026/06/10/yueqian_jpeg_1"
-    content = f"用户上传了一张[越前龙马]({resource_uri})的照片"
+    content = f"ユーザーが[エチゼンリョーマ]({resource_uri})のしゃしんをアップロードした"
     await service.vibe_fs.write_file(memory_uri, "Original", ctx=ctx)
 
     await service.fs.write(memory_uri, content=content, ctx=ctx, mode="replace")
@@ -471,7 +471,7 @@ async def test_memory_write_adds_resource_refs_for_markdown_resource_link(servic
     assert mf.content == content
     assert refs[0]["resource_uri"] == resource_uri
     assert refs[0]["source"] == "content.write"
-    assert refs[0]["match_text"] == "越前龙马"
+    assert refs[0]["match_text"] == "エチゼンリョーマ"
     assert mf.links == []
 
 
@@ -489,7 +489,7 @@ async def test_memory_write_adds_resource_refs_for_user_scoped_resource_links(
 ):
     ctx = RequestContext(user=service.user, role=Role.USER)
     memory_uri = f"vibe://user/{ctx.user.user_space_name()}/memories/entities/ryoma.md"
-    content = f"用户上传了一张[越前龙马]({resource_uri})的照片"
+    content = f"ユーザーが[エチゼンリョーマ]({resource_uri})のしゃしんをアップロードした"
     await service.vibe_fs.write_file(memory_uri, "Original", ctx=ctx)
 
     await service.fs.write(memory_uri, content=content, ctx=ctx, mode="replace")
@@ -500,7 +500,7 @@ async def test_memory_write_adds_resource_refs_for_user_scoped_resource_links(
     assert mf.content == content
     assert refs[0]["resource_uri"] == resource_uri
     assert refs[0]["source"] == "content.write"
-    assert refs[0]["match_text"] == "越前龙马"
+    assert refs[0]["match_text"] == "エチゼンリョーマ"
 
 
 @pytest.mark.asyncio
@@ -512,18 +512,18 @@ async def test_memory_write_linkifies_bare_resource_uri_previous_sentence(servic
 
     await service.fs.write(
         memory_uri,
-        content=f"用户上传了一张越前龙马的照片 {resource_uri}",
+        content=f"ユーザーがエチゼンリョーマのしゃしんをアップロードした {resource_uri}",
         ctx=ctx,
         mode="replace",
     )
 
     stored = await service.vibe_fs.read_file(memory_uri, ctx=ctx)
     mf = MemoryFileUtils.read(stored, uri=memory_uri)
-    assert mf.content == f"[用户上传了一张越前龙马的照片]({resource_uri})"
+    assert mf.content == f"[ユーザーがエチゼンリョーマのしゃしんをアップロードした]({resource_uri})"
     refs = mf.extra_fields["resource_refs"]
     assert refs[0]["resource_uri"] == resource_uri
     assert refs[0]["source"] == "content.write"
-    assert refs[0]["match_text"] == "用户上传了一张越前龙马的照片"
+    assert refs[0]["match_text"] == "ユーザーがエチゼンリョーマのしゃしんをアップロードした"
     assert mf.links == []
 
 
@@ -536,7 +536,7 @@ async def test_memory_write_linkifies_resource_uri_marker_with_readable_anchor(s
 
     await service.fs.write(
         memory_uri,
-        content=f"2026-06-12，用户保存了粉丝创作的越前龙马动漫插画资源，资源URI为{resource_uri}。",
+        content=f"2026-06-12, ユーザーがファンのかいたエチゼンリョーマのアニメイラストをほぞんした, resource URI: {resource_uri}.",
         ctx=ctx,
         mode="replace",
     )
@@ -545,13 +545,14 @@ async def test_memory_write_linkifies_resource_uri_marker_with_readable_anchor(s
     mf = MemoryFileUtils.read(stored, uri=memory_uri)
     assert (
         mf.content
-        == f"[2026-06-12，用户保存了粉丝创作的越前龙马动漫插画资源，资源URI为]({resource_uri})。"
+        == f"[2026-06-12, ユーザーがファンのかいたエチゼンリョーマのアニメイラストをほぞんした, resource URI:]({resource_uri})."
     )
     refs = mf.extra_fields["resource_refs"]
     assert refs[0]["resource_uri"] == resource_uri
     assert refs[0]["source"] == "content.write"
     assert (
-        refs[0]["match_text"] == "2026-06-12，用户保存了粉丝创作的越前龙马动漫插画资源，资源URI为"
+        refs[0]["match_text"]
+        == "2026-06-12, ユーザーがファンのかいたエチゼンリョーマのアニメイラストをほぞんした, resource URI:"
     )
     assert mf.links == []
 
@@ -561,7 +562,7 @@ async def test_memory_write_ignores_resource_uri_in_inline_code(service):
     ctx = RequestContext(user=service.user, role=Role.USER)
     memory_uri = f"vibe://user/{ctx.user.user_space_name()}/memories/entities/ryoma.md"
     resource_uri = "vibe://resources/images/2026/06/10/yueqian_jpeg_1"
-    content = f"调试示例：`{resource_uri}`"
+    content = f"デバッグれい: `{resource_uri}`"
     await service.vibe_fs.write_file(memory_uri, "Original", ctx=ctx)
 
     await service.fs.write(memory_uri, content=content, ctx=ctx, mode="replace")
@@ -577,8 +578,8 @@ async def test_memory_write_ignores_resource_uri_in_inline_code(service):
 async def test_memory_create_refreshes_nested_schema_overview(service):
     ctx = RequestContext(user=service.user, role=Role.USER)
     memory_type_dir = f"vibe://user/{ctx.user.user_space_name()}/memories/entities"
-    memory_dir = f"vibe://user/{ctx.user.user_space_name()}/memories/entities/动漫角色"
-    memory_uri = f"{memory_dir}/不二周助-link-test.md"
+    memory_dir = f"vibe://user/{ctx.user.user_space_name()}/memories/entities/アニメキャラ"
+    memory_uri = f"{memory_dir}/フジシュウスケ-link-test.md"
 
     # Reproduce writes after the memory type root already exists. Previously this
     # collapsed the refresh root to memories/entities and skipped the category overview.
@@ -591,10 +592,10 @@ async def test_memory_create_refreshes_nested_schema_overview(service):
                 uri=memory_uri,
                 memory_type="entities",
                 content=(
-                    "用户保存了一张[不二周助]"
-                    "(vibe://resources/images/2026/06/10/不二周助_jpeg)的照片"
+                    "ユーザーが[フジシュウスケ]"
+                    "(vibe://resources/images/2026/06/10/フジシュウスケ_jpeg)のしゃしんをほぞんした"
                 ),
-                extra_fields={"category": "动漫角色", "name": "不二周助-link-test"},
+                extra_fields={"category": "アニメキャラ", "name": "フジシュウスケ-link-test"},
             )
         ),
         ctx=ctx,
@@ -605,27 +606,27 @@ async def test_memory_create_refreshes_nested_schema_overview(service):
     await service.resources.wait_processed()
     overview = await service.vibe_fs.read_file(f"{memory_dir}/.overview.md", ctx=ctx)
     assert result["root_uri"] == memory_dir
-    assert "(./不二周助-link-test.md)" in overview
+    assert "(./フジシュウスケ-link-test.md)" in overview
 
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("has_preset_abstract", [False, True])
 async def test_memory_rm_refreshes_nested_schema_overview(service, has_preset_abstract):
     ctx = RequestContext(user=service.user, role=Role.USER)
-    memory_dir = f"vibe://user/{ctx.user.user_space_name()}/memories/entities/动漫角色"
-    deleted_uri = f"{memory_dir}/不二周助-delete-test.md"
-    kept_uri = f"{memory_dir}/越前龙马-keep-test.md"
+    memory_dir = f"vibe://user/{ctx.user.user_space_name()}/memories/entities/アニメキャラ"
+    deleted_uri = f"{memory_dir}/フジシュウスケ-delete-test.md"
+    kept_uri = f"{memory_dir}/エチゼンリョーマ-keep-test.md"
 
     await service.fs.write(
         deleted_uri,
-        content="用户保存了一张不二周助的照片",
+        content="ユーザーがフジシュウスケのしゃしんをほぞんした",
         ctx=ctx,
         mode="create",
         wait=True,
     )
     await service.fs.write(
         kept_uri,
-        content="用户保存了一张越前龙马的照片",
+        content="ユーザーがエチゼンリョーマのしゃしんをほぞんした",
         ctx=ctx,
         mode="create",
         wait=True,
@@ -633,14 +634,14 @@ async def test_memory_rm_refreshes_nested_schema_overview(service, has_preset_ab
 
     await service.resources.wait_processed()
     before = await service.vibe_fs.read_file(f"{memory_dir}/.overview.md", ctx=ctx)
-    assert "[不二周助-delete-test.md](./不二周助-delete-test.md)" in before
+    assert "[フジシュウスケ-delete-test.md](./フジシュウスケ-delete-test.md)" in before
 
     await service.fs.rm(deleted_uri, ctx=ctx, wait=True)
 
     await service.resources.wait_processed()
     after = await service.vibe_fs.read_file(f"{memory_dir}/.overview.md", ctx=ctx)
-    assert "不二周助-delete-test" not in after
-    assert "[越前龙马-keep-test.md](./越前龙马-keep-test.md)" in after
+    assert "フジシュウスケ-delete-test" not in after
+    assert "[エチゼンリョーマ-keep-test.md](./エチゼンリョーマ-keep-test.md)" in after
 
     abstract_uri = f"{memory_dir}/.abstract.md"
     overview_uri = f"{memory_dir}/.overview.md"

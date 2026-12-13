@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
+# Copyright (c) 2026 Osaka Volcano Engine Technology Co., Ltd.
 # SPDX-License-Identifier: AGPL-3.0
 
 from __future__ import annotations
@@ -184,7 +184,7 @@ async def test_console_router_passes_timezone_to_dashboard_and_series():
     async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
         await client.get(
             "/api/v1/console/dashboard/summary",
-            params={"timezone": "Asia/Shanghai"},
+            params={"timezone": "Asia/Tokyo"},
         )
         await client.get(
             "/api/v1/console/tokens",
@@ -204,7 +204,7 @@ async def test_console_router_passes_timezone_to_dashboard_and_series():
             },
         )
 
-    assert service.dashboard_call["timezone_name"] == "Asia/Shanghai"
+    assert service.dashboard_call["timezone_name"] == "Asia/Tokyo"
     assert service.token_series_call["timezone_name"] == "America/New_York"
     assert service.context_commits_call["timezone_name"] == "Europe/Berlin"
 

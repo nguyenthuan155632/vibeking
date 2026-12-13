@@ -160,7 +160,7 @@ async def test_flat_file_refresh_enqueues_file_processing():
         ),
     ):
         result = await Summarizer(vlm_processor=None).refresh_file_parent(
-            file_uri="vibe://resources/神雕.md",
+            file_uri="vibe://resources/ものがたり.md",
             ctx=ctx,
             skip_vectorization=False,
         )
@@ -170,7 +170,7 @@ async def test_flat_file_refresh_enqueues_file_processing():
     msg = queue.msgs[0]
     assert msg.uri == "vibe://resources"
     assert msg.recursive is False
-    assert msg.changes == {"modified": ["vibe://resources/神雕.md"]}
+    assert msg.changes == {"modified": ["vibe://resources/ものがたり.md"]}
     assert msg.skip_vectorization is False
     assert msg.role == Role.ROOT
     assert msg.telemetry_id == "tid"
@@ -243,6 +243,6 @@ async def test_flat_file_refresh_propagates_enqueue_failure():
     ):
         with pytest.raises(RuntimeError, match="queue unavailable"):
             await Summarizer(vlm_processor=None).refresh_file_parent(
-                file_uri="vibe://resources/神雕.md",
+                file_uri="vibe://resources/ものがたり.md",
                 ctx=ctx,
             )

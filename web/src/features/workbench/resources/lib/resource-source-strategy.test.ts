@@ -28,14 +28,14 @@ const DEFAULT_STATE: RemoteSourceOptionState = {
 }
 
 describe('remote resource source strategy', () => {
-  it('declares TOS as an exact, connector-only, non-watchable source', () => {
-    expect(getRemoteResourceCapabilities('tos')).toEqual({
-      exactDestination: true,
-      nativeOptions: false,
-      watch: false,
+  it('declares Git as a watchable source with native options', () => {
+    expect(getRemoteResourceCapabilities('git')).toEqual({
+      exactDestination: false,
+      nativeOptions: true,
+      watch: true,
     })
-    expect(buildRemoteSourceRequestOptions('tos', DEFAULT_STATE)).toEqual({
-      add_type: 'tos',
+    expect(buildRemoteSourceRequestOptions('git', DEFAULT_STATE)).toEqual({
+      args: {},
     })
   })
 

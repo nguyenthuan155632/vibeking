@@ -28,7 +28,7 @@ export type FieldSpec = {
   min?: number
 }
 export const providers: Record<EditableModelKind, string[]> = {
-  vlm: ['openai', 'azure', 'kimi', 'glm', 'litellm', 'openai-codex'],
+  vlm: ['openai', 'azure', 'litellm', 'openai-codex'],
   embedding: [
     'openai',
     'azure',
@@ -36,8 +36,6 @@ export const providers: Record<EditableModelKind, string[]> = {
     'ollama',
     'gemini',
     'voyage',
-    'dashscope',
-    'minimax',
     'cohere',
     'litellm',
     'local',

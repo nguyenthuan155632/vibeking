@@ -13,8 +13,6 @@ from vibeking_cli.exceptions import PermissionDeniedError
 
 _WINDOWS_DRIVE_RE = re.compile(r"^[A-Za-z]:[\\/]")
 _NETWORK_SOURCE_PREFIXES = ("http://", "https://", "git@", "ssh://", "git://")
-_PRIVATE_SOURCE_PREFIXES = ("tos://",)
-_REMOTE_SOURCE_PREFIXES = _NETWORK_SOURCE_PREFIXES + _PRIVATE_SOURCE_PREFIXES
 
 # Shape of temp_file_ids minted by TempUploadStore. Used by MCP add_resource to
 # detect when an agent has passed a tfid as the `path` argument by mistake and
@@ -40,7 +38,7 @@ def _is_configured_connector_source(source: str) -> bool:
 
 def is_remote_resource_source(source: str) -> bool:
     """Return True if *source* is a remotely fetchable resource location."""
-    return source.startswith(_REMOTE_SOURCE_PREFIXES) or _is_configured_connector_source(source)
+    return source.startswith(_NETWORK_SOURCE_PREFIXES) or _is_configured_connector_source(source)
 
 
 def looks_like_local_path(value: str) -> bool:

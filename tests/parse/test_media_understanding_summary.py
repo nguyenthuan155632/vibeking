@@ -306,7 +306,7 @@ async def test_success_normalizes_markdown_and_filename_heading(
         "vibe://resources/video/quarterly.mov",
         "quarterly.mov",
         vlm=client,
-        output_language_override="zh-CN",
+        output_language_override="ja",
     )
 
     assert result["summary"].startswith("# quarterly\n\nA useful overview paragraph.")
@@ -315,7 +315,7 @@ async def test_success_normalizes_markdown_and_filename_heading(
     client.get_media_completion_async.assert_awaited_once()
     prompt = client.get_media_completion_async.call_args.kwargs["prompt"]
     assert "primary language" in prompt
-    assert "use zh-CN." in prompt
+    assert "use ja." in prompt
 
 
 async def test_provider_failure_returns_empty_summary(monkeypatch):
@@ -344,7 +344,7 @@ async def test_provider_failure_returns_empty_summary(monkeypatch):
 def test_refusal_provider_output_is_rejected():
     for raw in (
         "Unable to analyze this media.",
-        "抱歉，我无法理解该视频内容。",
+        "Sorry, I cannot analyze this video.",
         "# Provider response\n\nI'm unable to analyze this media.",
     ):
         assert (

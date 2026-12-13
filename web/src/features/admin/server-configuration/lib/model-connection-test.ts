@@ -13,18 +13,8 @@ export class ModelTestError extends Error {
 export function supportsModelTest(kind: ModelKind, provider: unknown) {
   return (
     kind === 'vlm'
-      ? ['openai', 'azure', 'glm', 'kimi', 'litellm']
-      : [
-          'openai',
-          'azure',
-          'jina',
-          'gemini',
-          'voyage',
-          'dashscope',
-          'minimax',
-          'cohere',
-          'litellm',
-        ]
+      ? ['openai', 'azure', 'litellm']
+      : ['openai', 'azure', 'jina', 'gemini', 'voyage', 'cohere', 'litellm']
   ).includes(String(provider || '').toLowerCase())
 }
 

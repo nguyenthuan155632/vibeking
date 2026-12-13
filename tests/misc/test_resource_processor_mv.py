@@ -624,12 +624,12 @@ async def test_partial_pipeline_rejects_updates_before_writing_old_data(
 def test_empty_directory_error_keeps_120_character_limit(length):
     from vibeking.utils.resource_processor import ResourceProcessor
 
-    reason = "错误原因" * (length // 4) + "错" * (length % 4)
+    reason = "エラーで" * (length // 4) + "エ" * (length % 4)
     meta = {
         "total_processable": 1,
         "failed_files": [
             {
-                "path": "空白.md",
+                "path": "からっぽ.md",
                 "error": reason,
                 "file_id": "file-1",
                 "response_id": "response-1",
@@ -638,7 +638,7 @@ def test_empty_directory_error_keeps_120_character_limit(length):
     }
     message = ResourceProcessor._empty_directory_error(meta)
     assert message.endswith(
-        f"failed files: 空白.md (file_id=file-1, response_id=response-1): {reason[:120]}"
+        f"failed files: からっぽ.md (file_id=file-1, response_id=response-1): {reason[:120]}"
     )
     assert message.count("response_id=response-1") == 1
 
@@ -650,7 +650,9 @@ def test_empty_directory_error_keeps_120_character_limit(length):
     ids=["native", "no_ids", "file_id_only", "response_id"],
 )
 @pytest.mark.parametrize(
-    "reason", ["文件解析任务失败：empty parse result", "错误原因" * 50], ids=["short", "long"]
+    "reason",
+    ["ファイルかいせきしっぱい: empty parse result", "エラーで" * 50],
+    ids=["short", "long"],
 )
 async def test_resource_processor_preserves_single_file_reason_and_response_id(
     monkeypatch, meta, reason
@@ -828,18 +830,18 @@ async def test_resource_processor_allows_flat_root_only_for_single_no_split_sour
     rp._get_media_processor.return_value.process = AsyncMock(
         return_value=SimpleNamespace(
             temp_dir_path="vibe://temp/tmpdir",
-            source_path="神雕_副本.md",
+            source_path="ものがたり_コピー.md",
             source_format="markdown",
             meta={},
             warnings=[],
         )
     )
-    root_uri = "vibe://resources/神雕_副本.md"
+    root_uri = "vibe://resources/ものがたり_コピー.md"
     rp.tree_builder.finalize_from_temp = AsyncMock(
         return_value=SimpleNamespace(
             root=SimpleNamespace(
                 uri=root_uri,
-                temp_uri="vibe://temp/tmpdir/神雕_副本/神雕_副本.md",
+                temp_uri="vibe://temp/tmpdir/ものがたり_コピー/ものがたり_コピー.md",
             ),
             _root_is_file=True,
             _candidate_uri=root_uri if auto_candidate else None,
@@ -856,7 +858,7 @@ async def test_resource_processor_allows_flat_root_only_for_single_no_split_sour
     )
 
     result = await rp.process_resource(
-        path="神雕_副本.md",
+        path="ものがたり_コピー.md",
         ctx=object(),
         build_index=True,
         parse_mode="no_split",
@@ -864,7 +866,7 @@ async def test_resource_processor_allows_flat_root_only_for_single_no_split_sour
 
     assert result["status"] == "success"
     assert result["root_uri"] == root_uri
-    assert fake_fs._async_agfs.exact_attempts == [("/mock/resources/神雕_副本.md", 0.0)]
+    assert fake_fs._async_agfs.exact_attempts == [("/mock/resources/ものがたり_コピー.md", 0.0)]
     assert fake_fs._async_agfs.tree_attempts == []
     assert rp.tree_builder.finalize_from_temp.await_args.kwargs["flatten_single_file"] is True
 
@@ -885,7 +887,7 @@ async def test_resource_processor_keeps_wrapper_for_directory_to_no_split(monkey
     rp._get_media_processor.return_value.process = AsyncMock(
         return_value=SimpleNamespace(
             temp_dir_path="vibe://temp/tmpdir",
-            source_path="神雕.md",
+            source_path="ものがたり.md",
             source_format="markdown",
             meta={},
             warnings=[],
@@ -895,7 +897,7 @@ async def test_resource_processor_keeps_wrapper_for_directory_to_no_split(monkey
         return_value=SimpleNamespace(
             root=SimpleNamespace(
                 uri="vibe://resources/0803_shendiao_01",
-                temp_uri="vibe://temp/tmpdir/神雕",
+                temp_uri="vibe://temp/tmpdir/ものがたり",
             ),
             _root_is_file=False,
         )
@@ -906,7 +908,7 @@ async def test_resource_processor_keeps_wrapper_for_directory_to_no_split(monkey
     rp._summarizer = SimpleNamespace(summarize=AsyncMock(return_value={"status": "success"}))
 
     result = await rp.process_resource(
-        path="神雕.md",
+        path="ものがたり.md",
         ctx=object(),
         to="vibe://resources/0803_shendiao_01",
         to_is_directory=True,

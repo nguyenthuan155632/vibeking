@@ -1156,7 +1156,7 @@ mod tests {
         }
 
         assert!(validate_config_name("prod").is_ok());
-        assert!(validate_config_name("prod-cn-beijing_1").is_ok());
+        assert!(validate_config_name("prod-us-east_1").is_ok());
     }
 
     #[test]

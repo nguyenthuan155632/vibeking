@@ -105,9 +105,9 @@ async def test_write_processing_mode_and_deferred_snapshot(client, service, requ
 @pytest.mark.parametrize("raw", [False, True])
 async def test_read_content(client, service, monkeypatch, raw):
     ctx = RequestContext(user=UserIdentifier.the_default_user(), role=Role.ROOT)
-    legacy_uri = "vibe://resources/业务 域/章节 一.md"
-    encoded_uri = "vibe://resources/业务%20域/章节%20一.md"
-    text = "ascii\n" * 11000 + '中文🙂"\\\r\n\t\x00\u2028\u2029'
+    legacy_uri = "vibe://resources/ぎょうむ りょういき/しょう いち.md"
+    encoded_uri = "vibe://resources/ぎょうむ%20りょういき/しょう%20いち.md"
+    text = "ascii\n" * 11000 + 'にほんご🙂"\\\r\n\t\x00\u2028\u2029'
     for uri, content in ((legacy_uri, ""), (encoded_uri, text)):
         await service.vibe_fs.write_file(uri, content, ctx=ctx)
         resp = await client.get("/api/v1/content/read", params={"uri": encoded_uri})
@@ -132,7 +132,7 @@ async def test_read_content(client, service, monkeypatch, raw):
 
     resp = await client.get(
         "/api/v1/content/read",
-        params={"uri": "vibe://resources/业务%2520域/章节%2520一.md"},
+        params={"uri": "vibe://resources/ぎょうむ%2520りょういき/しょう%2520いち.md"},
     )
     assert resp.status_code == 404
     assert resp.json()["error"]["code"] == "NOT_FOUND"
@@ -142,7 +142,7 @@ async def test_read_content(client, service, monkeypatch, raw):
     pdf_uri = "vibe://resources/binary-check/report.pdf"
     ts_uri = "vibe://resources/binary-check/app.ts"
     dir_uri = "vibe://resources/binary-check/subdir"
-    await service.vibe_fs.write_file_bytes(ts_uri, "中文\n".encode("gbk"), ctx=ctx)
+    await service.vibe_fs.write_file_bytes(ts_uri, "\u65e5\u672c\u8a9e\n".encode("cp932"), ctx=ctx)
     await service.vibe_fs.mkdir(dir_uri, ctx=ctx, exist_ok=True)
 
     with monkeypatch.context() as mp:
@@ -170,8 +170,10 @@ async def test_read_content(client, service, monkeypatch, raw):
     assert dir_err["details"] == {"resource": dir_uri, "expected": "file", "actual": "directory"}
 
     ts_resp = await client.get("/api/v1/content/read", params={"uri": ts_uri, "raw": raw})
-    assert ts_resp.status_code == 200 and ts_resp.json()["result"] == "中文\n"
-    assert await service.fs.read_visible_many([ts_uri, pdf_uri], ctx=ctx) == {ts_uri: "中文\n"}
+    assert ts_resp.status_code == 200 and ts_resp.json()["result"] == "\u65e5\u672c\u8a9e\n"
+    assert await service.fs.read_visible_many([ts_uri, pdf_uri], ctx=ctx) == {
+        ts_uri: "\u65e5\u672c\u8a9e\n"
+    }
 
     reader = AsyncMock(side_effect=[PermissionDeniedError("denied"), b"legacy content"])
     # Deny both the text and bounded binary read paths without allowing a legacy fallback.

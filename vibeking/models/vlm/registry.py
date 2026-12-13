@@ -9,8 +9,6 @@ from __future__ import annotations
 VALID_PROVIDERS: tuple[str, ...] = (
     "openai",
     "azure",
-    "kimi",
-    "glm",
     "litellm",
     "openai-codex",
 )

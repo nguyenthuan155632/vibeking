@@ -115,7 +115,7 @@ def rows():
         "vibe://resources/a",
         "vibe://resources/sub/b",
         "vibe://resources2/wrong",
-        "vibe://resources/a%_/quoted'中文",
+        "vibe://resources/a%_/quoted'にほんご",
     ]
     return [
         {

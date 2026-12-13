@@ -46,7 +46,9 @@ def _truncate_generated_text(text: str, max_chars: int) -> str:
 
     first_sentence_end = None
     last_sentence_end_within_limit = None
-    for sentence_end_match in re.finditer(r"\.(?!\d)(?=\s|$)|[!?](?=\s|$)|[。？！]", text):
+    for sentence_end_match in re.finditer(
+        r"\.(?!\d)(?=\s|$)|[!?](?=\s|$)|[\u3002\uff1f\uff01]", text
+    ):
         sentence_end = sentence_end_match.end()
         if first_sentence_end is None:
             first_sentence_end = sentence_end

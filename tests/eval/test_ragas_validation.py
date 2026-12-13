@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
 # SPDX-License-Identifier: AGPL-3.0
 """
-Validation script for eval module using local_doc_example_glm5.jsonl.
+Validation script for eval module using local_doc_example.jsonl.
 """
 
 import json
@@ -54,7 +54,7 @@ def validate_item(item: Dict[str, Any], index: int) -> List[str]:
 def test_eval_types():
     """Test EvalSample and EvalDataset types."""
     print("\n📦 Testing EvalSample and EvalDataset types...")
-    jsonl_path = Path.cwd() / "vibeking" / "eval" / "datasets" / "local_doc_example_glm5.jsonl"
+    jsonl_path = Path.cwd() / "vibeking" / "eval" / "datasets" / "local_doc_example.jsonl"
     data = load_jsonl(jsonl_path)
 
     from vibeking.eval.ragas.types import EvalDataset, EvalSample
@@ -120,7 +120,7 @@ def test_question_loader():
     """Test question loading from JSONL."""
     print("\n📄 Testing question loader...")
 
-    jsonl_path = Path.cwd() / "vibeking" / "eval" / "datasets" / "local_doc_example_glm5.jsonl"
+    jsonl_path = Path.cwd() / "vibeking" / "eval" / "datasets" / "local_doc_example.jsonl"
 
     data = load_jsonl(jsonl_path)
     print(f"  ✅ Loaded {len(data)} questions from JSONL")
@@ -143,7 +143,7 @@ def main():
     print("=" * 60)
 
     jsonl_path = (
-        "/Users/bytedance/workspace/github/VibeKing/vibeking/eval/local_doc_example_glm5.jsonl"
+        str(Path(__file__).resolve().parents[2] / "vibeking" / "eval" / "datasets" / "local_doc_example.jsonl")
     )
 
     if not Path(jsonl_path).exists():

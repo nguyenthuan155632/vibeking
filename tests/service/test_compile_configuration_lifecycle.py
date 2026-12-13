@@ -789,7 +789,8 @@ async def test_output_metrics_preserve_identity_and_commit_time_on_recovery(
 
 
 @pytest.mark.parametrize(
-    "name", ["", " wiki", "wiki ", "wiki\n", "../wiki", "a/b", "a\\b", "文。", "a" * 65, None, 1]
+    "name",
+    ["", " wiki", "wiki ", "wiki\n", "../wiki", "a/b", "a\\b", "\u6587\u3002", "a" * 65, None, 1],
 )
 async def test_invalid_names_are_rejected_without_storage_side_effects(setup, name):
     with pytest.raises(InvalidArgumentError):
@@ -810,7 +811,7 @@ async def test_valid_name_boundaries_are_preserved(setup, name):
 async def test_case_insensitive_storage_preserves_names_and_run_histories():
     files = CaseInsensitiveFiles()
     store = make_store(files)
-    names = ["Research", "Wiki", "research", "研发-A", "研发-a", "𠀀" * 32]
+    names = ["Research", "Wiki", "research", "\u958b\u767a-A", "\u958b\u767a-a", "𠀀" * 32]
     for index, name in enumerate(names):
         record = new_record({**PARAMS, "instruction": name})
         await store.create("acme", "alice", record, compile_name=name)

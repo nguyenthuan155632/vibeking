@@ -136,7 +136,7 @@ tempfile = "3.12"
 criterion = "0.5"
 tokio = { version = "1.38", features = ["full", "test-util"] }
 toml = "0.8"
-# Used by the S3/TOS git integration tests (crates/ragfs/tests/git_s3_integration.rs)
+# Used by the S3 git integration tests (crates/ragfs/tests/git_s3_integration.rs)
 gix-hash = "0.14"
 gix-object = "0.42"
 bytes = "1.5"

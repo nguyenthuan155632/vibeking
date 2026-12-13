@@ -14,8 +14,8 @@ from vibeking.session.memory.utils.link_renderer import LinkRenderer
 RESOURCE_REF_SOURCE_CONTENT_WRITE = "content.write"
 RESOURCE_REF_SOURCE_SESSION_COMMIT = "session.commit"
 
-_RESOURCE_URI_PATH_CHARS = r"[^\s<>\]\)\"'，。；：！？、,;:!?（）【】《》]+"
-_RESOURCE_URI_BOUNDARY = r"(?=$|[\s<>\]\)\"'，。；：！？、,;:!?.（）【】《》])"
+_RESOURCE_URI_PATH_CHARS = r"[^\s<>\]\)\"'\uff0c\u3002\uff1b\uff1a\uff01\uff1f\u3001,;:!?\uff08\uff09\u3010\u3011\u300a\u300b]+"
+_RESOURCE_URI_BOUNDARY = r"(?=$|[\s<>\]\)\"'\uff0c\u3002\uff1b\uff1a\uff01\uff1f\u3001,;:!?.\uff08\uff09\u3010\u3011\u300a\u300b])"
 _RESOURCE_URI_PATTERN = (
     r"vibe://(?:"
     rf"resources(?:/{_RESOURCE_URI_PATH_CHARS})?"
@@ -30,8 +30,8 @@ _MARKDOWN_RESOURCE_LINK_RE = re.compile(rf"\[([^\]\n]+)\]\(({_RESOURCE_URI_PATTE
 _RESOURCE_URI_RE = re.compile(_RESOURCE_URI_PATTERN)
 _CODE_BLOCK_RE = re.compile(r"```.*?```", re.DOTALL)
 _INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
-_TRAILING_URI_PUNCTUATION = ".,;:!?，。；：！？、）】》"
-_SENTENCE_BOUNDARIES = "。！？.!?\n"
+_TRAILING_URI_PUNCTUATION = ".,;:!?\uff0c\u3002\uff1b\uff1a\uff01\uff1f\u3001\uff09\u3011\u300b"
+_SENTENCE_BOUNDARIES = "\u3002\uff01\uff1f.!?\n"
 _MAX_LINKIFIED_SENTENCE_CHARS = 160
 _MARKDOWN_CONTAINER_PREFIX_RE = re.compile(
     r" {0,3}(?:>[ \t]?|(?:[-+*]|\d{1,9}[.)])[ \t]+(?:\[[ xX]\][ \t]+)?)"
@@ -391,7 +391,7 @@ def _trim_resource_uri(resource_uri: str) -> str:
 
 
 def _normalize_unlinked_reference_text(content: str) -> str:
-    text = re.sub(r"[ \t]+([，。；：！？,.!?;:])", r"\1", content)
+    text = re.sub(r"[ \t]+([\uff0c\u3002\uff1b\uff1a\uff01\uff1f,.!?;:])", r"\1", content)
     text = re.sub(r"[ \t]{2,}", " ", text)
     text = re.sub(r"\n{3,}", "\n\n", text)
     return text.strip()

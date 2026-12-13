@@ -143,7 +143,7 @@ Run from the root of the VibeKing repository:
 python -m vibeking.eval.ragas.rag_eval \
     --docs_dir ./docs \
     --docs_dir ./README.md \
-    --question_file ./vibeking/eval/datasets/local_doc_example_glm5.jsonl \
+    --question_file ./vibeking/eval/datasets/local_doc_example.jsonl \
     --output ./eval_results.json
 ```
 
@@ -325,5 +325,5 @@ python -m vibeking.eval.ragas.rag_eval --docs_dir ./docs --question_file ./quest
 - Playback runner: [ragas/playback.py](./ragas/playback.py)
 - Playback CLI: [ragas/play_recorder.py](./ragas/play_recorder.py)
 - IO recorder: [recorder/__init__.py](./recorder/__init__.py)
-- Example data: [datasets/local_doc_example_glm5.jsonl](./datasets/local_doc_example_glm5.jsonl)
+- Example data: [datasets/local_doc_example.jsonl](./datasets/local_doc_example.jsonl)
 - Tests: [tests/eval/](../../tests/eval/), [tests/storage/test_recorder.py](../../tests/storage/test_recorder.py)

@@ -2290,7 +2290,7 @@ export type GetConsoleDashboardSummaryData = {
         /**
          * Timezone
          *
-         * IANA viewer timezone (e.g. Asia/Shanghai). Defaults to server tz.
+         * IANA viewer timezone (e.g. Asia/Tokyo). Defaults to server tz.
          */
         timezone?: string | null;
     };
@@ -2354,7 +2354,7 @@ export type GetConsoleTokensData = {
         /**
          * Timezone
          *
-         * IANA viewer timezone (e.g. Asia/Shanghai). Defaults to server tz.
+         * IANA viewer timezone (e.g. Asia/Tokyo). Defaults to server tz.
          */
         timezone?: string | null;
     };
@@ -2418,7 +2418,7 @@ export type GetConsoleContextCommitsData = {
         /**
          * Timezone
          *
-         * IANA viewer timezone (e.g. Asia/Shanghai). Defaults to server tz.
+         * IANA viewer timezone (e.g. Asia/Tokyo). Defaults to server tz.
          */
         timezone?: string | null;
     };

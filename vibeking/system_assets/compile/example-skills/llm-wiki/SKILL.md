@@ -216,7 +216,7 @@ Preserve unrelated content and protected human conclusions.
   their protected text. If a source contradicts that text, add a separate `human_conclusion`
   record with `state` set to `unfixed`. Human protection takes precedence over automatic
   repairs. Do not invent a human resolution or its timestamps.
-- The two Chinese human-resolution values stay exact in every output language.
+- The two human-resolution values stay exact in every output language.
   If a human record cannot be parsed or its protected text cannot be located,
   report the issue and leave that page unchanged; do not discard it or invent an anchor.
 - Use one record per disputed question and scope on each affected page. Combine
@@ -228,7 +228,7 @@ Preserve unrelated content and protected human conclusions.
 Each new conflict record has exactly these eleven fields.
 Preserve retained human-resolution records verbatim, even if they lack the new fields.
 Keep keys and enum values unchanged;
-Write descriptive values in the output language, except for the exact Chinese strings required in `fix_plan` and `resolution_basis`
+Write descriptive values in the output language, except for the exact strings required in `fix_plan` and `resolution_basis`
 for recorded human repairs.
 
 | Field | Type and meaning                                                                                                                                                                                 |

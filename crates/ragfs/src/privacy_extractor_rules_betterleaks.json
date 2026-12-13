@@ -102,7 +102,6 @@
     {"id": "mapbox-secret-token", "pattern": "sk\\.eyJ1Ijoi[A-Za-z0-9_-]{15,300}\\.[A-Za-z0-9_-]{21}[AQgw]", "reject_repeated": true},
     {"id": "mercury-production-api-token", "pattern": "mercury_production_[a-z]{3,6}_[A-Za-z0-9]{40,50}_yrucrem", "reject_repeated": true},
     {"id": "mergify-application-key", "pattern": "mergify_application_key_[A-Za-z0-9_-]{40,200}", "reject_repeated": true},
-    {"id": "minimax-api-key", "pattern": "(?i)sk-api-[A-Za-z0-9_-]{119}", "reject_repeated": true},
     {"id": "miro-access-token", "pattern": "eyJtaXJv[A-Za-z0-9-]{10,64}_[A-Za-z0-9_-]{20,64}", "reject_repeated": true},
     {"id": "mongodb-atlas-service-account-secret", "pattern": "mdb_sa_sk_[A-Za-z0-9_-]{40}", "reject_repeated": true},
     {"id": "neon-api-key", "pattern": "napi_[A-Za-z0-9]{64}", "reject_repeated": true},

@@ -20,7 +20,7 @@ _SCRIPT_MIN_RATIO = 0.20
 _JAPANESE_KANA_MIN_CHARS = 3
 _STRONG_DOMINANT_MIN_CHARS = 10
 _STRONG_DOMINANT_RATIO = 0.95
-_PRIMARY_LANGUAGES = {"zh-CN", "en"}
+_PRIMARY_LANGUAGES = {"ja", "en"}
 _LATIN_WORD_RE = re.compile(
     r"(?<![A-Za-z\u00c0-\u024f\d_])[A-Za-z\u00c0-\u024f]+"
     r"(?![A-Za-z\u00c0-\u024f\d_])"
@@ -63,7 +63,6 @@ _LATIN_ACCENT_BONUSES = {
 _LATIN_HINT_LANGUAGES = {"it", "fr", "es", "de", "pt"}
 
 _LOCALE_LANGUAGE_PREFIXES = {
-    "zh": "zh-CN",
     "ja": "ja",
     "ko": "ko",
     "ru": "ru",
@@ -74,7 +73,6 @@ _LOCALE_LANGUAGE_PREFIXES = {
     "de": "de",
     "pt": "pt",
     "en": "en",
-    "chinese": "zh-CN",
     "japanese": "ja",
     "korean": "ko",
     "russian": "ru",
@@ -89,20 +87,6 @@ _LOCALE_LANGUAGE_PREFIXES = {
 
 # Use Timezone as a weak fallback signal.
 _TIMEZONE_LANGUAGE_GROUPS = {
-    "zh-CN": (
-        "asia/shanghai",
-        "asia/chongqing",
-        "asia/harbin",
-        "asia/urumqi",
-        "asia/hong_kong",
-        "asia/macau",
-        "asia/taipei",
-        "prc",
-        "roc",
-        "hongkong",
-        "china standard time",
-        "taipei standard time",
-    ),
     "ja": ("asia/tokyo", "japan", "tokyo standard time"),
     "ko": ("asia/seoul", "rok", "korea standard time"),
     "ru": (
@@ -335,7 +319,8 @@ def _detect_language_from_text(user_text: str, fallback_language: str) -> str:
         return fallback
 
     counts = {
-        "zh-CN": len(re.findall(r"[\u4e00-\u9fff]", user_text)),
+        # Han ideographs without kana are treated as Japanese text.
+        "han": len(re.findall(r"[\u4e00-\u9fff]", user_text)),
         "ja_kana": len(re.findall(r"[\u3040-\u30ff\u31f0-\u31ff\uff66-\uff9f]", user_text)),
         "ko": len(re.findall(r"[\uac00-\ud7af]", user_text)),
         "ru": len(re.findall(r"[\u0400-\u04ff]", user_text)),
@@ -347,19 +332,11 @@ def _detect_language_from_text(user_text: str, fallback_language: str) -> str:
     if signal_total == 0:
         return fallback
 
-    japanese_total = counts["zh-CN"] + counts["ja_kana"]
-    strong_japanese = (
-        counts["ja_kana"] >= _STRONG_DOMINANT_MIN_CHARS
-        and japanese_total / signal_total >= _STRONG_DOMINANT_RATIO
-        and counts["ja_kana"] / japanese_total >= 0.30
-    )
-    if counts["ja_kana"] >= _JAPANESE_KANA_MIN_CHARS and (
-        _language_allowed_by_fallback("ja", fallback) or strong_japanese
-    ):
+    if counts["ja_kana"] >= _JAPANESE_KANA_MIN_CHARS:
         return "ja"
 
     non_latin_candidates = {
-        "zh-CN": counts["zh-CN"],
+        "ja": counts["han"] + counts["ja_kana"],
         "ko": counts["ko"],
         "ru": counts["ru"],
         "ar": counts["ar"],

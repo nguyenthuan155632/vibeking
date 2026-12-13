@@ -55,10 +55,10 @@ client = create_agfs_client(RagfsBindingConfig(agfs=AGFSConfig(path=sys.argv[1],
 ctx = {"account_id": "migration"}
 requests = [
     {"path": "/local/migration/resources/tree", "kind": "tree"},
-    {"path": "/local/migration/resources/信贷.md", "kind": "exact"},
+    {"path": "/local/migration/resources/与信.md", "kind": "exact"},
 ]
 client.ensure_parent_dirs("/local/migration/resources/tree/a.md", ctx=ctx)
-client.write("/local/migration/resources/信贷.md", b"before", ctx=ctx)
+client.write("/local/migration/resources/与信.md", b"before", ctx=ctx)
 lease = client.pathlock_acquire_batch(ctx, requests, 0.0, None)
 handoff = client.pathlock_to_handoff(ctx, lease)
 client.pathlock_handoff(ctx, lease)
@@ -120,7 +120,7 @@ Path(sys.argv[2]).write_text(json.dumps(handoff))
         with pytest.raises(LockAcquisitionError):
             await agfs.pathlock_acquire_exact("/local/migration/resources/tree/child.md")
         with pytest.raises(LockAcquisitionError):
-            await agfs.pathlock_acquire_exact("/local/migration/resources/信贷.md")
+            await agfs.pathlock_acquire_exact("/local/migration/resources/与信.md")
         await agfs.write(
             "/local/migration/resources/tree/child.md",
             b"replayed",
@@ -160,13 +160,13 @@ async def main():
     ctx = {"account_id": "migration"}
     await agfs.ensure_parent_dirs("/local/migration/resources/tree/input.md", fs_ctx=ctx)
     await agfs.write("/local/migration/resources/tree/input.md", b"input", fs_ctx=ctx)
-    await agfs.write("/local/migration/resources/信贷.md", b"before", fs_ctx=ctx)
+    await agfs.write("/local/migration/resources/与信.md", b"before", fs_ctx=ctx)
     expected = []
     contended = len(sys.argv) > 5 and sys.argv[5] == "contended"
     if contended:
         await agfs.write("/local/migration/resources/tree/contended.md", b"", fs_ctx=ctx)
     targets = [("tree", "tree"), ("tree", "tree")] if contended else [
-        ("tree", "tree"), ("信贷.md", "exact")]
+        ("tree", "tree"), ("与信.md", "exact")]
     for suffix, kind in targets:
         path = "/local/migration/resources/" + suffix
         uri = "vibe://resources/" + suffix

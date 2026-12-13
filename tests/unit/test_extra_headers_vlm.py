@@ -110,62 +110,8 @@ class TestVLMExtraHeaders:
         assert "default_headers" not in call_kwargs
 
     @patch("vibeking.models.vlm.backends.openai_vlm.openai.OpenAI")
-    def test_dashscope_text_completion_passes_enable_thinking_in_extra_body(
-        self, mock_openai_class
-    ):
-        """DashScope-compatible OpenAI backends should pass thinking via extra_body."""
-        mock_client = MagicMock()
-        mock_openai_class.return_value = mock_client
-        mock_response = MagicMock()
-        mock_response.choices = [MagicMock(message=MagicMock(content="ok"), finish_reason="stop")]
-        mock_response.usage = None
-        mock_client.chat.completions.create.return_value = mock_response
-
-        vlm = OpenAIVLM(
-            {
-                "api_key": "sk-test",
-                "api_base": "https://dashscope.aliyuncs.com/compatible-mode/v1",
-                "model": "dashscope/qwen3.5-plus",
-            }
-        )
-
-        vlm.get_completion("hello", thinking=False)
-
-        call_kwargs = mock_client.chat.completions.create.call_args.kwargs
-        assert call_kwargs["extra_body"] == {"enable_thinking": False}
-
-    @patch("vibeking.models.vlm.backends.openai_vlm.openai.AsyncOpenAI")
-    async def test_dashscope_async_vision_completion_passes_enable_thinking_in_extra_body(
-        self, mock_async_openai_class
-    ):
-        """DashScope-compatible async vision calls should pass thinking via extra_body."""
-        mock_client = MagicMock()
-        mock_async_openai_class.return_value = mock_client
-        mock_response = MagicMock()
-        mock_response.choices = [MagicMock(message=MagicMock(content="ok"), finish_reason="stop")]
-        mock_response.usage = None
-        mock_client.chat.completions.create = AsyncMock(return_value=mock_response)
-
-        vlm = OpenAIVLM(
-            {
-                "api_key": "sk-test",
-                "api_base": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
-                "model": "qwen3.5-flash",
-            }
-        )
-
-        await vlm.get_vision_completion_async(
-            prompt="describe",
-            images=[b"\x89PNG\r\n\x1a\n0000"],
-            thinking=True,
-        )
-
-        call_kwargs = mock_client.chat.completions.create.call_args.kwargs
-        assert call_kwargs["extra_body"] == {"enable_thinking": True}
-
-    @patch("vibeking.models.vlm.backends.openai_vlm.openai.OpenAI")
     def test_official_openai_text_completion_does_not_set_enable_thinking(self, mock_openai_class):
-        """Official OpenAI API should not receive DashScope-specific extra_body flags."""
+        """Official OpenAI API should not receive provider-specific extra_body flags."""
         mock_client = MagicMock()
         mock_openai_class.return_value = mock_client
         mock_response = MagicMock()
@@ -188,7 +134,7 @@ class TestVLMExtraHeaders:
 
     @patch("vibeking.models.vlm.backends.openai_vlm.openai.AzureOpenAI")
     def test_azure_text_completion_does_not_set_enable_thinking(self, mock_azure_openai_class):
-        """Azure OpenAI should not receive DashScope-specific extra_body flags."""
+        """Azure OpenAI should not receive provider-specific extra_body flags."""
         mock_client = MagicMock()
         mock_azure_openai_class.return_value = mock_client
         mock_response = MagicMock()
@@ -386,8 +332,8 @@ class TestVLMExtraRequestBody:
         ("provider", "model", "sync_client_cls", "async_client_cls", "extra_body"),
         [
             (
-                "glm",
-                "glm-5.3-flash",
+                "openai",
+                "gpt-4o",
                 OpenAI,
                 AsyncOpenAI,
                 {"reasoning_effort": "high", "seed": 7},
@@ -437,31 +383,6 @@ class TestVLMExtraRequestBody:
         assert len(bodies) == 4
         for body in bodies:
             assert {key: body[key] for key in extra_body} == extra_body
-
-    @patch("vibeking.models.vlm.backends.openai_vlm.openai.OpenAI")
-    def test_dashscope_thinking_merges_with_extra_request_body(self, mock_openai_class):
-        mock_client = MagicMock()
-        mock_openai_class.return_value = mock_client
-        mock_response = MagicMock()
-        mock_response.choices = [MagicMock(message=MagicMock(content="ok"), finish_reason="stop")]
-        mock_response.usage = None
-        mock_client.chat.completions.create.return_value = mock_response
-
-        vlm = OpenAIVLM(
-            {
-                "api_key": "sk-test",
-                "api_base": "https://dashscope.aliyuncs.com/compatible-mode/v1",
-                "model": "ZHIPU/GLM-5.3",
-                "reasoning_effort": "low",
-                "extra_request_body": {"seed": 7},
-            }
-        )
-
-        vlm.get_completion("hello", thinking=True)
-
-        call_kwargs = mock_client.chat.completions.create.call_args.kwargs
-        assert call_kwargs["extra_body"] == {"seed": 7, "enable_thinking": True}
-        assert call_kwargs["reasoning_effort"] == "low"
 
     @pytest.mark.parametrize(
         "model", ["claude-opus-4-5", "anthropic/claude-opus-4-5", "openai/claude-opus-4-5"]
@@ -591,19 +512,6 @@ class TestVLMExtraRequestBody:
 
         assert body["options"]["num_ctx"] == 32768
         assert "num_ctx" not in body
-
-    def test_litellm_dashscope_merges_thinking_with_extra_request_body(self):
-        vlm = LiteLLMVLMProvider(
-            {
-                "model": "qwen-plus",
-                "provider": "litellm",
-                "extra_request_body": {"seed": 7},
-            }
-        )
-
-        kwargs = vlm._build_text_kwargs(prompt="hello", thinking=False)
-
-        assert kwargs["extra_body"] == {"seed": 7, "enable_thinking": False}
 
     @pytest.mark.parametrize("message_count", [0, 1, 2])
     async def test_litellm_responses_bridge_keeps_narration_and_tool_call(
@@ -900,19 +808,8 @@ class TestLiteLLMVLMModelResolution:
 
         assert kwargs["api_key"] == "bedrock-bearer-token"
 
-    def test_zhipu_zai_model_keeps_existing_zai_prefix(self):
-        """Zhipu GLM models already using LiteLLM's zai/ prefix must not be double-prefixed."""
-        vlm = LiteLLMVLMProvider(
-            {
-                "model": "zai/glm-4.5",
-                "provider": "litellm",
-            }
-        )
-
-        assert vlm._resolve_model("zai/glm-4.5") == "zai/glm-4.5"
-
-    def test_non_zhipu_provider_still_applies_prefix(self):
-        """The zai/ exception should not affect other providers."""
+    def test_provider_prefix_applies_to_slash_models(self):
+        """A model name containing a slash still gets the provider prefix."""
         vlm = LiteLLMVLMProvider(
             {
                 "model": "zai/custom-model",

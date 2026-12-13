@@ -41,7 +41,9 @@ SOURCE = "vibe://resources/source"
 TARGET = "vibe://resources/wiki_output"
 SKILL = "vibe://system/compile/example-skills/llm-wiki"
 INPUTS = {"from": [SOURCE], "to": TARGET, "skill": SKILL}
-SAVED_INPUTS = {**INPUTS, "compile_name": "研发周报"}
+# Compile names accept Han ideographs only, so the Japanese kanji samples below are escaped:
+# \u958b\u767a\u9031\u5831 is "development weekly report", \u6f22 is "kanji", \u65e5\u5831 is "daily report".
+SAVED_INPUTS = {**INPUTS, "compile_name": "\u958b\u767a\u9031\u5831"}
 
 
 async def test_compile_source_directory_limit(service, app, client, monkeypatch):
@@ -322,7 +324,7 @@ async def test_creation_rejects_invalid_input_before_side_effects(
     for body in (
         INPUTS,
         {**INPUTS, "compile_name": ""},
-        {**INPUTS, "compile_name": "a" * 32 + "汉"},
+        {**INPUTS, "compile_name": "a" * 32 + "\u6f22"},
         {**INPUTS, "compile_name": "../state"},
     ):
         response = await client.post("/api/v1/compile/create", json=body)
@@ -365,15 +367,24 @@ def test_compile_name_openapi_contract(app):
     for schema in schemas:
         Draft202012Validator.check_schema(schema)
         validator = Draft202012Validator(schema)
-        for name in ("研发周报", "a" * 64, "𠀀" * 32, "a" * 31 + "〇"):
+        for name in ("\u958b\u767a\u9031\u5831", "a" * 64, "𠀀" * 32, "a" * 31 + "\u3007"):
             assert validator.is_valid(name), (schema, name)
-        for name in ("", "a" * 65, "汉" * 33, "a" * 32 + "汉", "-日报", "日报。", "日报\n", "😀"):
+        for name in (
+            "",
+            "a" * 65,
+            "\u6f22" * 33,
+            "a" * 32 + "\u6f22",
+            "-\u65e5\u5831",
+            "\u65e5\u5831\u3002",
+            "\u65e5\u5831\n",
+            "😀",
+        ):
             assert not validator.is_valid(name), (schema, name)
 
 
 async def test_compile_name_query_validation(client):
     path = "/api/v1/compile/config"
-    response = await client.get(path, params={"compile_name": "汉" * 33})
+    response = await client.get(path, params={"compile_name": "\u6f22" * 33})
     assert response.status_code == 400, response.text
     errors = response.json()["error"]["details"]["validation_errors"]
     assert errors[0]["loc"] == ["query", "compile_name"]
@@ -652,7 +663,7 @@ async def test_delegated_execution_owner_actor_and_retries(
 
 async def test_case_distinct_names_paginate(service, app, client, monkeypatch):
     await prepare(service, app, monkeypatch)
-    names = ["研发-Research", "研发-research", "研发-周报"]
+    names = ["\u958b\u767a-Research", "\u958b\u767a-research", "\u958b\u767a-\u9031\u5831"]
     for name in names:
         created = await client.post("/api/v1/compile/create", json={**INPUTS, "compile_name": name})
         assert created.status_code == 200, created.text
@@ -1290,9 +1301,7 @@ async def test_pending_compile_target_survives_tag_retry(service, monkeypatch, t
         return str(len(deliveries))
 
     monkeypatch.setattr(queue, "_enqueue", capture)
-    monkeypatch.setattr(
-        "vibeking.storage.queuefs.compile_target_tag_processor.sleep", AsyncMock()
-    )
+    monkeypatch.setattr("vibeking.storage.queuefs.compile_target_tag_processor.sleep", AsyncMock())
     monkeypatch.setattr(
         service.fs, "finalize_compile_directories", AsyncMock(side_effect=[True, False, True])
     )

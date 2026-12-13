@@ -703,7 +703,7 @@ async def test_vectorize_directory_meta_l1_abstract_truncated(monkeypatch):
     monkeypatch.setattr(embedding_utils, "get_queue_manager", lambda: DummyQueueManager(queue))
     monkeypatch.setattr(embedding_utils, "get_vibe_fs", lambda: DummyFS("ignored"))
 
-    oversized = "长" * 80_000
+    oversized = "な" * 80_000
     await embedding_utils.vectorize_directory_meta(
         uri="vibe://user/default/resources/demo",
         abstract="demo abstract",
@@ -719,7 +719,7 @@ async def test_vectorize_directory_meta_l1_abstract_truncated(monkeypatch):
 @pytest.mark.asyncio
 async def test_vectorize_unknown_text_content_only_reads_embedding_input(monkeypatch):
     queue = DummyQueue()
-    fs = DummyFS("build:\n\tcargo build --locked\n".encode("gb18030"))
+    fs = DummyFS("build:\n\tcargo build --locked\n".encode("shift_jis"))
     monkeypatch.setattr(embedding_utils, "get_queue_manager", lambda: DummyQueueManager(queue))
     monkeypatch.setattr(embedding_utils, "get_vibe_fs", lambda: fs)
     monkeypatch.setattr(
@@ -967,7 +967,7 @@ async def test_vectorize_text_file_ignores_summary_content_without_reread(monkey
 @pytest.mark.asyncio
 async def test_vectorize_content_only_reads_embedding_input(monkeypatch):
     queue = DummyQueue()
-    fs = DummyFS("README content".encode("gb18030"))
+    fs = DummyFS("README content".encode("shift_jis"))
     monkeypatch.setattr(embedding_utils, "get_queue_manager", lambda: DummyQueueManager(queue))
     monkeypatch.setattr(embedding_utils, "get_vibe_fs", lambda: fs)
     monkeypatch.setattr(
@@ -998,8 +998,12 @@ async def test_vectorize_content_only_reads_embedding_input(monkeypatch):
     "content, expected",
     [
         ("a1👍" * 100, "a1👍" * 26 + "a1" + EMBEDDING_TRUNCATION_SUFFIX),
-        ("中文あ가Ｌ、" * 100, "中文あ가Ｌ、" * 4 + "中文" + EMBEDDING_TRUNCATION_SUFFIX),
-        ("a1中👍" * 5, "a1中👍" * 5),
+        # Kana, Hangul, a fullwidth letter and an ideographic comma all count as wide text.
+        (
+            "にほあ가\uff2c\u3001" * 100,
+            "にほあ가\uff2c\u3001" * 4 + "にほ" + EMBEDDING_TRUNCATION_SUFFIX,
+        ),
+        ("a1あ👍" * 5, "a1あ👍" * 5),
     ],
     ids=["ordinary-characters", "wide-text", "within-budget"],
 )
@@ -1032,8 +1036,8 @@ async def test_vectorize_file_bounds_content_before_enqueue(monkeypatch, content
 async def test_fulltext_content_is_bounded_before_enqueue(monkeypatch):
     from vibeking.storage.vibe_vector_index_backend import VECTORDB_CONTENT_MAX_SIZE
 
-    bounded_content = "中文" * (VECTORDB_CONTENT_MAX_SIZE // 2)
-    original = bounded_content + "尾部不应入队"
+    bounded_content = "にほ" * (VECTORDB_CONTENT_MAX_SIZE // 2)
+    original = bounded_content + "このしっぽはキューにいれない"
     queue, fs = DummyQueue(), DummyFS(original)
     monkeypatch.setattr(embedding_utils, "get_queue_manager", lambda: DummyQueueManager(queue))
     monkeypatch.setattr(embedding_utils, "get_vibe_fs", lambda: fs)
@@ -1083,7 +1087,7 @@ def test_truncate_abstract_bytes_caps_below_byte_limit():
     assert embedding_utils._truncate_abstract_bytes("small") == "small"
     assert embedding_utils._truncate_abstract_bytes("") == ""
     # oversized value is capped AND stays valid UTF-8 (no split multibyte char)
-    big = "你" * 30_000  # 90,000 UTF-8 bytes, over the 65535 bytes_row cap
+    big = "あ" * 30_000  # 90,000 UTF-8 bytes, over the 65535 bytes_row cap
     capped = embedding_utils._truncate_abstract_bytes(big)
     encoded = capped.encode("utf-8")
     assert len(encoded) <= embedding_utils._ABSTRACT_MAX_BYTES
@@ -1105,7 +1109,7 @@ async def test_vectorize_file_truncates_oversized_abstract(monkeypatch):
             embedding=types.SimpleNamespace(text_source="summary_first", max_input_tokens=1000)
         ),
     )
-    oversized = "你" * 30_000  # 90,000 UTF-8 bytes
+    oversized = "あ" * 30_000  # 90,000 UTF-8 bytes
     await embedding_utils.vectorize_file(
         file_path="vibe://user/default/resources/big.md",
         summary_dict={"name": "big.md", "summary": oversized},
@@ -1181,7 +1185,7 @@ async def test_vectorize_directory_meta_truncates_oversized_abstract(monkeypatch
     queue = DummyQueue()
     monkeypatch.setattr(embedding_utils, "get_queue_manager", lambda: DummyQueueManager(queue))
     monkeypatch.setattr(embedding_utils, "get_vibe_fs", lambda: DummyFS("ignored"))
-    oversized = "你" * 30_000  # 90,000 UTF-8 bytes
+    oversized = "あ" * 30_000  # 90,000 UTF-8 bytes
     await embedding_utils.vectorize_directory_meta(
         uri="vibe://user/default/resources/dir",
         abstract=oversized,

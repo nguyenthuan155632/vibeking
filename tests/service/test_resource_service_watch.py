@@ -854,7 +854,7 @@ class TestWatchTaskCancellation:
         to_uri = "vibe://resources/shared"
         tasks = [
             await manager.create_task(
-                path=f"tos://bucket/{index}/",
+                path=f"https://github.com/org/repo-{index}",
                 to_uri=to_uri,
                 account_id=request_context.account_id,
                 user_id=request_context.user.user_id,
@@ -923,7 +923,7 @@ class TestWatchTaskCancellation:
     ):
         manager = resource_service._get_watch_manager()
         to_uri = "vibe://resources/connector-target"
-        source = "tos://bucket/remote-docs/"
+        source = "https://github.com/org/remote-docs"
         watch = await manager.create_task(
             path=source,
             to_uri=to_uri,

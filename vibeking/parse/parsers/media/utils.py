@@ -124,21 +124,6 @@ _ENGLISH_MEDIA_NO_ACCESS_RE = re.compile(
     r"is\s+not\s+accessible\s+to\s+me)[.!]?$",
     flags=re.IGNORECASE,
 )
-_CHINESE_MEDIA_REFUSAL_RE = re.compile(
-    r"^(?:抱歉[，,。.!！]?\s*)?(?:我\s*)?(?:无法|不能|未能)\s*"
-    r"(?:分析|理解|识别|处理|转录)\s*(?:此|该|这个|所提供的|提供的)?\s*"
-    r"(?:音频|视频|媒体|文件|内容)(?:文件|内容)?[。.!！]?$"
-)
-_CHINESE_MEDIA_PASSIVE_REFUSAL_RE = re.compile(
-    r"^(?:抱歉[，,。.!！]?\s*)?(?:此|该|这个|所提供的|提供的)?\s*"
-    r"(?:音频|视频|媒体|文件|内容)(?:文件|内容)?\s*(?:无法|不能|未能)\s*"
-    r"(?:被)?(?:分析|理解|识别|处理|转录)[。.!！]?$"
-)
-_CHINESE_MEDIA_NOT_UNDERSTOOD_RE = re.compile(
-    r"^(?:未|没有)(?:检测|识别|发现)到?"
-    r"(?:可识别的|有效的|可理解的)?(?:音频|视频|语音|媒体|内容|信息)"
-    r"(?:内容|信息)?[。.!！]?$"
-)
 
 
 def _is_svg(data: bytes) -> bool:
@@ -623,9 +608,6 @@ def _is_short_media_refusal(text: str) -> bool:
             _ENGLISH_MEDIA_PASSIVE_REFUSAL_RE,
             _ENGLISH_MEDIA_NOT_UNDERSTOOD_RE,
             _ENGLISH_MEDIA_NO_ACCESS_RE,
-            _CHINESE_MEDIA_REFUSAL_RE,
-            _CHINESE_MEDIA_PASSIVE_REFUSAL_RE,
-            _CHINESE_MEDIA_NOT_UNDERSTOOD_RE,
         )
     )
 

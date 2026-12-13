@@ -3,8 +3,8 @@
 """
 OpenAI-compatible Rerank API Client.
 
-Supports third-party rerank services like Alibaba Cloud DashScope (qwen3-rerank)
-via api_key + api_base configuration.
+Supports third-party rerank services that follow the Cohere/OpenAI rerank
+request shape, configured with api_key + api_base.
 """
 
 # For logging, use Python's built-in logging
@@ -17,31 +17,9 @@ from vibeking_cli.utils import get_logger
 
 logger = get_logger(__name__)
 
-# DashScope native API paths that use a nested request/response envelope.
-# The OpenAI-compatible endpoint (/compatible-api/) uses the flat protocol.
-_DASHSCOPE_NATIVE_PATH_MARKERS = ("/api/v1/services/rerank",)
-
-
-def _uses_nested_envelope(api_base: str) -> bool:
-    """Return True if the endpoint uses DashScope's native nested envelope.
-
-    DashScope exposes two API styles:
-    - ``/compatible-api/v1/reranks`` — OpenAI-compatible, flat body and
-      top-level ``results`` (used by qwen3-rerank).
-    - ``/api/v1/services/rerank`` — native DashScope, nested
-      ``input``/``output`` envelope (used by gte-rerank-v2, qwen3-vl-rerank).
-
-    Detection is path-based, not hostname-based, so both styles work
-    regardless of which DashScope host or gateway the user configures.
-    """
-    return any(marker in api_base for marker in _DASHSCOPE_NATIVE_PATH_MARKERS)
-
-
 class OpenAIRerankClient(RerankBase):
     """
     OpenAI-compatible rerank API client using Bearer token auth.
-
-    Compatible with services like Alibaba Cloud DashScope.
     """
 
     def __init__(
@@ -70,28 +48,9 @@ class OpenAIRerankClient(RerankBase):
         self.extra_headers = extra_headers or {}
         self.timeout = timeout
         self.provider = "openai"
-        self._uses_nested_envelope = _uses_nested_envelope(api_base)
 
     def _build_request_body(self, query: str, documents: List[str]) -> dict:
-        """Build the request body for the rerank API.
-
-        DashScope native API uses a nested envelope:
-            {"model": ..., "input": {"query": ..., "documents": [...]}, "parameters": {...}}
-
-        Standard OpenAI/Cohere and DashScope compatible-api use a flat body:
-            {"model": ..., "query": ..., "documents": [...]}
-        """
-        if self._uses_nested_envelope:
-            return {
-                "model": self.model_name,
-                "input": {
-                    "query": query,
-                    "documents": documents,
-                },
-                "parameters": {
-                    "return_documents": False,
-                },
-            }
+        """Build the flat Cohere/OpenAI-style rerank request body."""
         return {
             "model": self.model_name,
             "query": query,
@@ -102,17 +61,7 @@ class OpenAIRerankClient(RerankBase):
         }
 
     def _extract_results(self, response_json: dict) -> Optional[List[dict]]:
-        """Extract the results list from an API response.
-
-        DashScope native API nests results under ``output.results``;
-        standard services and DashScope compatible-api return ``results``
-        at the top level.
-        """
-        if self._uses_nested_envelope:
-            output = response_json.get("output")
-            if isinstance(output, dict):
-                return output.get("results")
-            return None
+        """Extract the top-level results list from an API response."""
         return response_json.get("results")
 
     def rerank_batch(self, query: str, documents: List[str]) -> Optional[List[float]]:
@@ -163,7 +112,7 @@ class OpenAIRerankClient(RerankBase):
             # Results may be sparse or out of order. Missing documents keep a
             # zero score while returned scores map back to their input indexes.
             # Both "relevance_score" (singular) and "relevance_scores" (plural)
-            # are accepted — DashScope uses the singular form.
+            # are accepted.
             scores = [0.0] * len(documents)
             for item in results:
                 idx = item.get("index")
@@ -212,7 +161,7 @@ class OpenAIRerankClient(RerankBase):
         return cls(
             api_key=config.api_key,
             api_base=config.api_base,
-            model_name=config.model or "qwen3-rerank",
+            model_name=config.model or config.model_name,
             extra_headers=config.extra_headers,
             timeout=config.timeout,
         )

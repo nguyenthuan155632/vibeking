@@ -48,7 +48,7 @@ async def test_add_resource_route_forwards_connector_auth_config(client, service
             "user_id": "test_user",
             "vk_user_id": "vk-user",
             "type": "oauth",
-            "platform": "dingtalk",
+            "platform": "example_docs",
             "binding_version": 3,
         }
     }
@@ -56,8 +56,8 @@ async def test_add_resource_route_forwards_connector_auth_config(client, service
     response = await client.post(
         "/api/v1/resources",
         json={
-            "path": "https://alidocs.dingtalk.com/i/nodes/NODE1",
-            "add_type": "dingtalk",
+            "path": "https://docs.example.com/i/nodes/NODE1",
+            "add_type": "example_docs",
             "to": "vibe://resources/docs",
             "args": {"binding_version": 3},
             "connector_auth_config": reference,

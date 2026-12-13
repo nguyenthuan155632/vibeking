@@ -1,38 +1,6 @@
 {
   "detectors": [
     {
-      "id": "volcengine_ak",
-      "pattern": "(?:AKLT|AKAP|AKTP)[A-Za-z0-9]{20,70}",
-      "reject_repeated": true,
-      "positive": [
-        ["AKLT", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rU"],
-        ["AKAP", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rU"],
-        ["AKTP", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rU"],
-        ["AKLT", "aB3dE5gH7jK9mN2pQ4sT"],
-        ["AKLT", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rUaB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rUaB3dE5"]
-      ],
-      "negative": [
-        ["AKLT", "aB3dE5gH7jK9mN2pQ4s"],
-        ["AKLT", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rUaB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rUaB3dE5g"],
-        ["AKLT", "EXAMPLE", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rU"],
-        ["AKLT", "AAAAAA", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rU"]
-      ]
-    },
-    {
-      "id": "ark_api_key",
-      "pattern": "ark-[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}-[A-Za-z0-9]{1,16}",
-      "positive": [
-        ["ark-", "1234abcd-5678-90ef-ab12-34567890abcd", "-a1b2c"],
-        ["ark-", "00000000-0000-0000-0000-000000000000", "-a"]
-      ],
-      "negative": [
-        ["ark-", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rU"],
-        ["ark-", "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx-a1b2c"],
-        ["ark-", "1234abcd-5678-90ef-ab12-34567890abcd"],
-        ["ark-", "1234abcd-5678-90ef-ab12-34567890abcd-", "aB3dE5gH7jK9mN2pQ"]
-      ]
-    },
-    {
       "id": "jwt",
       "pattern": "ey[A-Za-z0-9_-]{17,}\\.ey[A-Za-z0-9_-]{17,}\\.[A-Za-z0-9_-]{10,}",
       "positive": [
@@ -228,21 +196,6 @@
         ["sk-", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rUaB3dE5gH7jK9mN2"],
         ["sk-", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rUaB3dE5gH7jK9mN2pQ"],
         ["sk-", "your_", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rUaB3dE5gH7jK"]
-      ]
-    },
-    {
-      "id": "zhipu",
-      "pattern": "[a-f0-9]{32}\\.[A-Za-z0-9]{16,17}",
-      "reject_repeated": true,
-      "positive": [
-        ["0a1b2c3d4e5f60718293a4b5c6d7e8f9", ".", "aB3dE5gH7jK9mN2p"],
-        ["0a1b2c3d4e5f60718293a4b5c6d7e8f9", ".", "aB3dE5gH7jK9mN2pQ"]
-      ],
-      "negative": [
-        ["0a1b2c3d4e5f60718293a4b5c6d7e8f9", ".", "aB3dE5gH7jK9mN2"],
-        ["0a1b2c3d4e5f60718293a4b5c6d7e8f9", ".", "aB3dE5gH7jK9mN2pQ4sT"],
-        ["0a1b2c3d4e5f60718293a4b5c6d7e8f9", ".", "aB3dE5gH7jK9mN2pQ4sT6vW8"],
-        ["0A1B2C3D4E5F60718293A4B5C6D7E8F9", ".", "aB3dE5gH7jK9mN2p"]
       ]
     }
   ],

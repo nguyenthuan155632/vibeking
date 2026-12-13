@@ -20,7 +20,7 @@ from vibeking.storage.vectordb.store.store_manager import StoreManager
 DB_PATH_CRASH = "./test_data/test_db_crash_recovery"
 DB_PATH_ROBUST = "./test_data/test_db_robust_crash"
 DB_PATH_TORN = "./test_data/test_db_torn_snapshot"
-LARGE_TEXT = "旧数据升级后的长文本" * 4000
+LARGE_TEXT = "ふるいデータのアップグレードごのながいテキスト" * 2000
 
 
 def worker_write_and_crash(path, start_id, count, event_ready):

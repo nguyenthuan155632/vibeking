@@ -94,7 +94,7 @@ def _require_stored_nonzero_capability(cursor, extension_schema: str) -> None:
 
 
 class PgvectorCollection(OpenGaussCollection):
-    """SQL collection with native pgvector or ByteDance enhanced dense search."""
+    """SQL collection with native pgvector or enhanced dense search."""
 
     _search_implementation: Literal["native", "enhanced"]
     _filtered_knn_schema: str | None

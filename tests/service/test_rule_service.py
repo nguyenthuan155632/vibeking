@@ -2041,7 +2041,7 @@ def test_compile_material_batches_preserve_all_text_within_budget():
 
 
 def test_compile_material_batches_split_instruction_only_input():
-    instruction = ("First rule paragraph.\n\n" * 80) + ("必须先确认。\n" * 80)
+    instruction = ("First rule paragraph.\n\n" * 80) + ("かならずさきにかくにんする.\n" * 80)
 
     batches = _build_material_batches(instruction, "", max_tokens=300)
 

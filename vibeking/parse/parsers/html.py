@@ -121,7 +121,6 @@ class HTMLParser(BaseParser):
 
     def _html_to_markdown(self, html: str, base_url: str = "") -> str:
         """Convert HTML to Markdown using trafilatura."""
-        html = self._preprocess_html(html)
         content = self._extract_markdown(html, base_url or "")
         title = self._extract_title(html, base_url or "")
         content = self._clean_markdown(content)
@@ -203,25 +202,6 @@ class HTMLParser(BaseParser):
         markdown = re.sub(r"<(span|a)\s+(?:id|name)=['\"][^'\"]*['\"]\s*>\s*</\1>", "", markdown)
         markdown = re.sub(r"\n{3,}", "\n\n", markdown)
         return markdown.strip()
-
-    def _preprocess_html(self, html: str) -> str:
-        """Preprocess HTML to fix hidden content and lazy loading issues (e.g., WeChat public accounts)."""
-        from bs4 import BeautifulSoup
-
-        soup = BeautifulSoup(html, "html.parser")
-
-        # WeChat public account: js_content is hidden by default, need to remove hidden style
-        js_content = soup.find(id="js_content")
-        if js_content:
-            if js_content.get("style"):
-                del js_content["style"]
-            # Handle lazy loading images: data-src -> src
-            for img in js_content.find_all("img"):
-                if img.get("data-src") and not img.get("src"):
-                    img["src"] = img["data-src"]
-            return str(js_content)
-
-        return html
 
     async def parse_content(
         self, content: str, source_path: Optional[str] = None, instruction: str = "", **kwargs

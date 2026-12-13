@@ -502,7 +502,7 @@ class TestEmbeddingTextConstruction:
             }
         )
 
-        long_content = "你" * 20_000  # 60,000 UTF-8 bytes
+        long_content = "\u65e5" * 20_000  # 60,000 UTF-8 bytes
         updater = MemoryUpdater(registry=registry, vectordb=Mock())
         updater._vibe_fs = Mock()
         updater._vibe_fs.read_file = AsyncMock(

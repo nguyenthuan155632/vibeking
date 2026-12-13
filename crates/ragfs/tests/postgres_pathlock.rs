@@ -193,7 +193,7 @@ async fn manager_long_paths_batch_renewal_and_tree_boundaries() {
     assert!(p.read_token("/short").await.unwrap().is_none());
     assert!(p.read_token(&root).await.unwrap().is_none());
 
-    let child = format!("{root}/中文/child");
+    let child = format!("{root}/日本語/child");
     let sibling = format!("{root}-backup/child");
     let tree = manager
         .acquire_tree(&root, Duration::ZERO, None)
@@ -250,7 +250,7 @@ async fn binary_prefix_utf8_truncation_preserves_deep_subtree_boundaries() {
     // 2048 bytes end inside an emoji. All paths below share that binary prefix,
     // including a sibling that must be excluded by the complete path bounds.
     let root = format!("/{}", "😀".repeat(800));
-    let child = format!("{root}/中文/leaf");
+    let child = format!("{root}/日本語/leaf");
     let sibling = format!("{root}-backup/leaf");
     let ns = namespace();
     let p = provider(&ns).await;
@@ -372,7 +372,7 @@ async fn independent_connections_serialize_tree_and_descendant() {
     // Segment boundaries, UTF-8 and root scans use PostgreSQL C collation.
     acquire(
         &providers[0],
-        "/a-backup/中文",
+        "/a-backup/日本語",
         PathLockKind::Exact,
         "other",
         "h",
@@ -391,7 +391,7 @@ async fn independent_connections_serialize_tree_and_descendant() {
         acquire(&providers[0], "/", PathLockKind::Tree, "third", "h").await,
         Err(PathLockError::Conflict { .. })
     ));
-    cleanup(&providers[0], &["/a", "/a-backup/中文"]).await;
+    cleanup(&providers[0], &["/a", "/a-backup/日本語"]).await;
     acquire(&providers[0], "/a/child", PathLockKind::Exact, "one", "h")
         .await
         .unwrap();

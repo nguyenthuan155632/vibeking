@@ -65,11 +65,11 @@ def test_ollama_embedding_uses_configured_endpoint_credentials_and_input_limit(e
     )
     embedder = config.get_embedder()
     try:
-        assert embedder.embed("中文" * 80).dense_vector == [0.1, 0.2]
+        assert embedder.embed("にほ" * 80).dense_vector == [0.1, 0.2]
     finally:
         embedder.close()
 
     [request] = embedding_requests
     assert str(request.url) == "https://gateway.example.com/v1/embeddings"
     assert request.headers["Authorization"] == "Bearer gateway-key"
-    assert json.loads(request.content)["input"] == "中文" * 50 + "\n...(truncated for embedding)"
+    assert json.loads(request.content)["input"] == "にほ" * 50 + "\n...(truncated for embedding)"

@@ -191,7 +191,7 @@ def test_json_protocol_preserves_stable_parser_and_empty_contract():
 
 def test_python_contract_and_bindings_expose_only_selected_schema_fields():
     uri = "vibe://user/alice/memories/preferences/editor.md"
-    body = 'Use Vim\n  Keep "quotes", tabs\tand 中文; literal \\n.'
+    body = 'Use Vim\n  Keep "quotes", tabs\tand にほんご; literal \\n.'
     context = _context(
         [_preference_schema()],
         files=[_existing_preference(uri, "editor", body, 2)],
@@ -220,25 +220,25 @@ def test_python_contract_and_bindings_expose_only_selected_schema_fields():
 
 
 def test_python_update_preserves_unchanged_mutable_identity_fields():
-    uri = "vibe://user/alice/memories/entities/person/阿珍.md"
+    uri = "vibe://user/alice/memories/entities/person/あずみ.md"
     file = MemoryFile(
         uri=uri,
         memory_type="entities",
-        content="大学室友",
-        extra_fields={"category": "person", "name": "阿珍"},
+        content="college roommate",
+        extra_fields={"category": "person", "name": "あずみ"},
     )
     context = _context([_renameable_entity_schema()], files=[file])
     protocol = create_extraction_output_protocol("python")
     _bind(protocol, context)
 
     operations, error = protocol.parse(
-        "entities_1.update(name='陈静娴')\nsdk.commit()",
+        "entities_1.update(name='しずか')\nsdk.commit()",
         context,
     )
 
     assert error is None
     assert operations.entities[0].category == "person"
-    assert operations.entities[0].name == "陈静娴"
+    assert operations.entities[0].name == "しずか"
 
 
 def test_python_contract_includes_link_rules_when_enabled():
@@ -256,7 +256,7 @@ def test_python_contract_includes_link_rules_when_enabled():
     assert "assign the create/set call to a variable first" in contract
 
 
-@pytest.mark.parametrize("language", ["en", "zh-CN"])
+@pytest.mark.parametrize("language", ["en", "ja"])
 @pytest.mark.parametrize(
     ("memory_type", "field_name"),
     [("preferences", "topic"), ("entities", "category"), ("events", "event_name")],
@@ -360,7 +360,7 @@ def test_output_contract_preserves_core_add_only_and_upsert_capabilities(output_
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("language", ["en", "zh-CN"])
+@pytest.mark.parametrize("language", ["en", "ja"])
 async def test_default_python_extract_loop_passes_language_to_field_descriptions(language):
     schema = _preference_schema()
     schema.description = "Preferences in {{ language }}."

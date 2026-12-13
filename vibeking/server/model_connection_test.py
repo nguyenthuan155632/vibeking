@@ -10,15 +10,13 @@ from vibeking.models.model_error import model_error_kind
 from vibeking_cli.utils.config.embedding_config import EmbeddingConfig
 from vibeking_cli.utils.config.vlm_config import VLMConfig
 
-VLM_PROVIDERS = {"openai", "azure", "glm", "kimi", "litellm"}
+VLM_PROVIDERS = {"openai", "azure", "litellm"}
 EMBEDDING_PROVIDERS = {
     "openai",
     "azure",
     "jina",
     "gemini",
     "voyage",
-    "dashscope",
-    "minimax",
     "cohere",
     "litellm",
 }

@@ -70,17 +70,17 @@ async function resolveUserSpace(fetchJSON, actorPeerId = "") {
 /**
  * Token estimate that splits CJK from the rest. The rest of the plugin uses a
  * flat chars/4 heuristic, which silently undercounts CJK content by 4-6× and
- * makes a "5000 token budget" really worth ~1k real tokens for Chinese text.
+ * makes a "5000 token budget" really worth ~1k real tokens for CJK text.
  *
  * Rule:
  *   - codepoint >= 0x3000 → CJK / Hiragana / Katakana / Hangul / CJK
  *     punctuation / fullwidth ASCII; counted at 1.5 tokens/char (empirical
- *     average for cl100k_base on Chinese; Claude's tokenizer is in the same
+ *     average for cl100k_base on CJK text; Claude's tokenizer is in the same
  *     ballpark).
  *   - everything else → chars/4 (the standard English-ish heuristic).
  *
  * Single linear pass, no dependencies. Errs on the side of overcounting CJK
- * by ~10-20% in the worst case (some common Chinese phrases compress better
+ * by ~10-20% in the worst case (some common CJK phrases compress better
  * than 1.5 tokens/char), which is the safe direction for budget enforcement.
  */
 export function estimateTokens(text) {

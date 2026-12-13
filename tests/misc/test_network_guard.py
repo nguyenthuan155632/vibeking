@@ -148,12 +148,9 @@ class TestEnsurePublicRemoteTarget:
 
     def test_generic_code_hosting_domains_are_allowlisted(self) -> None:
         domains = [
-            "gitcode.example.com",
-            "gitee.example.com",
             "bitbucket.example.com",
             "codeberg.example.com",
             "gitea.example.com",
-            "atomgit.example.com",
             "sourcehut.example.com",
         ]
         code_config = SimpleNamespace(code_hosting_domains=domains)

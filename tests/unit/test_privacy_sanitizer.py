@@ -115,7 +115,7 @@ def test_privacy_reference_roundtrip_encodes_individual_segments():
 
 
 async def test_matching_requires_complete_format_or_explicit_credential():
-    secret = "AKLT" + "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rU"
+    secret = "ghp_" + "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rU"
     catalog = _PrivacyCatalog(
         {
             "session": {
@@ -125,8 +125,8 @@ async def test_matching_requires_complete_format_or_explicit_credential():
                 "manual": {
                     "five_ascii": "aB123",
                     "six_ascii": "aB1234",
-                    "five_unicode": "🙂a1中文",
-                    "six_unicode": "🙂a1中文测",
+                    "five_unicode": "🙂a1にほ",
+                    "six_unicode": "🙂a1にほん",
                     "empty": "",
                     "number": 42,
                 }
@@ -134,7 +134,7 @@ async def test_matching_requires_complete_format_or_explicit_credential():
         }
     )
     sanitizer = PrivacySanitizer(catalog)
-    content = f"ordinary aB123 aB1234 🙂a1中文 🙂a1中文测 {secret} 42"
+    content = f"ordinary aB123 aB1234 🙂a1にほ 🙂a1にほん {secret} 42"
     result = await sanitizer.sanitize(
         content,
         ctx=_ctx(),
@@ -147,12 +147,12 @@ async def test_matching_requires_complete_format_or_explicit_credential():
     detected = build_privacy_field_reference("alice", "session", "legacy", "valid")
     assert (
         result.content
-        == f"ordinary aB123 {ascii_reference} 🙂a1中文 {unicode_reference} {detected} 42"
+        == f"ordinary aB123 {ascii_reference} 🙂a1にほ {unicode_reference} {detected} 42"
     )
     query = await sanitizer.prepare_matcher(_ctx(), scope=("session", "legacy"))
     assert [(content[m.start : m.end], m.reference) for m in query(content)] == [
         ("aB1234", ascii_reference),
-        ("🙂a1中文测", unicode_reference),
+        ("🙂a1にほん", unicode_reference),
         (secret, detected),
     ]
 
@@ -192,7 +192,7 @@ async def test_sanitizer_rejects_oversized_or_excessively_dense_writes():
 
 
 async def test_sanitizer_cache_refreshes_after_credential_changes():
-    first = "AKLT" + "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rU"
+    first = "ghp_" + "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rU"
     second = "ghp_" + "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rU"
     catalog = _PrivacyCatalog(
         {
@@ -269,7 +269,7 @@ async def test_prepared_matcher_returns_original_offsets_in_worker_thread():
     catalog = _PrivacyCatalog({"credential": {"service": {"key": "secret", "long_key": "secrets"}}})
     find = await PrivacySanitizer(catalog).prepare_matcher(_ctx())
     reference = build_privacy_field_reference("alice", "credential", "service", "key")
-    text = f"前缀🙂secrets {reference} secret"
+    text = f"まえ🙂secrets {reference} secret"
 
     matches = await asyncio.to_thread(find, text)
 
@@ -279,7 +279,7 @@ async def test_prepared_matcher_returns_original_offsets_in_worker_thread():
     ]
 
 
-@pytest.mark.parametrize("text", ["abcdef", "中文"])
+@pytest.mark.parametrize("text", ["abcdef", "にほ"])
 async def test_prepared_matcher_enforces_utf8_byte_limit_with_empty_catalog(text):
     find = await PrivacySanitizer(_PrivacyCatalog(), max_content_bytes=6).prepare_matcher(_ctx())
 
@@ -293,7 +293,7 @@ async def test_canonical_reference_is_stable_strict_and_tracks_independent_rotat
 ):
     info = Mock()
     monkeypatch.setattr("vibeking.privacy.sanitizer.logger.info", info)
-    secret = "AKLT" + "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rU"
+    secret = "ghp_" + "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rU"
     catalog = _PrivacyCatalog(
         {
             "credential": {"managed": {"b": secret, "a": secret}},
@@ -320,7 +320,7 @@ async def test_canonical_reference_is_stable_strict_and_tracks_independent_rotat
 
 async def test_scope_precedes_ambiguity_and_never_rebinds_explicit_references(monkeypatch):
     category = "session"
-    secret = "AKLT" + "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rU"
+    secret = "ghp_" + "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rU"
     catalog = _PrivacyCatalog(
         {
             "credential": {"managed": {"key": secret}},
@@ -369,11 +369,11 @@ async def test_seal_reports_code_point_offsets_after_cjk_and_emoji():
     catalog = _PrivacyCatalog({"credential": {"svc": {"token": secret}}})
     catalog.settings = ResolvedPrivacyConfig(mode="off")
     reference = build_privacy_field_reference("alice", "credential", "svc", "token")
-    prefix = "密钥🙂😀 是 "
-    text = f"{prefix}{secret} 和 🚀{secret}"
+    prefix = "かぎ🙂😀 は "
+    text = f"{prefix}{secret} と 🚀{secret}"
 
     result = await seal_texts(
-        catalog, PrivacySanitizer(catalog), _ctx(), [SealText(text), SealText("无关 🙂")]
+        catalog, PrivacySanitizer(catalog), _ctx(), [SealText(text), SealText("かんけいない 🙂")]
     )
 
     sealed, untouched = result["texts"]
@@ -395,7 +395,7 @@ async def test_seal_reports_code_point_offsets_after_cjk_and_emoji():
             "temporary": False,
         },
     ]
-    assert sealed["text"] == f"{prefix}{reference} 和 🚀{reference}"
+    assert sealed["text"] == f"{prefix}{reference} と 🚀{reference}"
     for item in sealed["replaced"]:
         assert text[item["start"] : item["end"]] == secret
 
@@ -407,10 +407,10 @@ async def test_seal_replaces_a_registered_value_typed_next_to_cjk_text():
     reference = build_privacy_field_reference("alice", "credential", "svc", "token")
 
     result = await seal_texts(
-        catalog, PrivacySanitizer(catalog), _ctx(), [SealText(f"使用密码{secret}登录")]
+        catalog, PrivacySanitizer(catalog), _ctx(), [SealText(f"パスワード{secret}でログイン")]
     )
 
-    assert result["texts"][0]["text"] == f"使用密码{reference}登录"
+    assert result["texts"][0]["text"] == f"パスワード{reference}でログイン"
 
 
 async def test_seal_matcher_reads_earlier_versions_once_per_revision_and_marks_auto_temporary():

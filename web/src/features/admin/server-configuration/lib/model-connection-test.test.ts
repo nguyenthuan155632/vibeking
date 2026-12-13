@@ -43,14 +43,7 @@ it('exposes only the structured failure code', async () => {
   })
 })
 
-it.each([
-  'jina',
-  'gemini',
-  'voyage',
-  'dashscope',
-  'minimax',
-  'cohere',
-  'litellm',
-])('enables connection testing for the %s embedding adapter', (provider) =>
-  expect(supportsModelTest('embedding', provider)).toBe(true),
+it.each(['jina', 'gemini', 'voyage', 'cohere', 'litellm'])(
+  'enables connection testing for the %s embedding adapter',
+  (provider) => expect(supportsModelTest('embedding', provider)).toBe(true),
 )

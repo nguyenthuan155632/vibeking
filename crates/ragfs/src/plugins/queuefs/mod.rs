@@ -1348,8 +1348,8 @@ mod tests {
     async fn grouped_queue_contract_preserves_payload_and_ack_boundary() {
         let fs = queuefs_with("serial").await;
         fs.mkdir("/node", 0o755).await.unwrap();
-        let a1 = enqueue_serial(&fs, "serial", "用户:A", b"first").await;
-        let a2 = enqueue_serial(&fs, "serial", "用户:A", b"second").await;
+        let a1 = enqueue_serial(&fs, "serial", "ユーザー:A", b"first").await;
+        let a2 = enqueue_serial(&fs, "serial", "ユーザー:A", b"second").await;
         let b1 = enqueue_serial(&fs, "serial", "B", b"other").await;
         assert_eq!(dequeue_msg(&fs, "serial").await.id, a1);
         assert_eq!(dequeue_msg(&fs, "serial").await.id, b1);
@@ -1372,7 +1372,7 @@ mod tests {
         ack_message(&fs, "serial", &a1).await;
         let second = dequeue_msg(&fs, "serial").await;
         assert_eq!((second.id, second.data), (a2, "second".to_string()));
-        let a3 = enqueue_serial(&fs, "serial", "用户:A", b"third").await;
+        let a3 = enqueue_serial(&fs, "serial", "ユーザー:A", b"third").await;
         ack_message(&fs, "serial", &a1).await;
         assert!(maybe_dequeue(&fs, "serial").await.is_none());
         // Clear removes both deliveries and scheduling state.
@@ -1380,7 +1380,7 @@ mod tests {
             .await
             .unwrap();
         ack_message(&fs, "serial", &a3).await;
-        let fresh = enqueue_serial(&fs, "serial", "用户:A", b"fresh").await;
+        let fresh = enqueue_serial(&fs, "serial", "ユーザー:A", b"fresh").await;
         assert_eq!(dequeue_msg(&fs, "serial").await.id, fresh);
         for payload in [b"one", b"two"] {
             enqueue_group(&fs, "node", "A", payload).await;
@@ -1518,10 +1518,10 @@ mod tests {
             .await
             .unwrap();
         first.mkdir("/mixed", 0o755).await.unwrap();
-        let serial = enqueue_serial(&first, "mixed", "用户:A", b"s1").await;
-        let later = enqueue_serial(&first, "mixed", "用户:A", b"s2").await;
-        let group = enqueue_group(&first, "mixed", "用户:A", b"g1").await;
-        let group_two = enqueue_group(&first, "mixed", "用户:A", b"g2").await;
+        let serial = enqueue_serial(&first, "mixed", "ユーザー:A", b"s1").await;
+        let later = enqueue_serial(&first, "mixed", "ユーザー:A", b"s2").await;
+        let group = enqueue_group(&first, "mixed", "ユーザー:A", b"g1").await;
+        let group_two = enqueue_group(&first, "mixed", "ユーザー:A", b"g2").await;
         enqueue(&first, "mixed", b"plain").await;
         let mut ids = Vec::new();
         for _ in 0..4 {
@@ -1530,20 +1530,20 @@ mod tests {
         assert!(ids.contains(&serial) && ids.contains(&group) && ids.contains(&group_two));
         assert!(!ids.contains(&later));
         assert!(maybe_dequeue(&peer, "mixed").await.is_none());
-        let group_three = enqueue_group(&peer, "mixed", "用户:A", b"g3").await;
+        let group_three = enqueue_group(&peer, "mixed", "ユーザー:A", b"g3").await;
         enqueue(&peer, "mixed", b"another plain").await;
         assert_eq!(dequeue_msg(&peer, "mixed").await.data, "another plain");
         assert!(maybe_dequeue(&peer, "mixed").await.is_none());
         assert_eq!(dequeue_msg(&first, "mixed").await.id, group_three);
         ack_message(&first, "mixed", &serial).await;
         assert_eq!(dequeue_msg(&peer, "mixed").await.id, later);
-        let last_serial = enqueue_serial(&first, "mixed", "用户:A", b"s3").await;
+        let last_serial = enqueue_serial(&first, "mixed", "ユーザー:A", b"s3").await;
         ack_message(&first, "mixed", &serial).await;
         assert!(maybe_dequeue(&peer, "mixed").await.is_none());
         for id in [&group, &group_two] {
             ack_message(&first, "mixed", id).await;
         }
-        let last_group = enqueue_group(&peer, "mixed", "用户:A", b"g4").await;
+        let last_group = enqueue_group(&peer, "mixed", "ユーザー:A", b"g4").await;
         assert!(maybe_dequeue(&peer, "mixed").await.is_none());
         ack_message(&first, "mixed", &group_three).await;
         assert_eq!(dequeue_msg(&peer, "mixed").await.id, last_group);

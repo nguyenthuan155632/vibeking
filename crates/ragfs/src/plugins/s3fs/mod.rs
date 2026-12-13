@@ -1,8 +1,7 @@
 //! S3FS - S3-backed File System
 //!
 //! A file system backed by Amazon S3 or S3-compatible object storage.
-//! Supports AWS S3, MinIO, LocalStack, ByteDance TOS, and other
-//! S3-compatible services.
+//! Supports AWS S3, MinIO, LocalStack, and other S3-compatible services.
 //!
 //! ## Features
 //!
@@ -1204,7 +1203,7 @@ impl S3FSPlugin {
                     "endpoint",
                     "string",
                     "",
-                    "Custom S3 endpoint (for MinIO, LocalStack, TOS)",
+                    "Custom S3 endpoint (for MinIO, LocalStack)",
                 ),
                 ConfigParameter::optional(
                     "access_key_id",
@@ -1300,7 +1299,7 @@ impl ServicePlugin for S3FSPlugin {
     }
 
     fn description(&self) -> &str {
-        "S3-backed file system (AWS S3, MinIO, LocalStack, TOS)"
+        "S3-backed file system (AWS S3, MinIO, LocalStack)"
     }
 
     fn readme(&self) -> &str {
@@ -1311,7 +1310,7 @@ A file system backed by Amazon S3 or S3-compatible object storage.
 ## Features
 
 - Full POSIX-like file system operations over S3
-- Supports AWS S3, MinIO, LocalStack, ByteDance TOS
+- Supports AWS S3, MinIO, LocalStack, and other S3-compatible services
 - Directory simulation via prefix/delimiter + marker objects
 - Dual-layer caching (directory listings + stat metadata)
 - Range-based reads for partial file access
@@ -1345,45 +1344,37 @@ plugins:
       use_path_style: true
 ```
 
-### ByteDance TOS
+### Other S3-compatible services
 ```yaml
 plugins:
   s3fs:
     enabled: true
     path: /s3
     config:
-      bucket: my-tos-bucket
-      region: cn-beijing
+      bucket: example-bucket
+      region: us-east-1
       endpoint: https://s3.example.com
       use_path_style: false
       directory_marker_mode: nonempty
+      disable_batch_delete: true
       normalize_encoding_chars: "?#%+@"
 ```
 
-### Alibaba Cloud OSS
-```yaml
-plugins:
-  s3fs:
-    enabled: true
-    path: /s3
-    config:
-      bucket: my-oss-bucket
-      region: cn-beijing
-      endpoint: http://s3.oss-cn-beijing.aliyuncs.com
-      disable_batch_delete: true
-```
+Set `directory_marker_mode: nonempty` for services that reject zero-byte
+objects, and `disable_batch_delete: true` for services that require a
+Content-MD5 header on DeleteObjects.
 
 ## Directory Marker Modes
 
 - `empty` (default): Zero-byte marker objects for directories
-- `nonempty`: Single-byte marker (for TOS and services that reject zero-byte objects)
+- `nonempty`: Single-byte marker (for services that reject zero-byte objects)
 - `none`: No markers, pure prefix-based directory detection
 
 ## Key Normalization
 
 - `normalize_encoding_chars: "?#%+@"` (default): escape only `?`, `#`, `%`, `+`, and `@` as `!HH`
 - `normalize_encoding_chars: ""`: keep original path segments in object keys
-- Characters not listed in `normalize_encoding_chars`, including Chinese and other Unicode characters, remain unchanged
+- Characters not listed in `normalize_encoding_chars`, including non-ASCII Unicode characters, remain unchanged
 
 ## Notes
 
@@ -2110,12 +2101,12 @@ mod tests {
 
     #[tokio::test]
     async fn test_grep_stream_preserves_utf8_split_across_chunks() {
-        let data = "before\n命中\nafter\n".as_bytes();
-        let matches = grep_chunks(data, "命中", 9, 1024).await.unwrap();
+        let data = "before\n一致\nafter\n".as_bytes();
+        let matches = grep_chunks(data, "一致", 9, 1024).await.unwrap();
 
         assert_eq!(matches.len(), 1);
         assert_eq!(matches[0].line, 2);
-        assert_eq!(matches[0].content, "命中");
+        assert_eq!(matches[0].content, "一致");
     }
 
     // ── Case 12: multiple consecutive chunks with no newline ──

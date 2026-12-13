@@ -47,9 +47,8 @@ async def test_submit_doc_add_sends_controlled_payload_and_auth_headers():
     client = ConnectorClient("https://connector/doc/add", "https://tracker/task/info", "acct")
 
     result = await client.submit_doc_add(
-        add_type="tos",
+        add_type="git",
         api_key="secret",
-        tos_path="bucket/prefix",
         to="vibe://resources/docs/report.pdf",
         include_child=False,
         extra_params={"parser": "pdf", "api_key": "must-not-leak"},
@@ -60,10 +59,9 @@ async def test_submit_doc_add_sends_controlled_payload_and_auth_headers():
         {
             "url": "https://connector/doc/add",
             "json": {
-                "add_type": "tos",
+                "add_type": "git",
                 "backend": "vk",
                 "include_child": False,
-                "tos_path": "bucket/prefix",
                 "to": "vibe://resources/docs/report.pdf",
                 "parser": "pdf",
             },
@@ -83,9 +81,8 @@ async def test_submit_doc_add_forwards_external_connector_stream_states():
     stream_states = {"documents": {"cursor": {"sync_checkpoint": "2026-09-01T00:00:00+00:00"}}}
 
     await client.submit_doc_add(
-        add_type="tos",
+        add_type="git",
         api_key="secret",
-        tos_path="bucket/prefix",
         to="vibe://resources/imports",
         stream_states=stream_states,
     )
@@ -94,7 +91,7 @@ async def test_submit_doc_add_forwards_external_connector_stream_states():
 
 
 @pytest.mark.asyncio
-async def test_submit_doc_add_carries_non_tos_source_in_param_config():
+async def test_submit_doc_add_carries_source_in_param_config():
     _FakeAsyncClient.response_payload = {"code": 0, "data": {"task_key": "connector-1"}}
     client = ConnectorClient("https://connector/doc/add", "https://tracker/task/info", "acct")
 
@@ -119,7 +116,6 @@ async def test_submit_doc_add_carries_non_tos_source_in_param_config():
             "branch": "release",
         },
     }
-    assert "tos_path" not in payload
 
 
 @pytest.mark.asyncio
@@ -128,9 +124,8 @@ async def test_submit_doc_add_forwards_resource_tags():
     client = ConnectorClient("https://connector/doc/add", "https://tracker/task/info", "acct")
 
     await client.submit_doc_add(
-        add_type="tos",
+        add_type="git",
         api_key="secret",
-        tos_path="bucket/prefix",
         to="vibe://resources/imports",
         extra_params={
             "tags": ["team=search", "env=test"],
@@ -196,7 +191,7 @@ def test_resolve_connector_credential_posts_reference_with_api_key(monkeypatch):
         "user_id": "alice",
         "vk_user_id": "vk-user",
         "type": "oauth",
-        "platform": "dingtalk",
+        "platform": "example_docs",
         "binding_version": 3,
     }
 

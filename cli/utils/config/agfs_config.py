@@ -32,7 +32,7 @@ class S3Config(BaseModel):
 
     region: Optional[str] = Field(
         default=None,
-        description="AWS region where the bucket is located (e.g., us-east-1, cn-beijing)",
+        description="AWS region where the bucket is located (e.g., us-east-1, eu-west-1)",
     )
 
     access_key: Optional[str] = Field(
@@ -63,7 +63,7 @@ class S3Config(BaseModel):
 
     use_path_style: bool = Field(
         default=True,
-        description="true represent UsePathStyle for MinIO and some S3-compatible services; false represent VirtualHostStyle for TOS  and some S3-compatible services.",
+        description="true represent UsePathStyle for MinIO and some S3-compatible services; false represent VirtualHostStyle for AWS S3 and some S3-compatible services.",
     )
 
     directory_marker_mode: DirectoryMarkerMode = Field(
@@ -74,8 +74,8 @@ class S3Config(BaseModel):
     disable_batch_delete: bool = Field(
         default=False,
         description="Disable batch delete (DeleteObjects) and use sequential single-object deletes instead. "
-        "Required for S3-compatible services like Alibaba Cloud OSS that require a Content-MD5 header "
-        "for DeleteObjects but AWS SDK v2 does not send it by default. Defaults to False.",
+        "Required for S3-compatible services that require a Content-MD5 header for DeleteObjects, "
+        "which AWS SDK v2 does not send by default. Defaults to False.",
     )
 
     normalize_encoding_chars: str = Field(
@@ -182,9 +182,13 @@ class QueueFSConfig(BaseModel):
             raise ValueError("queuefs postgres_lease_seconds must be 10..=86400")
         if self.backend == "postgres":
             name = self.postgres_dsn_env or ""
-            if not name or not name.isascii() or not (
-                (name[0].isalpha() or name[0] == "_")
-                and all(c.isalnum() or c == "_" for c in name)
+            if (
+                not name
+                or not name.isascii()
+                or not (
+                    (name[0].isalpha() or name[0] == "_")
+                    and all(c.isalnum() or c == "_" for c in name)
+                )
             ):
                 raise ValueError("queuefs postgres_dsn_env must be an environment variable name")
         return self

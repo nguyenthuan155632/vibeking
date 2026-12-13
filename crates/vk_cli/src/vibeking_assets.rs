@@ -1118,7 +1118,7 @@ mod tests {
         // add_type without an exact `to`, which a first create does not have.
         assert_eq!(effective_add_type(false, "git"), None);
         assert_eq!(effective_add_type(true, "git"), Some("git".to_string()));
-        assert_eq!(effective_add_type(true, "tos"), Some("tos".to_string()));
+        assert_eq!(effective_add_type(true, "notion"), Some("notion".to_string()));
     }
 
     #[test]

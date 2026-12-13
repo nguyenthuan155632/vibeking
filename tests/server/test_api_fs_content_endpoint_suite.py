@@ -142,7 +142,7 @@ async def test_cp_internal_rollback_error_is_redacted(app, service, monkeypatch)
 
 
 async def test_download_returns_attachment_response(client, service):
-    uri = "vibe://resources/文档/记录 二进制.bin"
+    uri = "vibe://resources/ドキュメント/きろく バイナリ.bin"
     ctx = RequestContext(user=service.user, role=Role.ROOT)
     content = b"\x00\xffpayload"
     await service.vibe_fs.write_file_bytes(uri, content, ctx=ctx)
@@ -151,7 +151,7 @@ async def test_download_returns_attachment_response(client, service):
     assert response.content == content
     assert response.headers["content-type"] == "application/octet-stream"
     assert response.headers["content-disposition"] == (
-        "attachment; filename*=UTF-8''%E8%AE%B0%E5%BD%95%20%E4%BA%8C%E8%BF%9B%E5%88%B6.bin"
+        "attachment; filename*=UTF-8''%E3%81%8D%E3%82%8D%E3%81%8F%20%E3%83%90%E3%82%A4%E3%83%8A%E3%83%AA.bin"
     )
 
 

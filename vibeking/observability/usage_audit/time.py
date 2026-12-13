@@ -29,7 +29,7 @@ def resolve_usage_timezone(timezone_name: str) -> tzinfo:
 def resolve_user_timezone(timezone_name: str | None, *, fallback: tzinfo) -> tzinfo:
     """Resolve a request-supplied IANA tz name with a server-side fallback.
 
-    Accepts e.g. `Asia/Shanghai`, `America/New_York`, or `UTC`. An unknown or
+    Accepts e.g. `Asia/Tokyo`, `America/New_York`, or `UTC`. An unknown or
     empty value falls back to the server default and emits a debug log entry.
     """
     if not timezone_name:

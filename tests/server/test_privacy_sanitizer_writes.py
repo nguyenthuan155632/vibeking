@@ -187,7 +187,7 @@ async def test_sanitizer_uses_only_the_writing_users_privacy_catalog(service):
 
 async def test_visible_read_sanitizes_legacy_session_content(service):
     ctx = RequestContext(user=service.user, role=Role.USER)
-    secret = 'quote"secret\\path\n下一行'
+    secret = 'quote"secret\\path\nつぎのぎょう'
     await service.privacy_configs.upsert(ctx, "credential", "legacy-service", {"key": secret})
     uri = f"vibe://user/{ctx.user.user_id}/sessions/legacy/tool-results/read/output.json"
     original = {secret: secret, "items": [42, False, None]}
@@ -202,7 +202,7 @@ async def test_visible_read_sanitizes_legacy_session_content(service):
 
     await service.vibe_fs.write_file(uri, source, ctx=ctx)
     assert json.loads(await service.vibe_fs.read_file(uri, ctx=ctx)) == protected
-    rotated = 'rotated"key\\path\n下一行🙂'
+    rotated = 'rotated"key\\path\nつぎのぎょう🙂'
     await service.privacy_configs.patch_values(
         ctx, "credential", "legacy-service", {"key": rotated}
     )

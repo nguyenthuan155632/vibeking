@@ -73,7 +73,7 @@ def test_add_resource_request_accepts_paused_watch_with_target(target):
 def test_add_resource_request_rejects_invalid_paused_watch(kwargs):
     with pytest.raises(ValueError, match="is_active=false"):
         AddResourceRequest(
-            path="tos://bucket/docs/",
+            path="https://github.com/org/docs",
             is_active=False,
             **kwargs,
         )

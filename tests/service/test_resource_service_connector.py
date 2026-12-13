@@ -81,7 +81,7 @@ def connector_config(monkeypatch):
         tracker="https://connector.example/task/info",
         timeout_seconds=60,
         poll_interval_ms=10,
-        allowed_add_types=["tos"],
+        allowed_add_types=["git"],
     )
     monkeypatch.setattr(
         config_module,
@@ -368,96 +368,6 @@ async def _settle_background(service):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize(
-    "path, target, arguments, tos_path",
-    [
-        pytest.param("tos://bucket", "vibe://resources/x/y", {}, "bucket", id="whole-bucket"),
-        pytest.param(
-            "tos://bucket/a/b",
-            "vibe://user/alice/resources/spec",
-            {"add_type": "tos"},
-            "bucket/a/b",
-            id="explicit-tos-to-user-resource",
-        ),
-        pytest.param(
-            "tos://bucket-a/docs/",
-            "vibe://user/alice/resources",
-            {
-                "args": {
-                    "tos_prefix": ["tos://bucket-a/docs/", "tos://bucket-b/manual.pdf"],
-                    "exclude": ["tos://bucket-a/docs/drafts/"],
-                }
-            },
-            None,
-            id="multiple-prefixes-to-user-root",
-        ),
-        *[
-            (path, "vibe://resources/x/y", {}, tos_path)
-            for path, tos_path in [
-                ("tos://bucket/a/b/c", "bucket/a/b/c"),
-                ("tos://bucket/", "bucket/"),
-                ("tos://bucket/docs/a?b#c.txt", "bucket/docs/a?b#c.txt"),
-                ("tos://bucket/docs/a%20b.txt", "bucket/docs/a%20b.txt"),
-                ("tos://bucket/docs/a%invalid.txt", "bucket/docs/a%invalid.txt"),
-                ("tos://bucket/docs/a?#", "bucket/docs/a?#"),
-                ("tos://bucket/docs/name@host:443.txt", "bucket/docs/name@host:443.txt"),
-                ("tos://bucket/ a.txt ", "bucket/ a.txt"),
-                ("tos://bucket/中文目录/a b.txt ", "bucket/中文目录/a b.txt"),
-            ]
-        ],
-        pytest.param(
-            "tos://bucket-a/docs/a?b#c%20.txt ",
-            "vibe://user/alice/resources",
-            {
-                "args": {
-                    "tos_prefix": [
-                        "tos://bucket-a/docs/a?b#c%20.txt ",
-                        "tos://bucket-b/ manual.pdf ",
-                    ],
-                    "exclude": ["tos://bucket-a/docs/private%?#.txt "],
-                }
-            },
-            None,
-            id="literal-keys-in-multiple-prefixes",
-        ),
-    ],
-)
-async def test_add_resource_routes_tos_to_connector(
-    monkeypatch, connector_config, ctx, service, path, target, arguments, tos_path
-):
-    tracker = _task_tracker()
-    connector_client = SimpleNamespace(
-        submit_doc_add=AsyncMock(return_value={"task_key": "connector-1"})
-    )
-    _install_connector_dependencies(monkeypatch, tracker, connector_client)
-
-    result = await service.add_resource(path=path, ctx=ctx, to=target, **arguments)
-
-    assert result == {
-        "status": "accepted",
-        "task_id": "task-1",
-        "connector_task_key": "connector-1",
-        "resource_id": target,
-    }
-    connector_client.submit_doc_add.assert_awaited_once_with(
-        add_type="tos",
-        api_key="secret",
-        tos_path=tos_path,
-        to=target,
-        include_child=True,
-        param_config=arguments.get("args"),
-        auth_config=None,
-        extra_params=None,
-    )
-    assert tracker.create.await_args.args == ("connector_import",)
-    queued = tracker.create.await_args.kwargs
-    assert queued["resource_id"] == target
-    assert queued["meta"]["request"]["submit"]["tos_path"] == tos_path
-    assert queued["auth"]["external_request_private"]["api_key"] == "secret"
-    assert "secret" not in json.dumps(queued["meta"])
-
-
-@pytest.mark.asyncio
 async def test_connector_import_checks_target_write_before_submit(
     monkeypatch, connector_config, ctx, service
 ):
@@ -466,7 +376,7 @@ async def test_connector_import_checks_target_write_before_submit(
     service._vibe_fs._ensure_access = AsyncMock(side_effect=PermissionDeniedError("read-only"))
     with pytest.raises(PermissionDeniedError):
         await service.add_resource(
-            path="tos://bucket/docs/a.txt", ctx=ctx, to="vibe://resources/x/y"
+            path="https://git.example/org/docs.git", ctx=ctx, to="vibe://resources/x/y"
         )
     connector_client.submit_doc_add.assert_not_awaited()
 
@@ -499,15 +409,15 @@ async def test_connector_watch_stores_only_encrypted_replay_state(
     )
 
     result = await service.add_resource(
-        path="tos://bucket/docs/",
+        path="https://git.example/org/docs.git",
         ctx=ctx,
         to="vibe://resources/x/y",
         watch_interval=5,
         args={
-            "tos_prefix": ["tos://bucket/docs/"],
+            "branch": "main",
             "resource_config": {
                 "resource_name": "Team Docs",
-                "resource_tag": "tos_docs",
+                "resource_tag": "team_docs",
                 "ignored": "value",
             },
         },
@@ -531,10 +441,10 @@ async def test_connector_watch_stores_only_encrypted_replay_state(
     assert task.last_status == "completed"
     assert task.last_task_id == result["task_id"]
     assert task.connector_states == {"cursor": 1}
-    assert task.source_type == "tos"
+    assert task.source_type == "git"
     assert task.to_dict()["processor_kwargs"]["resource_config"] == {
         "resource_name": "Team Docs",
-        "resource_tag": "tos_docs",
+        "resource_tag": "team_docs",
     }
     assert task.auth_state["provider"] == "connector_encrypted"
     assert "secret" not in json.dumps(task.auth_state)
@@ -542,11 +452,11 @@ async def test_connector_watch_stores_only_encrypted_replay_state(
     assert await service._connector.restore_watch_request(
         task.auth_state,
         account_id="acct",
-        path="tos://bucket/docs/",
+        path="https://git.example/org/docs.git",
     ) == (
         "secret",
-        "tos",
-        {"tos_prefix": ["tos://bucket/docs/"]},
+        "git",
+        {"branch": "main"},
         None,
     )
 
@@ -578,7 +488,7 @@ async def test_paused_connector_watch_is_visible_before_import_finishes(
     to_uri = "vibe://resources/x/y"
 
     result = await service.add_resource(
-        path="tos://bucket/docs/",
+        path="https://git.example/org/docs.git",
         ctx=ctx,
         to=to_uri,
         watch_interval=5,
@@ -637,7 +547,7 @@ async def test_paused_connector_watch_keeps_submission_failure(
 
     with pytest.raises(type(error)):
         await service.add_resource(
-            path="tos://bucket/docs/",
+            path="https://git.example/org/docs.git",
             ctx=ctx,
             to=to_uri,
             watch_interval=5,
@@ -675,7 +585,7 @@ async def test_connector_watch_conflicts_with_any_watch_on_target(
     watch_manager = service._get_watch_manager()
     to_uri = "vibe://resources/x/y"
     existing = await watch_manager.create_task(
-        path="tos://bucket/old/",
+        path="https://git.example/org/old.git",
         account_id="acct",
         user_id="alice",
         original_role=str(Role.USER),
@@ -685,7 +595,7 @@ async def test_connector_watch_conflicts_with_any_watch_on_target(
 
     with pytest.raises(ConflictError, match="already being monitored"):
         await service.add_resource(
-            path="tos://bucket/new/",
+            path="https://git.example/org/new.git",
             ctx=ctx,
             to=to_uri,
             watch_interval=5,
@@ -705,7 +615,7 @@ async def test_connector_watch_conflicts_with_any_watch_on_target(
     )
     with pytest.raises(ConflictError, match="already being monitored"):
         await service.add_resource(
-            path="tos://bucket/new/",
+            path="https://git.example/org/new.git",
             ctx=ctx,
             to=to_uri,
             watch_interval=5,
@@ -714,11 +624,13 @@ async def test_connector_watch_conflicts_with_any_watch_on_target(
     connector_client.submit_doc_add.assert_not_awaited()
     existing = await watch_manager.get_task(existing.task_id)
     assert existing.is_active is False
-    assert existing.path == "tos://bucket/old/"
+    assert existing.path == "https://git.example/org/old.git"
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("second_path", ["tos://bucket/first/", "tos://bucket/second/"])
+@pytest.mark.parametrize(
+    "second_path", ["https://git.example/org/first.git", "https://git.example/org/second.git"]
+)
 async def test_connector_watches_can_share_a_target(
     monkeypatch,
     connector_config,
@@ -738,13 +650,13 @@ async def test_connector_watches_can_share_a_target(
     to_uri = "vibe://resources/x/y"
 
     first = await service.add_resource(
-        path="tos://bucket/first/", ctx=ctx, to=to_uri, watch_interval=5
+        path="https://git.example/org/first.git", ctx=ctx, to=to_uri, watch_interval=5
     )
     second = await service.add_resource(path=second_path, ctx=ctx, to=to_uri, watch_interval=5)
 
     tasks = await watch_manager.get_all_tasks("acct", "alice", str(Role.USER))
     assert {task.task_id: task.path for task in tasks} == {
-        first["watch_id"]: "tos://bucket/first/",
+        first["watch_id"]: "https://git.example/org/first.git",
         second["watch_id"]: second_path,
     }
     assert first["watch_id"] != second["watch_id"]
@@ -825,7 +737,7 @@ async def test_connector_watch_encrypts_private_state_without_file_encryption(
     client = SimpleNamespace(submit_doc_add=AsyncMock(return_value={"task_key": "connector-1"}))
     _install_connector_dependencies(monkeypatch, service.tracker, client)
     await service.add_resource(
-        path="tos://bucket/docs/",
+        path="https://git.example/org/docs.git",
         ctx=ctx,
         to="vibe://resources/x/y",
         watch_interval=5,
@@ -839,13 +751,13 @@ async def test_connector_watch_encrypts_private_state_without_file_encryption(
     assert await service._connector.restore_watch_request(
         task.auth_state,
         account_id="acct",
-        path="tos://bucket/docs/",
-    ) == ("secret", "tos", {}, None)
+        path="https://git.example/org/docs.git",
+    ) == ("secret", "git", {}, None)
 
 
 async def _connector_watch(service, *, auth_state, connector_states=None):
     return await service._get_watch_manager().create_task(
-        path="tos://bucket/docs/",
+        path="https://git.example/org/docs.git",
         to_uri="vibe://resources/x/y",
         watch_interval=5,
         account_id="acct",
@@ -897,9 +809,9 @@ async def test_connector_watch_runtime_restores_request_credentials(
     auth_state = await service._connector.create_watch_auth_state(
         api_key="secret",
         account_id="acct",
-        add_type="tos",
-        path="tos://bucket/docs/",
-        connector_args={"tos_prefix": ["tos://bucket/docs/"]},
+        add_type="git",
+        path="https://git.example/org/docs.git",
+        connector_args={"branch": "main"},
     )
     task = await _connector_watch(service, auth_state=auth_state, connector_states=old_states)
 
@@ -934,7 +846,7 @@ async def test_one_off_connector_import_leaves_existing_watch_untouched(
     _install_connector_dependencies(monkeypatch, service.tracker, client)
     to_uri = "vibe://resources/x/y"
     existing = await watch_manager.create_task(
-        path="tos://bucket/watched/",
+        path="https://git.example/org/watched.git",
         account_id="acct",
         user_id="alice",
         original_role=str(Role.USER),
@@ -942,14 +854,16 @@ async def test_one_off_connector_import_leaves_existing_watch_untouched(
         watch_interval=5,
     )
 
-    receipt = await service.add_resource(path="tos://bucket/batch-1/", ctx=ctx, to=to_uri)
+    receipt = await service.add_resource(
+        path="https://git.example/org/batch-1.git", ctx=ctx, to=to_uri
+    )
 
     assert receipt["resource_id"] == to_uri
     assert "watch_id" not in receipt
     assert await _watch_at(service, to_uri) is not None
     existing = await watch_manager.get_task(existing.task_id)
     assert existing.is_active is True
-    assert existing.path == "tos://bucket/watched/"
+    assert existing.path == "https://git.example/org/watched.git"
 
 
 @pytest.mark.asyncio
@@ -970,7 +884,7 @@ async def test_connector_watch_keeps_running_when_target_is_missing(watch_servic
         return {"status": "completed"}
 
     service.refresh_resource = AsyncMock(side_effect=completed)
-    service._connector.restore_watch_request = AsyncMock(return_value=("secret", "tos", {}, None))
+    service._connector.restore_watch_request = AsyncMock(return_value=("secret", "git", {}, None))
     task = await _connector_watch(
         service, auth_state={"provider": "connector_encrypted", "ciphertext": "unused"}
     )
@@ -989,125 +903,7 @@ async def test_connector_watch_keeps_running_when_target_is_missing(watch_servic
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize(
-    ("args", "message"),
-    [
-        ({"tos_prefix": []}, "non-empty list"),
-        ({"exclude": ["tos://bucket-a/private/"]}, "requires args.tos_prefix"),
-        ({"tos_prefix": ["tos://bucket-b/docs/"]}, "first item"),
-    ],
-)
-async def test_add_resource_rejects_invalid_multiple_tos_sources(
-    connector_config,
-    ctx,
-    service,
-    args,
-    message,
-):
-    with pytest.raises(InvalidArgumentError, match=message):
-        await service.add_resource(
-            path="tos://bucket-a/docs/",
-            ctx=ctx,
-            to="vibe://resources/x/y",
-            args=args,
-        )
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize(
-    ("path", "args", "message"),
-    [
-        ("tos://Bucket-a/docs", {}, "path"),
-        ("tos://bucket_a/docs", {}, "path"),
-        ("tos://ab/docs", {}, "path"),
-        (f"tos://{'a' * 64}/docs", {}, "path"),
-        ("tos://bucket-a:443/docs", {}, "path"),
-        ("tos://user@bucket-a/docs", {}, "path"),
-        ("tos://user:password@bucket-a/docs", {}, "path"),
-        ("tos://bucket-a /docs", {}, "path"),
-        ("tos://bucket-a//docs", {}, "path"),
-        ("tos://bucket-a/a\x00b", {}, "path"),
-        ("tos://bucket-a/a\x7fb", {}, "path"),
-        ("tos://bucket-a/a\nb", {}, "path"),
-        ("tos://bucket-a/a\rb", {}, "path"),
-        ("tos://bucket-a/a\tb", {}, "path"),
-        (
-            "tos://bucket-a",
-            {"tos_prefix": ["tos://bucket-a"]},
-            r"args\.tos_prefix\[0\]",
-        ),
-        (
-            "tos://bucket-a/docs/",
-            {
-                "tos_prefix": [
-                    "tos://bucket-a/docs/",
-                    "tos://bucket-b//manual",
-                ]
-            },
-            r"args\.tos_prefix\[1\]",
-        ),
-        (
-            "tos://bucket-a/docs/",
-            {
-                "tos_prefix": ["tos://bucket-a/docs/"],
-                "exclude": ["tos://bucket-a//private"],
-            },
-            r"args\.exclude\[0\]",
-        ),
-        (
-            "tos://bucket-a/docs/",
-            {
-                "tos_prefix": ["tos://bucket-a/docs/"],
-                "exclude": ["tos://bucket-a"],
-            },
-            r"args\.exclude\[0\]",
-        ),
-    ],
-)
-async def test_add_resource_rejects_invalid_tos_uri_before_connector_call(
-    monkeypatch,
-    connector_config,
-    ctx,
-    service,
-    path,
-    args,
-    message,
-):
-    connector_client_factory = Mock(side_effect=AssertionError("Connector must not be called"))
-    monkeypatch.setattr(connector_delegate_module, "ConnectorClient", connector_client_factory)
-
-    with pytest.raises(InvalidArgumentError, match=rf"^{message} must be a valid TOS URI\.$"):
-        await service.add_resource(
-            path=path,
-            ctx=ctx,
-            to="vibe://resources/x/y",
-            args=args,
-        )
-
-    connector_client_factory.assert_not_called()
-
-
-@pytest.mark.asyncio
-async def test_add_resource_rejects_top_level_and_tos_args_exclude(
-    connector_config,
-    ctx,
-    service,
-):
-    with pytest.raises(InvalidArgumentError, match="both as a top-level field"):
-        await service.add_resource(
-            path="tos://bucket-a/docs/",
-            ctx=ctx,
-            to="vibe://resources/x/y",
-            exclude="**/private/**",
-            args={
-                "tos_prefix": ["tos://bucket-a/docs/"],
-                "exclude": [],
-            },
-        )
-
-
-@pytest.mark.asyncio
-async def test_add_resource_keeps_args_exclude_reserved_outside_tos(ctx, service):
+async def test_add_resource_keeps_args_exclude_reserved(ctx, service):
     with pytest.raises(InvalidArgumentError, match="core add_resource fields: exclude"):
         await service.add_resource(
             path="/tmp/document.md",
@@ -1124,7 +920,7 @@ async def test_add_resource_routes_git_repo_to_connector(
     ctx,
     service,
 ):
-    connector_config.allowed_add_types = ["tos", "git"]
+    connector_config.allowed_add_types = ["git"]
     tracker = _task_tracker()
     connector_client = SimpleNamespace(
         submit_doc_add=AsyncMock(return_value={"task_key": "connector-1"})
@@ -1149,7 +945,6 @@ async def test_add_resource_routes_git_repo_to_connector(
     connector_client.submit_doc_add.assert_awaited_once_with(
         add_type="git",
         api_key="secret",
-        tos_path=None,
         to="vibe://resources/imports",
         include_child=True,
         param_config={
@@ -1342,7 +1137,7 @@ async def test_connector_import_persists_task_before_remote_submission(
     with caplog.at_level(logging.ERROR):
         with pytest.raises(RuntimeError, match="submission failed"):
             await service.add_resource(
-                path="tos://bucket/prefix",
+                path="https://git.example/org/repo.git",
                 ctx=ctx,
                 to="vibe://resources/imports",
             )
@@ -1387,7 +1182,7 @@ async def test_connector_import_logs_http_error_response(
 
     with pytest.raises(ExternalTaskError, match="bad request"):
         await service.add_resource(
-            path="tos://bucket/prefix",
+            path="https://git.example/org/repo.git",
             ctx=ctx,
             to="vibe://resources/imports",
         )
@@ -1406,7 +1201,8 @@ async def test_connector_import_rejects_parent_target(
 ):
     with pytest.raises(InvalidArgumentError, match="parent targets"):
         await service.add_resource(
-            path="tos://bucket/a/b/c",
+            path="https://git.example/org/repo.git",
+            add_type="git",
             ctx=ctx,
             parent="vibe://resources/x/y",
         )
@@ -1430,7 +1226,7 @@ async def test_connector_requires_existing_parent_unless_create_parent(
         match="Parent directory 'vibe://resources/x' does not exist; pass create_parent=true",
     ):
         await service.add_resource(
-            path="tos://bucket/a/b/c",
+            path="https://git.example/org/repo.git",
             ctx=ctx,
             to="vibe://resources/x/y",
         )
@@ -1444,21 +1240,25 @@ def test_connector_only_route_rejects_disabled_or_unsupported_requests(
 
     with pytest.raises(InvalidArgumentError, match="parse_mode=no_split"):
         service._connector.should_delegate(
-            "tos://bucket/prefix",
+            "https://git.example/org/repo.git",
+            declared_add_type="git",
             to="vibe://resources/imports",
             parse_mode=ParseMode.NO_SPLIT,
         )
 
     connector_config.enable = False
     with pytest.raises(InvalidArgumentError, match="Connector integration"):
-        service._connector.should_delegate("tos://bucket/prefix")
+        service._connector.should_delegate(
+            "https://git.example/org/repo.git", declared_add_type="git"
+        )
 
 
 def test_git_route_degrades_when_disabled_or_type_not_allowed(connector_config, service):
     # "git" not in allowed_add_types: standard pipeline handles the repo.
+    connector_config.allowed_add_types = []
     assert service._connector.should_delegate("https://git.example/org/repo.git") is False
 
-    connector_config.allowed_add_types = ["tos", "git"]
+    connector_config.allowed_add_types = ["git"]
     connector_config.enable = False
     assert service._connector.should_delegate("https://git.example/org/repo.git") is False
 
@@ -1510,7 +1310,7 @@ def test_git_credentials_fail_closed_when_connector_request_would_fallback(
     service,
     routing_kwargs,
 ):
-    connector_config.allowed_add_types = ["tos", "git"]
+    connector_config.allowed_add_types = ["git"]
 
     with pytest.raises(InvalidArgumentError, match="cannot fall back") as exc_info:
         service._connector.should_delegate(
@@ -1523,6 +1323,7 @@ def test_git_credentials_fail_closed_when_connector_request_would_fallback(
 
 
 def test_git_credentials_require_enabled_allowed_connector(connector_config, service):
+    connector_config.allowed_add_types = []
     with pytest.raises(InvalidArgumentError, match="require Connector import") as exc_info:
         service._connector.should_delegate(
             "https://git.example/org/private.git",
@@ -1540,7 +1341,7 @@ async def test_git_credential_args_travel_in_auth_config_only(
     ctx,
     service,
 ):
-    connector_config.allowed_add_types = ["tos", "git"]
+    connector_config.allowed_add_types = ["git"]
     tracker = _task_tracker()
     connector_client = SimpleNamespace(
         submit_doc_add=AsyncMock(return_value={"task_key": "connector-1"})
@@ -1569,7 +1370,7 @@ async def test_git_credentials_with_include_never_enqueue_native_job(
     ctx,
     service,
 ):
-    connector_config.allowed_add_types = ["tos", "git"]
+    connector_config.allowed_add_types = ["git"]
     monkeypatch.setattr(resource_service_module, "is_git_repo_url", lambda _path: True)
     service._connector.create = AsyncMock()
     service._enqueue_add_resource_job = AsyncMock()
@@ -1904,7 +1705,7 @@ async def test_add_resource_falls_back_for_shared_source_with_parent(
     ctx,
     service,
 ):
-    connector_config.allowed_add_types = ["tos", "git"]
+    connector_config.allowed_add_types = ["git"]
     monkeypatch.setattr(resource_service_module, "is_git_repo_url", lambda _path: True)
     service._connector.create = AsyncMock()
     service._preflight_git_source = AsyncMock(
@@ -2017,7 +1818,8 @@ async def test_connector_import_without_target_is_rejected(
 
     with pytest.raises(InvalidArgumentError, match="exact 'to' target"):
         await service.add_resource(
-            path="tos://bucket/prefix",
+            path="https://git.example/org/repo.git",
+            add_type="git",
             ctx=ctx,
             to=None,
         )
@@ -2033,7 +1835,8 @@ async def test_connector_import_rejects_target_outside_resources_tree(
 ):
     with pytest.raises(InvalidArgumentError, match="resources tree"):
         await service.add_resource(
-            path="tos://bucket/prefix",
+            path="https://git.example/org/repo.git",
+            add_type="git",
             ctx=ctx,
             to="vibe://user/alice/memories/spec",
         )
@@ -2043,18 +1846,22 @@ async def test_connector_import_rejects_target_outside_resources_tree(
 async def test_connector_import_rejects_unsupported_args(connector_config, ctx, service):
     for arguments, error in (
         ({"args": {"parser": "pdf"}}, "args keys"),
-        ({"args": {"token": "ghp-secret"}}, "args keys"),
+        ({"args": {"depth": "1", "token": "ghp-secret"}}, "args keys"),
         ({"wait": True}, "wait=true"),
     ):
         with pytest.raises(InvalidArgumentError, match=error) as exc:
             await service.add_resource(
-                path="tos://bucket/prefix", ctx=ctx, to="vibe://resources/spec", **arguments
+                path="https://git.example/org/repo.git",
+                add_type="git",
+                ctx=ctx,
+                to="vibe://resources/spec",
+                **arguments,
             )
         assert "ghp-secret" not in str(exc.value)
 
 
 @pytest.mark.asyncio
-async def test_tos_connector_forwards_tags_and_mode(monkeypatch, connector_config, ctx, service):
+async def test_connector_forwards_tags_and_mode(monkeypatch, connector_config, ctx, service):
     connector_client = SimpleNamespace(
         submit_doc_add=AsyncMock(return_value={"task_key": "connector-1"})
     )
@@ -2070,7 +1877,10 @@ async def test_tos_connector_forwards_tags_and_mode(monkeypatch, connector_confi
         ({"tags": [], "tag_mode": "replace"}, None),
     ):
         await service.add_resource(
-            path="tos://bucket/prefix", ctx=ctx, to="vibe://resources/imports", **arguments
+            path="https://git.example/org/repo.git",
+            ctx=ctx,
+            to="vibe://resources/imports",
+            **arguments,
         )
         assert connector_client.submit_doc_add.await_args.kwargs["extra_params"] == expected
 
@@ -2431,7 +2241,6 @@ async def test_declared_add_type_routes_generic_type_to_connector(
     connector_client.submit_doc_add.assert_awaited_once_with(
         add_type="notion",
         api_key="secret",
-        tos_path=None,
         to="vibe://resources/kb/notion",
         include_child=True,
         param_config={
@@ -2504,7 +2313,7 @@ async def test_confluence_uses_oauth_ref_only_when_present(
 
 
 def test_declared_add_type_requires_enabled_and_allowed(connector_config, ctx, service):
-    # Not in allowed_add_types (fixture allows only "tos").
+    # Not in allowed_add_types (fixture allows only "git").
     with pytest.raises(InvalidArgumentError, match="disabled or does not allow"):
         service._connector.should_delegate(
             "https://docs.example.com/wiki/x",
@@ -2525,11 +2334,11 @@ def test_declared_add_type_requires_enabled_and_allowed(connector_config, ctx, s
 
 
 def test_declared_add_type_rejects_probe_mismatch(connector_config, ctx, service):
-    connector_config.allowed_add_types = ["tos", "git", "notion"]
+    connector_config.allowed_add_types = ["git", "notion"]
     # Generic declared type claiming a path that probes as a registry type.
     with pytest.raises(InvalidArgumentError, match="does not match the source path"):
         service._connector.should_delegate(
-            "tos://bucket/x",
+            _GIT_REPO_PREFIX + "org/repo",
             ctx=ctx,
             declared_add_type="notion",
             to="vibe://resources/x",
@@ -2542,17 +2351,10 @@ def test_declared_add_type_rejects_probe_mismatch(connector_config, ctx, service
             declared_add_type="git",
             to="vibe://resources/x",
         )
-    with pytest.raises(InvalidArgumentError, match="does not match the source path"):
-        service._connector.should_delegate(
-            _GIT_REPO_PREFIX + "org/repo",
-            ctx=ctx,
-            declared_add_type="tos",
-            to="vibe://resources/x",
-        )
 
 
 def test_declared_add_type_never_degrades(connector_config, ctx, service):
-    connector_config.allowed_add_types = ["tos", "git"]
+    connector_config.allowed_add_types = ["git"]
     # Probed git with wait=true degrades; declared git must raise instead.
     with pytest.raises(InvalidArgumentError, match="wait=true"):
         service._connector.should_delegate(
@@ -2612,10 +2414,10 @@ def test_declared_git_keeps_args_whitelist(connector_config, ctx, service):
         )
 
 
-_DINGTALK_URL = "https://alidocs.dingtalk.com/i/nodes/NODE1"
+_EXAMPLE_DOCS_URL = "https://docs.example.com/i/nodes/NODE1"
 
 
-def _dingtalk_credential_ref(**changes):
+def _example_docs_credential_ref(**changes):
     return {
         "account_id": "acct",
         "resource_id": "vk-resource",
@@ -2623,13 +2425,13 @@ def _dingtalk_credential_ref(**changes):
         "vk_user_id": "alice",
         "vk_account_id": "acct",
         "type": "oauth",
-        "platform": "dingtalk",
+        "platform": "example_docs",
         "binding_version": 3,
         **changes,
     }
 
 
-def _dingtalk_auth_config(token):
+def _example_docs_auth_config(token):
     return {
         "auth_mode": "internal_app",
         "token_scope": "internal_app",
@@ -2643,57 +2445,57 @@ def _dingtalk_auth_config(token):
 
 
 @pytest.mark.asyncio
-async def test_dingtalk_import_resolves_managed_credential_reference(
+async def test_example_docs_import_resolves_managed_credential_reference(
     monkeypatch, connector_config, ctx, service
 ):
-    connector_config.allowed_add_types.append("dingtalk")
+    connector_config.allowed_add_types.append("example_docs")
     client = SimpleNamespace(submit_doc_add=AsyncMock(return_value={"task_key": "C1"}))
     _install_connector_dependencies(monkeypatch, _task_tracker(), client)
-    resolve = AsyncMock(return_value=_dingtalk_auth_config("live-token"))
+    resolve = AsyncMock(return_value=_example_docs_auth_config("live-token"))
     monkeypatch.setattr(connector_delegate_module, "resolve_connector_auth_config", resolve)
 
     result = await service.add_resource(
-        path=_DINGTALK_URL,
+        path=_EXAMPLE_DOCS_URL,
         ctx=ctx,
-        add_type="dingtalk",
+        add_type="example_docs",
         to="vibe://resources/docs",
         args={"binding_version": 3},
-        connector_auth_config={"vibeking_credential_ref": _dingtalk_credential_ref()},
+        connector_auth_config={"vibeking_credential_ref": _example_docs_credential_ref()},
     )
 
     assert result["task_id"] == "task-1"
     payload = client.submit_doc_add.await_args.kwargs
-    assert payload["add_type"] == "dingtalk"
+    assert payload["add_type"] == "example_docs"
     # The resolver output is forwarded verbatim as the private auth_config and
     # never leaks into param_config.
-    assert payload["auth_config"] == _dingtalk_auth_config("live-token")
+    assert payload["auth_config"] == _example_docs_auth_config("live-token")
     assert "user_access_token" not in str(payload["param_config"])
-    assert payload["param_config"]["path"] == _DINGTALK_URL
+    assert payload["param_config"]["path"] == _EXAMPLE_DOCS_URL
     assert payload["param_config"]["binding_version"] == 3
     resolve.assert_awaited_once()
     forwarded_reference = resolve.await_args.args[0]
-    assert forwarded_reference == _dingtalk_credential_ref()
+    assert forwarded_reference == _example_docs_credential_ref()
 
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("space", ["acct", "different-space"])
-async def test_dingtalk_import_checks_space_before_resolving_credential(
+async def test_example_docs_import_checks_space_before_resolving_credential(
     monkeypatch, connector_config, ctx, service, space
 ):
-    connector_config.allowed_add_types.append("dingtalk")
+    connector_config.allowed_add_types.append("example_docs")
     client = SimpleNamespace(submit_doc_add=AsyncMock(return_value={"task_key": "C1"}))
     _install_connector_dependencies(monkeypatch, _task_tracker(), client)
     monkeypatch.setattr(auth, "credential_resolve_url", lambda: "https://connector.example/resolve")
-    fetch = Mock(return_value={"auth_config": _dingtalk_auth_config("live-token")})
+    fetch = Mock(return_value={"auth_config": _example_docs_auth_config("live-token")})
     monkeypatch.setattr(auth.ConnectorClient, "resolve_connector_credential", fetch)
     request = {
-        "path": _DINGTALK_URL,
+        "path": _EXAMPLE_DOCS_URL,
         "ctx": ctx,
-        "add_type": "dingtalk",
+        "add_type": "example_docs",
         "to": "vibe://resources/docs",
         "args": {"binding_version": 3},
         "connector_auth_config": {
-            "vibeking_credential_ref": _dingtalk_credential_ref(vk_account_id=space)
+            "vibeking_credential_ref": _example_docs_credential_ref(vk_account_id=space)
         },
     }
     if space != ctx.account_id:
@@ -2704,29 +2506,29 @@ async def test_dingtalk_import_checks_space_before_resolving_credential(
     else:
         await service.add_resource(**request)
         assert fetch.call_args.args[-1]["vk_account_id"] == space
-        assert client.submit_doc_add.await_args.kwargs["auth_config"] == _dingtalk_auth_config(
+        assert client.submit_doc_add.await_args.kwargs["auth_config"] == _example_docs_auth_config(
             "live-token"
         )
 
 
 @pytest.mark.asyncio
-async def test_dingtalk_watch_replays_reference_and_reresolves_each_round(
+async def test_example_docs_watch_replays_reference_and_reresolves_each_round(
     monkeypatch, connector_config, ctx, service
 ):
-    connector_config.allowed_add_types.append("dingtalk")
+    connector_config.allowed_add_types.append("example_docs")
     client = SimpleNamespace(submit_doc_add=AsyncMock(return_value={"task_key": "C1"}))
     _install_connector_dependencies(monkeypatch, _task_tracker(), client)
     tokens = iter(["round-1", "round-2"])
-    resolve = AsyncMock(side_effect=lambda *_: _dingtalk_auth_config(next(tokens)))
+    resolve = AsyncMock(side_effect=lambda *_: _example_docs_auth_config(next(tokens)))
     monkeypatch.setattr(connector_delegate_module, "resolve_connector_auth_config", resolve)
 
     delegate = service._connector
-    connector_auth_config = {"vibeking_credential_ref": _dingtalk_credential_ref()}
+    connector_auth_config = {"vibeking_credential_ref": _example_docs_credential_ref()}
     state = await delegate.create_watch_auth_state(
         api_key=ctx.api_key,
         account_id=ctx.account_id,
-        add_type="dingtalk",
-        path=_DINGTALK_URL,
+        add_type="example_docs",
+        path=_EXAMPLE_DOCS_URL,
         connector_args={"binding_version": 3},
         connector_auth_config=connector_auth_config,
     )
@@ -2735,20 +2537,20 @@ async def test_dingtalk_watch_replays_reference_and_reresolves_each_round(
 
     for expected in ("round-1", "round-2"):
         api_key, add_type, restored_args, restored_ref = await delegate.restore_watch_request(
-            state, account_id=ctx.account_id, path=_DINGTALK_URL
+            state, account_id=ctx.account_id, path=_EXAMPLE_DOCS_URL
         )
         assert api_key == ctx.api_key
-        assert add_type == "dingtalk"
+        assert add_type == "example_docs"
         assert restored_ref == connector_auth_config
         await service.refresh_resource(
-            path=_DINGTALK_URL,
+            path=_EXAMPLE_DOCS_URL,
             ctx=ctx,
             add_type=add_type,
             to="vibe://resources/docs",
             args=restored_args,
             connector_auth_config=restored_ref,
         )
-        assert client.submit_doc_add.await_args.kwargs["auth_config"] == _dingtalk_auth_config(
+        assert client.submit_doc_add.await_args.kwargs["auth_config"] == _example_docs_auth_config(
             expected
         )
     assert resolve.await_count == 2
@@ -2768,16 +2570,16 @@ async def test_managed_reference_without_connector_route_is_rejected(
             path="https://example.com/page",
             ctx=ctx,
             to="vibe://resources/docs",
-            connector_auth_config={"vibeking_credential_ref": _dingtalk_credential_ref()},
+            connector_auth_config={"vibeking_credential_ref": _example_docs_credential_ref()},
         )
     client.submit_doc_add.assert_not_awaited()
 
 
 @pytest.mark.asyncio
-async def test_dingtalk_registry_type_rejects_managed_reference(
+async def test_example_docs_registry_type_rejects_managed_reference(
     monkeypatch, connector_config, ctx, service
 ):
-    # Registry types (tos/git) carry credentials through their own channels, so
+    # Registry types (git) carry credentials through their own channels, so
     # a managed reference on such a declared type is rejected.
     connector_config.allowed_add_types = ["git"]
     _install_connector_dependencies(monkeypatch, _task_tracker(), SimpleNamespace())
@@ -2789,5 +2591,5 @@ async def test_dingtalk_registry_type_rejects_managed_reference(
             ctx=ctx,
             to="vibe://resources/repo",
             add_type="git",
-            connector_auth_config={"vibeking_credential_ref": _dingtalk_credential_ref()},
+            connector_auth_config={"vibeking_credential_ref": _example_docs_credential_ref()},
         )

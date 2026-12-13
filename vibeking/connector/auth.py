@@ -83,9 +83,8 @@ def extract_credential_reference(
 def validate_credential_reference(value: Any) -> Dict[str, Any]:
     """Validate the VibeKing-managed credential reference shape.
 
-    DingTalk references include ``vk_account_id`` and a positive
-    ``binding_version``. Historical DingTalk references use the default data
-    space. Other platforms may omit both fields.
+    References may carry ``vk_account_id`` and ``binding_version``. A
+    reference with ``vk_account_id`` is bound to that data space and user.
     """
     if not isinstance(value, dict):
         raise InvalidArgumentError(
@@ -122,17 +121,11 @@ def validate_credential_reference(value: Any) -> Dict[str, Any]:
                 "connector_auth_config vk_account_id must be a non-empty string."
             )
         reference["vk_account_id"] = vk_account_id.strip()
-    elif reference["platform"] == "dingtalk":
-        reference["vk_account_id"] = "default"
     if "binding_version" in value:
         binding_version = value["binding_version"]
         if isinstance(binding_version, bool) or not isinstance(binding_version, int):
             raise InvalidArgumentError("connector_auth_config binding_version must be an integer.")
         reference["binding_version"] = binding_version
-    if reference["platform"] == "dingtalk" and reference.get("binding_version", 0) <= 0:
-        raise InvalidArgumentError(
-            "DingTalk credential reference requires a positive binding_version."
-        )
     return reference
 
 
@@ -147,7 +140,7 @@ async def resolve_connector_auth_config(
     verbatim without persisting any token or application secret.
     """
     reference = validate_credential_reference(reference)
-    if reference["platform"] == "dingtalk":
+    if "vk_account_id" in reference:
         if reference["vk_account_id"] != ctx.account_id:
             raise InvalidArgumentError(
                 "Credential reference does not belong to the current VibeKing data space."

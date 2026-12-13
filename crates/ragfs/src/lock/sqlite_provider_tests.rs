@@ -75,12 +75,12 @@ async fn exact_and_tree_conflicts_are_shared_between_connections() {
 async fn prefix_boundaries_wildcards_unicode_root_and_namespaces() {
     let dir = TempDir::new().unwrap();
     let locks = provider(&dir, "one");
-    for path in ["/ab/x", "/a%/x", "/a_/x", "/树/x", "/local/account2/x"] {
+    for path in ["/ab/x", "/a%/x", "/a_/x", "/木/x", "/local/account2/x"] {
         acquire(&locks, path, PathLockKind::Exact, "one", 100, 0)
             .await
             .unwrap();
     }
-    for path in ["/a", "/a%", "/a_", "/树", "/local/account2"] {
+    for path in ["/a", "/a%", "/a_", "/木", "/local/account2"] {
         let result = acquire(&locks, path, PathLockKind::Tree, "two", 100, 0).await;
         if path == "/a" {
             result.unwrap();

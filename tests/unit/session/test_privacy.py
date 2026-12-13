@@ -18,7 +18,7 @@ from vibeking.privacy.session_restore import get_session_id_from_uri, restore_se
 from vibeking.server.user_config import ResolvedPrivacyConfig
 from vibeking_cli.exceptions import InvalidArgumentError, ResourceExhaustedError
 
-SECRET = "AKLT" + "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rU"
+SECRET = "ghp_" + "zY9xW8vU7tS6rQ5pO4nM3lK2jI1hG0fE"
 SECOND_SECRET = "ghp_" + "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rU"
 
 
@@ -92,7 +92,7 @@ async def test_extract_and_restore_complete_messages(privacy, request_context, a
         {
             "role": "user",
             "parts": [
-                TextPart(f"password='中文密码' API_KEY=`{SECRET}`"),
+                TextPart(f"password='にほんごのパスワード' API_KEY=`{SECRET}`"),
                 ContextPart(uri="vibe://resource/doc", abstract=f"api_key={SECOND_SECRET}"),
                 ImagePart(url="https://example.test/password=image-reference"),
             ],

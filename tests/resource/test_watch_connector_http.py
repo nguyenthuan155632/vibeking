@@ -183,7 +183,7 @@ async def test_first_import_and_trigger_allow_http_connector_data_callback(
         enable=True,
         connector=f"http://127.0.0.1:{port}/doc/add",
         tracker=f"http://127.0.0.1:{port}/task/info",
-        allowed_add_types=["tos"],
+        allowed_add_types=["git"],
         poll_interval_ms=1,
         timeout_seconds=5,
     )
@@ -199,7 +199,9 @@ async def test_first_import_and_trigger_allow_http_connector_data_callback(
     await runtime.start()
     try:
         first = await execute_round(
-            resources.add_resource(path="tos://bucket/docs/", ctx=ctx, to=TARGET, watch_interval=1)
+            resources.add_resource(
+                path="https://github.com/org/docs", ctx=ctx, to=TARGET, watch_interval=1
+            )
         )
         assert first["watch_id"] and first["task_id"] == submitted[0]
         await runtime.sweep()

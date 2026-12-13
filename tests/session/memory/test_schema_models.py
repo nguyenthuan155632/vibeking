@@ -126,7 +126,7 @@ class TestSchemaModelGenerator:
             directory="test://dir",
         )
 
-        generator = SchemaModelGenerator([memory_type], template_context={"language": "zh-CN"})
+        generator = SchemaModelGenerator([memory_type], template_context={"language": "ja"})
         model = generator.create_flat_data_model(memory_type)
         ops_model = generator.create_structured_operations_model(role_scope=None)
 
@@ -135,8 +135,8 @@ class TestSchemaModelGenerator:
 
         assert "{{ language }}" not in content_description
         assert "{{ language }}" not in memory_description
-        assert "zh-CN" in content_description
-        assert "zh-CN" in memory_description
+        assert "ja" in content_description
+        assert "ja" in memory_description
 
     def test_keep_plain_description_unchanged(self, sample_memory_type):
         generator = SchemaModelGenerator([sample_memory_type], template_context={"language": "ja"})
@@ -171,15 +171,15 @@ class TestSchemaModelGenerator:
         )
 
         en_generator = SchemaModelGenerator([memory_type], template_context={"language": "en"})
-        zh_generator = SchemaModelGenerator([memory_type], template_context={"language": "zh-CN"})
+        ja_generator = SchemaModelGenerator([memory_type], template_context={"language": "ja"})
 
         en_model = en_generator.create_flat_data_model(memory_type)
-        zh_model = zh_generator.create_flat_data_model(memory_type)
-        zh_ops_model = zh_generator.create_structured_operations_model(role_scope=None)
+        ja_model = ja_generator.create_flat_data_model(memory_type)
+        ja_ops_model = ja_generator.create_structured_operations_model(role_scope=None)
 
         assert en_model.model_fields["topic"].description == "snake_case only"
-        assert zh_model.model_fields["topic"].description == "natural zh-CN phrase"
-        assert "zh-CN summary" in zh_ops_model.model_fields["conditional"].description
+        assert ja_model.model_fields["topic"].description == "natural ja phrase"
+        assert "ja summary" in ja_ops_model.model_fields["conditional"].description
 
     def test_create_flat_data_model(self, sample_memory_type, registry_with_sample):
         """Test creating a flat data model for a single memory type."""
@@ -201,9 +201,7 @@ class TestSchemaModelGenerator:
         from unittest.mock import patch
 
         generator = SchemaModelGenerator(registry_with_sample)
-        with patch(
-            "vibeking_cli.utils.config.get_vibeking_config"
-        ) as mock_get_vibeking_config:
+        with patch("vibeking_cli.utils.config.get_vibeking_config") as mock_get_vibeking_config:
             mock_get_vibeking_config.return_value = type(
                 "Config",
                 (),
@@ -222,9 +220,7 @@ class TestSchemaModelGenerator:
         from unittest.mock import patch
 
         generator = SchemaModelGenerator(registry_with_sample)
-        with patch(
-            "vibeking_cli.utils.config.get_vibeking_config"
-        ) as mock_get_vibeking_config:
+        with patch("vibeking_cli.utils.config.get_vibeking_config") as mock_get_vibeking_config:
             mock_get_vibeking_config.return_value = type(
                 "Config",
                 (),
@@ -249,9 +245,7 @@ class TestSchemaModelGenerator:
         from unittest.mock import patch
 
         generator = SchemaModelGenerator(registry_with_sample)
-        with patch(
-            "vibeking_cli.utils.config.get_vibeking_config"
-        ) as mock_get_vibeking_config:
+        with patch("vibeking_cli.utils.config.get_vibeking_config") as mock_get_vibeking_config:
             mock_get_vibeking_config.return_value = type(
                 "Config",
                 (),
@@ -355,7 +349,7 @@ class TestSchemaModelGenerator:
                 "entities": [
                     {
                         "page_id": 2,
-                        "content": {"blocks": [{"search": "一周学习计划", "replace": ""}]},
+                        "content": {"blocks": [{"search": "weekly study plan", "replace": ""}]},
                     }
                 ],
                 "delete_ids": [{"delete_page_id": 1, "replacement_page_id": None}],
@@ -377,9 +371,7 @@ class TestSchemaModelGenerator:
         from unittest.mock import patch
 
         generator = SchemaModelGenerator([registry_with_sample.get("test_type")])
-        with patch(
-            "vibeking_cli.utils.config.get_vibeking_config"
-        ) as mock_get_vibeking_config:
+        with patch("vibeking_cli.utils.config.get_vibeking_config") as mock_get_vibeking_config:
             mock_get_vibeking_config.return_value = type(
                 "Config",
                 (),
@@ -395,9 +387,7 @@ class TestSchemaModelGenerator:
         from unittest.mock import patch
 
         generator = SchemaModelGenerator([registry_with_sample.get("test_type")])
-        with patch(
-            "vibeking_cli.utils.config.get_vibeking_config"
-        ) as mock_get_vibeking_config:
+        with patch("vibeking_cli.utils.config.get_vibeking_config") as mock_get_vibeking_config:
             mock_get_vibeking_config.return_value = type(
                 "Config",
                 (),

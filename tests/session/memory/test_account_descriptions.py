@@ -108,7 +108,7 @@ def test_unchanged_deployment_descriptions_keep_existing_language_rendering(requ
         "{{ language.__class__ }}",
         "{{ language.upper }}",
         "{{ language.strip('x') }}",
-        "{{ language.replace('en', 'zh') }}",
+        "{{ language.replace('en', 'ja') }}",
         "{{ language * 1000000000 }}",
         "{% set language = 'override' %}{{ language }}",
         "{% set loop = 'override' %}{{ loop }}",
@@ -179,7 +179,7 @@ def test_render_description_template_with_and_without_language_context():
         ("Plain instructions", "Plain instructions"),
         ("{{ language }}", "en"),
         (
-            "{% if language == 'en' %}English{% elif language == 'ja' %}日本語{% else %}中文{% endif %}",
+            "{% if language == 'en' %}English{% elif language == 'ja' %}にほんご{% else %}한국어{% endif %}",
             "English",
         ),
         ("{{ language.strip().upper().lower() }}", "en"),
@@ -219,7 +219,7 @@ def test_render_description_template_with_and_without_language_context():
     assert render_description_template("", {}) == ""
 
 
-@pytest.mark.parametrize("character", ["a", "中", "😀"])
+@pytest.mark.parametrize("character", ["a", "\u65e5", "😀"])
 def test_description_limits(character):
     text = character * MAX_DESCRIPTION_CHARS
     assert render_description_template(text, {}) == text
@@ -245,7 +245,7 @@ def test_context_objects_never_reach_the_sandbox():
 
 def test_all_deployment_descriptions_pass_restricted_rendering():
     schemas = MemoryTypeRegistry().list_all(include_disabled=True)
-    for language in ("en", "zh-CN", "ja"):
+    for language in ("en", "ja", "ko"):
         generator = SchemaModelGenerator(schemas, template_context={"language": language})
         generator.generate_all_models()
         generator.create_structured_operations_model()

@@ -69,12 +69,20 @@ def _messages() -> list[Message]:
         Message(
             id="m1",
             role="user",
-            parts=[TextPart("请处理重复预订，只取消确认是重复的那一单。")],
+            parts=[
+                TextPart(
+                    "Please handle the duplicate booking and cancel only the confirmed duplicate."
+                )
+            ],
         ),
         Message(
             id="m2",
             role="assistant",
-            parts=[TextPart("已读取两个预订，确认第二个是重复记录并取消。")],
+            parts=[
+                TextPart(
+                    "Read both bookings, confirmed the second is the duplicate and cancelled it."
+                )
+            ],
         ),
     ]
 
@@ -83,13 +91,13 @@ def _case_operation() -> ResolvedOperation:
     return ResolvedOperation(
         old_memory_file_content=None,
         memory_type="cases",
-        uris=["vibe://user/u/memories/cases/重复预订处理.md"],
+        uris=["vibe://user/u/memories/cases/duplicate_booking_handling.md"],
         memory_fields={
-            "case_name": "重复预订处理",
-            "task_signature": "处理重复预订并只取消确认重复的订单",
-            "input": '{"summary":"用户要求处理重复预订","preconditions":["存在两个相似预订"]}',
-            "rubric": '{"name":"重复预订处理Rubric","description":"成功且高效处理重复预订","criteria":[{"name":"先验证重复","description":"取消前必须确认哪一单是重复订单","required":true,"weight":0.6},{"name":"只取消重复项","description":"不得影响有效订单","required":true,"weight":0.4}]}',
-            "evidence": "助手根据读取结果确认重复项并完成取消。",
+            "case_name": "duplicate_booking_handling",
+            "task_signature": "Handle duplicate bookings and cancel only the confirmed duplicate order",
+            "input": '{"summary":"The user asked to handle a duplicate booking","preconditions":["Two similar bookings exist"]}',
+            "rubric": '{"name":"duplicate_booking_handling Rubric","description":"Handle the duplicate booking correctly and efficiently","criteria":[{"name":"Verify the duplicate first","description":"Confirm which order is the duplicate before cancelling","required":true,"weight":0.6},{"name":"Cancel only the duplicate","description":"Do not touch the valid order","required":true,"weight":0.4}]}',
+            "evidence": "The assistant confirmed the duplicate from the read results and cancelled it.",
         },
     )
 
@@ -721,8 +729,8 @@ async def test_v3_extract_uses_patch_merge_without_directory_lock(monkeypatch, a
 
     assert len(applied_operations) == 1
     assert applied_operations[0].upsert_operations[0].memory_type == "cases"
-    assert [case.name for case in trained_cases] == ["重复预订处理"]
-    assert contexts[0].uri.endswith("重复预订处理.md")
+    assert [case.name for case in trained_cases] == ["duplicate_booking_handling"]
+    assert contexts[0].uri.endswith("duplicate_booking_handling.md")
 
 
 @pytest.mark.asyncio

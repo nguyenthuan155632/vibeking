@@ -152,8 +152,8 @@ class TestSumOp:
     def test_get_output_schema_description(self):
         """Description should have 'add for' format."""
         op = SumOp()
-        desc = op.get_output_schema_description("打分合")
-        assert desc == "add for '打分合'"
+        desc = op.get_output_schema_description("スコア\u5408\u8a08")
+        assert desc == "add for 'スコア\u5408\u8a08'"
 
     @pytest.mark.asyncio
     async def test_apply_both_int(self):
@@ -353,9 +353,7 @@ class TestStrPatch:
         schema = StrPatch.model_json_schema()
 
         assert schema["$defs"]["DeleteBlock"]["required"] == ["delete"]
-        block_refs = {
-            option["$ref"] for option in schema["properties"]["blocks"]["items"]["anyOf"]
-        }
+        block_refs = {option["$ref"] for option in schema["properties"]["blocks"]["items"]["anyOf"]}
         assert block_refs == {
             "#/$defs/SearchReplaceBlock",
             "#/$defs/DeleteBlock",
@@ -383,7 +381,11 @@ class TestApplyStrPatch:
             ("hello world", "hello world", "updated"),
             ("hello world", "hello worle", "updated"),
             ("hello world\nhello world", "hello worle", "hello world\nupdated"),
-            ("标题：‘天气’晴朗🌞", "标题：'天气'晴朗🌞", "updated"),
+            (
+                "タイトル\uff1a‘\u5929\u6c17’\u6674\u308c🌞",
+                "タイトル\uff1a'\u5929\u6c17'\u6674\u308c🌞",
+                "updated",
+            ),
             ("alpha\nbeta\nalpha\nbeta", "alpha\nbetx", "alpha\nbeta\nupdated"),
         ],
     )

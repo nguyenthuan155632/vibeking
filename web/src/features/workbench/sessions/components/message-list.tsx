@@ -66,17 +66,6 @@ function getToolResultsById(parts: MessagePart[]): Map<string, ToolResultPart> {
   )
 }
 
-// Earlier Studio versions appended the selected context resource to stored
-// messages with these Chinese lead-ins; hide it when showing old sessions.
-function stripLegacyContextSuffix(text: string): string {
-  return text
-    .replace(/\n\n当前选中的上下文资源：\s*vibe:\/\/[\s\S]*$/u, '')
-    .replace(
-      /\n\n当前用户在 Playground 中选中的上下文资源是：\s*vibe:\/\/[\s\S]*$/u,
-      '',
-    )
-}
-
 /** Format relative time */
 function formatRelativeTime(iso: string, t: TFunction<'sessions'>): string {
   const now = Date.now()
@@ -220,7 +209,7 @@ const UserMessage = memo(function UserMessage({
   compact?: boolean
 }) {
   const { t } = useTranslation('sessions')
-  const text = stripLegacyContextSuffix(getTextFromParts(message))
+  const text = getTextFromParts(message)
 
   return (
     <div

@@ -21,12 +21,12 @@ class TestExtractFilenameFromUrl:
         assert HTTPAccessor._extract_filename_from_url(url) == "schemas.py"
 
     def test_url_encoded_path(self):
-        url = "https://example.com/%E7%99%BE%E5%BA%A64/src/baidu_search/schemas.py"
+        url = "https://example.com/%E3%83%89%E3%82%AD%E3%83%A5%E3%83%A1%E3%83%B3%E3%83%884/src/web_search/schemas.py"
         assert HTTPAccessor._extract_filename_from_url(url) == "schemas.py"
 
     def test_url_encoded_filename(self):
-        url = "https://example.com/path/%E6%96%87%E4%BB%B6.py"
-        assert HTTPAccessor._extract_filename_from_url(url) == "\u6587\u4ef6.py"
+        url = "https://example.com/path/%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB.py"
+        assert HTTPAccessor._extract_filename_from_url(url) == "ファイル.py"
 
     def test_query_params_ignored(self):
         url = "https://example.com/file.py?version=2&token=abc"
@@ -36,10 +36,10 @@ class TestExtractFilenameFromUrl:
         url = "https://example.com/"
         assert HTTPAccessor._extract_filename_from_url(url) == "download"
 
-    def test_cos_url(self):
+    def test_object_storage_url(self):
         url = (
-            "https://cos.ap-beijing.myqcloud.com/bucket/"
-            "%E7%99%BE%E5%BA%A64/src/baidu_search/schemas.py"
+            "https://storage.ap-tokyo.example.com/bucket/"
+            "%E3%83%89%E3%82%AD%E3%83%A5%E3%83%A1%E3%83%B3%E3%83%884/src/web_search/schemas.py"
         )
         assert HTTPAccessor._extract_filename_from_url(url) == "schemas.py"
 
@@ -125,7 +125,7 @@ class TestURLTypeDetectorCodeExtensions:
 
     @pytest.mark.asyncio
     async def test_url_encoded_py_extension(self):
-        url = "https://example.com/%E7%99%BE%E5%BA%A64/src/schemas.py"
+        url = "https://example.com/%E3%83%89%E3%82%AD%E3%83%A5%E3%83%A1%E3%83%B3%E3%83%884/src/schemas.py"
         url_type, meta = await self.detector.detect(url)
         assert url_type == URLType.DOWNLOAD_TXT
 

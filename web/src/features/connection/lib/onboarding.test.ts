@@ -104,7 +104,7 @@ describe('first-use detection', () => {
     expect(needsStudioSetup()).toBe(false)
   })
   it('asks for setup again when only a removed service type was saved', () => {
-    const removed = { ...draft, serviceSelection: 'volcengine' }
+    const removed = { ...draft, serviceSelection: 'legacy-cloud' }
     localStorage.setItem(
       PROFILES_STORAGE_KEY,
       JSON.stringify({

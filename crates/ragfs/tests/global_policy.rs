@@ -5,14 +5,14 @@ use ragfs::global_policy::{
     PolicyEffect, PolicySnapshot, POLICY_FILENAME,
 };
 
-const POLICY: &str = "---\ntype: global-access-policy\nschema_version: 1\ndefault: deny\nrules:\n  - effect: allow\n    path: resources/public\n    recursive: true\n---\n\n# 给 Global Agent 的留言\n只用于回答项目问题。\n";
+const POLICY: &str = "---\ntype: global-access-policy\nschema_version: 1\ndefault: deny\nrules:\n  - effect: allow\n    path: resources/public\n    recursive: true\n---\n\n# Global Agent へのメモ\nプロジェクトの質問にだけ使う。\n";
 
 #[test]
 fn policy_paths_are_literal_user_relative_paths() {
     for path in [
         "resources/public",
         "memories/projects/vibeking",
-        "resources/项目资料/a b.md",
+        "resources/プロジェクト資料/a b.md",
         "privacy",
     ] {
         assert_eq!(validate_policy_path(path).unwrap(), path);
@@ -70,9 +70,9 @@ fn policy_parser_preserves_advisory_body_and_strict_rules() {
         assert_eq!(policy.rules()[0].path, "resources/public");
         assert!(policy.rules()[0].recursive);
         let expected_body = if newline == "\n" {
-            "\n# 给 Global Agent 的留言\n只用于回答项目问题。\n"
+            "\n# Global Agent へのメモ\nプロジェクトの質問にだけ使う。\n"
         } else {
-            "\r\n# 给 Global Agent 的留言\r\n只用于回答项目问题。\r\n"
+            "\r\n# Global Agent へのメモ\r\nプロジェクトの質問にだけ使う。\r\n"
         };
         assert_eq!(policy.body(), expected_body);
     }

@@ -19,7 +19,7 @@ variables:
 
   - name: "output_language"
     type: "string"
-    description: "Language code for output (e.g., 'en', 'zh-CN', 'ja', 'ko', 'ru', 'ar')"
+    description: "Language code for output (e.g., 'en', 'ja', 'ko', 'ru', 'ar')"
     required: true
 
 template: |
@@ -27,10 +27,10 @@ template: |
 
   Please generate a summary for the following file:
 
-  【File Name】
+  File Name:
   {{ file_name }}
 
-  【File Content】
+  File Content:
   {{ content }}
 
   Output requirements:

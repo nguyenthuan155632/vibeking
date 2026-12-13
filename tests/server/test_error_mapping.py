@@ -149,8 +149,8 @@ def test_wrapped_upstream_401_maps_to_unauthenticated():
         (
             ModelError(
                 ModelErrorKind.AUTHENTICATION_ERROR,
-                "MiniMax error 1004: invalid key",
-                provider="minimax",
+                "Cohere error 1004: invalid key",
+                provider="cohere",
             ),
             "UNAUTHENTICATED",
             401,
@@ -158,8 +158,8 @@ def test_wrapped_upstream_401_maps_to_unauthenticated():
         (
             ModelError(
                 ModelErrorKind.QUOTA_EXHAUSTED,
-                "MiniMax error 1008: insufficient balance",
-                provider="minimax",
+                "Cohere error 1008: insufficient balance",
+                provider="cohere",
             ),
             "RESOURCE_EXHAUSTED",
             429,

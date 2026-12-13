@@ -31,7 +31,7 @@ class GitS3Config(BaseModel):
     )
     region: str = Field(
         default="us-east-1",
-        description="AWS region where the bucket is located (e.g., us-east-1, cn-beijing).",
+        description="AWS region where the bucket is located (e.g., us-east-1, eu-west-1).",
     )
     prefix: str = Field(
         default=".vkgit",
@@ -39,7 +39,7 @@ class GitS3Config(BaseModel):
     )
     endpoint: str = Field(
         default="",
-        description="Custom S3 endpoint URL for S3-compatible services like MinIO/LocalStack/TOS. "
+        description="Custom S3 endpoint URL for S3-compatible services like MinIO/LocalStack. "
         "Leave empty for standard AWS S3.",
     )
     access_key: Optional[str] = Field(
@@ -60,7 +60,7 @@ class GitS3Config(BaseModel):
     use_path_style: bool = Field(
         default=True,
         description="true uses path-style addressing (MinIO and some S3-compatible services); "
-        "false uses virtual-host style (TOS and some S3-compatible services).",
+        "false uses virtual-host style (AWS S3 and some S3-compatible services).",
     )
 
 

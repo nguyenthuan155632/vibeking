@@ -290,7 +290,7 @@ class TestWebImporter:
 
         with pytest.raises(FailedPreconditionError) as exc_info:
             await WebImporter().import_to_directory(
-                root_url="https://mp.weixin.qq.com/s/abc",
+                root_url="https://blog.example.com/s/abc",
                 options=WebImportOptions(),
             )
         message = str(exc_info.value)

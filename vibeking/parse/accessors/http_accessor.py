@@ -468,16 +468,11 @@ class HTTPAccessor(DataAccessor):
         """
         source_str = str(source)
         request_validator = kwargs.get("request_validator")
-        tos_signature = kwargs.get("tos_signature")
-        tos_access = kwargs.get("tos_access")
 
         # Download the URL
-        download_kwargs = {"request_validator": request_validator}
-        if tos_signature is not None:
-            download_kwargs["tos_signature"] = tos_signature
-        if tos_access is not None:
-            download_kwargs["tos_access"] = tos_access
-        temp_path, url_type, meta = await self._download_url(source_str, **download_kwargs)
+        temp_path, url_type, meta = await self._download_url(
+            source_str, request_validator=request_validator
+        )
 
         # Both an extensionless text/html page (WEBPAGE) and an explicit
         # ``.html``/``.htm`` URL (DOWNLOAD_HTML) are webpages the user may want
@@ -552,7 +547,7 @@ class HTTPAccessor(DataAccessor):
             Falls back to "download" if no filename can be extracted.
         """
         parsed = urlparse(url)
-        # URL-decode path to handle encoded characters (e.g., %E7%99%BE -> Chinese chars)
+        # URL-decode path to handle encoded characters (e.g., %E6%97%A5 -> non-ASCII chars)
         decoded_path = unquote(parsed.path)
         basename = Path(decoded_path).name
         return basename if basename else "download"
@@ -561,8 +556,6 @@ class HTTPAccessor(DataAccessor):
         self,
         url: str,
         request_validator=None,
-        tos_signature: Optional[str] = None,
-        tos_access: Optional[str] = None,
     ) -> Tuple[str, URLType, Dict[str, Any]]:
         """
         Download URL content to a temporary file.
@@ -583,7 +576,7 @@ class HTTPAccessor(DataAccessor):
         url_type, detect_meta = await self._url_detector.detect(
             url,
             request_validator=request_validator,
-            headers=self._request_headers(tos_signature, tos_access),
+            headers=self._request_headers(),
         )
 
         temp_path: Optional[str] = None
@@ -605,7 +598,7 @@ class HTTPAccessor(DataAccessor):
                 **client_kwargs,
             )
             async with client as active_client:
-                headers = self._request_headers(tos_signature, tos_access)
+                headers = self._request_headers()
                 try:
                     response = await active_client.get(url, headers=headers)
                     response.raise_for_status()
@@ -670,19 +663,8 @@ class HTTPAccessor(DataAccessor):
                     pass
             raise
 
-    def _request_headers(
-        self,
-        tos_signature: Optional[str],
-        tos_access: Optional[str],
-    ) -> Dict[str, str]:
-        headers = {"User-Agent": self.user_agent}
-        if tos_signature is not None and tos_access is not None:
-            raise ValueError("tos_signature and tos_access cannot both be provided")
-        if tos_signature is not None:
-            headers["X-Tos-Signature"] = tos_signature
-        elif tos_access is not None:
-            headers["X-Tos-Access"] = tos_access
-        return headers
+    def _request_headers(self) -> Dict[str, str]:
+        return {"User-Agent": self.user_agent}
 
     def _finalize_download_metadata(
         self,

@@ -173,9 +173,7 @@ async def test_parse_prepared_file_id_creates_response_and_polls(monkeypatch, tm
     """Prepared work survives source cleanup and key rotation without resubmission."""
     monkeypatch.delenv("VK_RESOURCE_ID", raising=False)
     server_config = ServerConfig(ttl_adapter=TTLAdapterConfig(config={"resource_id": "kb-shared"}))
-    monkeypatch.setattr(
-        "vibeking.parse.understanding_api.get_server_config", lambda: server_config
-    )
+    monkeypatch.setattr("vibeking.parse.understanding_api.get_server_config", lambda: server_config)
     cluster = VibeKingConfig.from_dict(
         {
             "parser_api": {
@@ -357,7 +355,7 @@ def _api_with_transport(monkeypatch, handler):
 async def test_prepared_file_failure_preserves_reason_and_remote_ids(
     monkeypatch, tmp_path, failure_stage
 ):
-    message = "文件解析任务失败：未生成可解析内容"
+    message = "ファイルかいせきしっぱい: かいせきできるないようがありません"
     requests = []
 
     def handler(request):
@@ -551,9 +549,9 @@ async def test_parse_http_failure_preserves_message_and_remote_ids(monkeypatch, 
 @pytest.mark.parametrize(
     "message",
     [
-        "文件解析任务失败。",
-        "文件解析任务失败：未生成可解析内容",
-        "文件解析任务失败：empty parse result",
+        "ファイルかいせきしっぱい.",
+        "ファイルかいせきしっぱい: かいせきできるないようがありません",
+        "ファイルかいせきしっぱい: empty parse result",
     ],
 )
 async def test_parse_failed_response_preserves_output_text(monkeypatch, tmp_path, message):

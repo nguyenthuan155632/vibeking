@@ -82,9 +82,7 @@ class TestCommit:
         compressor = session._session_compressor
         # Index workers are outside the file-only commit fixture.
         monkeypatch.setattr(compressor, "vectordb", None)
-        monkeypatch.setattr(
-            "vibeking.utils.embedding_utils.vectorize_directory_meta", AsyncMock()
-        )
+        monkeypatch.setattr("vibeking.utils.embedding_utils.vectorize_directory_meta", AsyncMock())
         monkeypatch.setattr(compressor.vlm_resolver, "get_vlm", AsyncMock())
         root = f"vibe://user/{session.ctx.user.user_id}/memories/events"
         a, b, c = [f"{root}/{name}.md" for name in "abc"]
@@ -786,12 +784,20 @@ class TestCommit:
 
         session.add_message(
             "user",
-            [TextPart("我是 Alice，后续发票问题请优先邮件联系我，邮箱是 alice@example.com。")],
+            [
+                TextPart(
+                    "I am Alice. For invoice issues, please email me first at alice@example.com."
+                )
+            ],
             peer_id="web-visitor-alice",
         )
         session.add_message(
             "assistant",
-            [TextPart("收到，我会优先通过邮件联系你，并继续跟进发票问题。")],
+            [
+                TextPart(
+                    "Got it. I will email you first and keep following up on the invoice issue."
+                )
+            ],
             peer_id="web-visitor-alice",
         )
 
@@ -856,9 +862,7 @@ class TestCommit:
         )
         # The session fixture persists files but does not process index work.
         monkeypatch.setattr(compressor, "vectordb", None)
-        monkeypatch.setattr(
-            "vibeking.utils.embedding_utils.vectorize_directory_meta", AsyncMock()
-        )
+        monkeypatch.setattr("vibeking.utils.embedding_utils.vectorize_directory_meta", AsyncMock())
 
         archive_uris = []
         for preference in preferences.values():
@@ -916,7 +920,7 @@ class TestCommit:
 
         await manager.patch_account(
             session.ctx.account_id,
-            {"output_language_override": "zh-CN", "memory": {"extraction_enabled": True}},
+            {"output_language_override": "ja", "memory": {"extraction_enabled": True}},
         )
         session.add_message("user", [TextPart("Second round message")])
         session.add_message("assistant", [TextPart("Second round response")])
@@ -929,7 +933,7 @@ class TestCommit:
         assert extract.await_args.kwargs["ctx"].account_id == session.ctx.account_id
         prompts = str(vlm.get_completion_async.call_args_list)
         assert "Write all section content in en." in prompts
-        assert "Write all section content in zh-CN." in prompts
+        assert "Write all section content in ja." in prompts
 
     async def test_commit_keep_recent_count_retains_live_tail_and_resets_pending_tokens(
         self,

@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
+# Copyright (c) 2026 Osaka Volcano Engine Technology Co., Ltd.
 # SPDX-License-Identifier: AGPL-3.0
 
 """MCP wire-result tests for tool execution failures."""
@@ -98,7 +98,7 @@ async def test_remote_resource_business_failure_sets_error_result(monkeypatch):
 @pytest.mark.parametrize("timeout_seconds", [None, 65.5])
 async def test_invoke_timeout_is_exposed_and_forwarded(monkeypatch, timeout_seconds):
     uri = "vibe://agent/tools/weather/current.json"
-    arguments = {"city": "Beijing"}
+    arguments = {"city": "Osaka"}
     native_result = {
         "content": [{"type": "text", "text": "weather result"}],
         "structuredContent": {"temperature": 23},
@@ -132,7 +132,7 @@ async def test_invoke_timeout_is_exposed_and_forwarded(monkeypatch, timeout_seco
 )
 async def test_service_invoke_default_timeout(monkeypatch, options, expected_timeout):
     uri = "vibe://agent/tools/weather/current.json"
-    arguments = {"city": "Beijing"}
+    arguments = {"city": "Osaka"}
     service = MCPService(None)
     server = {"url": "https://mcp.example.com/mcp"}
     document = {

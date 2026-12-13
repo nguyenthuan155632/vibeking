@@ -149,7 +149,7 @@ const COMMAND_HELP_SPECS: &[CommandHelpSpec] = &[
                 description: "Import a whole site via sitemap/RSS and refresh it daily.",
             },
             HelpItem {
-                label: "vk add-resource tos://bucket/docs/ --add-type tos --to vibe://resources/docs",
+                label: "vk add-resource https://github.com/org/repo --add-type git --to vibe://resources/repo",
                 description: "Declare the Connector source type explicitly (Connector integration must be enabled).",
             },
         ],
@@ -234,10 +234,10 @@ const COMMAND_HELP_SPECS: &[CommandHelpSpec] = &[
                 label: r#"vk mcps mount \
   vibe://agent/tools/mcp_server_weather/current.json \
   vibe://resources/demo/weather.md \
-  --title "Beijing Weather" \
-  --description "Current weather in Beijing" \
+  --title "Tokyo Weather" \
+  --description "Current weather in Tokyo" \
   --timeout-seconds 120 \
-  --args '{"city":"Beijing"}'"#,
+  --args '{"city":"Tokyo"}'"#,
                 description: "Mount a tool as a live context node.",
             },
         ],

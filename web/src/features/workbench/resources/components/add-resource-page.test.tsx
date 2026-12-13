@@ -86,9 +86,6 @@ describe('AddResourceForm watch options', () => {
     expect(screen.getByText('web.mode.title')).toBeTruthy()
 
     expect(
-      screen.queryByRole('button', { name: /sourcePicker.tos/ }),
-    ).toBeNull()
-    expect(
       screen.queryByRole('button', { name: /sourcePicker.connector/ }),
     ).toBeNull()
   })
@@ -120,7 +117,7 @@ describe('AddResourceForm watch options', () => {
     )
   })
 
-  it('hides unfinished TOS imports in the watch creation flow', () => {
+  it('shows only remote sources in the watch creation flow', () => {
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     })
@@ -135,10 +132,6 @@ describe('AddResourceForm watch options', () => {
     )
 
     expect(screen.queryByRole('button', { name: 'mode.upload' })).toBeNull()
-    expect(
-      screen.queryByRole('button', { name: /sourcePicker.tos/ }),
-    ).toBeNull()
-    expect(screen.queryByText('tosOptions.title')).toBeNull()
     expect(
       screen
         .getByRole('button', { name: 'startProcessing' })
@@ -301,31 +294,6 @@ describe('AddResourceForm watch options', () => {
       onFailed: undefined,
       url: 'git@github.com:example/VibeKing.git',
     })
-  })
-
-  it('restores native upload capabilities after detecting TOS', () => {
-    const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false } },
-    })
-    render(
-      <QueryClientProvider client={queryClient}>
-        <AddResourceForm initialMode="remote" />
-      </QueryClientProvider>,
-    )
-
-    fireEvent.change(screen.getByRole('textbox', { name: 'remoteUrl' }), {
-      target: { value: 'tos://bucket/docs' },
-    })
-    expect(screen.getByText('destination.tosHint')).toBeTruthy()
-
-    fireEvent.click(screen.getByRole('button', { name: 'mode.upload' }))
-
-    expect(screen.getByText('destination.parentHint')).toBeTruthy()
-    expect(screen.queryByText('destination.tosHint')).toBeNull()
-    fireEvent.click(screen.getByText('advancedOptions'))
-    expect(
-      screen.getByRole('checkbox', { name: 'strict' }).hasAttribute('disabled'),
-    ).toBe(false)
   })
 
   it('submits recursive web crawl options', () => {
@@ -504,44 +472,5 @@ describe('AddResourceForm watch options', () => {
     expect(
       uploadMocks.startRemote.mock.calls[0]?.[0].commonBody,
     ).not.toHaveProperty('preserve_structure')
-  })
-
-  it('submits TOS through the built-in server route', () => {
-    const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false } },
-    })
-    render(
-      <QueryClientProvider client={queryClient}>
-        <AddResourceForm initialMode="remote" initialWatchEnabled />
-      </QueryClientProvider>,
-    )
-
-    fireEvent.change(screen.getByRole('textbox', { name: 'remoteUrl' }), {
-      target: { value: 'tos://bucket/docs' },
-    })
-    fireEvent.change(screen.getByLabelText('targetUri'), {
-      target: { value: 'vibe://resources/custom' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: 'startProcessing' }))
-
-    expect(uploadMocks.startRemote).toHaveBeenCalledWith({
-      commonBody: expect.objectContaining({
-        add_type: 'tos',
-        directly_upload_media: true,
-        processing_mode: 'semantic_and_vectors',
-        strict: false,
-        to: 'vibe://resources/custom',
-        wait: false,
-      }),
-      onAccepted: undefined,
-      onCompleted: undefined,
-      onFailed: undefined,
-      url: 'tos://bucket/docs',
-    })
-    const commonBody = uploadMocks.startRemote.mock.calls[0]?.[0].commonBody
-    expect(commonBody).not.toHaveProperty('parent')
-    expect(commonBody).not.toHaveProperty('watch_interval')
-    expect(commonBody).not.toHaveProperty('args')
-    expect(commonBody).not.toHaveProperty('preserve_structure')
   })
 })

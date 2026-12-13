@@ -3,8 +3,6 @@
 """VLM (Vision-Language Model) module"""
 
 from .backends.codex_vlm import CodexVLM
-from .backends.glm_vlm import GLMVLM
-from .backends.kimi_vlm import KimiVLM
 from .backends.litellm_vlm import LiteLLMVLMProvider
 from .backends.openai_vlm import OpenAIVLM
 from .base import (
@@ -24,8 +22,6 @@ __all__ = [
     "AllCredentialsFailedError",
     "OpenAIVLM",
     "CodexVLM",
-    "KimiVLM",
-    "GLMVLM",
     "LiteLLMVLMProvider",
     "get_all_provider_names",
     "is_valid_provider",

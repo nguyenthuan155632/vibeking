@@ -3,7 +3,7 @@
 """Read service for product Usage/Audit APIs.
 
 The store always persists UTC. The viewer's timezone is resolved per request
-from the `?timezone=` query parameter (IANA name, e.g. `Asia/Shanghai`) and
+from the `?timezone=` query parameter (IANA name, e.g. `Asia/Tokyo`) and
 falls back to the server-default tz from config when absent or invalid.
 """
 

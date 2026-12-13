@@ -1993,7 +1993,7 @@ async def add_resource(
     Args:
         path: Remote URL or local filesystem path. Required unless ``temp_file_id`` is set.
         temp_file_id: Server-minted upload id from a prior signed local-file upload.
-        add_type: Explicit Connector source type (e.g. "tos", "git"). When set, the
+        add_type: Explicit Connector source type (e.g. "git"). When set, the
             request routes through the Connector integration (must be enabled
             server-side) and ``path`` is sent verbatim — never treated as a local
             file. Requires an exact ``to`` target and cannot be combined with

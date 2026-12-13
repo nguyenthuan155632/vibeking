@@ -181,7 +181,7 @@ def _take_text_prefix(text: str, max_tokens: int) -> tuple[str, str]:
     hard_end = low
     minimum_end = hard_end // 2
     preferred_end = -1
-    for separator in ("\n\n", "\n", "。", "！", "？", ". ", "! ", "? ", "; "):
+    for separator in ("\n\n", "\n", "\u3002", "\uff01", "\uff1f", ". ", "! ", "? ", "; "):
         position = text.rfind(separator, minimum_end, hard_end)
         if position >= 0:
             preferred_end = max(preferred_end, position + len(separator))

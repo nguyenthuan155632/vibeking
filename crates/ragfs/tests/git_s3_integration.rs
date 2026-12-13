@@ -1,7 +1,7 @@
-//! Integration tests for the S3/TOS git storage backend (audit plan §A2).
+//! Integration tests for the S3 git storage backend (audit plan §A2).
 //!
 //! These tests exercise [`S3ObjectStore`] / [`S3RefStore`] against a *real*
-//! S3-compatible backend (TOS / MinIO / LocalStack). They are gated behind the
+//! S3-compatible backend (AWS S3 / MinIO / LocalStack). They are gated behind the
 //! `s3` feature **and** the presence of a usable `[git]` + `[git.s3]` section in
 //! the VibeKing config file (`vk.conf`), mirroring the skip strategy used by
 //! the Python `test_fs_binding_s3.py` suite.
@@ -19,8 +19,8 @@
 //!     "enabled": true,
 //!     "backend": "s3",
 //!     "s3": {
-//!       "bucket": "<your-tos-bucket>",
-//!       "region": "cn-beijing",
+//!       "bucket": "<your-bucket>",
+//!       "region": "us-east-1",
 //!       "endpoint": "https://s3.example.com",
 //!       "access_key": "<ak>",
 //!       "secret_key": "<sk>",
@@ -35,7 +35,7 @@
 //! When no usable config is found, each test prints a notice and returns
 //! successfully (treated as skipped) so default `cargo test` runs stay green.
 //!
-//! Run against TOS:
+//! Run against an S3-compatible store:
 //! ```bash
 //! VK_GIT_S3_CONF=/path/to/vk.conf \
 //!   cargo test -p ragfs --features s3 --test git_s3_integration -- --nocapture
@@ -362,7 +362,7 @@ async fn backend_equivalence_local_vs_s3() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────
-// §A3 — End-to-end GitService over the S3/TOS backend.
+// §A3 — End-to-end GitService over the S3 backend.
 //
 // These mirror the local-backend service tests in `src/git/service.rs`, but
 // wire `GitService` to `S3ObjectStore` + `S3RefStore` (loaded from `vk.conf`)

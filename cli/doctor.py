@@ -204,7 +204,7 @@ def _probe_embedding_provider(
     from vibeking_cli.utils.config.embedding_config import EmbeddingConfig, EmbeddingModelConfig
 
     provider = dense.get("provider", "local")
-    model = dense.get("model", "bge-small-zh-v1.5-f16")
+    model = dense.get("model", "nomic-embed-text-v1.5-q8")
     label = _embedding_probe_label(provider, model, dense)
 
     try:
@@ -281,7 +281,7 @@ def check_embedding() -> tuple[bool, str, Optional[str]]:
     embedding = data.get("embedding", {}) or {}
     dense = embedding.get("dense", {}) or {}
     provider = dense.get("provider", "local")
-    model = dense.get("model", "bge-small-zh-v1.5-f16")
+    model = dense.get("model", "nomic-embed-text-v1.5-q8")
 
     if provider == "local":
         from vibeking.models.embedder.local_embedders import (

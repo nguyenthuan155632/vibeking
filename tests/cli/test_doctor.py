@@ -175,7 +175,7 @@ class TestCheckEmbedding:
         config = tmp_path / "vk.conf"
         config.write_text(json.dumps({}))
         cached_model = (
-            Path.home() / ".cache" / "vibeking" / "models" / "bge-small-zh-v1.5-f16.gguf"
+            Path.home() / ".cache" / "vibeking" / "models" / "nomic-embed-text-v1.5.Q8_0.gguf"
         )
         real_import = __import__
 
@@ -194,7 +194,7 @@ class TestCheckEmbedding:
                         ok, detail, fix = check_embedding()
 
         assert ok
-        assert "local/bge-small-zh-v1.5-f16" in detail
+        assert "local/nomic-embed-text-v1.5-q8" in detail
         assert fix is None
 
     def test_pass_local_default_reports_startup_download_when_cache_missing(self, tmp_path: Path):

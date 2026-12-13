@@ -100,7 +100,7 @@ const MAX_TIME_DECAY_DURATION_DAYS: u128 = 3000 * 365;
 fn parse_compile_name(value: &str) -> Result<String, &'static str> {
     static NAME: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
         regex::Regex::new(
-            r"^(?:[A-Za-z0-9_][A-Za-z0-9_-]{0,63}|[A-Za-z0-9_〇\p{Unified_Ideograph}][A-Za-z0-9_〇\p{Unified_Ideograph}-]{0,31})$",
+            r"^(?:[A-Za-z0-9_][A-Za-z0-9_-]{0,63}|[A-Za-z0-9_\x{3007}\p{Unified_Ideograph}][A-Za-z0-9_\x{3007}\p{Unified_Ideograph}-]{0,31})$",
         )
         .expect("valid compile name pattern")
     });
@@ -246,7 +246,7 @@ pub(crate) enum Commands {
             ]
         )]
         manifest: Option<String>,
-        /// Explicit Connector source type (e.g. "tos", "git"). Routes the import
+        /// Explicit Connector source type (e.g. "git"). Routes the import
         /// through the Connector integration (must be enabled server-side); the
         /// path is sent verbatim and never treated as a local file. Requires --to
         /// and cannot be combined with --manifest, --parent, or

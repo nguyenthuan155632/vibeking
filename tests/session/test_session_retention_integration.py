@@ -47,9 +47,7 @@ async def _write_archive(
         ctx=session.ctx,
     )
     if overview:
-        await session._vibe_fs.write_file(
-            f"{archive_uri}/.overview.md", overview, ctx=session.ctx
-        )
+        await session._vibe_fs.write_file(f"{archive_uri}/.overview.md", overview, ctx=session.ctx)
     if meta is not None:
         await session._vibe_fs.write_file(
             f"{archive_uri}/.meta.json",
@@ -789,16 +787,17 @@ async def test_wm_creation_passes_configured_output_language_to_prompt(client, m
     session._vlm_resolver = SimpleNamespace(get_vlm=AsyncMock(return_value=vlm))
     monkeypatch.setattr(
         "vibeking.session.session.get_vibeking_config",
-        lambda: SimpleNamespace(vlm=vlm, output_language_override="zh-CN"),
+        lambda: SimpleNamespace(vlm=vlm, output_language_override="ko"),
     )
 
     result = await session._generate_archive_summary_async(
-        [_text_message("zh-user", "user", "请总结当前部署状态")]
+        [_text_message("ko-user", "user", "Summarize the current deployment status")],
+        output_language_override="ko",
     )
 
     assert result == "# Working Memory"
     assert len(prompts) == 1
-    assert "zh-CN" in prompts[0]["prompt"]
+    assert "Write all section content in ko" in prompts[0]["prompt"]
 
 
 async def test_wm_creation_detects_language_from_multiline_user_message(client, monkeypatch):
@@ -826,14 +825,14 @@ async def test_wm_creation_detects_language_from_multiline_user_message(client, 
             _text_message(
                 "multiline-user",
                 "user",
-                "Task details:\n当前生产环境已经完成部署。\n请用中文总结当前状态和后续风险。",
+                "Task details:\n\u672c\u756a\u74b0\u5883へのデプロイが\u5b8c\u4e86しました\u3002\n\u73fe\u5728の\u72b6\u614bと\u4eca\u5f8cのリスクを\u65e5\u672c\u8a9eでまとめてください\u3002",
             )
         ]
     )
 
     assert result == "# Working Memory"
     assert len(prompts) == 1
-    assert "zh-CN" in prompts[0]["prompt"]
+    assert "Write all section content in ja." in prompts[0]["prompt"]
 
 
 @pytest.mark.parametrize(

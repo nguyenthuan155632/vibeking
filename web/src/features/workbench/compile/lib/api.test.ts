@@ -93,13 +93,13 @@ describe('Compile scheduling APIs', () => {
 
   it.each([
     ['team-wiki_2', true],
-    ['每日编译', true],
+    ['毎日要約', true],
     ['-leading', false],
     ['has space', false],
     ['a'.repeat(64), true],
     ['a'.repeat(65), false],
-    ['汉'.repeat(32), true],
-    ['汉'.repeat(33), false],
+    ['日'.repeat(32), true],
+    ['日'.repeat(33), false],
   ])('validates compile name %s', (name, valid) => {
     expect(isCompileName(name)).toBe(valid)
   })

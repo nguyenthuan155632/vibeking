@@ -5,32 +5,15 @@ from vibeking.parse.parsers.markdown import MarkdownParser
 from vibeking.parse.parsers.upload_utils import detect_and_convert_encoding
 
 
-def test_markdown_file_read_normalizes_gb18030_text(tmp_path):
-    content = "# 编码兼容测试文档\n\n这是一段中文正文，用于验证旧编码文本不会被解析成乱码。\n"
-    path = tmp_path / "legacy-chinese.md"
-    path.write_bytes(content.encode("gb18030"))
-
-    assert MarkdownParser()._read_file(path) == content
-
-
-def test_markdown_file_read_normalizes_gb18030_four_byte_text(tmp_path):
-    content = "# 标题 😀 emoji\n\n正文内容\n"
-    path = tmp_path / "legacy-chinese-emoji.md"
-    path.write_bytes(content.encode("gb18030"))
-
-    assert MarkdownParser()._read_file(path) == content
-
-
-@pytest.mark.parametrize(
-    ("encoding", "content"),
-    [
-        ("gb18030", "简体中文测试内容\n"),
-        ("gb18030", "简体中文测试内容123 abc\n"),
-        ("gbk", "简体中文测试内容\n"),
-    ],
-)
-def test_markdown_file_read_normalizes_short_simplified_chinese_text(tmp_path, encoding, content):
-    path = tmp_path / "short-simplified-chinese.md"
+@pytest.mark.parametrize("encoding", ["shift_jis", "cp932", "euc_jp"])
+def test_markdown_file_read_normalizes_legacy_japanese_text(tmp_path, encoding):
+    content = (
+        "# \u6587\u5b57\u30b3\u30fc\u30c9\u306e\u30c6\u30b9\u30c8\n\n"
+        "\u3053\u308c\u306f\u65e5\u672c\u8a9e\u306e\u672c\u6587\u3067\u3059\u3002"
+        "\u53e4\u3044\u6587\u5b57\u30b3\u30fc\u30c9\u3067\u3082\u6587\u5b57\u5316\u3051"
+        "\u3057\u306a\u3044\u3053\u3068\u3092\u78ba\u8a8d\u3057\u307e\u3059\u3002\n"
+    )
+    path = tmp_path / f"legacy-japanese-{encoding}.md"
     path.write_bytes(content.encode(encoding))
 
     assert MarkdownParser()._read_file(path) == content
@@ -47,8 +30,8 @@ def test_markdown_file_read_preserves_detector_first_non_cjk_text(tmp_path):
 @pytest.mark.parametrize(
     "content",
     [
-        "한국어 漢字 混用 문장 입니다\n",
-        "大韓民國 서울特別市 政府\n",
+        "한국어 \u6f22\u5b57 \u6df7\u7528 문장 입니다\n",
+        "\u5927\u97d3\u6c11\u570b 서울\u7279\u5225\u5e02 \u653f\u5e9c\n",
     ],
 )
 def test_markdown_file_read_preserves_korean_hanja_text(tmp_path, content):
@@ -83,9 +66,9 @@ def test_markdown_file_read_normalizes_unicode_bom_text(tmp_path, encoding):
 @pytest.mark.parametrize(
     ("encoding", "content"),
     [
-        ("shift_jis", "漢字\n"),
-        ("shift_jis", "# タイトル\n本文です\n"),
-        ("big5", "# 標題\n繁體中文內容\n"),
+        ("shift_jis", "\u6f22\u5b57\n"),
+        ("shift_jis", "# タイトル\n\u672c\u6587です\n"),
+        ("euc_jp", "# タイトル\n\u672c\u6587です\n"),
         ("euc-kr", "# 제목\n본문 내용\n"),
         ("cp1252", "Price: €10 – café\n"),
         ("cp1252", "Smart “quotes” and — dash\n"),

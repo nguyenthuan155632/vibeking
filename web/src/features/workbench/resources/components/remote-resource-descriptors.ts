@@ -1,4 +1,4 @@
-import { Cloud, FileDown, GitBranch, Globe2 } from 'lucide-react'
+import { FileDown, GitBranch, Globe2 } from 'lucide-react'
 import type { ComponentType } from 'react'
 
 import type {
@@ -30,12 +30,6 @@ export const REMOTE_RESOURCE_DESCRIPTORS: RemoteResourceDescriptor[] = [
     type: 'remoteFile',
     icon: FileDown,
     exampleKey: 'sourcePicker.remoteFileExample',
-  },
-  {
-    type: 'tos',
-    hidden: true,
-    icon: Cloud,
-    exampleKey: 'sourcePicker.tosExample',
   },
 ]
 

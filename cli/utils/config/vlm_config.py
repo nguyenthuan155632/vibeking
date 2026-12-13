@@ -175,7 +175,7 @@ class VLMConfig(BaseModel):
         description=(
             "Per-request HTTP timeout in seconds for VLM API calls. Applied to "
             "the underlying OpenAI/Azure/LiteLLM clients. Increase for slow or "
-            "high-latency endpoints (e.g., DashScope, local inference servers)."
+            "high-latency endpoints (e.g., local inference servers)."
         ),
     )
     keepalive_expiry: Optional[float] = Field(

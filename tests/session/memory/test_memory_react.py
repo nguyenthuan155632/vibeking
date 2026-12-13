@@ -704,8 +704,8 @@ class TestExtractLoopFinalJsonRetry:
             entities: list[EntityItem]
             delete_ids: list = Field(default_factory=list)
 
-        source_uri = "vibe://user/user_a/memories/entities/person/阿珍.md"
-        target_uri = "vibe://user/user_a/memories/entities/person/陈静娴.md"
+        source_uri = "vibe://user/user_a/memories/entities/person/あずみ.md"
+        target_uri = "vibe://user/user_a/memories/entities/person/しずか.md"
         schema = MemoryTypeSchema(
             memory_type="entities",
             directory="vibe://user/{{ user_space }}/memories/entities",
@@ -726,8 +726,8 @@ class TestExtractLoopFinalJsonRetry:
         old_file = MemoryFile(
             uri=source_uri,
             memory_type="entities",
-            content="大学室友",
-            extra_fields={"category": "person", "name": "阿珍"},
+            content="college roommate",
+            extra_fields={"category": "person", "name": "あずみ"},
         )
         context_provider = MagicMock()
         context_provider.get_memory_schemas.return_value = [schema]
@@ -745,7 +745,7 @@ class TestExtractLoopFinalJsonRetry:
         loop._isolation_handler = MemoryIsolationHandler(ctx, extract_context)
 
         resolved, _ = await loop.resolve_operations(
-            Operations(entities=[EntityItem(page_id=page_id, category="person", name="陈静娴")])
+            Operations(entities=[EntityItem(page_id=page_id, category="person", name="しずか")])
         )
 
         operation = resolved.upsert_operations[0]
@@ -764,7 +764,7 @@ class TestExtractLoopFinalJsonRetry:
             entities: list[EntityItem]
             delete_ids: list = Field(default_factory=list)
 
-        source_uri = "vibe://user/user_a/memories/entities/person/阿珍.md"
+        source_uri = "vibe://user/user_a/memories/entities/person/あずみ.md"
         schema = MemoryTypeSchema(
             memory_type="entities",
             directory="vibe://user/{{ user_space }}/memories/entities",
@@ -790,8 +790,8 @@ class TestExtractLoopFinalJsonRetry:
         old_file = MemoryFile(
             uri=source_uri,
             memory_type="entities",
-            content="大学室友",
-            extra_fields={"category": "person", "name": "阿珍"},
+            content="college roommate",
+            extra_fields={"category": "person", "name": "あずみ"},
         )
         context_provider = MagicMock()
         context_provider.get_memory_schemas.return_value = [schema]
@@ -809,13 +809,13 @@ class TestExtractLoopFinalJsonRetry:
         loop._isolation_handler = MemoryIsolationHandler(ctx, extract_context)
 
         resolved, _ = await loop.resolve_operations(
-            Operations(entities=[EntityItem(page_id=page_id, content="精简后的正文")])
+            Operations(entities=[EntityItem(page_id=page_id, content="condensed body")])
         )
 
         operation = resolved.upsert_operations[0]
         assert operation.uris == [source_uri]
         assert operation.memory_fields["category"] == "person"
-        assert operation.memory_fields["name"] == "阿珍"
+        assert operation.memory_fields["name"] == "あずみ"
 
     @pytest.mark.asyncio
     async def test_existing_update_keeps_legacy_case_uri_when_only_content_changes(self):
@@ -855,7 +855,7 @@ class TestExtractLoopFinalJsonRetry:
         old_file = MemoryFile(
             uri=source_uri,
             memory_type="preferences",
-            content="- 喜欢辣的",
+            content="- likes spicy food",
             extra_fields={"user": "Alice", "topic": "food"},
         )
         context_provider = MagicMock()
@@ -874,7 +874,7 @@ class TestExtractLoopFinalJsonRetry:
         loop._isolation_handler = MemoryIsolationHandler(ctx, extract_context)
 
         resolved, _ = await loop.resolve_operations(
-            Operations(preferences=[PreferenceItem(page_id=page_id, content="- 微辣")])
+            Operations(preferences=[PreferenceItem(page_id=page_id, content="- mildly spicy")])
         )
 
         operation = resolved.upsert_operations[0]
@@ -884,19 +884,19 @@ class TestExtractLoopFinalJsonRetry:
 
     @pytest.mark.asyncio
     async def test_rename_conflict_refetches_target_then_requires_explicit_merge(self):
-        source_uri = "vibe://user/user_a/memories/entities/person/阿珍.md"
-        target_uri = "vibe://user/user_a/memories/entities/person/陈静娴.md"
+        source_uri = "vibe://user/user_a/memories/entities/person/あずみ.md"
+        target_uri = "vibe://user/user_a/memories/entities/person/しずか.md"
         source_file = MemoryFile(
             uri=source_uri,
             memory_type="entities",
-            content="大学室友",
-            extra_fields={"category": "person", "name": "阿珍"},
+            content="college roommate",
+            extra_fields={"category": "person", "name": "あずみ"},
         )
         target_file = MemoryFile(
             uri=target_uri,
             memory_type="entities",
-            content="上海 UI 设计师",
-            extra_fields={"category": "person", "name": "陈静娴"},
+            content="UI designer in Tokyo",
+            extra_fields={"category": "person", "name": "しずか"},
         )
         schema = MemoryTypeSchema(
             memory_type="entities",
@@ -938,7 +938,7 @@ class TestExtractLoopFinalJsonRetry:
                 return extract_context
 
             def get_output_language(self):
-                return "zh-CN"
+                return "ja"
 
             def instruction(self):
                 return "Merge aliases without losing facts."
@@ -962,9 +962,9 @@ class TestExtractLoopFinalJsonRetry:
             def __init__(self):
                 self.responses = iter(
                     [
-                        "entities_1.update(name='陈静娴')\nsdk.commit()",
+                        "entities_1.update(name='しずか')\nsdk.commit()",
                         (
-                            "entities_2.content.update('大学室友；上海 UI 设计师')\n"
+                            "entities_2.content.update('college roommate; UI designer in Tokyo')\n"
                             "entities_1.delete(replacement=entities_2)\n"
                             "sdk.commit()"
                         ),

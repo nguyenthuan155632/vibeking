@@ -51,7 +51,7 @@ class LinkRenderer:
     _BACKSLASH_ESCAPE_RE = re.compile(r"\\([!\"#$%&'()*+,\-./:;<=>?@\[\\\]^_`{|}~])")
     _MAX_LINK_PAREN_DEPTH = 32
     _MEMORY_FIELDS_RE = re.compile(r"(\n\n<!--\s*MEMORY_FIELDS\s*\n)", re.DOTALL)
-    _CJK_RE = re.compile(r"[㐀-䶿一-鿿豈-﫿]")
+    _CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
     _ASCII_WORD_CHAR_RE = re.compile(r"[A-Za-z0-9_]")
 
     @staticmethod

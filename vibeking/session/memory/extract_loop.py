@@ -84,8 +84,8 @@ _EVENT_RETRYABLE_RESOLUTION_SKIP_CODES = {
 
 
 _CANNED_REFUSAL_RE = re.compile(
-    r"(抱歉|不好意思|很遗憾|sorry).{0,20}"
-    r"(无法|不能|未能|不给|没有找到|未找到|can't|cannot|unable|won't|not able)",
+    r"(sorry).{0,20}"
+    r"(can't|cannot|unable|won't|not able)",
     re.IGNORECASE,
 )
 
@@ -101,12 +101,6 @@ def _looks_like_canned_refusal(content: str) -> bool:
     return any(
         phrase in text
         for phrase in (
-            "您的问题我无法回答",
-            "您的问题我无法识别",
-            "我无法回答这个问题",
-            "我无法给到相关内容",
-            "这个问题未找到相关结果",
-            "没有找到相关的结果",
             "I can't answer that",
             "I cannot answer that",
             "I can't help with that",

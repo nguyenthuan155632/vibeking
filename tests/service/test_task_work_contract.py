@@ -701,7 +701,7 @@ async def test_concurrent_events_preserve_history_and_lifecycle(task_stores, mon
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("stage_prefix", ["stage", "阶段" * 64])
+@pytest.mark.parametrize("stage_prefix", ["stage", "だん" * 64])
 async def test_shared_event_history_retains_latest_metadata_after_truncation(
     task_stores, stage_prefix
 ):

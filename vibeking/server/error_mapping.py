@@ -65,8 +65,6 @@ _API_KEY_CONFIG_MARKERS = (
     "jina",
     "gemini",
     "voyage",
-    "dashscope",
-    "minimax",
     "cohere",
 )
 

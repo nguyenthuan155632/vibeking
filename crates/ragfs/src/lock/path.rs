@@ -58,7 +58,7 @@ mod tests {
             "/a",
             "/a/.hidden",
             "/a/file..txt",
-            "/中文/文件",
+            "/日本語/ファイル",
             "/a/file name",
         ] {
             assert_eq!(normalize_logical_path(path).unwrap(), path);

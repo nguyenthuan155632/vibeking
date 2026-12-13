@@ -74,7 +74,7 @@ class VLMResponse:
         default_factory=dict
     )  # prompt_tokens, completion_tokens, total_tokens
     reasoning_content: Optional[str] = (
-        None  # For thinking process (deepseek r1, etc.)
+        None  # For the model thinking process
     )
 
     @property
@@ -427,16 +427,6 @@ class VLMFactory:
             from .backends.codex_vlm import CodexVLM
 
             return CodexVLM(config)
-
-        elif provider == "kimi":
-            from .backends.kimi_vlm import KimiVLM
-
-            return KimiVLM(config)
-
-        elif provider == "glm":
-            from .backends.glm_vlm import GLMVLM
-
-            return GLMVLM(config)
 
         else:
             from .backends.litellm_vlm import LiteLLMVLMProvider

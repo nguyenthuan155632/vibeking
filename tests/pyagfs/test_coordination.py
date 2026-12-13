@@ -126,7 +126,7 @@ async def test_revisions_concurrent_publish_and_reopen(coordination_config, clie
     first = AsyncAGFSClient(clients(coordination_config))
     second_native = clients(coordination_config)
     second = AsyncAGFSClient(second_native)
-    key = "semantic:账户:文档/a"
+    key = "semantic:アカウント:ドキュメント/a"
     assert await first.revision_latest(key) == 0
     keys = [key if i % 2 else f"other-work:{i}" for i in range(32)]
     revisions = await asyncio.gather(

@@ -45,9 +45,9 @@ class TestTextPart:
 
     def test_unicode_text(self):
         """Test Unicode text."""
-        part = TextPart(text="你好世界 🌍")
+        part = TextPart(text="こんにちはせかい 🌍")
 
-        assert part.text == "你好世界 🌍"
+        assert part.text == "こんにちはせかい 🌍"
 
     def test_multiline_text(self):
         """Test multiline text."""
@@ -539,7 +539,10 @@ class TestMessageToDict:
         assert d["parts"][0]["type"] == "tool"
         assert d["parts"][0]["tool_id"] == "call-1"
         assert d["parts"][0]["duration_ms"] == 100
-        assert d["parts"][0]["tool_output_ref"] == "vibe://user/default/sessions/s1/tool-results/tr_call"
+        assert (
+            d["parts"][0]["tool_output_ref"]
+            == "vibe://user/default/sessions/s1/tool-results/tr_call"
+        )
         assert d["parts"][0]["tool_output_truncated"] is True
         assert d["parts"][0]["tool_output_original_chars"] == 1000
         assert d["parts"][0]["tool_output_preview_chars"] == 100
@@ -691,7 +694,9 @@ class TestMessageFromDict:
 
         assert isinstance(msg.parts[0], ToolPart)
         assert msg.parts[0].tool_id == "call-1"
-        assert msg.parts[0].tool_output_ref == "vibe://user/default/sessions/s1/tool-results/tr_call"
+        assert (
+            msg.parts[0].tool_output_ref == "vibe://user/default/sessions/s1/tool-results/tr_call"
+        )
         assert msg.parts[0].tool_output_truncated is True
         assert msg.parts[0].tool_output_original_chars == 1000
         assert msg.parts[0].tool_output_preview_chars == 100
@@ -807,12 +812,12 @@ class TestMessageMethods:
         msg = Message(
             id="msg-1",
             role="user",
-            parts=[TextPart(text="你好世界")],
+            parts=[TextPart(text="こんにちはせかい")],
         )
 
         jsonl = msg.to_jsonl()
 
-        assert "你好世界" in jsonl
+        assert "こんにちはせかい" in jsonl
 
 
 class TestMessageEdgeCases:

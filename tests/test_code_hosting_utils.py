@@ -25,12 +25,9 @@ def _mock_config():
             code_hosting_domains=[
                 "github.com",
                 "gitlab.com",
-                "gitcode.com",
-                "gitee.com",
                 "bitbucket.org",
                 "codeberg.org",
                 "gitea.com",
-                "atomgit.com",
                 "git.sr.ht",
             ],
         )
@@ -396,53 +393,6 @@ def test_explicit_git_transport_preserves_nested_path_without_dotgit(url, repo_p
 # --- is_git_repo_url: nested groups and .git clone URLs ---
 
 
-def test_is_git_repo_url_gitcode_nested_dotgit():
-    assert is_git_repo_url("https://gitcode.com/GitHub_Trending/bl/black.git") is True
-
-
-def test_gitcode_nested_blob_file_ending_dotgit_is_not_a_repo():
-    url = "https://gitcode.com/GitHub_Trending/no/nocobase/blob/bcfdc2/examples/base/config.git"
-
-    assert parse_git_repo_url(url) is None
-    assert is_git_repo_url(url) is False
-    assert parse_code_hosting_url(url) == "GitHub_Trending/no/nocobase"
-
-
-def test_gitcode_tree_browse_file_ending_dotgit_is_not_a_repo():
-    url = "https://gitcode.com/ploc-org/CNPL/tree/master/projects/sample/config.git"
-
-    assert parse_git_repo_url(url) is None
-    assert is_git_repo_url(url) is False
-    assert parse_code_hosting_url(url) == "ploc-org/CNPL"
-
-
-def test_is_git_repo_url_gitcode_tree():
-    assert is_git_repo_url("https://gitcode.com/ploc-org/CNPL/tree/master") is True
-
-
-def test_is_git_repo_url_gitee_repo():
-    assert is_git_repo_url("https://gitee.com/mindspore/mindspore") is True
-
-
-def test_is_git_repo_url_gitee_tree():
-    assert is_git_repo_url("https://gitee.com/mindspore/mindspore/tree/master") is True
-
-
-def test_is_git_repo_url_gitee_organization_page():
-    url = "https://gitee.com/organizations/mindspore"
-
-    assert parse_git_repo_url(url) is None
-    assert is_git_repo_url(url) is False
-
-
-def test_gitee_tree_browse_file_ending_dotgit_is_not_a_repo():
-    url = "https://gitee.com/mindspore/mindspore/tree/master/config.git"
-
-    assert parse_git_repo_url(url) is None
-    assert is_git_repo_url(url) is False
-    assert parse_code_hosting_url(url) == "mindspore/mindspore"
-
-
 def test_is_git_repo_url_gitlab_subgroup_dotgit():
     assert is_git_repo_url("https://gitlab.com/org/subgroup/repo.git") is True
 
@@ -548,17 +498,15 @@ def test_is_git_repo_url_reserved_groups():
 
 
 def test_is_git_repo_url_reserved_explore():
-    assert is_git_repo_url("https://gitee.com/explore/starred") is False
+    assert is_git_repo_url("https://codeberg.org/explore/repos") is False
 
 
 @pytest.mark.parametrize(
     "url",
     [
-        "https://gitcode.com/explore/repos",
         "https://bitbucket.org/product/features",
         "https://codeberg.org/explore/repos",
         "https://gitea.com/explore/repos",
-        "https://atomgit.com/explore/repos",
     ],
 )
 def test_is_git_repo_url_additional_platform_pages(url):
@@ -591,7 +539,7 @@ def test_is_git_repo_url_git_at_without_path():
 
 
 def test_is_git_repo_url_git_at_nested_dotgit():
-    assert is_git_repo_url("git@gitcode.com:GitHub_Trending/bl/black.git") is True
+    assert is_git_repo_url("git@gitlab.com:group/sub/black.git") is True
 
 
 # --- is_git_repo_url: additional default platforms ---
@@ -628,10 +576,6 @@ def test_is_git_repo_url_codeberg_repo():
     assert is_git_repo_url("https://codeberg.org/forgejo/forgejo") is True
 
 
-def test_is_git_repo_url_atomgit_repo():
-    assert is_git_repo_url("https://atomgit.com/openharmony/docs.git") is True
-
-
 def test_is_git_repo_url_gitea_repo():
     assert is_git_repo_url("https://gitea.com/gitea/tea") is True
 
@@ -643,10 +587,6 @@ def test_is_git_repo_url_sourcehut_repo():
 @pytest.mark.parametrize(
     ("url", "repo_path"),
     [
-        (
-            "https://atomgit.com/easyxmen/docs/tree/master/ReleaseNotes/config.git",
-            "easyxmen/docs",
-        ),
         (
             "https://git.sr.ht/~sircmpwn/aerc/tree/master/item/config.git",
             "_sircmpwn/aerc",
@@ -704,13 +644,6 @@ def test_parse_code_hosting_url_sourcehut_tilde_sanitized():
 # --- parse_code_hosting_url: nested groups ---
 
 
-def test_parse_code_hosting_url_gitcode_nested_dotgit():
-    assert (
-        parse_code_hosting_url("https://gitcode.com/GitHub_Trending/bl/black.git")
-        == "GitHub_Trending/bl/black"
-    )
-
-
 def test_parse_code_hosting_url_gitlab_subgroup_dotgit():
     assert parse_code_hosting_url("https://gitlab.com/org/subgroup/repo.git") == "org/subgroup/repo"
 
@@ -724,8 +657,8 @@ def test_parse_code_hosting_url_gitlab_dash_tree_nested():
 
 def test_parse_code_hosting_url_git_ssh_nested_dotgit():
     assert (
-        parse_code_hosting_url("git@gitcode.com:GitHub_Trending/bl/black.git")
-        == "GitHub_Trending/bl/black"
+        parse_code_hosting_url("git@gitlab.com:group/sub/black.git")
+        == "group/sub/black"
     )
 
 

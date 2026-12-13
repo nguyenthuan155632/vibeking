@@ -68,12 +68,12 @@ async def test_keyed_enqueue_native_receipt_and_payload(key):
     client.mount("queuefs", "/queue", {"backend": "memory"})
     queue = NamedQueue(client, "/queue", "Test")
     try:
-        receipt = await queue.enqueue({"serial_key": "business payload"}, **{key: "用户:A"})
+        receipt = await queue.enqueue({"serial_key": "business payload"}, **{key: "ユーザー:A"})
         assert str(UUID(receipt)) == receipt
         message = await queue.dequeue_raw()
         assert message["id"] == receipt
         assert json.loads(message["data"]) == {"serial_key": "business payload"}
-        second = await queue.enqueue("opaque", **{key: "用户:A"})
+        second = await queue.enqueue("opaque", **{key: "ユーザー:A"})
         concurrent = await queue.dequeue_raw()
         if key == "serial_key":
             assert concurrent is None
@@ -89,7 +89,7 @@ async def test_keyed_enqueue_native_receipt_and_payload(key):
     [
         {"group_key": "a", "serial_key": "b"},
         {"serial_key": ""},
-        {"serial_key": "界" * 1366},
+        {"serial_key": "か" * 1366},
         {"group_key": 42},
     ],
 )
@@ -175,9 +175,7 @@ async def test_process_dequeued_publishes_processing_and_end_to_end_durations(
     events = []
     wall_times = iter((105.0,))
     perf_times = iter((10.0, 12.5))
-    monkeypatch.setattr(
-        "vibeking.storage.queuefs.named_queue.time.time", lambda: next(wall_times)
-    )
+    monkeypatch.setattr("vibeking.storage.queuefs.named_queue.time.time", lambda: next(wall_times))
     monkeypatch.setattr(
         "vibeking.storage.queuefs.named_queue.time.perf_counter",
         lambda: next(perf_times),

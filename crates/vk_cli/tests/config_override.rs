@@ -34,7 +34,7 @@ fn startup_needs_no_language_setup() {
     let home = dir.path().join("home");
     fs::create_dir(&home).unwrap();
 
-    for locale in ["en_US.UTF-8", "zh_CN.UTF-8", "fr_FR.UTF-8"] {
+    for locale in ["en_US.UTF-8", "ja_JP.UTF-8", "fr_FR.UTF-8"] {
         let result = Command::new(env!("CARGO_BIN_EXE_vk"))
             .current_dir(dir.path())
             .env("HOME", &home)

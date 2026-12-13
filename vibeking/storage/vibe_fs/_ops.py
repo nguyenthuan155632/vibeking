@@ -2472,7 +2472,7 @@ class _OpsMixin:
     def _normalize_ls_entry(entry: Dict[str, Any]) -> Dict[str, Any]:
         """Fill synthetic metadata for virtual directory rows (#4859).
 
-        S3/TOS CommonPrefixes under ``directory_marker_mode=none`` may omit
+        S3 CommonPrefixes under ``directory_marker_mode=none`` may omit
         ``modTime`` / ``size``. Keep those rows listable instead of letting
         downstream WebDAV/CLI paths treat them as incomplete and drop them.
         """

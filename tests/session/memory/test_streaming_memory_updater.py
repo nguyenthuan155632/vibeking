@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
+# Copyright (c) 2026 Osaka Volcano Engine Technology Co., Ltd.
 # SPDX-License-Identifier: AGPL-3.0
 
 from __future__ import annotations
@@ -552,20 +552,20 @@ async def test_streaming_memory_updater_records_directory_changes_after_write(mo
     result = await updater.submit(
         MemoryUpdateRequest(
             operations=ResolvedOperations(
-                upsert_operations=[_case_op("重复预订处理")],
+                upsert_operations=[_case_op("duplicate_booking_handling")],
                 delete_file_contents=[],
                 errors=[],
             ),
-            messages=[Message(id="m1", role="user", parts=[TextPart("处理重复预订")])],
+            messages=[Message(id="m1", role="user", parts=[TextPart("handle duplicate bookings")])],
             ctx=_ctx(),
         )
     )
 
     assert result.request_count == 1
     assert result.operations.upsert_operations[0].memory_type == "cases"
-    written_uri = "vibe://user/u/memories/cases/重复预订处理.md"
+    written_uri = "vibe://user/u/memories/cases/duplicate_booking_handling.md"
     assert result.apply_result.written_uris == [written_uri]
-    assert "重复预订处理" in fs.files[written_uri]
+    assert "duplicate_booking_handling" in fs.files[written_uri]
     for name in sidecars:
         document = parse_abstract_overview(fs.files[f"{directory}/{name}"])
         assert document.metadata["freshness"]["pending_child_changes"] == 1
@@ -680,13 +680,13 @@ async def test_streaming_memory_updater_fast_path_filters_links(monkeypatch):
             timer_check_interval_seconds=0.01,
         ),
     )
-    op1 = _case_op("并发案例A")
+    op1 = _case_op("concurrent_case_a")
     link = StoredLink(
         from_uri=op1.uris[0],
         to_uri="vibe://user/u/memories/events/existing.md",
         link_type="related_to",
         weight=0.8,
-        match_text="并发",
+        match_text="concurrent",
         description="valid link",
     )
     duplicate_link = link.model_copy(update={"weight": 0.6, "description": "short"})
@@ -695,7 +695,7 @@ async def test_streaming_memory_updater_fast_path_filters_links(monkeypatch):
         to_uri="vibe://user/u/memories/events/missing.md",
         link_type="related_to",
         weight=0.9,
-        match_text="缺失",
+        match_text="missing",
         description="invalid link",
     )
 
@@ -707,7 +707,7 @@ async def test_streaming_memory_updater_fast_path_filters_links(monkeypatch):
                 errors=[],
                 resolved_links=[link, duplicate_link, missing_link],
             ),
-            messages=[Message(id="m1", role="user", parts=[TextPart("并发A")])],
+            messages=[Message(id="m1", role="user", parts=[TextPart("concurrent A")])],
             ctx=_ctx(),
         )
     )
@@ -1320,8 +1320,8 @@ def test_enforce_merge_group_peer_enabled_false_keeps_self_scope():
 )
 async def test_template_snapshot_updates_same_uri(monkeypatch, template_change):
     uri = "vibe://user/u/memories/notes/profile.md"
-    original = "City: Beijing\nRole: engineer"
-    expected = "City: Shanghai\nRole: scientist"
+    original = "City: Osaka\nRole: engineer"
+    expected = "City: Tokyo\nRole: scientist"
     old = MemoryFile(uri=uri, memory_type="notes", content=original)
     raw = MemoryFileUtils.write(old)
     fs = InMemoryVibeFS({uri: raw})
@@ -1329,7 +1329,7 @@ async def test_template_snapshot_updates_same_uri(monkeypatch, template_change):
         monkeypatch.setattr(f"vibeking.session.memory.{module}.get_vibe_fs", lambda: fs)
     requests = []
     for index, replacement in enumerate(
-        ("City: Shanghai\nRole: engineer", "City: Beijing\nRole: scientist")
+        ("City: Tokyo\nRole: engineer", "City: Osaka\nRole: scientist")
     ):
         registry = _registry()
         if index == 1:
@@ -1461,9 +1461,7 @@ async def test_template_snapshot_conflicts_cover_adds_and_deletes(monkeypatch, k
 @pytest.mark.parametrize("alias", ["vibe://user/memories/notes/profile.md", "case_variant"])
 async def test_template_snapshot_conflicts_compare_storage_paths(monkeypatch, alias):
     fs = PathlockedInMemoryVibeFS()
-    monkeypatch.setattr(
-        "vibeking.session.memory.streaming_memory_updater.get_vibe_fs", lambda: fs
-    )
+    monkeypatch.setattr("vibeking.session.memory.streaming_memory_updater.get_vibe_fs", lambda: fs)
     requests = []
     for index in range(2):
         registry = _registry()
@@ -2051,9 +2049,7 @@ async def test_cross_extraction_merge_preserves_existing_uri_without_explicit_de
     _patch_language_config(monkeypatch)
     existing_uri = "vibe://user/u/memories/notes/existing.md"
     winner_uri = "vibe://user/u/memories/notes/winner.md"
-    old_file = __import__(
-        "vibeking.session.memory.dataclass", fromlist=["MemoryFile"]
-    ).MemoryFile(
+    old_file = __import__("vibeking.session.memory.dataclass", fromlist=["MemoryFile"]).MemoryFile(
         uri=existing_uri,
         content="old",
         memory_type="notes",
@@ -2245,14 +2241,20 @@ async def test_patch_merge_uses_original_messages_for_output_language(monkeypatc
     await merge_one_memory_type_operations(
         memory_type="notes",
         operations=[existing_op, new_op],
-        messages=[Message(id="m1", role="user", parts=[TextPart("请保持中文记忆")])],
+        messages=[
+            Message(
+                id="m1",
+                role="user",
+                parts=[TextPart("\u65e5\u672c\u8a9eで\u8a18\u61b6を\u4fddってください")],
+            )
+        ],
         ctx=_ctx(),
         registry=_registry(),
         vlm_resolver=_TestVLMResolver(),
         output_language_override="",
     )
 
-    assert captured_languages == ["zh-CN"]
+    assert captured_languages == ["ja"]
 
 
 class TestFilterValidLinksTransientErrors:

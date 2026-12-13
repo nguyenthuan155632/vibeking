@@ -1,4 +1,3 @@
-# Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
 # SPDX-License-Identifier: AGPL-3.0
 """Main's Git gate and credential lifecycle on both distributed Watch stores."""
 
@@ -40,7 +39,7 @@ async def test_running_summary_settles_checkpoint_and_connector_state(
         ConnectorDelegate.task_type if connector else "add_resource", resource_id="scan", **owner
     )
     manager = WatchManager(store, vibe_fs=watch_vfs, tracker=watch_tracker)
-    instruction = "scan instruction 中文"
+    instruction = "scan instruction にほんご"
     task = await create(
         store,
         "vibe://resources/scan",
@@ -310,13 +309,13 @@ async def test_checkpoint_settlement_is_fenced(store, invalidated):
 
 def credential_state(version=8, authorized=False, **values):
     return {
-        "account_id": "volcano-account",
+        "account_id": "example-account",
         "resource_id": "resource",
-        "user_id": "volcano-user",
+        "user_id": "example-user",
         "vk_account_id": OWNER.account_id,
         "vk_user_id": OWNER.user_id,
         "type": "oauth",
-        "platform": "dingtalk",
+        "platform": "example_docs",
         "version": version,
         "authorized": authorized,
         **values,
@@ -334,8 +333,8 @@ async def connector_task(store, watch_vfs, *, active=True, encrypted=False, lega
     request = {
         "api_key": "test-key",
         "account_id": account_id,
-        "add_type": "dingtalk",
-        "path": "dingtalk://node",
+        "add_type": "example_docs",
+        "path": "example_docs://node",
         "connector_args": {},
         "connector_auth_config": {"vibeking_credential_ref": reference},
     }

@@ -13,7 +13,6 @@ describe('detectRemoteResourceKind', () => {
     ['https://example.com/feed.atom', 'webFeed'],
     ['https://example.com/guide.pdf', 'remoteFile'],
     ['https://example.com/docs/getting-started', 'webPage'],
-    ['tos://bucket/docs', 'tos'],
     ['custom://workspace/source', 'unknown'],
     ['', 'unknown'],
   ] as const)('detects %s as %s', (source, expected) => {

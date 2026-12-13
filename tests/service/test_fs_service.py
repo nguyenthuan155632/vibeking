@@ -1161,7 +1161,7 @@ async def test_resource_rm_enqueues_parent_delete_refresh_after_delete(
     enqueue_refresh = AsyncMock(return_value=(FreshnessAction.REFRESH_NOW, None))
     monkeypatch.setattr(fs_module, "enqueue_directory_refresh", enqueue_refresh)
 
-    uri = "vibe://resources/images/2026/06/10/不二周助_jpeg"
+    uri = "vibe://resources/images/2026/06/10/フジシュウスケ_jpeg"
     result = await service.rm(
         uri,
         ctx=request_context,
@@ -1717,7 +1717,7 @@ async def test_resource_rm_skips_memory_reference_cleanup(
     enqueue_refresh = AsyncMock(return_value=(FreshnessAction.MARK_PENDING, None))
     monkeypatch.setattr(fs_module, "enqueue_directory_refresh", enqueue_refresh)
 
-    uri = "vibe://resources/images/2026/06/11/不二周助_jpeg"
+    uri = "vibe://resources/images/2026/06/11/フジシュウスケ_jpeg"
     result = await service.rm(uri, ctx=request_context, recursive=recursive, wait=wait)
 
     assert "memory_cleanup" not in result

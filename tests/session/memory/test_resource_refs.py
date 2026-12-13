@@ -42,35 +42,35 @@ def test_resource_refs_preserve_literal_filenames(name, encoded, bare):
 def test_extract_resource_uris_stops_at_common_sentence_delimiters():
     cases = [
         (
-            "看了 vibe://resources/images/foo.jpeg，觉得不错",
+            "みた vibe://resources/images/foo.jpeg\uff0cよかった",
             "vibe://resources/images/foo.jpeg",
         ),
         (
-            "看了 vibe://resources/images/foo.jpeg。还看了别的",
+            "みた vibe://resources/images/foo.jpeg\u3002ほかもみた",
             "vibe://resources/images/foo.jpeg",
         ),
         (
-            "看了 vibe://resources/images/foo.jpeg；然后记录",
+            "みた vibe://resources/images/foo.jpeg\uff1bそれからメモした",
             "vibe://resources/images/foo.jpeg",
         ),
         (
-            "看了 vibe://resources/images/foo.jpeg！真的好",
+            "みた vibe://resources/images/foo.jpeg\uff01すごくいい",
             "vibe://resources/images/foo.jpeg",
         ),
         (
-            "看了 vibe://resources/images/foo.jpeg？真的好",
+            "みた vibe://resources/images/foo.jpeg\uff1fすごくいい",
             "vibe://resources/images/foo.jpeg",
         ),
         (
-            "看了 vibe://resources/images/foo.jpeg、还有别的",
+            "みた vibe://resources/images/foo.jpeg\u3001ほかにも",
             "vibe://resources/images/foo.jpeg",
         ),
         (
-            "看了 vibe://resources/images/foo.jpeg）然后记录",
+            "みた vibe://resources/images/foo.jpeg\uff09それからメモした",
             "vibe://resources/images/foo.jpeg",
         ),
         (
-            "看了 vibe://resources/images/foo.jpeg（临时上传）",
+            "みた vibe://resources/images/foo.jpeg\uff08いちじアップロード\uff09",
             "vibe://resources/images/foo.jpeg",
         ),
         (
@@ -98,12 +98,12 @@ def test_extract_resource_uris_does_not_match_resource_prefix_words():
         assert extract_resource_uris(content) == []
 
 
-def test_sync_memory_resource_refs_keeps_bare_uri_clean_before_chinese_punctuation():
+def test_sync_memory_resource_refs_keeps_bare_uri_clean_before_full_width_punctuation():
     resource_uri = "vibe://resources/images/2026/06/12/yueqian_jpeg"
     mf = MemoryFile(
         content=(
-            f"昨天晚上我看了 {resource_uri}，这张图是越前龙马的照片。"
-            "以后提到越前龙马照片，可以参考这个资源。"
+            f"きのうのよるみた {resource_uri}\uff0cこのがぞうはリョーマのしゃしんです\u3002"
+            "リョーマのしゃしんのときは\uff0cこのリソースをさんしょうしてください\u3002"
         ),
         extra_fields={},
     )
@@ -111,14 +111,14 @@ def test_sync_memory_resource_refs_keeps_bare_uri_clean_before_chinese_punctuati
     changed = sync_memory_resource_refs(mf, source="session.commit")
 
     assert changed is True
-    assert f"]({resource_uri})，这张图是越前龙马的照片。" in mf.content
+    assert f"]({resource_uri})\uff0cこのがぞうはリョーマのしゃしんです\u3002" in mf.content
     refs = mf.extra_fields["resource_refs"]
     assert refs == [
         {
             "resource_uri": resource_uri,
             "source": "session.commit",
             "created_at": refs[0]["created_at"],
-            "match_text": "昨天晚上我看了",
+            "match_text": "きのうのよるみた",
         }
     ]
 
@@ -148,8 +148,8 @@ def test_sync_memory_resource_refs_keeps_bare_uri_clean_before_chinese_punctuati
             "[fallback A | use B](vibe://resources/a)",
         ),
         (
-            "- handoff vibe://resources/a（temp_upload 通道）",
-            "- [handoff](vibe://resources/a)（temp_upload 通道）",
+            "- handoff vibe://resources/a\uff08temp_upload チャネル\uff09",
+            "- [handoff](vibe://resources/a)\uff08temp_upload チャネル\uff09",
         ),
         (
             "> 2. [x] handoff vibe://resources/a",
@@ -185,7 +185,10 @@ def test_unlink_resource_references_preserves_visible_markdown_text():
     resource_uri = "vibe://resources/images/2026/06/12/yueqian_jpeg"
     child_uri = f"{resource_uri}/child.jpeg"
     mf = MemoryFile(
-        content=(f"用户保存了[越前龙马照片]({resource_uri})。\n用户也保存了[子图]({child_uri})。"),
+        content=(
+            f"ユーザーは[リョーマのしゃしん]({resource_uri})をほぞんした\u3002\n"
+            f"ユーザーは[サブがぞう]({child_uri})もほぞんした\u3002"
+        ),
         extra_fields={
             "resource_refs": [
                 {"resource_uri": resource_uri, "source": "content.write"},
@@ -197,7 +200,10 @@ def test_unlink_resource_references_preserves_visible_markdown_text():
     changed = unlink_resource_references_from_memory(mf, resource_uri, recursive=False)
 
     assert changed is True
-    assert mf.content == f"用户保存了越前龙马照片。\n用户也保存了[子图]({child_uri})。"
+    assert mf.content == (
+        "ユーザーはリョーマのしゃしんをほぞんした\u3002\n"
+        f"ユーザーは[サブがぞう]({child_uri})もほぞんした\u3002"
+    )
     assert mf.extra_fields["resource_refs"] == [
         {"resource_uri": child_uri, "source": "content.write"}
     ]
@@ -206,12 +212,12 @@ def test_unlink_resource_references_preserves_visible_markdown_text():
 def test_unlink_resource_references_removes_bare_uri_but_keeps_sentence():
     resource_uri = "vibe://resources/images/2026/06/12/yueqian_jpeg"
     mf = MemoryFile(
-        content=f"用户保存了越前龙马照片 {resource_uri}。",
+        content=f"ユーザーはリョーマのしゃしんをほぞんした {resource_uri}\u3002",
         extra_fields={"resource_refs": [{"resource_uri": resource_uri}]},
     )
 
     changed = unlink_resource_references_from_memory(mf, resource_uri)
 
     assert changed is True
-    assert mf.content == "用户保存了越前龙马照片。"
+    assert mf.content == "ユーザーはリョーマのしゃしんをほぞんした\u3002"
     assert "resource_refs" not in mf.extra_fields

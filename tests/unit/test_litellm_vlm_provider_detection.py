@@ -107,7 +107,6 @@ async def test_explicit_local_routes_apply_provider_specific_options(
     monkeypatch, model, api_key, api_base, extra_body, num_ctx, think
 ):
     monkeypatch.setenv("OLLAMA_API_KEY", "")
-    monkeypatch.setenv("DASHSCOPE_API_KEY", "")
     provider = LiteLLMVLMProvider(
         {
             "provider": "litellm",

@@ -244,7 +244,7 @@ async def test_list_pages_return_public_fields_and_stable_ties(make_store):
             connector_states={"stream": {"secret": "private"}},
             source_checkpoint={"cursor": "x" * 10000},
             source_type="url",
-            processor_kwargs={"nested": [True, {"name": "中文"}]},
+            processor_kwargs={"nested": [True, {"name": "にほんご"}]},
         )
         for index in range(5)
     ]
@@ -629,7 +629,7 @@ async def test_sql_running_scan_does_not_decrypt_private_state(make_store):
         auth_state=CONNECTOR_AUTH,
         connector_states={"private": "state"},
         source_checkpoint={"private": "x" * 10000},
-        instruction="中文 instruction",
+        instruction="にほんご instruction",
     )
     second = await make_store(
         credential_encryption_key=base64.urlsafe_b64encode(b"z" * 32).decode()

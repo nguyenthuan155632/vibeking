@@ -147,7 +147,7 @@ it('shows all registered targets, schedule details, execution state, and editor 
   expect(nextRun.dateTime).toBe('2026-11-03T08:05:00.000Z')
   expect(nextRun.textContent).toBe(
     new Date(daily.next_triggered_slot).toLocaleString('en', {
-      timeZone: 'Asia/Shanghai',
+      timeZone: Intl.DateTimeFormat('en').resolvedOptions().timeZone,
     }),
   )
   const lastRun = page.container.querySelectorAll('time')[1]

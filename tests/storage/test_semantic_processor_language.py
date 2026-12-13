@@ -30,12 +30,12 @@ class _TestVLMResolver:
 
 
 class TestLanguageDetection:
-    """语言检测功能测试。"""
+    """Language detection tests."""
 
-    def test_detect_language_chinese(self):
-        text = "这是一个中文文档，用于测试语言检测功能"
+    def test_han_only_text_counts_as_japanese(self):
+        text = "\u660e\u65e5\u4f1a\u8b70\u4e88\u5b9a\u78ba\u8a8d"
         language = _detect_language_from_text(text, fallback_language="en")
-        assert language == "zh-CN"
+        assert language == "ja"
 
     def test_detect_language_english_fallback(self):
         text = "This is an English document for testing language detection"
@@ -43,37 +43,32 @@ class TestLanguageDetection:
         assert language == "en"
 
     def test_detect_language_japanese(self):
-        text = "これは日本語のドキュメントです"
+        text = "これは\u65e5\u672c\u8a9eのドキュメントです"
         language = _detect_language_from_text(text, fallback_language="ja")
         assert language == "ja"
 
     def test_detect_language_kanji_heavy_japanese(self):
-        text = "明日は会議です"
+        text = "\u660e\u65e5は\u4f1a\u8b70です"
         language = _detect_language_from_text(text, fallback_language="ja")
         assert language == "ja"
 
-    def test_japanese_text_uses_system_fallback_when_system_is_not_japanese(self):
-        text = "明日は会議です"
-        language = _detect_language_from_text(text, fallback_language="zh-CN")
-        assert language == "zh-CN"
+    def test_japanese_text_ignores_non_japanese_system_fallback(self):
+        text = "\u660e\u65e5は\u4f1a\u8b70です"
+        language = _detect_language_from_text(text, fallback_language="ko")
+        assert language == "ja"
 
     def test_strong_japanese_text_can_override_system_fallback(self):
         text = (
-            "今日は新しい機能の設計を進めます。明日の会議で方針を確認します。"
-            "そのあとで実装とテストをまとめます。"
+            "\u4eca\u65e5は\u65b0しい\u6a5f\u80fdの\u8a2d\u8a08を\u9032めます\u3002\u660e\u65e5の\u4f1a\u8b70で\u65b9\u91ddを\u78ba\u8a8dします\u3002"
+            "そのあとで\u5b9f\u88c5とテストをまとめます\u3002"
         )
-        language = _detect_language_from_text(text, fallback_language="zh-CN")
+        language = _detect_language_from_text(text, fallback_language="ja")
         assert language == "ja"
 
-    def test_japanese_title_does_not_override_chinese_fallback(self):
-        text = "请记住我最近在读《ノルウェイの森》，后面继续用中文讨论这个内容"
-        language = _detect_language_from_text(text, fallback_language="zh-CN")
-        assert language == "zh-CN"
-
-    def test_single_kana_does_not_override_chinese(self):
-        text = "这是中文の测试"
+    def test_han_text_with_single_kana_counts_as_japanese(self):
+        text = "\u6771\u4eac\u672c\u793eの\u4f1a\u8b70\u5ba4"
         language = _detect_language_from_text(text, fallback_language="en")
-        assert language == "zh-CN"
+        assert language == "ja"
 
     def test_detect_language_korean(self):
         text = "이것은 한국어 문서입니다"
@@ -82,7 +77,7 @@ class TestLanguageDetection:
 
     def test_strong_korean_text_can_override_system_fallback(self):
         text = "이것은 한국어로 작성된 긴 문서입니다 사용자의 선호와 프로젝트 내용을 기록합니다"
-        language = _detect_language_from_text(text, fallback_language="zh-CN")
+        language = _detect_language_from_text(text, fallback_language="ja")
         assert language == "ko"
 
     def test_detect_language_russian(self):
@@ -92,7 +87,7 @@ class TestLanguageDetection:
 
     def test_strong_russian_text_can_override_system_fallback(self):
         text = "Это русский документ для проверки памяти пользователя и настроек проекта"
-        language = _detect_language_from_text(text, fallback_language="zh-CN")
+        language = _detect_language_from_text(text, fallback_language="ja")
         assert language == "ru"
 
     def test_detect_language_arabic(self):
@@ -102,7 +97,7 @@ class TestLanguageDetection:
 
     def test_strong_arabic_text_can_override_system_fallback(self):
         text = "هذا مستند عربي طويل لتسجيل تفضيلات المستخدم ومعلومات المشروع"
-        language = _detect_language_from_text(text, fallback_language="zh-CN")
+        language = _detect_language_from_text(text, fallback_language="ja")
         assert language == "ar"
 
     def test_detect_language_empty_text(self):
@@ -110,20 +105,20 @@ class TestLanguageDetection:
         language = _detect_language_from_text(text, fallback_language="en")
         assert language == "en"
 
-    def test_detect_language_mixed_chinese_english(self):
-        text = "这是一个 mixed 文档"
+    def test_detect_language_mixed_kanji_english(self):
+        text = "\u6771\u4eac mixed \u4f1a\u8b70\u8cc7\u6599"
         language = _detect_language_from_text(text, fallback_language="en")
-        assert language == "zh-CN"
+        assert language == "ja"
 
-    def test_detect_language_chinese_with_single_korean_char(self):
-        text = "这是中文需求，继续优化记忆。한"
+    def test_detect_language_kanji_with_single_korean_char(self):
+        text = "\u8a18\u61b6\u62bd\u51fa\u8981\u4ef6\u78ba\u8a8d\u3001\u7d99\u7d9a\u6700\u9069\u5316\u3002한"
         language = _detect_language_from_text(text, fallback_language="en")
-        assert language == "zh-CN"
+        assert language == "ja"
 
-    def test_detect_language_chinese_with_single_cyrillic_char(self):
-        text = "这是中文需求，继续优化记忆。Д"
+    def test_detect_language_kanji_with_single_cyrillic_char(self):
+        text = "\u8a18\u61b6\u62bd\u51fa\u8981\u4ef6\u78ba\u8a8d\u3001\u7d99\u7d9a\u6700\u9069\u5316\u3002Д"
         language = _detect_language_from_text(text, fallback_language="en")
-        assert language == "zh-CN"
+        assert language == "ja"
 
     def test_detect_language_english_with_single_korean_char(self):
         text = "Please optimize memory extraction 한"
@@ -140,7 +135,7 @@ class TestLanguageDetection:
             "Questo documento descrive le preferenze dell utente e il progetto da completare. "
             "Il contenuto include le decisioni, le attività, la priorità e una nota finale."
         )
-        language = _detect_language_from_text(text, fallback_language="zh-CN")
+        language = _detect_language_from_text(text, fallback_language="ja")
         assert language == "it"
 
     @pytest.mark.parametrize(
@@ -165,21 +160,25 @@ class TestLanguageDetection:
 
 
 class TestOverviewGenerationFlow:
-    """目录概述生成流程测试。"""
+    """Directory overview generation flow tests."""
 
     @pytest.mark.asyncio
     @pytest.mark.parametrize(
         "description,override,expected_language",
         [
             ("", "", "en"),
-            ("这是用于查询任务状态和统计运行时间的客户端代码。", "", "zh-CN"),
+            (
+                "これはタスクの\u72b6\u614bを\u7167\u4f1aして\u5b9f\u884c\u6642\u9593を\u96c6\u8a08するクライアントコードです\u3002",
+                "",
+                "ja",
+            ),
             (
                 "Este documento descreve as preferências do usuário e o projeto para completar. "
                 "Ele reúne informações importantes sobre funcionalidades e configuração.",
                 "",
                 "pt",
             ),
-            ("", "zh-CN", "zh-CN"),
+            ("", "ja", "ja"),
         ],
     )
     async def test_import_paths_do_not_set_overview_language(
@@ -220,15 +219,14 @@ class TestOverviewGenerationFlow:
 
 
 class LanguageAwareMockVLM:
-    """语言感知的 MockVLM，根据 prompt 中的 Output Language 返回对应语言的响应。"""
+    """Mock VLM that answers in the language named by the prompt's Output Language line."""
 
     def __init__(self):
         self.is_available = MagicMock(return_value=True)
         self.prompts_received = []
         self.language_responses = {
-            "zh-CN": "中文摘要：这是一个测试函数",
             "en": "English summary: This is a test function",
-            "ja": "日本語要約：これはテスト関数です",
+            "ja": "\u65e5\u672c\u8a9e\u8981\u7d04\uff1aこれはテスト\u95a2\u6570です",
             "ko": "한국어 요약: 이것은 테스트 함수입니다",
             "ru": "Резюме на русском: это тестовая функция",
             "ar": "ملخص عربي: هذه وظيفة اختبار",
@@ -248,15 +246,15 @@ class LanguageAwareMockVLM:
     [
         pytest.param(
             "readme.md",
-            "这是需要总结的中文技术说明。",
+            "これは\u8981\u7d04が\u5fc5\u8981な\u65e5\u672c\u8a9eの\u6280\u8853\u8aac\u660eです\u3002",
             "en_US.UTF-8",
-            "zh-CN",
-            id="chinese-document",
+            "ja",
+            id="japanese-document",
         ),
         pytest.param(
             "readme.md",
             "This is a technical document describing how the system works.",
-            "zh_CN.UTF-8",
+            "ja_JP.UTF-8",
             "en",
             id="english-document",
         ),
@@ -317,7 +315,9 @@ class TestOutputLanguageOverride:
     def test_override_unset_detects_from_content(self):
         config = self._make_config(override="")
         with patch.dict(os.environ, {"LC_ALL": "ja_JP.UTF-8"}):
-            result = resolve_output_language("これは日本語のテキストです", config=config)
+            result = resolve_output_language(
+                "これは\u65e5\u672c\u8a9eのテキストです", config=config
+            )
         assert result == "ja"
 
     def test_override_unset_uses_english_for_latin_text(self):
@@ -346,7 +346,7 @@ class TestOutputLanguageOverride:
         )
         manager = manager_over_source(MemoryConfigSource(), base_config=cluster)
         await manager.patch_account("a", {"output_language_override": "en"})
-        await manager.patch_account("b", {"output_language_override": "zh-CN"})
+        await manager.patch_account("b", {"output_language_override": "ja"})
         vlm = LanguageAwareMockVLM()
         processor = SemanticProcessor(
             vlm_resolver=_TestVLMResolver(vlm), runtime_config_manager=manager
@@ -362,44 +362,46 @@ class TestOutputLanguageOverride:
                     "readme.md",
                     asyncio.Semaphore(1),
                     ctx=ctx,
-                    file_content="这是需要保留的中文文档。".encode(),
+                    file_content="This document must keep its language.".encode(),
                 )
                 for ctx in contexts
             ]
         )
         assert [item["summary"] for item in summaries] == [
             vlm.language_responses["en"],
-            vlm.language_responses["zh-CN"],
+            vlm.language_responses["ja"],
         ]
         await manager.patch_account("a", {"output_language_override": ""})
         await processor._generate_directory_semantics(
             "vibe://resources/project", [summaries[1]], [], ctx=contexts[0], total_entries=1
         )
-        assert "Output Language: zh-CN" in vlm.prompts_received[-1]
+        assert "Output Language: ja" in vlm.prompts_received[-1]
         assert cluster.output_language_override == "en"
 
     def test_override_set_wins_over_fallback(self):
-        config = self._make_config(override="zh-CN", fallback="en")
+        config = self._make_config(override="ja", fallback="en")
         result = resolve_output_language("Plain English text", config=config)
-        assert result == "zh-CN"
+        assert result == "ja"
 
     def test_override_whitespace_treated_as_unset(self):
         config = self._make_config(override="   ")
         with patch.dict(os.environ, {"LC_ALL": "ja_JP.UTF-8"}):
-            result = resolve_output_language("これは日本語のテキストです", config=config)
+            result = resolve_output_language(
+                "これは\u65e5\u672c\u8a9eのテキストです", config=config
+            )
         assert result == "ja"
 
     def test_locale_hint_used_when_content_has_no_language_signal(self):
         config = self._make_config(override="")
-        with patch.dict(os.environ, {"LC_ALL": "zh_CN.UTF-8"}, clear=True):
+        with patch.dict(os.environ, {"LC_ALL": "ja_JP.UTF-8"}, clear=True):
             result = resolve_output_language("12345 ---", config=config)
-        assert result == "zh-CN"
+        assert result == "ja"
 
     @pytest.mark.parametrize(
         "locale_value,expected",
         [
-            ("Chinese_China.936", "zh-CN"),
-            ("Chinese (Simplified)_China.936", "zh-CN"),
+            ("Japanese_Japan.932", "ja"),
+            ("Korean_Korea.949", "ko"),
             ("English_United States.1252", "en"),
         ],
     )
@@ -421,7 +423,6 @@ class TestOutputLanguageOverride:
     @pytest.mark.parametrize(
         "timezone_value,expected",
         [
-            ("China Standard Time", "zh-CN"),
             ("Tokyo Standard Time", "ja"),
             ("Eastern Standard Time", "en"),
         ],
@@ -466,18 +467,18 @@ class TestOutputLanguageOverride:
     def test_timezone_hint_overrides_english_locale_for_weak_fallback(self):
         with patch.dict(
             os.environ,
-            {"LC_ALL": "en_US.UTF-8", "TZ": "Asia/Shanghai"},
+            {"LC_ALL": "en_US.UTF-8", "TZ": "Asia/Tokyo"},
             clear=True,
         ):
-            assert _resolve_system_fallback_language("en") == "zh-CN"
+            assert _resolve_system_fallback_language("en") == "ja"
 
     def test_non_english_locale_hint_wins_over_timezone(self):
         with patch.dict(
             os.environ,
-            {"LC_ALL": "ja_JP.UTF-8", "TZ": "Asia/Shanghai"},
+            {"LC_ALL": "ko_KR.UTF-8", "TZ": "Asia/Tokyo"},
             clear=True,
         ):
-            assert _resolve_system_fallback_language("en") == "ja"
+            assert _resolve_system_fallback_language("en") == "ko"
 
     def test_local_timezone_hint_used_when_tz_env_absent(self):
         with (
@@ -488,10 +489,10 @@ class TestOutputLanguageOverride:
             ),
             patch(
                 "vibeking.session.memory.utils.language.os.path.realpath",
-                return_value="/usr/share/zoneinfo.default/Asia/Shanghai",
+                return_value="/usr/share/zoneinfo.default/Asia/Tokyo",
             ),
         ):
-            assert _resolve_system_fallback_language("en") == "zh-CN"
+            assert _resolve_system_fallback_language("en") == "ja"
 
     def test_english_timezone_hint_used_when_locale_hint_absent(self):
         config = self._make_config(override="")
@@ -519,18 +520,18 @@ class TestOutputLanguageOverride:
 
     def test_content_language_wins_over_locale_hint(self):
         config = self._make_config(override="")
-        with patch.dict(os.environ, {"LC_ALL": "zh_CN.UTF-8"}, clear=True):
+        with patch.dict(os.environ, {"LC_ALL": "ja_JP.UTF-8"}, clear=True):
             result = resolve_output_language(
                 "This is an English document for testing language detection",
                 config=config,
             )
         assert result == "en"
 
-    def test_english_content_wins_over_chinese_timezone_hint(self):
+    def test_english_content_wins_over_japanese_timezone_hint(self):
         config = self._make_config(override="")
         with patch.dict(
             os.environ,
-            {"LC_ALL": "en_US.UTF-8", "TZ": "Asia/Shanghai"},
+            {"LC_ALL": "en_US.UTF-8", "TZ": "Asia/Tokyo"},
             clear=True,
         ):
             result = resolve_output_language(
@@ -539,11 +540,11 @@ class TestOutputLanguageOverride:
             )
         assert result == "en"
 
-    def test_short_latin_content_wins_over_chinese_timezone_hint(self):
+    def test_short_latin_content_wins_over_japanese_timezone_hint(self):
         config = self._make_config(override="")
         with patch.dict(
             os.environ,
-            {"LC_ALL": "en_US.UTF-8", "TZ": "Asia/Shanghai"},
+            {"LC_ALL": "en_US.UTF-8", "TZ": "Asia/Tokyo"},
             clear=True,
         ):
             result = resolve_output_language("Use Vim", config=config)
@@ -551,19 +552,19 @@ class TestOutputLanguageOverride:
 
     def test_conversation_override_set_bypasses_detection(self):
         config = self._make_config(override="en")
-        conversation = "[user]: これは日本語のメッセージです\n[assistant]: reply"
+        conversation = "[user]: これは\u65e5\u672c\u8a9eのメッセージです\n[assistant]: reply"
         result = resolve_output_language_from_conversation(conversation, config=config)
         assert result == "en"
 
     def test_conversation_override_unset_detects_from_user_content(self):
         config = self._make_config(override="")
-        conversation = "[user]: これは日本語のメッセージです\n[assistant]: reply"
+        conversation = "[user]: これは\u65e5\u672c\u8a9eのメッセージです\n[assistant]: reply"
         with patch.dict(os.environ, {"LC_ALL": "ja_JP.UTF-8"}):
             result = resolve_output_language_from_conversation(conversation, config=config)
         assert result == "ja"
 
     def test_indexed_conversation_detects_user_content(self):
         config = self._make_config(override="")
-        conversation = "[0][user][alice]: 请使用中文\n[1][assistant][bot]: 한국어 응답"
+        conversation = "[0][user][alice]: \u65e5\u672c\u8a9eでお\u9858いします\n[1][assistant][bot]: 한국어 응답"
         result = resolve_output_language_from_conversation(conversation, config=config)
-        assert result == "zh-CN"
+        assert result == "ja"

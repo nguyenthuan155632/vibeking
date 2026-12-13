@@ -21,7 +21,8 @@ _LOCAL_HOSTNAMES = {
     "localhost",
     "localhost.localdomain",
 }
-# Alibaba ECS and EC2 IPv6 IMDS are outside the link-local address ranges.
+# Some cloud metadata services, including the EC2 IPv6 IMDS, sit outside the
+# link-local address ranges.
 _METADATA_ADDRESSES = {
     ipaddress.ip_address("100.100.100.200"),
     ipaddress.ip_address("fd00:ec2::254"),

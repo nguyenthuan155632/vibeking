@@ -97,7 +97,7 @@ class TestMemoryUpdater:
         ],
     )
     def test_event_chatlog_preserves_role_and_peer(self, user_peer, assistant_peer, expected):
-        """通过事件模板验证持久化正文保留角色和 peer。"""
+        """The event template keeps role and peer in the stored body."""
         context = ExtractContext(
             [
                 Message(id="u", role="user", peer_id=user_peer, parts=[TextPart("OWNER_REQUEST")]),
@@ -114,7 +114,7 @@ class TestMemoryUpdater:
         schema = registry.get("events")
         assert schema is not None
         rendered = MemoryFileUtils.write(
-            MemoryFile(extra_fields={"ranges": "0-1", "summary": "对话记录"}),
+            MemoryFile(extra_fields={"ranges": "0-1", "summary": "conversation log"}),
             content_template=schema.content_template,
             extract_context=context,
         )
@@ -140,7 +140,7 @@ class TestMemoryUpdater:
     def test_event_chatlog_merges_chunks_only_for_same_role_and_peer(
         self, second_role, second_peer, expected
     ):
-        """即使分块来源相同，也不能跨角色或 peer 合并正文。"""
+        """Chunks from one source never merge across roles or peers."""
         messages = [
             Message(id="c0", role="user", peer_id="workspace-agent", parts=[TextPart("first ")]),
             Message(id="c1", role=second_role, peer_id=second_peer, parts=[TextPart("second")]),
@@ -164,7 +164,7 @@ class TestMemoryUpdater:
         assert page_id == 1
 
     def test_extract_context_can_disable_long_text_message_split(self):
-        text = "第一句很长很长很长很长很长很长很长很长很长很长很长。" * 8
+        text = "The first sentence is very very very very very very very very long. " * 8
         messages = [Message(id="1", role="user", parts=[TextPart(text=text)])]
 
         split_context = ExtractContext(messages)
@@ -190,7 +190,7 @@ class TestMemoryUpdater:
                                 "Source name: yueqian.jpeg\n"
                                 "Added at: 2026-06-12T03:43:36.343325+00:00\n"
                                 "Resource abstract: This directory contains an anime illustration.\n"
-                                "User reason: 这是越前龙马的照片"
+                                "User reason: This is a picture of Ryoma"
                             )
                         )
                     ],
@@ -201,11 +201,12 @@ class TestMemoryUpdater:
 
         content = extract_context.get_resource_event_content(
             "0",
-            f"2026-06-12，用户保存了粉丝创作的越前龙马动漫插画资源，资源URI为{resource_uri}。",
+            f"2026-06-12, the user saved a fan-made anime illustration of Ryoma, "
+            f"Resource URI is {resource_uri}.",
         )
 
-        assert (
-            content == f"2026-06-12，[用户保存了粉丝创作的越前龙马动漫插画资源]({resource_uri})。"
+        assert content == (
+            f"2026-06-12, [the user saved a fan-made anime illustration of Ryoma]({resource_uri})."
         )
         assert "Resource URI" not in content
         assert "Added at" not in content
@@ -220,8 +221,8 @@ class TestMemoryUpdater:
                     "event_name": "resource_saved",
                     "goal": "save resource",
                     "summary": (
-                        "2026-06-12，用户保存了粉丝创作的越前龙马动漫插画资源，"
-                        f"资源URI为{resource_uri}。"
+                        "2026-06-12, the user saved a fan-made anime illustration of Ryoma, "
+                        f"Resource URI is {resource_uri}."
                     ),
                     "ranges": "0",
                 }
@@ -440,7 +441,13 @@ class TestMemoryUpdater:
         )
         cases = [
             ("cases", "cases", "merged_case.md", "Merged into another case.", "Past problems"),
-            ("entities", "entities/动漫角色", "越前龙马.md", "A tennis character.", "动漫角色"),
+            (
+                "entities",
+                "entities/anime_characters",
+                "ryoma.md",
+                "A tennis character.",
+                "anime_characters",
+            ),
             (
                 "preferences",
                 "preferences/alice",
@@ -866,9 +873,7 @@ class TestMemoryUpdater:
         assert result.deleted_uris == [deleted_uri]
         assert live_uris == {written_uri}
         assert result.errors == []
-        assert deleted_uri not in [
-            call.args[0] for call in mock_vibe_fs.write_file.await_args_list
-        ]
+        assert deleted_uri not in [call.args[0] for call in mock_vibe_fs.write_file.await_args_list]
 
     @pytest.mark.asyncio
     async def test_apply_operations_skips_case_only_delete_conflicting_with_upsert(self):
@@ -1034,8 +1039,10 @@ class TestMemoryUpdater:
     @pytest.mark.asyncio
     @pytest.mark.parametrize("rename", [False, True], ids=["update", "rename"])
     async def test_apply_operations_preserves_unmodified_fields_on_update_or_rename(self, rename):
-        source_uri = "vibe://user/u/memories/entities/person/阿珍.md"
-        target_uri = "vibe://user/u/memories/entities/person/陈静娴.md" if rename else source_uri
+        source_uri = "vibe://user/u/memories/entities/person/Hanako.md"
+        target_uri = (
+            "vibe://user/u/memories/entities/person/Yamada_Hanako.md" if rename else source_uri
+        )
         profile_uri = "vibe://user/u/memories/profile.md"
         schema = MemoryTypeSchema(
             memory_type="entities",
@@ -1064,10 +1071,10 @@ class TestMemoryUpdater:
         old_file = MemoryFile(
             uri=source_uri,
             memory_type="entities",
-            content="大学室友，仗义借钱。",
+            content="College roommate who generously lent money.",
             extra_fields={
                 "category": "person",
-                "name": "阿珍",
+                "name": "Hanako",
                 "custom_metadata": "keep",
                 "source_extraction_id": "old_extraction",
                 "last_update_trace_id": "old_trace",
@@ -1079,15 +1086,15 @@ class TestMemoryUpdater:
                     "to_uri": profile_uri,
                     "link_type": "related_to",
                     "weight": 0.8,
-                    "match_text": "室友",
-                    "description": "关系",
+                    "match_text": "roommate",
+                    "description": "relationship",
                 }
             ],
         )
         profile_file = MemoryFile(
             uri=profile_uri,
             memory_type="profile",
-            content="小美",
+            content="Mika",
             backlinks=list(old_file.links),
         )
         store = {
@@ -1119,7 +1126,9 @@ class TestMemoryUpdater:
             upsert_operations=[
                 ResolvedOperation(
                     old_memory_file_content=old_file,
-                    memory_fields={"name": "陈静娴"} if rename else {"content": "近况更新。"},
+                    memory_fields={"name": "Yamada_Hanako"}
+                    if rename
+                    else {"content": "Recent update."},
                     memory_type="entities",
                     uris=[target_uri],
                     source=MemoryOperationSource(
@@ -1138,9 +1147,11 @@ class TestMemoryUpdater:
         assert result.deleted_uris == ([source_uri] if rename else [])
         assert (source_uri not in store) == rename
         migrated = MemoryFileUtils.read(store[target_uri], uri=target_uri)
-        assert migrated.plain_content() == ("大学室友，仗义借钱。" if rename else "近况更新。")
+        assert migrated.plain_content() == (
+            "College roommate who generously lent money." if rename else "Recent update."
+        )
         assert migrated.extra_fields["category"] == "person"
-        assert migrated.extra_fields["name"] == ("陈静娴" if rename else "阿珍")
+        assert migrated.extra_fields["name"] == ("Yamada_Hanako" if rename else "Hanako")
         assert migrated.extra_fields["custom_metadata"] == "keep"
         assert migrated.extra_fields["source_extraction_id"] == "new_extraction"
         assert migrated.extra_fields["last_update_trace_id"] == "new_trace"
@@ -1152,20 +1163,20 @@ class TestMemoryUpdater:
 
     @pytest.mark.asyncio
     async def test_apply_operations_rename_reads_latest_source_under_lock(self):
-        source_uri = "vibe://user/u/memories/entities/person/阿珍.md"
-        target_uri = "vibe://user/u/memories/entities/person/陈静娴.md"
+        source_uri = "vibe://user/u/memories/entities/person/Hanako.md"
+        target_uri = "vibe://user/u/memories/entities/person/Yamada_Hanako.md"
         stale_file = MemoryFile(
             uri=source_uri,
             memory_type="entities",
             content="stale fact",
-            extra_fields={"category": "person", "name": "阿珍", "version": 1},
+            extra_fields={"category": "person", "name": "Hanako", "version": 1},
         )
         current_file = stale_file.model_copy(
             update={
                 "content": "stale fact; concurrent fact",
                 "extra_fields": {
                     "category": "person",
-                    "name": "阿珍",
+                    "name": "Hanako",
                     "version": 2,
                 },
             }
@@ -1205,7 +1216,7 @@ class TestMemoryUpdater:
             upsert_operations=[
                 ResolvedOperation(
                     old_memory_file_content=stale_file,
-                    memory_fields={"name": "陈静娴"},
+                    memory_fields={"name": "Yamada_Hanako"},
                     memory_type="entities",
                     uris=[target_uri],
                 )
@@ -1226,8 +1237,8 @@ class TestMemoryUpdater:
     async def test_apply_operations_rejects_occupied_rename_target_before_writes(
         self, target_content
     ):
-        source_uri = "vibe://user/u/memories/entities/person/阿珍.md"
-        target_uri = "vibe://user/u/memories/entities/person/陈静娴.md"
+        source_uri = "vibe://user/u/memories/entities/person/Hanako.md"
+        target_uri = "vibe://user/u/memories/entities/person/Yamada_Hanako.md"
         old_file = MemoryFile(uri=source_uri, memory_type="entities", content="source")
         mock_vibe_fs = MagicMock()
         mock_vibe_fs.read_file = AsyncMock(return_value=target_content)
@@ -1239,7 +1250,7 @@ class TestMemoryUpdater:
             upsert_operations=[
                 ResolvedOperation(
                     old_memory_file_content=old_file,
-                    memory_fields={"name": "陈静娴"},
+                    memory_fields={"name": "Yamada_Hanako"},
                     memory_type="entities",
                     uris=[target_uri],
                 )
@@ -1432,8 +1443,8 @@ class TestMemoryUpdater:
 
     @pytest.mark.asyncio
     async def test_apply_operations_keeps_source_when_rename_write_fails(self):
-        source_uri = "vibe://user/u/memories/entities/person/阿珍.md"
-        target_uri = "vibe://user/u/memories/entities/person/陈静娴.md"
+        source_uri = "vibe://user/u/memories/entities/person/Hanako.md"
+        target_uri = "vibe://user/u/memories/entities/person/Yamada_Hanako.md"
         old_file = MemoryFile(uri=source_uri, memory_type="entities", content="source")
         mock_vibe_fs = MagicMock()
         mock_vibe_fs.read_file = AsyncMock(side_effect=NotFoundError(target_uri, "file"))
@@ -1448,7 +1459,7 @@ class TestMemoryUpdater:
             upsert_operations=[
                 ResolvedOperation(
                     old_memory_file_content=old_file,
-                    memory_fields={"name": "陈静娴"},
+                    memory_fields={"name": "Yamada_Hanako"},
                     memory_type="entities",
                     uris=[target_uri],
                 )
@@ -1478,9 +1489,9 @@ class TestMemoryUpdater:
     async def test_apply_operations_preserves_memories_when_fresh_reads_fail(
         self, read_error, retryable, write_first
     ):
-        source_uri = "vibe://user/u/memories/entities/person/阿珍.md"
-        target_uri = "vibe://user/u/memories/entities/person/陈静娴.md"
-        update_uri = "vibe://user/u/memories/entities/person/小王.md"
+        source_uri = "vibe://user/u/memories/entities/person/Hanako.md"
+        target_uri = "vibe://user/u/memories/entities/person/Yamada_Hanako.md"
+        update_uri = "vibe://user/u/memories/entities/person/Taro.md"
         old_file = MemoryFile(uri=source_uri, memory_type="entities", content="source")
         mock_vibe_fs = MagicMock()
         reads = [NotFoundError(target_uri, "file"), read_error]
@@ -1503,7 +1514,7 @@ class TestMemoryUpdater:
             upsert_operations=[
                 ResolvedOperation(
                     old_memory_file_content=old_file,
-                    memory_fields={"name": "陈静娴"},
+                    memory_fields={"name": "Yamada_Hanako"},
                     memory_type="entities",
                     uris=[target_uri],
                 ),
@@ -1540,15 +1551,15 @@ class TestMemoryUpdater:
 
     @pytest.mark.asyncio
     async def test_apply_operations_explicit_merge_to_existing_target_is_allowed(self):
-        source_uri = "vibe://user/u/memories/entities/person/阿珍.md"
-        target_uri = "vibe://user/u/memories/entities/person/陈静娴.md"
+        source_uri = "vibe://user/u/memories/entities/person/Hanako.md"
+        target_uri = "vibe://user/u/memories/entities/person/Yamada_Hanako.md"
         event_uri = "vibe://user/u/memories/events/2023/04/09/loan.md"
         event_link = {
             "from_uri": event_uri,
             "to_uri": source_uri,
             "link_type": "related_to",
             "weight": 0.8,
-            "match_text": "阿珍",
+            "match_text": "Hanako",
             "description": "source link",
         }
         source_file = MemoryFile(
@@ -1561,7 +1572,7 @@ class TestMemoryUpdater:
             uri=event_uri,
             memory_type="events",
             content=(
-                "[阿珍](../../../../entities/person/阿珍.md) helped. "
+                "[Hanako](../../../../entities/person/Hanako.md) helped. "
                 "[docs](https://example.com/docs) and [notes](./notes.md)."
             ),
             links=[event_link],
@@ -1614,8 +1625,8 @@ class TestMemoryUpdater:
         event = MemoryFileUtils.read(store[event_uri], uri=event_uri)
         assert event.links[0]["from_uri"] == event_uri
         assert event.links[0]["to_uri"] == target_uri
-        assert "../../../../entities/person/阿珍.md" not in event.content
-        assert "[阿珍](../../../../entities/person/陈静娴.md)" in event.content
+        assert "../../../../entities/person/Hanako.md" not in event.content
+        assert "[Hanako](../../../../entities/person/Yamada_Hanako.md)" in event.content
         assert "[docs](https://example.com/docs)" in event.content
         assert "[notes](./notes.md)" in event.content
         updater._apply_upsert.assert_awaited_once()
@@ -1623,8 +1634,8 @@ class TestMemoryUpdater:
 
     @pytest.mark.asyncio
     async def test_apply_operations_explicit_merge_inherits_source_forward_links(self):
-        source_uri = "vibe://user/u/memories/entities/person/阿珍.md"
-        target_uri = "vibe://user/u/memories/entities/person/陈静娴.md"
+        source_uri = "vibe://user/u/memories/entities/person/Hanako.md"
+        target_uri = "vibe://user/u/memories/entities/person/Yamada_Hanako.md"
         profile_uri = "vibe://user/u/memories/profile.md"
         source_file = MemoryFile(uri=source_uri, memory_type="entities", content="source")
         source_file.links = [
@@ -1808,8 +1819,8 @@ class TestMemoryUpdater:
 
     @pytest.mark.asyncio
     async def test_apply_operations_keeps_source_when_explicit_replacement_is_missing(self):
-        source_uri = "vibe://user/u/memories/entities/person/阿珍.md"
-        target_uri = "vibe://user/u/memories/entities/person/陈静娴.md"
+        source_uri = "vibe://user/u/memories/entities/person/Hanako.md"
+        target_uri = "vibe://user/u/memories/entities/person/Yamada_Hanako.md"
         source_file = MemoryFile(uri=source_uri, memory_type="entities", content="source")
         mock_vibe_fs = MagicMock()
         mock_vibe_fs.read_file = AsyncMock(side_effect=NotFoundError(target_uri, "file"))
@@ -2023,8 +2034,8 @@ class TestMemoryUpdater:
 
     @pytest.mark.asyncio
     async def test_apply_operations_keeps_source_when_link_migration_fails(self):
-        source_uri = "vibe://user/u/memories/entities/person/阿珍.md"
-        target_uri = "vibe://user/u/memories/entities/person/陈静娴.md"
+        source_uri = "vibe://user/u/memories/entities/person/Hanako.md"
+        target_uri = "vibe://user/u/memories/entities/person/Yamada_Hanako.md"
         source_file = MemoryFile(uri=source_uri, memory_type="entities", content="source")
         mock_vibe_fs = MagicMock()
         mock_vibe_fs.read_file = AsyncMock(side_effect=NotFoundError(target_uri, "file"))
@@ -2040,7 +2051,7 @@ class TestMemoryUpdater:
             upsert_operations=[
                 ResolvedOperation(
                     old_memory_file_content=source_file,
-                    memory_fields={"name": "陈静娴"},
+                    memory_fields={"name": "Yamada_Hanako"},
                     memory_type="entities",
                     uris=[target_uri],
                 )
@@ -2060,9 +2071,7 @@ class TestMemoryUpdater:
         caroline_uri = (
             "vibe://user/Caroline/memories/events/2023/05/08/career_education_planning.md"
         )
-        melanie_uri = (
-            "vibe://user/Melanie/memories/events/2023/05/08/career_education_planning.md"
-        )
+        melanie_uri = "vibe://user/Melanie/memories/events/2023/05/08/career_education_planning.md"
         profile_uri = "vibe://user/Caroline/memories/profile.md"
 
         schema = MemoryTypeSchema(
@@ -2176,8 +2185,8 @@ class TestMemoryUpdater:
             upsert_operations=[
                 ResolvedOperation(
                     memory_fields={
-                        "name": "王大锤",
-                        "content": "王大锤的身份证资料见资源。",
+                        "name": "Suzuki Ichiro",
+                        "content": "Suzuki Ichiro's ID documents are in the resource.",
                     },
                     memory_type="entities",
                     uris=[memory_uri],
@@ -2191,7 +2200,7 @@ class TestMemoryUpdater:
                     from_uri=memory_uri,
                     to_uri=resource_uri,
                     link_type="references_resource",
-                    match_text="资源",
+                    match_text="resource",
                 )
             ],
         )
@@ -2247,8 +2256,8 @@ class TestMemoryUpdater:
             upsert_operations=[
                 ResolvedOperation(
                     memory_fields={
-                        "name": "不二周助",
-                        "content": f"用户保存了一张[不二周助]({resource_uri})的照片",
+                        "name": "Fuji Syusuke",
+                        "content": f"The user saved a photo of [Fuji Syusuke]({resource_uri})",
                     },
                     memory_type="entities",
                     uris=[memory_uri],
@@ -2263,14 +2272,14 @@ class TestMemoryUpdater:
         await updater.apply_operations(operations=operations, ctx=ctx)
 
         mf = MemoryFileUtils.read(store[memory_uri], uri=memory_uri)
-        assert mf.content == f"用户保存了一张[不二周助]({resource_uri})的照片"
+        assert mf.content == f"The user saved a photo of [Fuji Syusuke]({resource_uri})"
         assert mf.links == []
         assert mf.extra_fields["resource_refs"] == [
             {
                 "resource_uri": resource_uri,
                 "source": "session.commit",
                 "created_at": mf.extra_fields["resource_refs"][0]["created_at"],
-                "match_text": "不二周助",
+                "match_text": "Fuji Syusuke",
             }
         ]
 
@@ -2311,8 +2320,8 @@ class TestMemoryUpdater:
             upsert_operations=[
                 ResolvedOperation(
                     memory_fields={
-                        "name": "不二周助",
-                        "content": f"今天是清明节。用户保存了一张不二周助的照片 {resource_uri}",
+                        "name": "Fuji Syusuke",
+                        "content": f"Today is a holiday. The user saved a photo of Fuji Syusuke {resource_uri}",
                     },
                     memory_type="entities",
                     uris=[memory_uri],
@@ -2327,10 +2336,16 @@ class TestMemoryUpdater:
         await updater.apply_operations(operations=operations, ctx=ctx)
 
         mf = MemoryFileUtils.read(store[memory_uri], uri=memory_uri)
-        assert mf.content == f"今天是清明节。[用户保存了一张不二周助的照片]({resource_uri})"
+        assert (
+            mf.content
+            == f"Today is a holiday. [The user saved a photo of Fuji Syusuke]({resource_uri})"
+        )
         assert mf.extra_fields["resource_refs"][0]["resource_uri"] == resource_uri
         assert mf.extra_fields["resource_refs"][0]["source"] == "session.commit"
-        assert mf.extra_fields["resource_refs"][0]["match_text"] == "用户保存了一张不二周助的照片"
+        assert (
+            mf.extra_fields["resource_refs"][0]["match_text"]
+            == "The user saved a photo of Fuji Syusuke"
+        )
 
 
 # The TestApplyWriteWithContentInFields tests are outdated because WriteOp no longer exists
@@ -2492,11 +2507,11 @@ Goodbye"""
         uri = "vibe://test/test.md"
         original_full_content = (
             "# [John](entities/fitness/beginner-yoga.md)\n"
-            "- [爱好](entities/hobbies/reading.md)：游戏开发、音乐演奏、公益活动\n\n"
+            "- [Hobbies](entities/hobbies/reading.md): game development, music, charity work\n\n"
             "<!-- MEMORY_FIELDS\n"
             '{"memory_type": "test", "name": "test", "links": ['
             '{"from_uri": "vibe://test/test.md", "to_uri": "vibe://test/entities/fitness/beginner-yoga.md", "match_text": "John"}, '
-            '{"from_uri": "vibe://test/test.md", "to_uri": "vibe://test/entities/hobbies/reading.md", "match_text": "爱好"}'
+            '{"from_uri": "vibe://test/test.md", "to_uri": "vibe://test/entities/hobbies/reading.md", "match_text": "Hobbies"}'
             "]}\n"
             "-->"
         )
@@ -2515,8 +2530,11 @@ Goodbye"""
         patch = StrPatch(
             blocks=[
                 SearchReplaceBlock(
-                    search="# John\n- 爱好：游戏开发、音乐演奏、公益活动",
-                    replace="# John\n- 爱好：游戏开发、音乐演奏、公益活动\n- 近期动态：加入志愿者队伍",
+                    search="# John\n- Hobbies: game development, music, charity work",
+                    replace=(
+                        "# John\n- Hobbies: game development, music, charity work\n"
+                        "- Recent news: joined a volunteer team"
+                    ),
                 )
             ]
         )
@@ -2532,7 +2550,7 @@ Goodbye"""
 
         assert written_content is not None
         result = MemoryFileUtils.read(written_content)
-        assert "近期动态：加入志愿者队伍" in result.plain_content()
+        assert "Recent news: joined a volunteer team" in result.plain_content()
 
 
 class TestConsecutivePatchesSameURI:

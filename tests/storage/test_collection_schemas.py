@@ -137,7 +137,7 @@ class _DummyConfig:
             get_embedder=lambda: embedder,
             dense=SimpleNamespace(
                 provider="local",
-                model="bge-small-zh-v1.5-f16",
+                model="nomic-embed-text-v1.5-q8",
                 model_path=None,
             ),
             sparse=None,
@@ -723,7 +723,7 @@ async def test_init_context_collection_writes_embedding_metadata(monkeypatch):
     description = captured["schema"]["Description"]
     assert "[vibeking.embedding]" in description
     assert '"provider": "local"' in description
-    assert '"model": "bge-small-zh-v1.5-f16"' in description
+    assert '"model": "nomic-embed-text-v1.5-q8"' in description
 
 
 @pytest.mark.asyncio
@@ -821,7 +821,7 @@ def test_build_embedding_metadata_hashes_resolved_local_model_path(tmp_path):
     payload = _build_embedding_metadata(config)
 
     assert payload["provider"] == "local"
-    assert payload["model"] == "bge-small-zh-v1.5-f16"
+    assert payload["model"] == "nomic-embed-text-v1.5-q8"
     assert payload["model_identity"] == hashlib.sha256(expected.encode("utf-8")).hexdigest()
     assert "schema_version" not in payload
 

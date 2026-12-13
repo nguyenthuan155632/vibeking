@@ -77,12 +77,12 @@ def test_message_range_accepts_extended_fractional_seconds():
 
 def test_extraction_context_chunks_long_text_and_preserves_decimal_numbers(stub_provider_config):
     text = (
-        "周一 "
-        + "需求沟通。" * 20
-        + "上下文用量out：21.9K、in：110.2k、缓存读取501.0k，先简单记录下来。 "
-        + "周二 面试三个新员工：王军优势是agent算法，田伟优势是分布式后端架构，"
-        + "金然优势是Agent架构全栈，缺点是缺乏CPU服务器底层调优经验 "
-        + "周三 query-builder的输出直接进行判断会触发错误，原因不明。"
+        "\u6708\u66dc\u65e5 "
+        + "\u8981\u4ef6の\u6253ち\u5408わせ\u3002" * 20
+        + "コンテキスト\u4f7f\u7528\u91cf out\uff1a21.9K\u3001in\uff1a110.2k\u3001キャッシュ\u8aadみ\u53d6り501.0k\u3001まずは\u7c21\u5358に\u8a18\u9332する\u3002 "
+        + "\u706b\u66dc\u65e5 \u65b0\u5165\u793e\u54e1\u4e09\u4ebaの\u9762\u63a5\uff1a\u5c71\u7530はエージェントアルゴリズム\u3001\u7530\u4e2dは\u5206\u6563バックエンド\u8a2d\u8a08\u3001"
+        + "\u4f50\u85e4はエージェント\u8a2d\u8a08のフルスタックが\u5f37みで\u3001CPUサーバーの\u4f4eレベル\u8abf\u6574の\u7d4c\u9a13が\u8db3りない "
+        + "\u6c34\u66dc\u65e5 query-builderの\u51fa\u529bをそのまま\u5224\u5b9aするとエラーになるが\u3001\u539f\u56e0は\u4e0d\u660e\u3002"
     )
     extract_context = ExtractContext(
         [
@@ -155,9 +155,7 @@ def test_peer_id_routes_peer_memory_for_all_role_selected_types(stub_provider_co
         ResolvedOperation(memory_fields=tool_fields, memory_type="tools", uris=[]),
         extract_context,
     )
-    assert tool_uris == [
-        "vibe://user/support_bot/peers/web-visitor-alice/memories/tools/email.md"
-    ]
+    assert tool_uris == ["vibe://user/support_bot/peers/web-visitor-alice/memories/tools/email.md"]
 
 
 def test_peer_id_range_does_not_route_without_allowed_peer_ids(stub_provider_config):

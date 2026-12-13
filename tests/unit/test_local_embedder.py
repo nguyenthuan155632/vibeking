@@ -9,7 +9,6 @@ from types import SimpleNamespace
 import pytest
 
 from vibeking.models.embedder.local_embedders import (
-    DEFAULT_BGE_ZH_QUERY_INSTRUCTION,
     DEFAULT_LOCAL_DENSE_MODEL,
     LocalDenseEmbedder,
 )
@@ -44,7 +43,7 @@ class _FakeLlama:
 
     def create_embedding(self, payload):
         self.__class__.inputs.append(payload)
-        return {"data": [{"embedding": [0.1] * 512}]}
+        return {"data": [{"embedding": [0.1] * 768}]}
 
 
 @pytest.fixture(autouse=True)
@@ -59,7 +58,7 @@ def test_embedding_config_defaults_to_local_dense():
     assert config.dense is not None
     assert config.dense.provider == "local"
     assert config.dense.model == DEFAULT_LOCAL_DENSE_MODEL
-    assert config.dimension == 512
+    assert config.dimension == 768
 
 
 def test_local_embedding_config_rejects_unknown_model():
@@ -95,16 +94,16 @@ def test_local_embedder_uses_explicit_model_path(monkeypatch, tmp_path):
     embedder = LocalDenseEmbedder(model_path=str(model_path))
 
     assert Path(_FakeLlama.init_kwargs[-1]["model_path"]) == model_path.resolve()
-    result = embedder.embed("你好", is_query=False)
-    assert len(result.dense_vector) == 512
-    assert _FakeLlama.inputs[-1] == "你好"
+    result = embedder.embed("こんにちは", is_query=False)
+    assert len(result.dense_vector) == 768
+    assert _FakeLlama.inputs[-1] == "こんにちは"
 
 
-def test_local_embedder_downloads_default_model_and_prefixes_query(monkeypatch, tmp_path):
+def test_local_embedder_downloads_default_model_without_query_prefix(monkeypatch, tmp_path):
     downloaded = {"count": 0}
 
     def _fake_get(url, stream=True, timeout=(10, 300)):
-        assert "bge-small-zh-v1.5-f16.gguf" in url
+        assert "nomic-embed-text-v1.5.Q8_0.gguf" in url
         assert stream is True
         assert timeout == (10, 300)
         downloaded["count"] += 1
@@ -119,11 +118,27 @@ def test_local_embedder_downloads_default_model_and_prefixes_query(monkeypatch, 
     embedder = LocalDenseEmbedder(cache_dir=str(tmp_path))
 
     assert downloaded["count"] == 1
-    assert (tmp_path / "bge-small-zh-v1.5-f16.gguf").exists()
+    assert (tmp_path / "nomic-embed-text-v1.5.Q8_0.gguf").exists()
 
-    result = embedder.embed("测试问题", is_query=True)
-    assert len(result.dense_vector) == 512
-    assert _FakeLlama.inputs[-1] == f"{DEFAULT_BGE_ZH_QUERY_INSTRUCTION}测试问题"
+    result = embedder.embed("テストのしつもん", is_query=True)
+    assert len(result.dense_vector) == 768
+    assert _FakeLlama.inputs[-1] == "テストのしつもん"
+
+
+def test_local_embedder_prefixes_query_with_explicit_instruction(monkeypatch, tmp_path):
+    model_path = tmp_path / "model.gguf"
+    model_path.write_bytes(b"gguf")
+    monkeypatch.setattr(
+        "vibeking.models.embedder.local_embedders.importlib.import_module",
+        lambda _name: SimpleNamespace(Llama=_FakeLlama),
+    )
+
+    embedder = LocalDenseEmbedder(model_path=str(model_path), query_instruction="query: ")
+
+    embedder.embed("doc", is_query=False)
+    assert _FakeLlama.inputs[-1] == "doc"
+    embedder.embed("question", is_query=True)
+    assert _FakeLlama.inputs[-1] == "query: question"
 
 
 @pytest.mark.parametrize("concurrent_operation", ["embed", "close"])
@@ -185,9 +200,9 @@ def test_local_embedder_serializes_native_calls(
             with pytest.raises(RuntimeError, match="native embedding failed"):
                 first.result(timeout=5)
         else:
-            assert first.result(timeout=5).dense_vector == [0.1] * 512
+            assert first.result(timeout=5).dense_vector == [0.1] * 768
         result = second.result(timeout=5)
         if concurrent_operation == "embed":
-            assert result.dense_vector == [0.1] * 512
-            assert BlockingLlama.inputs[-1] == f"{DEFAULT_BGE_ZH_QUERY_INSTRUCTION}second"
+            assert result.dense_vector == [0.1] * 768
+            assert BlockingLlama.inputs[-1] == "second"
         assert not overlapping.is_set()

@@ -32,12 +32,6 @@ const DEFAULT_CAPABILITIES: RemoteResourceCapabilities = {
   watch: true,
 }
 
-const TOS_CAPABILITIES: RemoteResourceCapabilities = {
-  exactDestination: true,
-  nativeOptions: false,
-  watch: false,
-}
-
 export type RemoteSourceOptionState = {
   git: {
     authMode: GitAuthMode
@@ -113,11 +107,6 @@ const WEB_STRATEGY: RemoteSourceStrategy = {
   capabilities: DEFAULT_CAPABILITIES,
 }
 
-const TOS_STRATEGY: RemoteSourceStrategy = {
-  build: () => ({ add_type: 'tos' }),
-  capabilities: TOS_CAPABILITIES,
-}
-
 const REMOTE_SOURCE_STRATEGIES: Record<
   RemoteResourceKind,
   RemoteSourceStrategy
@@ -127,7 +116,6 @@ const REMOTE_SOURCE_STRATEGIES: Record<
   webFeed: WEB_STRATEGY,
   webPage: WEB_STRATEGY,
   remoteFile: DEFAULT_STRATEGY,
-  tos: TOS_STRATEGY,
 }
 
 function getRemoteSourceStrategy(kind: RemoteResourceKind) {

@@ -59,11 +59,6 @@ PROVIDER_CONFIGS: Dict[str, Dict[str, Any]] = {
         "env_key": "ANTHROPIC_API_KEY",
         "litellm_prefix": "anthropic",
     },
-    "deepseek": {
-        "keywords": ("deepseek",),
-        "env_key": "DEEPSEEK_API_KEY",
-        "litellm_prefix": "deepseek",
-    },
     "gemini": {
         "keywords": ("gemini", "google"),
         "env_key": "GEMINI_API_KEY",
@@ -78,26 +73,6 @@ PROVIDER_CONFIGS: Dict[str, Dict[str, Any]] = {
         "keywords": ("gpt", "o1", "o3", "o4"),
         "env_key": "OPENAI_API_KEY",
         "litellm_prefix": "",
-    },
-    "moonshot": {
-        "keywords": ("moonshot", "kimi"),
-        "env_key": "MOONSHOT_API_KEY",
-        "litellm_prefix": "moonshot",
-    },
-    "zhipu": {
-        "keywords": ("glm", "zhipu"),
-        "env_key": "ZHIPUAI_API_KEY",
-        "litellm_prefix": "zhipu",
-    },
-    "dashscope": {
-        "keywords": ("qwen", "dashscope"),
-        "env_key": "DASHSCOPE_API_KEY",
-        "litellm_prefix": "dashscope",
-    },
-    "minimax": {
-        "keywords": ("minimax",),
-        "env_key": "MINIMAX_API_KEY",
-        "litellm_prefix": "minimax",
     },
 }
 
@@ -221,8 +196,7 @@ class LiteLLMVLMProvider(VLMBase):
 
         if provider and provider in PROVIDER_CONFIGS:
             prefix = PROVIDER_CONFIGS[provider]["litellm_prefix"]
-            is_zhipu_zai_model = provider == "zhipu" and model.startswith("zai/")
-            if prefix and not model.startswith(f"{prefix}/") and not is_zhipu_zai_model:
+            if prefix and not model.startswith(f"{prefix}/"):
                 return f"{prefix}/{model}"
             return model
 
@@ -404,12 +378,7 @@ class LiteLLMVLMProvider(VLMBase):
             extra.setdefault("think", self._effective_thinking(thinking))
             kwargs["extra_body"] = extra
 
-        # Only send enable_thinking to DashScope-compatible providers
         provider = self._detected_provider or detect_provider_by_model(model)
-        if provider == "dashscope":
-            extra = kwargs.get("extra_body", {})
-            extra["enable_thinking"] = self._effective_thinking(thinking)
-            kwargs["extra_body"] = extra
 
         # Workaround for LiteLLM bug where Gemini context-caching path emits
         # both `cachedContent` and `toolConfig`, which Gemini rejects with a

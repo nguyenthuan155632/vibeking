@@ -65,13 +65,17 @@ it('drops saved profiles and identities of a service type that no longer exists'
         {
           id: 'removed',
           name: 'Removed',
-          connection: { ...fallback, serviceSelection: 'volcengine' },
+          connection: { ...fallback, serviceSelection: 'legacy-cloud' },
         },
         {
           ...kept,
           identities: [
             { ...fallback, apiKey: 'kept-key' },
-            { ...fallback, apiKey: 'gone-key', serviceSelection: 'volcengine' },
+            {
+              ...fallback,
+              apiKey: 'gone-key',
+              serviceSelection: 'legacy-cloud',
+            },
           ],
         },
       ],
@@ -93,7 +97,7 @@ it('falls back to the default profile when only removed service types were saved
         {
           id: 'removed',
           name: 'Removed',
-          connection: { ...fallback, serviceSelection: 'volcengine' },
+          connection: { ...fallback, serviceSelection: 'legacy-cloud' },
         },
       ],
     }),

@@ -46,21 +46,21 @@ class TestRewriteRelativeLinks:
         return MarkdownParser()
 
     def _make_tree(self, tmp_path: Path) -> Path:
-        """构造与真实 knowledge 同形的小目录，返回入库根 (knowledge/)。"""
+        """Build a small tree shaped like a real knowledge base; return the import root (knowledge/)."""
         kb = tmp_path / "knowledge"
-        tgt = kb / "目录甲" / "目录乙" / "目录丙"
+        tgt = kb / "フォルダA" / "フォルダB" / "フォルダC"
         tgt.mkdir(parents=True)
-        (tgt / "文档.md").write_text("# 目标\n\n内容", encoding="utf-8")
+        (tgt / "ドキュメント.md").write_text("# もくひょう\n\nないよう", encoding="utf-8")
         (kb / "img").mkdir()
         (kb / "img" / "a.png").write_bytes(b"\x89PNG\r\n\x1a\n")
-        (kb / "文档.md").write_text("placeholder", encoding="utf-8")
+        (kb / "ドキュメント.md").write_text("placeholder", encoding="utf-8")
         return kb
 
     async def _rewrite(self, parser, kb, content, section_subpath=""):
         rewrite_ctx = _RewriteContext(
-            source_path=str(kb / "文档.md"),
-            doc_name="文档",
-            root_dir="vibe://temp/test/文档",
+            source_path=str(kb / "ドキュメント.md"),
+            doc_name="ドキュメント",
+            root_dir="vibe://temp/test/ドキュメント",
             import_root=str(kb),
             base_dir=kb,
             allowed_media_dirs=None,
@@ -79,19 +79,19 @@ class TestRewriteRelativeLinks:
         out = await self._rewrite(
             self._parser(),
             kb,
-            "见 [x](./目录甲/目录乙/目录丙/文档.md)",
+            "みて [x](./フォルダA/フォルダB/フォルダC/ドキュメント.md)",
         )
-        assert out == "见 [x](../目录甲/目录乙/目录丙/文档/)"
+        assert out == "みて [x](../フォルダA/フォルダB/フォルダC/ドキュメント/)"
 
     async def test_nonempty_subpath_adds_one_more_parent(self, tmp_path: Path):
         kb = self._make_tree(tmp_path)
         out = await self._rewrite(
             self._parser(),
             kb,
-            "[x](./目录甲/目录乙/目录丙/文档.md)",
-            section_subpath="二、示例小节",
+            "[x](./フォルダA/フォルダB/フォルダC/ドキュメント.md)",
+            section_subpath="に・サンプルせつ",
         )
-        assert out == "[x](../../目录甲/目录乙/目录丙/文档/)"
+        assert out == "[x](../../フォルダA/フォルダB/フォルダC/ドキュメント/)"
 
     async def test_image_not_ingestable_depth_adjusted(self, tmp_path: Path):
         # img/a.png is a stub (no decodable pixels) so #2429's _ingest_local_images
@@ -131,9 +131,9 @@ class TestRewriteRelativeLinks:
         out = await self._rewrite(
             self._parser(),
             kb,
-            "[x](目录甲/目录乙/目录丙/文档.md)",
+            "[x](フォルダA/フォルダB/フォルダC/ドキュメント.md)",
         )
-        assert out == "[x](../目录甲/目录乙/目录丙/文档/)"
+        assert out == "[x](../フォルダA/フォルダB/フォルダC/ドキュメント/)"
 
     async def test_target_outside_import_root_unchanged(self, tmp_path: Path):
         kb = self._make_tree(tmp_path)
@@ -148,36 +148,41 @@ class TestRewriteRelativeLinks:
         out = await self._rewrite(
             self._parser(),
             kb,
-            "[x](./目录甲/目录乙/目录丙/文档.md#流程)",
+            "[x](./フォルダA/フォルダB/フォルダC/ドキュメント.md#ながれ)",
         )
-        assert out == "[x](../目录甲/目录乙/目录丙/文档/文档.md#流程)"
+        assert out == "[x](../フォルダA/フォルダB/フォルダC/ドキュメント/ドキュメント.md#ながれ)"
 
     async def test_query_suffix_kept_for_small_file(self, tmp_path: Path):
         kb = self._make_tree(tmp_path)
         out = await self._rewrite(
             self._parser(),
             kb,
-            "[x](./目录甲/目录乙/目录丙/文档.md?v=1)",
+            "[x](./フォルダA/フォルダB/フォルダC/ドキュメント.md?v=1)",
         )
-        assert out == "[x](../目录甲/目录乙/目录丙/文档/文档.md?v=1)"
+        assert out == "[x](../フォルダA/フォルダB/フォルダC/ドキュメント/ドキュメント.md?v=1)"
 
     async def test_split_target_keeps_raw_and_encoded_fragments(self, tmp_path: Path):
         kb = self._make_tree(tmp_path)
-        target = kb / "目录甲" / "目录乙" / "目录丙" / "big.md"
+        target = kb / "フォルダA" / "フォルダB" / "フォルダC" / "big.md"
         target.write_text(
             "\n\n".join(
-                f"## {title}\n\n" + "正文内容。" * 240
-                for title in ("第1章 部署", "第2章 监控", "第3章 排查", "Logs & Metrics")
+                f"## {title}\n\n" + "ほんぶん." * 240
+                for title in (
+                    "だい1しょう デプロイ",
+                    "だい2しょう モニタリング",
+                    "だい3しょう トラブル",
+                    "Logs & Metrics",
+                )
             ),
             encoding="utf-8",
         )
-        fragment = "第3章-排查"
+        fragment = "だい3しょう-トラブル"
         encoded_fragment = quote(fragment)
-        source = kb / "文档.md"
+        source = kb / "ドキュメント.md"
         source.write_text(
-            f"[raw](./目录甲/目录乙/目录丙/big.md#{fragment})\n"
-            f"[encoded](./目录甲/目录乙/目录丙/big.md#{encoded_fragment})\n"
-            "[Logs](./目录甲/目录乙/目录丙/big.md#logs--metrics)",
+            f"[raw](./フォルダA/フォルダB/フォルダC/big.md#{fragment})\n"
+            f"[encoded](./フォルダA/フォルダB/フォルダC/big.md#{encoded_fragment})\n"
+            "[Logs](./フォルダA/フォルダB/フォルダC/big.md#logs--metrics)",
             encoding="utf-8",
         )
 
@@ -193,10 +198,10 @@ class TestRewriteRelativeLinks:
 
         assert result.artifact_ref is not None
         assert list(output.iterdir()) == [Path(result.artifact_ref.root)]
-        content = await store.read_bytes(result.artifact_ref, "文档/文档.md")
+        content = await store.read_bytes(result.artifact_ref, "ドキュメント/ドキュメント.md")
         raw, encoded, logs = content.decode().splitlines()
-        directory = "../目录甲/目录乙/目录丙/"
-        section = "big/第3章_排查.md"
+        directory = "../フォルダA/フォルダB/フォルダC/"
+        section = "big/だい3しょう_トラブル.md"
         assert raw == f"[raw]({directory}{section}#{fragment})"
         assert encoded == f"[encoded]({directory}{section}#{encoded_fragment})"
         logs_prefix = f"[Logs]({directory}big/"
@@ -207,7 +212,7 @@ class TestRewriteRelativeLinks:
         parsed_target = await parser.parse(target, parse_output_store=store)
         assert parsed_target.artifact_ref is not None
         assert (
-            "## 第3章 排查"
+            "## だい3しょう トラブル"
             in (await store.read_bytes(parsed_target.artifact_ref, section)).decode()
         )
         assert (
@@ -219,7 +224,7 @@ class TestRewriteRelativeLinks:
         self, tmp_path: Path
     ):
         kb = self._make_tree(tmp_path)
-        big = kb / "目录甲" / "目录乙" / "目录丙" / "big.md"
+        big = kb / "フォルダA" / "フォルダB" / "フォルダC" / "big.md"
         big.write_text(
             "# Target ##\n\n" + "A" * 1200 + "\n\n# Other\n\n" + "B" * 1200,
             encoding="utf-8",
@@ -227,12 +232,12 @@ class TestRewriteRelativeLinks:
         out = await self._rewrite(
             self._parser(),
             kb,
-            "[found](./目录甲/目录乙/目录丙/big.md#target) "
-            "[missing](./目录甲/目录乙/目录丙/big.md#不存在的章节)",
+            "[found](./フォルダA/フォルダB/フォルダC/big.md#target) "
+            "[missing](./フォルダA/フォルダB/フォルダC/big.md#そんざいしないしょう)",
         )
         assert out == (
-            "[found](../目录甲/目录乙/目录丙/big/Target.md#target) "
-            "[missing](../目录甲/目录乙/目录丙/big/)"
+            "[found](../フォルダA/フォルダB/フォルダC/big/Target.md#target) "
+            "[missing](../フォルダA/フォルダB/フォルダC/big/)"
         )
 
     async def test_multiple_links_on_one_line(self, tmp_path: Path):
@@ -240,37 +245,41 @@ class TestRewriteRelativeLinks:
         out = await self._rewrite(
             self._parser(),
             kb,
-            "a [1](./目录甲/目录乙/目录丙/文档.md) b ![p](./img/a.png)",
+            "a [1](./フォルダA/フォルダB/フォルダC/ドキュメント.md) b ![p](./img/a.png)",
         )
         assert out == (
-            "a [1](../目录甲/目录乙/目录丙/文档/) "
+            "a [1](../フォルダA/フォルダB/フォルダC/ドキュメント/) "
             "b ![p](../img/a.png)"  # stub image: not ingestable -> depth-adjusted
         )
 
     async def test_future_bare_file_layout_points_at_file(self, tmp_path: Path):
-        """前瞻：若 MarkdownParser 改为小 .md 不再拆成目录（in-memory parse 得到裸
-        文件 layout），重写自动指向文件而非目录——落点完全由 layout 决定、无目录化假设。
-        无需改 _rewrite_single_link，只要 parse_content 的产物变了就自动跟随。"""
+        """Forward-looking: if MarkdownParser stops splitting small .md files into directories
+        (the in-memory parse yields a bare file layout), the rewrite points at the file instead
+        of a directory. The target is decided by the layout alone, with no directory assumption,
+        so _rewrite_single_link needs no change when parse_content output changes."""
         kb = self._make_tree(tmp_path)
         p = self._parser()
 
         async def fake_bare_layout(_path, _context):
-            # 模拟未来：目标入库为单个裸文件，无 <dir>/ 包裹
-            return {"文档.md": "# 目标\n\n内容"}
+            # Simulate the future: the target is imported as one bare file, with no <dir>/ wrapper
+            return {"ドキュメント.md": "# もくひょう\n\nないよう"}
 
         p._target_split_files = fake_bare_layout  # type: ignore[method-assign]
-        base = "./目录甲/目录乙/目录丙/文档.md"
-        # 无 suffix → 文件本身（无尾斜杠），而非 文档/ 目录
-        assert await self._rewrite(p, kb, f"[x]({base})") == "[x](../目录甲/目录乙/目录丙/文档.md)"
-        # ?query → 文件 + 保留查询串
+        base = "./フォルダA/フォルダB/フォルダC/ドキュメント.md"
+        # No suffix -> the file itself (no trailing slash), not a directory
+        assert (
+            await self._rewrite(p, kb, f"[x]({base})")
+            == "[x](../フォルダA/フォルダB/フォルダC/ドキュメント.md)"
+        )
+        # ?query -> the file, keeping the query string
         assert (
             await self._rewrite(p, kb, f"[x]({base}?v=1)")
-            == "[x](../目录甲/目录乙/目录丙/文档.md?v=1)"
+            == "[x](../フォルダA/フォルダB/フォルダC/ドキュメント.md?v=1)"
         )
-        # #anchor → 文件 + 保留锚点（裸单文件内任意锚点仍有效）
+        # #anchor -> the file, keeping the anchor (any anchor stays valid in a single bare file)
         assert (
-            await self._rewrite(p, kb, f"[x]({base}#任意)")
-            == "[x](../目录甲/目录乙/目录丙/文档.md#任意)"
+            await self._rewrite(p, kb, f"[x]({base}#にんい)")
+            == "[x](../フォルダA/フォルダB/フォルダC/ドキュメント.md#にんい)"
         )
 
 
@@ -279,16 +288,16 @@ class TestSectionSubpath:
         return MarkdownParser()
 
     def test_file_directly_under_root_is_empty(self):
-        root = "vibe://temp/x/文档"
-        assert self._parser()._section_subpath(f"{root}/文档.md", root) == ""
+        root = "vibe://temp/x/ドキュメント"
+        assert self._parser()._section_subpath(f"{root}/ドキュメント.md", root) == ""
 
     def test_file_in_subdir(self):
-        root = "vibe://temp/x/文档"
-        uri = f"{root}/二、示例小节/sec_1.md"
-        assert self._parser()._section_subpath(uri, root) == "二、示例小节"
+        root = "vibe://temp/x/ドキュメント"
+        uri = f"{root}/に・サンプルせつ/sec_1.md"
+        assert self._parser()._section_subpath(uri, root) == "に・サンプルせつ"
 
     def test_file_in_nested_subdir(self):
-        root = "vibe://temp/x/文档"
+        root = "vibe://temp/x/ドキュメント"
         uri = f"{root}/a/b/sec.md"
         assert self._parser()._section_subpath(uri, root) == "a/b"
 
@@ -402,11 +411,11 @@ class TestParseContentRewiring:
         kb.mkdir()
         manual = kb / "manual.md"
         manual.write_text(
-            "# 安装\n\n" + ("这是一段足够长的安装说明。" * 1200),
+            "# インストール\n\n" + ("これはじゅうぶんにながいインストールせつめい." * 1200),
             encoding="utf-8",
         )
         index = kb / "index.md"
-        index.write_text("[安装说明](manual.md#安装)", encoding="utf-8")
+        index.write_text("[インストールガイド](manual.md#インストール)", encoding="utf-8")
 
         fake = FakeVibeFS()
         with patch.object(BaseParser, "_get_vibe_fs", return_value=fake):
@@ -418,15 +427,17 @@ class TestParseContentRewiring:
             )
 
         written = [_decode(value) for uri, value in fake.files.items() if uri.endswith(".md")]
-        assert written == ["[安装说明](../manual/manual.md#安装)"]
+        assert written == ["[インストールガイド](../manual/manual.md#インストール)"]
 
     async def test_parse_content_rewrites_link_when_enabled(self, tmp_path: Path):
         kb = tmp_path / "knowledge"
-        tgt = kb / "目录甲" / "目录乙" / "目录丙"
+        tgt = kb / "フォルダA" / "フォルダB" / "フォルダC"
         tgt.mkdir(parents=True)
-        (tgt / "文档.md").write_text("# 目标\n\n内容", encoding="utf-8")
-        src = kb / "文档.md"
-        src.write_text("见 [x](./目录甲/目录乙/目录丙/文档.md)", encoding="utf-8")
+        (tgt / "ドキュメント.md").write_text("# もくひょう\n\nないよう", encoding="utf-8")
+        src = kb / "ドキュメント.md"
+        src.write_text(
+            "みて [x](./フォルダA/フォルダB/フォルダC/ドキュメント.md)", encoding="utf-8"
+        )
 
         fake = FakeVibeFS()
         with patch.object(BaseParser, "_get_vibe_fs", return_value=fake):
@@ -434,52 +445,56 @@ class TestParseContentRewiring:
                 str(src), enable_link_rewrite=True, link_rewrite_root=str(kb)
             )
 
-        written = [_decode(c) for u, c in fake.files.items() if "见" in _decode(c)]
+        written = [_decode(c) for u, c in fake.files.items() if "みて" in _decode(c)]
         assert written, fake.files
-        assert "../目录甲/目录乙/目录丙/文档/" in written[0]
+        assert "../フォルダA/フォルダB/フォルダC/ドキュメント/" in written[0]
 
     async def test_parse_content_no_rewrite_when_disabled(self, tmp_path: Path):
         kb = tmp_path / "knowledge"
-        tgt = kb / "目录甲" / "目录乙" / "目录丙"
+        tgt = kb / "フォルダA" / "フォルダB" / "フォルダC"
         tgt.mkdir(parents=True)
-        (tgt / "文档.md").write_text("# 目标\n\n内容", encoding="utf-8")
-        src = kb / "文档.md"
-        src.write_text("见 [x](./目录甲/目录乙/目录丙/文档.md)", encoding="utf-8")
+        (tgt / "ドキュメント.md").write_text("# もくひょう\n\nないよう", encoding="utf-8")
+        src = kb / "ドキュメント.md"
+        src.write_text(
+            "みて [x](./フォルダA/フォルダB/フォルダC/ドキュメント.md)", encoding="utf-8"
+        )
 
         fake = FakeVibeFS()
         with patch.object(BaseParser, "_get_vibe_fs", return_value=fake):
             await MarkdownParser().parse(str(src))  # rewrite disabled by default
 
-        written = [_decode(c) for u, c in fake.files.items() if "见" in _decode(c)]
+        written = [_decode(c) for u, c in fake.files.items() if "みて" in _decode(c)]
         assert written, fake.files
-        assert "./目录甲/目录乙/目录丙/文档.md" in written[0]
+        assert "./フォルダA/フォルダB/フォルダC/ドキュメント.md" in written[0]
 
     async def test_no_rewrite_without_import_root(self, tmp_path: Path):
         # enable_link_rewrite=True but no link_rewrite_root (the single-file path):
         # without an ingest root there is nothing to bound against, so do NOT rewrite.
         kb = tmp_path / "knowledge"
-        tgt = kb / "目录甲" / "目录乙" / "目录丙"
+        tgt = kb / "フォルダA" / "フォルダB" / "フォルダC"
         tgt.mkdir(parents=True)
-        (tgt / "文档.md").write_text("# 目标\n\n内容", encoding="utf-8")
-        src = kb / "文档.md"
-        src.write_text("见 [x](./目录甲/目录乙/目录丙/文档.md)", encoding="utf-8")
+        (tgt / "ドキュメント.md").write_text("# もくひょう\n\nないよう", encoding="utf-8")
+        src = kb / "ドキュメント.md"
+        src.write_text(
+            "みて [x](./フォルダA/フォルダB/フォルダC/ドキュメント.md)", encoding="utf-8"
+        )
 
         fake = FakeVibeFS()
         with patch.object(BaseParser, "_get_vibe_fs", return_value=fake):
             await MarkdownParser().parse(str(src), enable_link_rewrite=True)
 
-        written = [_decode(c) for u, c in fake.files.items() if "见" in _decode(c)]
+        written = [_decode(c) for u, c in fake.files.items() if "みて" in _decode(c)]
         assert written, fake.files
-        assert "./目录甲/目录乙/目录丙/文档.md" in written[0]
+        assert "./フォルダA/フォルダB/フォルダC/ドキュメント.md" in written[0]
 
 
 class TestDirectoryEndToEnd:
     async def test_no_split_flat_markdown_keeps_cross_file_link_valid(self, tmp_path: Path):
         kb = tmp_path / "knowledge"
         kb.mkdir()
-        (kb / "target.md").write_text("# 目标\n\n内容", encoding="utf-8")
+        (kb / "target.md").write_text("# もくひょう\n\nないよう", encoding="utf-8")
         (kb / "source.md").write_text(
-            "见 [目标](target.md#目标)",
+            "みて [もくひょう](target.md#もくひょう)",
             encoding="utf-8",
         )
 
@@ -488,16 +503,16 @@ class TestDirectoryEndToEnd:
             result = await DirectoryParser().parse(str(kb), split_content=False)
 
         root = f"{result.temp_dir_path}/{kb.name}"
-        assert _decode(fake.files[f"{root}/source.md"]) == "见 [目标](target.md#目标)"
-        assert _decode(fake.files[f"{root}/target.md"]) == "# 目标\n\n内容"
+        assert _decode(fake.files[f"{root}/source.md"]) == "みて [もくひょう](target.md#もくひょう)"
+        assert _decode(fake.files[f"{root}/target.md"]) == "# もくひょう\n\nないよう"
 
     async def test_no_split_wrapped_source_links_to_flat_target(self, tmp_path: Path):
         kb = tmp_path / "knowledge"
         kb.mkdir()
         _write_valid_png(kb / "cover.png")
-        (kb / "target.md").write_text("# 目标\n\n内容", encoding="utf-8")
+        (kb / "target.md").write_text("# もくひょう\n\nないよう", encoding="utf-8")
         (kb / "source.md").write_text(
-            "![封面](cover.png)\n\n见 [目标](target.md#目标)",
+            "![カバー](cover.png)\n\nみて [もくひょう](target.md#もくひょう)",
             encoding="utf-8",
         )
 
@@ -507,7 +522,7 @@ class TestDirectoryEndToEnd:
 
         root = f"{result.temp_dir_path}/{kb.name}"
         source = _decode(fake.files[f"{root}/source/source.md"])
-        assert "见 [目标](../target.md#目标)" in source
+        assert "みて [もくひょう](../target.md#もくひょう)" in source
         assert f"{root}/target.md" in fake.files
 
     async def test_no_split_flat_source_links_to_wrapped_target(self, tmp_path: Path):
@@ -515,11 +530,11 @@ class TestDirectoryEndToEnd:
         kb.mkdir()
         _write_valid_png(kb / "cover.png")
         (kb / "target.md").write_text(
-            "# 目标\n\n![封面](cover.png)",
+            "# もくひょう\n\n![カバー](cover.png)",
             encoding="utf-8",
         )
         (kb / "source.md").write_text(
-            "见 [目标](target.md#目标)",
+            "みて [もくひょう](target.md#もくひょう)",
             encoding="utf-8",
         )
 
@@ -529,37 +544,39 @@ class TestDirectoryEndToEnd:
 
         root = f"{result.temp_dir_path}/{kb.name}"
         source = _decode(fake.files[f"{root}/source.md"])
-        assert source == "见 [目标](target/target.md#目标)"
+        assert source == "みて [もくひょう](target/target.md#もくひょう)"
         assert f"{root}/target/cover.png" in fake.files
 
     async def test_directory_ingest_rewrites_cross_file_link(self, tmp_path: Path):
         kb = tmp_path / "knowledge"
-        tgt = kb / "目录甲" / "目录乙" / "目录丙"
+        tgt = kb / "フォルダA" / "フォルダB" / "フォルダC"
         tgt.mkdir(parents=True)
-        (tgt / "文档.md").write_text("# 目标\n\n内容", encoding="utf-8")
-        (kb / "文档.md").write_text("见 [x](./目录甲/目录乙/目录丙/文档.md)", encoding="utf-8")
+        (tgt / "ドキュメント.md").write_text("# もくひょう\n\nないよう", encoding="utf-8")
+        (kb / "ドキュメント.md").write_text(
+            "みて [x](./フォルダA/フォルダB/フォルダC/ドキュメント.md)", encoding="utf-8"
+        )
 
         fake = FakeVibeFS()
         with patch.object(BaseParser, "_get_vibe_fs", return_value=fake):
             await DirectoryParser().parse(str(kb))
 
-        written = [_decode(c) for c in fake.files.values() if "见" in _decode(c)]
+        written = [_decode(c) for c in fake.files.values() if "みて" in _decode(c)]
         assert written, fake.files
-        assert "../目录甲/目录乙/目录丙/文档/" in written[0]
+        assert "../フォルダA/フォルダB/フォルダC/ドキュメント/" in written[0]
 
     async def test_directory_flat_mode_does_not_rewrite(self, tmp_path: Path):
         # preserve_structure=False -> rewrite disabled -> links left untouched.
         kb = tmp_path / "knowledge"
         sub = kb / "sub"
         sub.mkdir(parents=True)
-        (sub / "target.md").write_text("# 目标\n\n内容", encoding="utf-8")
-        (kb / "root.md").write_text("见 [x](./sub/target.md)", encoding="utf-8")
+        (sub / "target.md").write_text("# もくひょう\n\nないよう", encoding="utf-8")
+        (kb / "root.md").write_text("みて [x](./sub/target.md)", encoding="utf-8")
 
         fake = FakeVibeFS()
         with patch.object(BaseParser, "_get_vibe_fs", return_value=fake):
             await DirectoryParser().parse(str(kb), preserve_structure=False)
 
-        written = [_decode(c) for c in fake.files.values() if "见" in _decode(c)]
+        written = [_decode(c) for c in fake.files.values() if "みて" in _decode(c)]
         assert written, fake.files
         assert "./sub/target.md" in written[0]
 
@@ -783,10 +800,10 @@ class TestRewriteImageUris:
         root = "vibe://resources/res"
         fake = FakeVibeFS()
         fake.files = {
-            f"{root}/big/标题/章一/部分_1.md": "![p](./assets/d.jpg)".encode(),
-            f"{root}/big/标题/章一/d.jpg": b"img",
+            f"{root}/big/タイトル/しょういち/ぶぶん_1.md": "![p](./assets/d.jpg)".encode(),
+            f"{root}/big/タイトル/しょういち/d.jpg": b"img",
             f"{root}/big/.image_mappings.json": (
-                '{"标题/章一/部分_1.md": {"./assets/d.jpg": "d.jpg"}}'.encode()
+                '{"タイトル/しょういち/ぶぶん_1.md": {"./assets/d.jpg": "d.jpg"}}'.encode()
             ),
         }
 
@@ -794,8 +811,8 @@ class TestRewriteImageUris:
             stats = await rewrite_image_uris(root, lease_ref=None)
 
         assert stats == {"files_processed": 1, "references_rewritten": 1}
-        assert _decode(fake.files[f"{root}/big/标题/章一/部分_1.md"]) == (
-            f"![p]({root}/big/标题/章一/d.jpg)"
+        assert _decode(fake.files[f"{root}/big/タイトル/しょういち/ぶぶん_1.md"]) == (
+            f"![p]({root}/big/タイトル/しょういち/d.jpg)"
         )
         assert f"{root}/big/.image_mappings.json" not in fake.files
 

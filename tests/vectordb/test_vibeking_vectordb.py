@@ -95,15 +95,17 @@ class TestVibeKingVectorDB(unittest.TestCase):
         return sorted([item.id for item in result.data])
 
     def test_search_skips_candidate_with_corrupted_fields(self):
-        """损坏 fields 的 candidate 应被跳过，查询不抛异常，且剩余结果 id/score/fields 对齐不错位。
+        """A candidate with corrupted fields is skipped without raising, and the remaining
+        results keep their id/score/fields aligned.
 
-        复现根因：search_by_vector 对每条 candidate 无条件 json.loads，单条坏数据
-        （写入路径 uint16 截断产生的不完整 JSON）会让整个查询崩溃。修复后应跳过坏项、
-        同步过滤 pk/score，保持各列表对齐。
+        Root cause: search_by_vector called json.loads on every candidate, so one bad
+        record (incomplete JSON from uint16 truncation on the write path) crashed the
+        whole query. The fix skips bad items and filters pk/score in step so all lists
+        stay aligned.
         """
         collection = self._create_collection()
 
-        # 4 条数据，向量第 0 位各不相同 -> 与 query 的距离唯一 -> top-k 与 score 确定
+        # 4 records with distinct vector[0] -> unique distance to the query -> stable top-k and scores
         docs = []
         for i in range(4):
             vec = [0.0] * 1024
@@ -131,14 +133,14 @@ class TestVibeKingVectorDB(unittest.TestCase):
         self._create_index(collection)
 
         query = [0.0] * 1024
-        query[0] = 5.0  # l2 距离: doc_3=1, doc_2=2, doc_1=3, doc_0=4（唯一）
+        query[0] = 5.0  # l2 distance: doc_3=1, doc_2=2, doc_1=3, doc_0=4 (unique)
 
-        # 基准：未污染时的 id -> score 映射
+        # Baseline: id -> score mapping before corruption
         baseline = collection.search_by_vector("idx_filters", dense_vector=query, limit=10)
         baseline_scores = {item.id: item.score for item in baseline.data}
         self.assertEqual(len(baseline_scores), 4)
 
-        # 在坏数据真实入口 fetch_cands_data 处，把最近的 doc_3 的 fields 改成未闭合 JSON
+        # Corrupt the nearest doc_3 fields into unterminated JSON at fetch_cands_data, where bad data enters
         inner = collection._Collection__collection
         real_fetch = inner.store_mgr.fetch_cands_data
         corrupted = {}
@@ -156,11 +158,15 @@ class TestVibeKingVectorDB(unittest.TestCase):
         with patch.object(inner.store_mgr, "fetch_cands_data", side_effect=corrupting_fetch):
             result = collection.search_by_vector("idx_filters", dense_vector=query, limit=10)
 
-        self.assertTrue(corrupted.get("hit"), "测试未能注入损坏数据")
+        self.assertTrue(corrupted.get("hit"), "test failed to inject corrupted data")
         ids = sorted(item.id for item in result.data)
-        self.assertEqual(ids, ["doc_0", "doc_1", "doc_2"], "坏项应被跳过，其余有效项全部返回")
+        self.assertEqual(
+            ids,
+            ["doc_0", "doc_1", "doc_2"],
+            "bad item should be skipped and all other valid items returned",
+        )
         for item in result.data:
-            # id 与 fields 内 id 自洽、score 与基准一致 —— 任一错位都会让断言失败
+            # id matches fields.id and score matches the baseline; any misalignment fails here
             self.assertEqual(item.id, item.fields.get("id"))
             self.assertEqual(item.score, baseline_scores[item.id])
 

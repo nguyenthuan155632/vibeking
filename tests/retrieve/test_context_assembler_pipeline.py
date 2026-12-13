@@ -438,14 +438,12 @@ async def test_rewrite_receives_only_served_uris(monkeypatch):
     excluded = f"{USER_ROOT}/memories/preferences/excluded.md"
     hits = [_hit(served, 0.7, "Prefers short answers"), _hit(excluded, 0.8, "Unrelated")]
     complete = AsyncMock(
-        return_value=f"- Prefers short answers 来源：{served}\n- Unrelated 来源：{excluded}"
+        return_value=f"- Prefers short answers source: {served}\n- Unrelated source: {excluded}"
     )
     resolver = SimpleNamespace(
         get_query_planner=AsyncMock(return_value=SimpleNamespace(get_completion_async=complete))
     )
-    monkeypatch.setattr(
-        rewrite_module, "get_vibeking_config", lambda: VibeKingConfig.from_dict({})
-    )
+    monkeypatch.setattr(rewrite_module, "get_vibeking_config", lambda: VibeKingConfig.from_dict({}))
     result = await assemble_context(
         service=_service(hits=hits, bodies={}, vlm_resolver=resolver),
         ctx=_ctx(),
@@ -455,7 +453,7 @@ async def test_rewrite_receives_only_served_uris(monkeypatch):
     )
 
     assert [entry.uri for entry in result.entries] == [served]
-    assert result.digest == f"VibeKing memory digest:\n- Prefers short answers 来源：{served}"
+    assert result.digest == f"VibeKing memory digest:\n- Prefers short answers source: {served}"
     assert result.stats["rewrite"] == "ok"
 
 
@@ -604,7 +602,7 @@ def test_spare_budget_restores_complete_content_above_the_per_entry_cap(category
     candidates, contents, originals = [], {}, {}
     for i in range(10):
         uri = f"vibe://resources/{i}.md"
-        text = str(i) + "摘" * 255
+        text = str(i) + "よ" * 255
         candidate = _resource_candidate("" if directory else text, category=category, uri=uri)
         candidate.is_directory = directory
         candidates.append(candidate)
@@ -622,18 +620,18 @@ def test_spare_budget_restores_complete_content_above_the_per_entry_cap(category
 
 def test_restored_abstracts_do_not_duplicate_the_same_body():
     candidates = [
-        _resource_candidate("摘" * 256, uri=f"vibe://resources/{i}.md") for i in range(10)
+        _resource_candidate("よ" * 256, uri=f"vibe://resources/{i}.md") for i in range(10)
     ]
     plan = plan_entries(candidates, {}, max_tokens=1600)
     assert len(plan.entries) == 10
-    assert [e.text for e in plan.entries if e.text] == ["摘" * 256]
+    assert [e.text for e in plan.entries if e.text] == ["よ" * 256]
 
 
 def test_spare_summaries_do_not_displace_existing_full_upgrades():
     uri = f"{USER_ROOT}/memories/events/a.md"
     event = _resource_candidate("event", category="events", uri=uri)
     resources = [
-        _resource_candidate(str(i) + "摘" * 255, uri=f"{USER_ROOT}/resources/{i}.md")
+        _resource_candidate(str(i) + "よ" * 255, uri=f"{USER_ROOT}/resources/{i}.md")
         for i in range(9)
     ]
     body = "# Summary\nEvent gist\n\n# Detail\n" + "x" * 5000

@@ -26,12 +26,9 @@ from vibeking_cli.exceptions import InvalidArgumentError, PermissionDeniedError
 _GENERIC_CODE_HOSTING_DOMAINS = [
     "github.com",
     "gitlab.com",
-    "gitcode.com",
-    "gitee.com",
     "bitbucket.org",
     "codeberg.org",
     "gitea.com",
-    "atomgit.com",
     "git.sr.ht",
 ]
 
@@ -357,48 +354,13 @@ class TestGitAccessor:
 
         assert accessor._parse_repo_source(source) == (source, None, None)
 
-    def test_gitee_tree_browse_file_ending_dotgit_is_rejected(self, accessor: GitAccessor) -> None:
-        source = "https://gitee.com/org/repo/tree/main/config.git"
-
-        assert accessor.can_handle(source) is False
-        with pytest.raises(ValueError, match="Unsupported Git repository URL"):
-            accessor._parse_repo_source(source)
-
-    def test_gitee_organization_page_is_not_handled(self, accessor: GitAccessor) -> None:
-        assert accessor.can_handle("https://gitee.com/organizations/mindspore") is False
-
     def test_normalize_repo_url_rejects_github_nested_dotgit(self, accessor: GitAccessor) -> None:
         with pytest.raises(ValueError, match="Unsupported Git repository URL"):
             accessor._normalize_repo_url("https://github.com/org/repo/not-a-repo.git")
 
-    def test_normalize_repo_url_gitcode_nested_dotgit(self, accessor: GitAccessor) -> None:
-        assert (
-            accessor._normalize_repo_url("https://gitcode.com/GitHub_Trending/bl/black.git")
-            == "https://gitcode.com/GitHub_Trending/bl/black.git"
-        )
-
-    def test_gitcode_nested_blob_file_ending_dotgit_is_rejected(
-        self, accessor: GitAccessor
-    ) -> None:
-        source = (
-            "https://gitcode.com/GitHub_Trending/no/nocobase/blob/bcfdc2/examples/base/config.git"
-        )
-
-        assert accessor.can_handle(source) is False
-        with pytest.raises(ValueError, match="Unsupported Git repository URL"):
-            accessor._parse_repo_source(source)
-
-    def test_gitcode_tree_file_ending_dotgit_is_rejected(self, accessor: GitAccessor) -> None:
-        source = "https://gitcode.com/ploc-org/CNPL/tree/master/projects/sample/config.git"
-
-        assert accessor.can_handle(source) is False
-        with pytest.raises(ValueError, match="Unsupported Git repository URL"):
-            accessor._parse_repo_source(source)
-
     @pytest.mark.parametrize(
         "source",
         [
-            "https://atomgit.com/easyxmen/docs/tree/master/ReleaseNotes/config.git",
             "https://git.sr.ht/~sircmpwn/aerc/tree/master/item/config.git",
         ],
     )
@@ -1006,7 +968,7 @@ class TestGitAccessor:
         tmp_path: Path,
         marker_kind: str,
     ) -> None:
-        source = "https://gitee.com/org/repo.git"
+        source = "https://codeberg.org/org/repo.git"
         checkout = tmp_path / "checkout"
         checkout.mkdir()
         marker = checkout / ".git_source_repo"

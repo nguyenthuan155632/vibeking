@@ -395,7 +395,7 @@ class PgvectorConfig(BaseModel):
     search_implementation: Literal["native", "enhanced"] = Field(
         default="native",
         description=(
-            "Dense search implementation: community pgvector SQL or ByteDance enhanced "
+            "Dense search implementation: community pgvector SQL or enhanced "
             "search, independent of filters. Enhanced requires envelope v1 and a "
             "supported HNSW index; unavailable capabilities raise an error."
         ),

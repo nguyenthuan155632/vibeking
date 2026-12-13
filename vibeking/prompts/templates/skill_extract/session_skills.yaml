@@ -113,7 +113,7 @@ fields:
       (1) It must be a non-empty string.
       (2) It must not exceed 64 characters.
       (3) It may contain only ASCII letters, digits, underscores `_`, and hyphens `-`.
-      (4) It must not contain Chinese characters, spaces, slashes, dots, colons, or other punctuation.
+      (4) It must not contain CJK or other non-ASCII characters, spaces, slashes, dots, colons, or other punctuation.
       (5) Prefer lowercase English words connected with hyphens. Keep it short while expressing the main purpose.
       # Examples
       ## Good examples

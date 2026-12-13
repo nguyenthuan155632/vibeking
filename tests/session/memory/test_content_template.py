@@ -545,7 +545,7 @@ def test_content_template_rejects_other_types_fields_and_context(memory_type):
 
 def test_content_template_limits_and_runtime_failure_no_plain_fallback():
     with pytest.raises(ContentTemplateError, match="template_too_large"):
-        validate_content_template("中" * (MAX_CONTENT_TEMPLATE_BYTES // 3 + 1), "events")
+        validate_content_template("\u65e5" * (MAX_CONTENT_TEMPLATE_BYTES // 3 + 1), "events")
     with pytest.raises(ContentTemplateError, match="output_too_large"):
         render_content_template(
             "{{ summary }}{{ summary }}",

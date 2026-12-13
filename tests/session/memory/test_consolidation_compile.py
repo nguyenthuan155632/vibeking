@@ -156,9 +156,7 @@ async def test_discover_root_types_uses_schema_paths_and_existing_files(peer_id)
 async def test_discover_root_types_propagates_storage_errors():
     fs = SimpleNamespace(stat=AsyncMock(side_effect=RuntimeError("storage unavailable")))
     with pytest.raises(RuntimeError, match="storage unavailable"):
-        await _discover_memory_types(
-            "vibe://user/u1/memories", get_default_registry(), fs, _ctx()
-        )
+        await _discover_memory_types("vibe://user/u1/memories", get_default_registry(), fs, _ctx())
 
 
 @pytest.mark.asyncio
@@ -210,7 +208,9 @@ async def test_root_compile_creates_one_task_and_one_loop(monkeypatch, language_
     monkeypatch.setattr("vibeking.service.memory_compile.acquire_memory_operation_lease", acquire)
     runner = MemoryCompileRunner(service)
 
-    accepted = await runner.create(target=target, instruction="整理全部已有记忆", ctx=_ctx())
+    accepted = await runner.create(
+        target=target, instruction="Organize all existing memories", ctx=_ctx()
+    )
     await asyncio.gather(*list(runner._running))
     final = await tracker.get(accepted.task_id, account_id="acc", user_id="u1")
 
@@ -361,7 +361,11 @@ async def test_root_compile_updates_two_types_through_real_loop_and_updater(
     runner = MemoryCompileRunner(SimpleNamespace(_ensure_initialized=lambda: fs))
 
     result = await runner._consolidate(
-        target=root, memory_type=None, peer_id=peer_id, instruction="整理这两类记忆", ctx=_ctx()
+        target=root,
+        memory_type=None,
+        peer_id=peer_id,
+        instruction="Organize both memory types",
+        ctx=_ctx(),
     )
 
     assert result["errors"] == []
@@ -508,7 +512,7 @@ def language_config(monkeypatch):
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
     "override, expected, account_override",
-    [("en", "zh-CN", ""), ("en", "ja", "ja")],
+    [("en", "ko", ""), ("en", "ja", "ja")],
 )
 async def test_compile_resolves_language_before_prompt_and_schema(
     monkeypatch, language_config, override, expected, account_override
@@ -520,7 +524,9 @@ async def test_compile_resolves_language_before_prompt_and_schema(
     language_config.vlm = SimpleNamespace(get_vlm_instance=lambda: vlm)
     directory = "vibe://user/u1/memories/entities"
     uri = f"{directory}/person/alice.md"
-    content = "# 小丽\n小丽是小美的同事，她们经常一起吃午饭，也会一起讨论活动文案。"
+    content = (
+        "# 소라\n소라는 미나의 동료이며 두 사람은 자주 함께 점심을 먹고 행사 문구를 의논합니다."
+    )
     vibe_fs = SimpleNamespace(
         glob=AsyncMock(return_value={"matches": [{"uri": uri, "size": 200, "isDir": False}]}),
         read=AsyncMock(return_value=content.encode()),
@@ -762,9 +768,7 @@ async def test_compile_task_apply_outcomes(
     tracker = TaskTracker(PersistentTaskStore(_FakeAgfs()))
     task = await tracker.create("compile", account_id=ctx.account_id, user_id=ctx.user.user_id)
     monkeypatch.setattr("vibeking.service.memory_compile.get_task_tracker", lambda: tracker)
-    monkeypatch.setattr(
-        "vibeking.service.memory_compile.tracer.get_trace_id", lambda: "test-trace"
-    )
+    monkeypatch.setattr("vibeking.service.memory_compile.tracer.get_trace_id", lambda: "test-trace")
     from vibeking.service import memory_compile as log_module
 
     # Newer pytest already attaches caplog to the non-propagating package logger.
@@ -932,16 +936,16 @@ async def test_cancel_running_compile_interrupts_before_memory_write(monkeypatch
 
 
 @pytest.fixture
-def xiaomei_root_result():
-    from tests.integration import test_compile_memory_xiaomei as script
+def mia_root_result():
+    from tests.integration import test_compile_memory_mia as script
 
-    root = "vibe://user/xiaomei/memories"
-    entity, preference, target = script._memory_root_seed_files(root, "xiaomei", "test1234")
+    root = "vibe://user/mia/memories"
+    entity, preference, target = script._memory_root_seed_files(root, "mia", "test1234")
     profile = MemoryFile(
         uri=f"{root}/profile.md",
         memory_type="profile",
         extra_fields={"memory_type": "profile"},
-        content="# 小美\n- 姓名：小美 (as of 2023-04-09)\n",
+        content="# Mia\n- Name: Mia (as of 2023-04-09)\n",
     )
     before = {memory.uri: MemoryFileUtils.write(memory) for memory in (entity, preference, profile)}
     link = {**preference.links[0], "to_uri": target}
@@ -952,8 +956,9 @@ def xiaomei_root_result():
     compacted = preference.model_copy(deep=True)
     compacted.links = [link]
     compacted.content = (
-        f"- 喜欢{entity.extra_fields['name']}老师的陶艺小班课，每班最多六人，方便老师逐个指导。\n"
-        "- [课程资料](https://example.com/docs)\n"
+        f"- Likes {entity.extra_fields['name']}'s small-group pottery class, at most six people "
+        "per class, so the teacher can give individual guidance.\n"
+        "- [Course materials](https://example.com/docs)\n"
     )
     after = {
         profile.uri: before[profile.uri],
@@ -987,10 +992,10 @@ def xiaomei_root_result():
     }
 
 
-def test_xiaomei_memory_root_integrity_checks(xiaomei_root_result):
-    from tests.integration import test_compile_memory_xiaomei as script
+def test_mia_memory_root_integrity_checks(mia_root_result):
+    from tests.integration import test_compile_memory_mia as script
 
-    script._verify_memory_root_case(**xiaomei_root_result)
+    script._verify_memory_root_case(**mia_root_result)
     assert script.CASES["memory_root"] is script.CASE_MEMORY_ROOT
 
 
@@ -1009,10 +1014,10 @@ def test_xiaomei_memory_root_integrity_checks(xiaomei_root_result):
         "unrelated",
     ],
 )
-def test_xiaomei_memory_root_rejects_false_success(xiaomei_root_result, damage):
-    from tests.integration import test_compile_memory_xiaomei as script
+def test_mia_memory_root_rejects_false_success(mia_root_result, damage):
+    from tests.integration import test_compile_memory_mia as script
 
-    data = xiaomei_root_result
+    data = mia_root_result
     result, after = data["task"]["result"], data["after"]
     preference_uri, target = data["preference_uri"], data["target_uri"]
     if damage == "scope":
@@ -1024,7 +1029,7 @@ def test_xiaomei_memory_root_rejects_false_success(xiaomei_root_result, damage):
     elif damage == "extra-delete":
         del after[f"{data['root']}/profile.md"]
     elif damage == "fact":
-        after[target] = after[target].replace("苏州", "上海")
+        after[target] = after[target].replace("Mashiko", "Tokyo")
     elif damage == "no-dedup":
         old = MemoryFileUtils.read(data["before"][preference_uri], uri=preference_uri)
         compacted = MemoryFileUtils.read(after[preference_uri], uri=preference_uri)
@@ -1032,7 +1037,7 @@ def test_xiaomei_memory_root_rejects_false_success(xiaomei_root_result, damage):
         after[preference_uri] = MemoryFileUtils.write(compacted)
     elif damage == "external-link":
         after[preference_uri] = after[preference_uri].replace(
-            "[课程资料](https://example.com/docs)", "课程资料"
+            "[Course materials](https://example.com/docs)", "Course materials"
         )
     elif damage == "backlink":
         entity = MemoryFileUtils.read(after[target], uri=target)
@@ -1048,12 +1053,12 @@ def test_xiaomei_memory_root_rejects_false_success(xiaomei_root_result, damage):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("existing_profile", [True, False])
-async def test_xiaomei_root_case_submits_once_without_overwriting_history(
-    monkeypatch, xiaomei_root_result, existing_profile
+async def test_mia_root_case_submits_once_without_overwriting_history(
+    monkeypatch, mia_root_result, existing_profile
 ):
-    from tests.integration import test_compile_memory_xiaomei as script
+    from tests.integration import test_compile_memory_mia as script
 
-    data = xiaomei_root_result
+    data = mia_root_result
     profile_uri = f"{data['root']}/profile.md"
     files = {profile_uri: data["before"][profile_uri]} if existing_profile else {}
     monkeypatch.setattr(script.uuid, "uuid4", lambda: SimpleNamespace(hex="test1234"))
@@ -1090,7 +1095,7 @@ async def test_xiaomei_root_case_submits_once_without_overwriting_history(
         wait_processed=AsyncMock(),
     )
     await script._run_case(
-        client, SimpleNamespace(user="xiaomei", to=None, wait=0), script.CASE_MEMORY_ROOT
+        client, SimpleNamespace(user="mia", to=None, wait=0), script.CASE_MEMORY_ROOT
     )
     client.compile.assert_awaited_once()
     assert client.compile.await_args.kwargs["to"] == data["root"]
@@ -1112,23 +1117,23 @@ async def test_xiaomei_root_case_submits_once_without_overwriting_history(
         {"status": "completed"},
     ],
 )
-async def test_xiaomei_compile_rejects_failed_or_missing_result(task):
-    from tests.integration import test_compile_memory_xiaomei as script
+async def test_mia_compile_rejects_failed_or_missing_result(task):
+    from tests.integration import test_compile_memory_mia as script
 
     client = SimpleNamespace(
         compile=AsyncMock(return_value={"task_id": "task"}), get_task=AsyncMock(return_value=task)
     )
     with pytest.raises(AssertionError):
-        await script._run_memory_compile(client, "vibe://user/xiaomei/memories/entities", "整理")
+        await script._run_memory_compile(client, "vibe://user/mia/memories/entities", "Organize")
 
 
 @pytest.mark.asyncio
-async def test_xiaomei_compile_missing_id_and_noop():
-    from tests.integration import test_compile_memory_xiaomei as script
+async def test_mia_compile_missing_id_and_noop():
+    from tests.integration import test_compile_memory_mia as script
 
     client = SimpleNamespace(compile=AsyncMock(return_value={}), get_task=AsyncMock())
     with pytest.raises(AssertionError, match="task_id"):
-        await script._run_memory_compile(client, "vibe://user/xiaomei/memories/entities", "整理")
+        await script._run_memory_compile(client, "vibe://user/mia/memories/entities", "Organize")
     client.get_task.assert_not_awaited()
     task = {
         "status": "completed",
@@ -1137,26 +1142,26 @@ async def test_xiaomei_compile_missing_id_and_noop():
     client.compile.return_value = {"task_id": "task"}
     client.get_task.return_value = task
     assert (
-        await script._run_memory_compile(client, "vibe://user/xiaomei/memories/entities", "整理")
+        await script._run_memory_compile(client, "vibe://user/mia/memories/entities", "Organize")
         == task
     )
 
 
-def test_xiaomei_case_directory_rejects_wrong_scope():
-    from tests.integration import test_compile_memory_xiaomei as script
+def test_mia_case_directory_rejects_wrong_scope():
+    from tests.integration import test_compile_memory_mia as script
 
-    args = SimpleNamespace(user="xiaomei", to="vibe://user/xiaomei/memories")
+    args = SimpleNamespace(user="mia", to="vibe://user/mia/memories")
     assert script._case_directory(args, script.CASE_MEMORY_ROOT) == args.to
     with pytest.raises(ValueError, match="entities"):
         script._case_directory(args, script.CASE_RENAME)
-    args.to = "vibe://user/xiaomei/memories/entities"
-    with pytest.raises(ValueError, match="根目录"):
+    args.to = "vibe://user/mia/memories/entities"
+    with pytest.raises(ValueError, match="memories root"):
         script._case_directory(args, script.CASE_MEMORY_ROOT)
 
 
 @pytest.mark.asyncio
-async def test_xiaomei_default_all_runs_root_after_single_type_cases(monkeypatch):
-    from tests.integration import test_compile_memory_xiaomei as script
+async def test_mia_default_all_runs_root_after_single_type_cases(monkeypatch):
+    from tests.integration import test_compile_memory_mia as script
 
     client = SimpleNamespace(initialize=AsyncMock(), close=AsyncMock())
     monkeypatch.setattr(script.vk, "AsyncHTTPClient", lambda **kwargs: client)
@@ -1167,7 +1172,7 @@ async def test_xiaomei_default_all_runs_root_after_single_type_cases(monkeypatch
         url="http://localhost:1999",
         api_key=None,
         account="default",
-        user="xiaomei",
+        user="mia",
         to=None,
         case="all",
         ingest=False,
@@ -1185,27 +1190,27 @@ async def test_xiaomei_default_all_runs_root_after_single_type_cases(monkeypatch
 
 
 @pytest.mark.asyncio
-async def test_xiaomei_rename_uses_known_chinese_seed_with_english_output(
+async def test_mia_rename_uses_known_japanese_seed_with_english_output(
     monkeypatch, language_config
 ):
     from vibeking.session.memory.utils.link_renderer import LinkRenderer
-    from tests.integration import test_compile_memory_xiaomei as script
+    from tests.integration import test_compile_memory_mia as script
 
     language_config.output_language_override = "en"
-    directory = "vibe://user/xiaomei/memories/entities"
-    chinese_name, english_name = "沈雨诗宁", "photo_teacher_test1234"
-    chinese_uri = f"{directory}/人物/{chinese_name}.md"
+    directory = "vibe://user/mia/memories/entities"
+    japanese_name, english_name = "サトウ・ハルカコ", "photo_teacher_test1234"
+    japanese_uri = f"{directory}/{script.JAPANESE_PERSON_DIR}/{japanese_name}.md"
     english_uri = f"{directory}/person/{english_name}.md"
-    old_uri = f"{directory}/person/shen yushining.md"
-    old_raw = "# Shen Yushining\nHistorical teacher memory must stay unchanged."
+    old_uri = f"{directory}/person/sato harukako.md"
+    old_raw = "# Sato Harukako\nHistorical teacher memory must stay unchanged."
     files = {old_uri: old_raw}
     steps = [
-        (f"{directory}/person/{chinese_name}.md", english_uri),
-        (english_uri, chinese_uri),
-        (chinese_uri, english_uri),
+        (f"{directory}/person/{japanese_name}.md", english_uri),
+        (english_uri, japanese_uri),
+        (japanese_uri, english_uri),
     ]
     completed = []
-    monkeypatch.setattr(script, "_unique_rename_names", lambda case: (chinese_name, english_name))
+    monkeypatch.setattr(script, "_unique_rename_names", lambda case: (japanese_name, english_name))
 
     async def write(uri, raw, *, mode, wait):
         assert mode == "create" and wait
@@ -1238,9 +1243,9 @@ async def test_xiaomei_rename_uses_known_chinese_seed_with_english_output(
         entity.uri = target
         entity.extra_fields.update(category=target.split("/")[-2], name=target.split("/")[-1][:-3])
         entity.content = (
-            "# Shen Yushining\nXiaomei's photography teacher.\n\n## Background\n"
-            "- Lives in Hangzhou.\n- Specializes in landscape photography.\n\n## Lesson\n"
-            "- Takes Xiaomei to West Lake in October to practice long exposure."
+            "# Sato Harukako\nMia's photography teacher.\n\n## Background\n"
+            "- Lives in Kyoto.\n- Specializes in landscape photography.\n\n## Lesson\n"
+            "- Takes Mia to Arashiyama in October to practice long exposure."
         )
         event_uri = entity.backlinks[0]["from_uri"]
         event = MemoryFileUtils.read(files[event_uri], uri=event_uri)
@@ -1275,26 +1280,24 @@ async def test_xiaomei_rename_uses_known_chinese_seed_with_english_output(
         get_task=AsyncMock(side_effect=get_task),
         create_session=AsyncMock(side_effect=AssertionError("rename must not use extraction")),
     )
-    await script._run_case(
-        client, SimpleNamespace(user="xiaomei", to=None, wait=0), script.CASE_RENAME
-    )
+    await script._run_case(client, SimpleNamespace(user="mia", to=None, wait=0), script.CASE_RENAME)
     assert completed == steps
     assert client.write.await_count == 2
-    assert chinese_name in client.write.await_args_list[0].args[1]
+    assert japanese_name in client.write.await_args_list[0].args[1]
     assert client.compile.await_count == 3
     client.create_session.assert_not_awaited()
     assert files[old_uri] == old_raw
-    assert chinese_uri not in files
+    assert japanese_uri not in files
     assert english_uri in files
     assert language_config.output_language_override == "en"
 
 
 @pytest.mark.asyncio
-async def test_xiaomei_rename_seed_collision_preserves_existing_file():
+async def test_mia_rename_seed_collision_preserves_existing_file():
     from vibeking_cli.exceptions import ConflictError
-    from tests.integration import test_compile_memory_xiaomei as script
+    from tests.integration import test_compile_memory_mia as script
 
-    source = "vibe://user/xiaomei/memories/entities/person/沈雨诗宁.md"
+    source = "vibe://user/mia/memories/entities/person/サトウ・ハルカコ.md"
     files = {source: "existing"}
 
     async def write(uri, raw, *, mode, wait):
@@ -1306,7 +1309,7 @@ async def test_xiaomei_rename_seed_collision_preserves_existing_file():
     client = SimpleNamespace(write=AsyncMock(side_effect=write), wait_processed=AsyncMock())
     with pytest.raises(ConflictError):
         await script._seed_rename_case(
-            client, source.rpartition("/person/")[0], "沈雨诗宁", "photo_teacher_test1234"
+            client, source.rpartition("/person/")[0], "サトウ・ハルカコ", "photo_teacher_test1234"
         )
     assert files == {source: "existing"}
     assert client.write.await_count == 1
@@ -1314,13 +1317,13 @@ async def test_xiaomei_rename_seed_collision_preserves_existing_file():
 
 
 @pytest.mark.asyncio
-async def test_xiaomei_snapshot_does_not_hide_errors_or_truncation():
-    from tests.integration import test_compile_memory_xiaomei as script
+async def test_mia_snapshot_does_not_hide_errors_or_truncation():
+    from tests.integration import test_compile_memory_mia as script
 
     client = SimpleNamespace(ls=AsyncMock(side_effect=RuntimeError("unavailable")))
     with pytest.raises(RuntimeError, match="unavailable"):
-        await script._snapshot_memory_dir(client, "vibe://user/xiaomei/memories")
+        await script._snapshot_memory_dir(client, "vibe://user/mia/memories")
     client.ls.side_effect = None
     client.ls.return_value = [{}] * 1000
-    with pytest.raises(AssertionError, match="截断"):
-        await script._snapshot_memory_dir(client, "vibe://user/xiaomei/memories")
+    with pytest.raises(AssertionError, match="truncated"):
+        await script._snapshot_memory_dir(client, "vibe://user/mia/memories")

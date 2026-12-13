@@ -3,7 +3,7 @@
 
 """AGFS Python Binding Tests for VibeFS interface with S3 backend
 
-Tests the python binding mode of VibeFS with S3 backend (MinIO/TOS).
+Tests the python binding mode of VibeFS with S3 backend (AWS S3/MinIO).
 """
 
 import json
@@ -76,7 +76,7 @@ class TestVibeFSBindingS3:
         sub_dir = f"{root}nested/deep/"
         text_uri = f"{sub_dir}note.txt"
         binary_uri = f"{sub_dir}data.bin"
-        text = "Hello VibeFS S3 — 内容"
+        text = "Hello VibeFS S3 — 日本語のテキスト"
         binary = bytes(range(256))
 
         await vfs.mkdir(sub_dir)

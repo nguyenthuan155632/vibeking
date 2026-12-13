@@ -78,7 +78,7 @@ export function joinUri(baseUri: string, child: string): string {
  * brackets and the punctuation that commonly trails a URI in prose. Shared so
  * the sessions view and the filesystem extract URIs identically.
  */
-export const VIBE_URI_RE = /vibe:\/\/[^\s,，。；;'"`<>()\]}\\]+/g
+export const VIBE_URI_RE = /vibe:\/\/[^\s,\uff0c\u3002\uff1b;'"`<>()\]}\\]+/g
 
 /**
  * Extract the first `vibe://` URI from a string (or accept an already-clean
@@ -87,9 +87,11 @@ export const VIBE_URI_RE = /vibe:\/\/[^\s,，。；;'"`<>()\]}\\]+/g
 export function cleanVibeUri(value: string): string {
   const trimmed = value.trim()
   if (trimmed.toLowerCase().startsWith('vibe://')) {
-    return trimmed.replace(/[\\，。；;,.]+$/u, '')
+    return trimmed.replace(/[\\\uff0c\u3002\uff1b;,.]+$/u, '')
   }
 
   const match = value.match(VIBE_URI_RE)
-  return (match?.[0] ?? trimmed).trim().replace(/[\\，。；;,.]+$/u, '')
+  return (match?.[0] ?? trimmed)
+    .trim()
+    .replace(/[\\\uff0c\u3002\uff1b;,.]+$/u, '')
 }

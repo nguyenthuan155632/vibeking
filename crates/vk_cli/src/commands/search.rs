@@ -1151,7 +1151,7 @@ mod tests {
                 "type": "resource",
                 "uri": "vibe://resources/vibeking-conversation-2026-06-01.md",
                 "score": 0.37084102630615234,
-                "abstract": "ＷＩＤＥ ｒｅｓｏｕｒｃｅ ｗｉｔｈ ｍａｎｙ VibeKing CLI ｓｅｔｕｐ ａｎｄ ｄｅｂｕｇ ｎｏｔｅｓ， ｃｏｖｅｒｉｎｇ ｃｏｎｆｉｇ， ａｕｔｈ， ｅｒｒｏｒｓ ａｎｄ ｏｕｔｐｕｔ． This document is intentionally long enough to require wrapping and truncation in terminal output."
+                "abstract": "ＷＩＤＥ ｒｅｓｏｕｒｃｅ ｗｉｔｈ ｍａｎｙ VibeKing CLI ｓｅｔｕｐ ａｎｄ ｄｅｂｕｇ ｎｏｔｅｓ、 ｃｏｖｅｒｉｎｇ ｃｏｎｆｉｇ、 ａｕｔｈ、 ｅｒｒｏｒｓ ａｎｄ ｏｕｔｐｕｔ。 This document is intentionally long enough to require wrapping and truncation in terminal output."
             }
         ]);
 
