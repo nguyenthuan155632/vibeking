@@ -6,8 +6,8 @@ const clientMocks = vi.hoisted(() => ({
   getTasks: vi.fn(),
 }))
 
-vi.mock('#/shared/api/ov-client/index', () => ({
-  getOvResult: async (value: unknown) => value,
+vi.mock('#/shared/api/vk-client/index', () => ({
+  getVkResult: async (value: unknown) => value,
   getTasks: clientMocks.getTasks,
 }))
 

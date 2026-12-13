@@ -218,9 +218,9 @@ class CompileRequest(BaseModel):
             scheduling = {"auto_update", "update_schedule"}.intersection(args or {})
             if scheduling:
                 raise ValueError(
-                    f"ov compile (POST /api/v1/compile) does not accept scheduling options "
+                    f"vk compile (POST /api/v1/compile) does not accept scheduling options "
                     f"{', '.join(sorted(scheduling))}. Remove them from args for a one-off run. "
-                    "To schedule a new configuration, use 'ov compile create --compile-name <name>' "
+                    "To schedule a new configuration, use 'vk compile create --compile-name <name>' "
                     "or POST /api/v1/compile/create with these options in args. "
                     "For an existing configuration, send them as top-level fields "
                     "to POST /api/v1/compile/config/update. "
@@ -898,7 +898,7 @@ class CompileService:
 
     async def submit(
         self,
-        ov_task_id: str,
+        vk_task_id: str,
         payload: Mapping[str, Any],
         private_payload: Mapping[str, Any],
         connection: Mapping[str, Any],
@@ -910,7 +910,7 @@ class CompileService:
             changes = await self._lifecycle.runtime_changes(
                 payload,
                 str(connection.get("account_id") or ""),
-                ov_task_id,
+                vk_task_id,
                 user_id=str(
                     connection.get("task_owner_user_id") or connection.get("user_id") or ""
                 ),
@@ -922,7 +922,7 @@ class CompileService:
         accepted = await self._client().create(
             {"task_type": self.task_type, "payload": request_payload},
             connection=connection,
-            idempotency_key=ov_task_id,
+            idempotency_key=vk_task_id,
         )
         return accepted.session_id
 

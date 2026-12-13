@@ -190,7 +190,7 @@ async fn postgres_snapshot_log_history_scope_width_and_watermark() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 #[ignore = "requires a real PostgreSQL database"]
 async fn postgres_snapshot_log_serializes_first_and_subsequent_appends() {
-    // Independent pools model separate OV processes.
+    // Independent pools model separate VK processes.
     let stores = [store().await, store().await];
     let account = uuid::Uuid::new_v4().simple().to_string();
     for parent in [None, Some(oid(1))] {

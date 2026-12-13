@@ -282,7 +282,7 @@ def _load_tokens_from_source(source: str, path: Path) -> Optional[Dict[str, Any]
     }
 
 
-def _write_tokens_to_ov_store(
+def _write_tokens_to_vk_store(
     path: Path,
     access_token: str,
     refresh_token: str,
@@ -340,7 +340,7 @@ def save_codex_tokens(
     auth_owner: str = CODEX_AUTH_OWNER_VIBEKING,
 ) -> Path:
     path = get_codex_auth_store_path()
-    _write_tokens_to_ov_store(
+    _write_tokens_to_vk_store(
         path,
         access_token,
         refresh_token,
@@ -560,8 +560,8 @@ def resolve_codex_runtime_credentials(
     refresh_if_expiring: bool = True,
     refresh_skew_seconds: int = CODEX_ACCESS_TOKEN_REFRESH_SKEW_SECONDS,
 ) -> Dict[str, Any]:
-    ov_auth_path = get_codex_auth_store_path()
-    payload = _load_tokens_from_source("vibeking", ov_auth_path)
+    vk_auth_path = get_codex_auth_store_path()
+    payload = _load_tokens_from_source("vibeking", vk_auth_path)
     if payload is None:
         for source, path in _candidate_auth_sources():
             if source == "vibeking":
@@ -569,8 +569,8 @@ def resolve_codex_runtime_credentials(
             payload = _load_tokens_from_source(source, path)
             if payload is None:
                 continue
-            _write_tokens_to_ov_store(
-                ov_auth_path,
+            _write_tokens_to_vk_store(
+                vk_auth_path,
                 payload["access_token"],
                 payload["refresh_token"],
                 last_refresh=payload.get("last_refresh"),
@@ -578,7 +578,7 @@ def resolve_codex_runtime_credentials(
                 client_id=payload.get("client_id"),
                 auth_owner=CODEX_AUTH_OWNER_EXTERNAL,
             )
-            payload = _load_tokens_from_source("vibeking", ov_auth_path)
+            payload = _load_tokens_from_source("vibeking", vk_auth_path)
             break
     if payload is not None:
         auth_owner = payload.get("auth_owner") or CODEX_AUTH_OWNER_VIBEKING
@@ -609,8 +609,8 @@ def resolve_codex_runtime_credentials(
                         external_payload["access_token"] != access_token
                         or external_payload["refresh_token"] != refresh_token
                     ):
-                        _write_tokens_to_ov_store(
-                            ov_auth_path,
+                        _write_tokens_to_vk_store(
+                            vk_auth_path,
                             external_payload["access_token"],
                             external_payload["refresh_token"],
                             last_refresh=external_payload.get("last_refresh"),
@@ -634,8 +634,8 @@ def resolve_codex_runtime_credentials(
                 )
                 access_token = refreshed["access_token"]
                 refresh_token = refreshed["refresh_token"]
-                _write_tokens_to_ov_store(
-                    ov_auth_path,
+                _write_tokens_to_vk_store(
+                    vk_auth_path,
                     access_token,
                     refresh_token,
                     last_refresh=refreshed.get("last_refresh"),
@@ -649,7 +649,7 @@ def resolve_codex_runtime_credentials(
                     "refresh_token": refresh_token,
                     "base_url": _resolve_base_url(),
                     "source": "vibeking",
-                    "path": str(ov_auth_path),
+                    "path": str(vk_auth_path),
                     "auth_owner": CODEX_AUTH_OWNER_VIBEKING,
                 }
 
@@ -670,7 +670,7 @@ def resolve_codex_runtime_credentials(
                 "refresh_token": refresh_token,
                 "base_url": _resolve_base_url(),
                 "source": "codex-cli",
-                "path": str(ov_auth_path),
+                "path": str(vk_auth_path),
                 "auth_owner": CODEX_AUTH_OWNER_EXTERNAL,
             }
         should_refresh = force_refresh or (
@@ -684,8 +684,8 @@ def resolve_codex_runtime_credentials(
             )
             access_token = refreshed["access_token"]
             refresh_token = refreshed["refresh_token"]
-            _write_tokens_to_ov_store(
-                ov_auth_path,
+            _write_tokens_to_vk_store(
+                vk_auth_path,
                 access_token,
                 refresh_token,
                 last_refresh=refreshed.get("last_refresh"),
@@ -699,7 +699,7 @@ def resolve_codex_runtime_credentials(
             "refresh_token": refresh_token,
             "base_url": _resolve_base_url(),
             "source": "vibeking",
-            "path": str(ov_auth_path),
+            "path": str(vk_auth_path),
             "auth_owner": CODEX_AUTH_OWNER_VIBEKING,
         }
 

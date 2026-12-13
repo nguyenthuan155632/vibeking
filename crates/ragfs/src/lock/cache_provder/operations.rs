@@ -248,7 +248,7 @@ impl PathLockProvider for RedisPathLockProvider {
         if elapsed > SLOW_ACQUIRE_THRESHOLD {
             self.slow_acquisitions.fetch_add(1, Ordering::Relaxed);
             let scope = key
-                .split_once(":ov:pathlock:")
+                .split_once(":vk:pathlock:")
                 .and_then(|(_, suffix)| suffix.strip_suffix(":tokens"))
                 .unwrap_or(&key);
             tracing::warn!(

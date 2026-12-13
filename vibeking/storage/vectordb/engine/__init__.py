@@ -90,15 +90,15 @@ def _validate_forced_variant(
     requested: str, *, is_x86: bool, available: tuple[str, ...], supported_x86: set[str]
 ) -> None:
     if is_x86 and requested == "native":
-        raise ImportError("OV_ENGINE_VARIANT=native is only valid on non-x86 platforms")
+        raise ImportError("VK_ENGINE_VARIANT=native is only valid on non-x86 platforms")
 
     if not is_x86 and requested != "native":
         raise ImportError(
-            f"OV_ENGINE_VARIANT={requested} is not valid on non-x86 platforms; use native"
+            f"VK_ENGINE_VARIANT={requested} is not valid on non-x86 platforms; use native"
         )
 
     if requested not in _BACKEND_MODULES:
-        raise ImportError(f"Unknown OV_ENGINE_VARIANT={requested}")
+        raise ImportError(f"Unknown VK_ENGINE_VARIANT={requested}")
 
     if requested not in available:
         raise ImportError(
@@ -113,7 +113,7 @@ def _validate_forced_variant(
 def _select_variant() -> tuple[str | None, tuple[str, ...], str | None]:
     is_x86 = _is_x86_machine()
     available = _available_variants(is_x86)
-    requested = _normalize_requested_variant(os.environ.get("OV_ENGINE_VARIANT"))
+    requested = _normalize_requested_variant(os.environ.get("VK_ENGINE_VARIANT"))
 
     if requested != "auto":
         supported_x86 = _supported_x86_variants() if is_x86 else set()

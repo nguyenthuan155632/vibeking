@@ -32,20 +32,20 @@ describe("recall", () => {
 });
 
 describe("tool calls", () => {
-  test("ov find is a search, ov read opens files, writes and other commands are not lookups", () => {
+  test("vk find is a search, vk read opens files, writes and other commands are not lookups", () => {
     expect(
       classifyCall("Bash", {
-        command: `ls ~/.vibeking; ov find "lark web port" -n 3 2>&1 | head`,
+        command: `ls ~/.vibeking; vk find "lark web port" -n 3 2>&1 | head`,
       }),
     ).toEqual({
       opened: [],
       query: "lark web port",
     });
-    expect(classifyCall("Bash", { command: `ov read ${DOC}` })).toEqual({
+    expect(classifyCall("Bash", { command: `vk read ${DOC}` })).toEqual({
       opened: [DOC],
       query: null,
     });
-    expect(classifyCall("Bash", { command: `ov add-memory "x"` })).toBeNull();
+    expect(classifyCall("Bash", { command: `vk add-memory "x"` })).toBeNull();
     expect(classifyCall("Bash", { command: `echo ${DOC} >> notes.md` })).toBeNull();
     const mcp = "mcp__plugin_vibeking-memory_vibeking__";
     expect(classifyCall(`${mcp}read`, { uris: [DOC] })).toEqual({ opened: [DOC], query: null });
@@ -79,7 +79,7 @@ describe("one answer", () => {
     });
     expect(c.rows.map((r) => r.uri)).toEqual([EVENT, PREF, DOC]);
     expect(summaryLine(c)).toBe(
-      "OV · 3 sources · 1 preference · 1 past event · 1 team doc · 1 read in full",
+      "VK · 3 sources · 1 preference · 1 past event · 1 team doc · 1 read in full",
     );
     expect(titleOf(EVENT)).toBe("10/3 web_version_not_updated_request");
   });

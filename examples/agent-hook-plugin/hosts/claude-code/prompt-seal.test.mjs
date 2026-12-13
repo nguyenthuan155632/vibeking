@@ -17,8 +17,8 @@ import {
   withheld,
 } from "./prompt-seal.mjs";
 
-const REF = "{{ov_privacy:alice:vibe://~/privacy/auto/github-k3j2m8#/values/token}}";
-const OLD_REF = "{{ov_privacy:alice:vibe://~/privacy/credential/openai#/values/token}}";
+const REF = "{{vk_privacy:alice:vibe://~/privacy/auto/github-k3j2m8#/values/token}}";
+const OLD_REF = "{{vk_privacy:alice:vibe://~/privacy/credential/openai#/values/token}}";
 const TOKEN = "ghp_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 
 // A server answer for `text` with each [secret, reference, temporary] replaced.
@@ -122,7 +122,7 @@ test("a temporary reference is replaced and the note names it once", async () =>
 
 // The note's wording, pinned word for word.
 const NOTE_TEMPLATE =
-  "VibeKing stored a secret from the user's message and replaced it with a reference: <reference>[, <reference> …]. You will not see the value. Unless it is clearly for one-off use, save it under a proper name now with privacy_upsert (or `ov privacy upsert`), passing the reference as the value and a short description of what it is for, for example category=\"credential\", target_key=\"github\", values={\"token\": \"<reference>\"}, description=\"GitHub PAT for the acme org\". The temporary entry is removed once it is saved, so use the reference that privacy_upsert returns from then on. Write the reference as is wherever the secret is needed, for example `ov privacy run --env NAME='<reference>' -- sh -c '<command using \"$NAME\">'`; do not resolve it to plain text or print any part of it. Tell the user what was stored and under which name.";
+  "VibeKing stored a secret from the user's message and replaced it with a reference: <reference>[, <reference> …]. You will not see the value. Unless it is clearly for one-off use, save it under a proper name now with privacy_upsert (or `vk privacy upsert`), passing the reference as the value and a short description of what it is for, for example category=\"credential\", target_key=\"github\", values={\"token\": \"<reference>\"}, description=\"GitHub PAT for the acme org\". The temporary entry is removed once it is saved, so use the reference that privacy_upsert returns from then on. Write the reference as is wherever the secret is needed, for example `vk privacy run --env NAME='<reference>' -- sh -c '<command using \"$NAME\">'`; do not resolve it to plain text or print any part of it. Tell the user what was stored and under which name.";
 
 test("the note is the pinned wording with the enrolled references filled in", () => {
   const expected = NOTE_TEMPLATE
@@ -172,7 +172,7 @@ test("a failed seal call stops the prompt, naming why and what to do", async () 
 // ── tools and attachments ───────────────────────────────────────────────
 
 const VALUE = "ghp_REGISTEREDsecretVALUE1234567890abcd";
-const SAVED = "{{ov_privacy:alice:vibe://~/privacy/credential/github#/values/token}}";
+const SAVED = "{{vk_privacy:alice:vibe://~/privacy/credential/github#/values/token}}";
 
 // A server that knows VALUE as SAVED: seal replaces it, resolve gives it back.
 function vault({ resolve = (selector) => (selector === SAVED ? { status: 200, value: VALUE } : { status: 404 }), seal } = {}) {
@@ -232,10 +232,10 @@ test("unsealCall: VibeKing's and agent-spawning tools keep the references", asyn
   assert.ok(AGENT_TOOLS.has("Agent"));
 });
 
-test("unsealCall: an `ov privacy` command and an unknown reference stay as written", async () => {
+test("unsealCall: a `vk privacy` command and an unknown reference stay as written", async () => {
   const { post } = vault();
-  const ovRun = { tool: "Bash", command: `ov privacy run --env T='${SAVED}' -- sh -c 'x "$T"'` };
-  assert.equal((await unsealCall(post, ovRun)).call, ovRun);
+  const vkRun = { tool: "Bash", command: `vk privacy run --env T='${SAVED}' -- sh -c 'x "$T"'` };
+  assert.equal((await unsealCall(post, vkRun)).call, vkRun);
   const missing = { tool: "Bash", command: `echo ${SAVED.replace("github", "gone")}` };
   assert.equal((await unsealCall(post, missing)).call, missing);
 });
@@ -299,18 +299,18 @@ test("serverPost: URL, headers and body, the parsed answer, and a timeout", asyn
     seen.push({ url, init });
     return { status: 200, text: '{"status":"ok","result":{"value":"v"}}' };
   };
-  const post = serverPost(fetch, { baseUrl: "http://ov:1933", headers: { Authorization: "Bearer k" } });
+  const post = serverPost(fetch, { baseUrl: "http://vk:1933", headers: { Authorization: "Bearer k" } });
   assert.deepEqual(await post("/api/v1/privacy-configs/resolve", { selector: "s" }), {
     status: 200,
     json: { status: "ok", result: { value: "v" } },
   });
   assert.deepEqual(seen, [{
-    url: "http://ov:1933/api/v1/privacy-configs/resolve",
+    url: "http://vk:1933/api/v1/privacy-configs/resolve",
     init: { method: "POST", headers: { Authorization: "Bearer k", "Content-Type": "application/json" }, body: '{"selector":"s"}' },
   }]);
-  const html = serverPost(async () => ({ status: 200, text: "<html>" }), { baseUrl: "http://ov" });
+  const html = serverPost(async () => ({ status: 200, text: "<html>" }), { baseUrl: "http://vk" });
   assert.deepEqual(await html("/x", {}), { status: 200, json: null });
-  const slow = serverPost(() => new Promise(() => {}), { baseUrl: "http://ov" }, { timeoutMs: 20 });
+  const slow = serverPost(() => new Promise(() => {}), { baseUrl: "http://vk" }, { timeoutMs: 20 });
   await assert.rejects(slow("/x", {}), { name: "TimeoutError" });
   await assert.rejects(serverPost(fetch, undefined)("/x", {}), /no VibeKing server URL/);
   // Through the core, a timeout reads as one.

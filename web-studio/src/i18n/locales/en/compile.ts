@@ -152,7 +152,7 @@ export default {
       limits:
         'Produces graph data files. An interactive graph viewer is not included.',
     },
-    'ov-session-report': {
+    'vk-session-report': {
       name: 'Conversation Q&A Weekly Report',
       description:
         'Generate a Q&A weekly report from specialized conversation JSONL data.',

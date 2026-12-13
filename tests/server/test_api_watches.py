@@ -24,7 +24,7 @@ from tests.utils.watch_fixtures import reserve_watch
 
 @pytest.fixture(autouse=True)
 def watch_test_config(tmp_path, monkeypatch):
-    """Use isolated local storage without requiring a developer's ov.conf."""
+    """Use isolated local storage without requiring a developer's vk.conf."""
     config = VibeKingConfig.from_dict(
         {
             "storage": {
@@ -193,17 +193,17 @@ async def test_list_cursor_rejects_filter_or_identity_change(
         ({"version": 0}, "greater_than"),
         ({"version": True}, "int_type"),
         ({"authorized": "false"}, "bool_type"),
-        ({"ov_account_id": ""}, "string_too_short"),
+        ({"vk_account_id": ""}, "string_too_short"),
         ({"unexpected": "value"}, "extra_forbidden"),
     ],
 )
 def test_credential_state_contract_rejects_invalid_fields(change, error_type):
     state = {
         "account_id": "account",
-        "resource_id": "ov-resource",
+        "resource_id": "vk-resource",
         "user_id": "user",
-        "ov_user_id": "default",
-        "ov_account_id": "default",
+        "vk_user_id": "default",
+        "vk_account_id": "default",
         "type": "oauth",
         "platform": "dingtalk",
         "version": 8,
@@ -220,10 +220,10 @@ def test_credential_state_contract_rejects_invalid_fields(change, error_type):
 async def test_patch_credential_state(client: httpx.AsyncClient, watch_manager):
     state = {
         "account_id": "account",
-        "resource_id": "ov-resource",
+        "resource_id": "vk-resource",
         "user_id": "user",
-        "ov_user_id": "default",
-        "ov_account_id": "default",
+        "vk_user_id": "default",
+        "vk_account_id": "default",
         "type": "oauth",
         "platform": "dingtalk",
         "version": 8,

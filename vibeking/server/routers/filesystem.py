@@ -37,7 +37,7 @@ def _reject_managed_tools_uri(
         if any(uri == root or uri.startswith(f"{root}/") for root in roots):
             raise InvalidArgumentError(
                 f"{operation} is not allowed under managed MCP tools directories; "
-                "use 'ov mcps' instead"
+                "use 'vk mcps' instead"
             )
 
 

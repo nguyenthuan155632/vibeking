@@ -381,7 +381,7 @@ pub(super) fn queue_names_key(key_prefix: &str) -> String {
 }
 
 pub(super) fn queue_key_prefix(key_prefix: &str) -> String {
-    format!("{{{key_prefix}}}:ov:queue:")
+    format!("{{{key_prefix}}}:vk:queue:")
 }
 
 pub(super) fn instance_key_prefix(key_prefix: &str) -> String {

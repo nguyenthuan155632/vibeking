@@ -983,7 +983,7 @@ mod tests {
     #[tokio::test]
     async fn build_git_service_disabled_returns_none() {
         let fs = Arc::new(MountableFS::new()) as Arc<dyn ragfs::core::FileSystem>;
-        let mut cfg = local_cfg("/tmp/ov-git-test-disabled");
+        let mut cfg = local_cfg("/tmp/vk-git-test-disabled");
         cfg.enabled = false;
         let svc = build_git_service(&cfg, fs, "test-service").expect("build ok");
         assert!(svc.is_none());
@@ -992,7 +992,7 @@ mod tests {
     #[tokio::test]
     async fn build_git_service_local_returns_some() {
         let fs = Arc::new(MountableFS::new()) as Arc<dyn ragfs::core::FileSystem>;
-        let cfg = local_cfg("/tmp/ov-git-test-local");
+        let cfg = local_cfg("/tmp/vk-git-test-local");
         let svc = build_git_service(&cfg, fs, "test-service").expect("build ok");
         assert!(svc.is_some());
     }
@@ -1003,7 +1003,7 @@ mod tests {
         // the `extension-module` feature disables auto-initialize.
         Python::initialize();
         let fs = Arc::new(MountableFS::new()) as Arc<dyn ragfs::core::FileSystem>;
-        let mut cfg = local_cfg("/tmp/ov-git-test-bad");
+        let mut cfg = local_cfg("/tmp/vk-git-test-bad");
         cfg.backend = "bogus".into();
         // `GitService` is not `Debug`, so we can't use `unwrap_err()`; match instead.
         let err = match build_git_service(&cfg, fs, "test-service") {
@@ -1017,7 +1017,7 @@ mod tests {
     async fn build_git_service_local_without_section_errors() {
         Python::initialize();
         let fs = Arc::new(MountableFS::new()) as Arc<dyn ragfs::core::FileSystem>;
-        let mut cfg = local_cfg("/tmp/ov-git-test-nolocal");
+        let mut cfg = local_cfg("/tmp/vk-git-test-nolocal");
         cfg.local = None;
         let err = match build_git_service(&cfg, fs, "test-service") {
             Ok(_) => panic!("expected error when [git.local] missing"),
@@ -1575,7 +1575,7 @@ mod tests {
     /// `GitService` boundary *before* any path under `base_dir` is built.
     fn local_git_service() -> Arc<GitService> {
         use ragfs::git::{LocalObjectStore, LocalRefStore};
-        let base = std::env::temp_dir().join("ov-git-account-validation-test");
+        let base = std::env::temp_dir().join("vk-git-account-validation-test");
         let vfs = Arc::new(MountableFS::new()) as Arc<dyn ragfs::core::FileSystem>;
         let object_store = Arc::new(LocalObjectStore::new(&base)) as Arc<dyn ObjectStore>;
         let ref_store = Arc::new(LocalRefStore::new(&base)) as Arc<dyn RefStore>;

@@ -773,9 +773,9 @@
     }
 
     #[tokio::test]
-    async fn test_commit_ovgitignore_excludes_matching_files_and_tracks_itself() {
+    async fn test_commit_vkgitignore_excludes_matching_files_and_tracks_itself() {
         let (_dir, vfs, object_store, _ref_store, svc) = make_service("acct_ignore");
-        vfs.put(OVGITIGNORE_PATH, b"*.log\n");
+        vfs.put(VKGITIGNORE_PATH, b"*.log\n");
         vfs.put("resources/a.md", b"keep");
         vfs.put("resources/a.log", b"skip");
 
@@ -806,14 +806,14 @@
         assert_eq!(
             paths,
             vec![
-                OVGITIGNORE_PATH.to_string(),
+                VKGITIGNORE_PATH.to_string(),
                 "resources/a.md".to_string(),
             ]
         );
     }
 
     #[tokio::test]
-    async fn test_commit_ovgitignore_removes_previously_tracked_file_from_snapshot() {
+    async fn test_commit_vkgitignore_removes_previously_tracked_file_from_snapshot() {
         let (_dir, vfs, object_store, _ref_store, svc) = make_service("acct_ignore_remove");
         vfs.put("resources/a.log", b"tracked before ignore");
         let first = make_commit(&svc, "acct_ignore_remove", "main", "first").await;
@@ -833,7 +833,7 @@
         .unwrap()
         .is_some());
 
-        vfs.put(OVGITIGNORE_PATH, b"*.log\n");
+        vfs.put(VKGITIGNORE_PATH, b"*.log\n");
         let second = svc
             .commit(req("acct_ignore_remove", "main", "second", None))
             .await
@@ -870,7 +870,7 @@
             object_store.as_ref() as &dyn ObjectStore,
             "acct_ignore_remove",
             second_tree,
-            OVGITIGNORE_PATH,
+            VKGITIGNORE_PATH,
         )
         .await
         .unwrap()
@@ -878,9 +878,9 @@
     }
 
     #[tokio::test]
-    async fn test_commit_scoped_paths_respect_ovgitignore() {
+    async fn test_commit_scoped_paths_respect_vkgitignore() {
         let (_dir, vfs, object_store, _ref_store, svc) = make_service("acct_ignore_scoped");
-        vfs.put(OVGITIGNORE_PATH, b"*.log\n");
+        vfs.put(VKGITIGNORE_PATH, b"*.log\n");
         vfs.put("resources/a.md", b"keep");
         vfs.put("resources/a.log", b"skip");
 
@@ -933,9 +933,9 @@
     }
 
     #[tokio::test]
-    async fn test_commit_invalid_ovgitignore_fails() {
+    async fn test_commit_invalid_vkgitignore_fails() {
         let (_dir, vfs, _object_store, _ref_store, svc) = make_service("acct_bad_ignore");
-        vfs.put(OVGITIGNORE_PATH, b"!keep.log\n");
+        vfs.put(VKGITIGNORE_PATH, b"!keep.log\n");
 
         let err = svc
             .commit(req("acct_bad_ignore", "main", "bad", None))
@@ -945,7 +945,7 @@
     }
 
     /// A scoped commit listing an explicit file that is BOTH deleted from disk
-    /// AND newly matched by `.ovgitignore` must still drop it from the
+    /// AND newly matched by `.vkgitignore` must still drop it from the
     /// snapshot. Regression: the NotFound branch routed `p` through
     /// `include_path`, which returns false for ignored paths, so `p` never
     /// entered the candidate set and the prev_tree prefix loop (`p/`) does not
@@ -975,7 +975,7 @@
         .is_some());
 
         // Ignore logs, delete the file from disk, then commit it by name.
-        vfs.put(OVGITIGNORE_PATH, b"*.log\n");
+        vfs.put(VKGITIGNORE_PATH, b"*.log\n");
         vfs.delete("resources/secret.log");
         let resp = svc
             .commit(req(
@@ -1026,7 +1026,7 @@
         // Now ignore logs and commit a.log by name TWICE. It is both on disk
         // and in prev_tree, so each distinct path must contribute exactly one
         // `ignored` and one removal `changed`.
-        vfs.put(OVGITIGNORE_PATH, b"*.log\n");
+        vfs.put(VKGITIGNORE_PATH, b"*.log\n");
         let resp = svc
             .commit(req(
                 "acct_dup",
@@ -1068,7 +1068,7 @@
     }
 
     /// A scoped commit listing a *directory* must drop previously-tracked
-    /// files under that directory that the new `.ovgitignore` now excludes.
+    /// files under that directory that the new `.vkgitignore` now excludes.
     /// Regression: the directory branch's prev_tree loop only skipped such
     /// paths without removing them from the editor, so the stale ignored
     /// file lingered in the snapshot (the full-enumeration branch already
@@ -1107,7 +1107,7 @@
         .is_some());
 
         // Add an ignore rule and commit ONLY the docs directory (scoped).
-        std::fs::write(acct_root.join(OVGITIGNORE_PATH), b"*.log\n").unwrap();
+        std::fs::write(acct_root.join(VKGITIGNORE_PATH), b"*.log\n").unwrap();
         let resp = svc
             .commit(req(
                 "acct_dir_ignore",

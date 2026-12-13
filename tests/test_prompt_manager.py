@@ -111,7 +111,7 @@ def test_preferences_memory_template_keeps_topic_specific_preferences():
 def test_prompt_manager_prefers_env_templates_dir_over_config(tmp_path, monkeypatch):
     env_dir = tmp_path / "env-prompts"
     config_dir = tmp_path / "config-prompts"
-    config_path = tmp_path / "ov.conf"
+    config_path = tmp_path / "vk.conf"
 
     _write_template(env_dir, "env-template")
     _write_template(config_dir, "config-template")
@@ -127,9 +127,9 @@ def test_prompt_manager_prefers_env_templates_dir_over_config(tmp_path, monkeypa
     assert manager.render("memory.profile") == "env-template"
 
 
-def test_prompt_manager_uses_ov_conf_templates_dir_when_env_is_unset(tmp_path, monkeypatch):
+def test_prompt_manager_uses_vk_conf_templates_dir_when_env_is_unset(tmp_path, monkeypatch):
     config_dir = tmp_path / "config-prompts"
-    config_path = tmp_path / "ov.conf"
+    config_path = tmp_path / "vk.conf"
 
     _write_template(config_dir, "config-template")
     _write_config(config_path, config_dir)
@@ -159,7 +159,7 @@ def test_prompt_manager_falls_back_to_bundled_template_when_custom_dir_is_partia
     tmp_path, monkeypatch
 ):
     custom_dir = tmp_path / "custom-prompts"
-    config_path = tmp_path / "ov.conf"
+    config_path = tmp_path / "vk.conf"
 
     _write_template(custom_dir, "custom-profile-template")
     _write_config(config_path, custom_dir)

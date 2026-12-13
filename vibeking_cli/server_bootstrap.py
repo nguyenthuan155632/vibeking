@@ -21,11 +21,11 @@ from vibeking_cli.utils.config import VIBEKING_CONFIG_ENV
 
 
 def _config_missing() -> bool:
-    """True when no ov.conf resolves through the standard four-level chain."""
+    """True when no vk.conf resolves through the standard four-level chain."""
     from vibeking_cli.utils.config.config_loader import resolve_config_path
-    from vibeking_cli.utils.config.consts import DEFAULT_OV_CONF
+    from vibeking_cli.utils.config.consts import DEFAULT_VK_CONF
 
-    return resolve_config_path(None, VIBEKING_CONFIG_ENV, DEFAULT_OV_CONF) is None
+    return resolve_config_path(None, VIBEKING_CONFIG_ENV, DEFAULT_VK_CONF) is None
 
 
 def _maybe_offer_init() -> None:

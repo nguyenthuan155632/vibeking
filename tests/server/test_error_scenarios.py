@@ -108,7 +108,7 @@ async def test_export_nonexistent_uri(client: httpx.AsyncClient):
     # (actual export of nonexistent URI is a known unhandled error)
     resp = await client.post(
         "/api/v1/pack/export",
-        json={"uri": "vibe://", "to": "/tmp/test_export.ovpack"},
+        json={"uri": "vibe://", "to": "/tmp/test_export.vkpack"},
     )
     # Root URI export may succeed or fail, but should not crash
     assert resp.status_code in (200, 400, 404, 500)

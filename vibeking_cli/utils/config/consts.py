@@ -88,5 +88,5 @@ DEFAULT_INGEST_STATE_DIR = DEFAULT_CONFIG_DIR / "ingest"
 # Default filenames
 # =============================================================================
 
-DEFAULT_OV_CONF = "ov.conf"
-DEFAULT_OVCLI_CONF = "ovcli.conf"
+DEFAULT_VK_CONF = "vk.conf"
+DEFAULT_VKCLI_CONF = "vkcli.conf"

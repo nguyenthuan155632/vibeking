@@ -1,10 +1,10 @@
 import type { ConnectionDraft } from '#/features/connection/lib/connection-runtime'
 import i18n from '#/i18n/core'
 import {
-  createOvClient,
-  getOvResult,
-  OvClientError,
-} from '#/shared/api/ov-client/index'
+  createVkClient,
+  getVkResult,
+  VkClientError,
+} from '#/shared/api/vk-client/index'
 
 export const modelKinds = ['vlm', 'embedding'] as const
 export type ModelKind = (typeof modelKinds)[number]
@@ -53,7 +53,7 @@ export async function waitForServerRestart(
     } catch (error) {
       signal.throwIfAborted()
       if (
-        error instanceof OvClientError &&
+        error instanceof VkClientError &&
         (error.statusCode === 401 || error.statusCode === 403)
       )
         throw error
@@ -131,7 +131,7 @@ export function createConfigFileApi(
   connection: ConnectionDraft,
   trusted: boolean,
 ) {
-  const { client } = createOvClient({
+  const { client } = createVkClient({
     baseUrl: connection.baseUrl,
     connection: { ...connection, identityHeaders: trusted },
   })
@@ -147,7 +147,7 @@ export function createConfigFileApi(
       },
       signal: AbortSignal,
     ) =>
-      getOvResult<{ ok: boolean; code?: string; ms?: number }>(
+      getVkResult<{ ok: boolean; code?: string; ms?: number }>(
         client.post({
           url: `${url}/test-model`,
           headers: { 'Content-Type': 'application/json' },
@@ -157,7 +157,7 @@ export function createConfigFileApi(
         }),
       ),
     restart: (revision: string) =>
-      getOvResult<RestartStatus>(
+      getVkResult<RestartStatus>(
         client.post({
           url: '/api/v1/admin/restart',
           headers: { 'Content-Type': 'application/json' },
@@ -165,7 +165,7 @@ export function createConfigFileApi(
         }),
       ),
     get: async (timeout = 0) => {
-      const result = await getOvResult<
+      const result = await getVkResult<
         Omit<ConfigFileConfiguration, 'models'> & {
           models?: Partial<ConfigFileConfiguration['models']>
         }
@@ -186,7 +186,7 @@ export function createConfigFileApi(
       return { ...result, models: models as ConfigFileConfiguration['models'] }
     },
     preview: (content: string, changes: ModelChanges = {}) =>
-      getOvResult<ConfigFileDraft>(
+      getVkResult<ConfigFileDraft>(
         client.patch({
           url,
           query: { source: 'file', dry_run: true },
@@ -203,7 +203,7 @@ export function createConfigFileApi(
         }),
       ),
     save: (content: string, revision: string) =>
-      getOvResult<{ revision: string; restart_required: boolean }>(
+      getVkResult<{ revision: string; restart_required: boolean }>(
         client.patch({
           url,
           query: { source: 'file' },

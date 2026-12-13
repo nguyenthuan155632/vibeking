@@ -745,7 +745,7 @@ async fn load_ignore_matcher(
     vfs: &Arc<dyn FileSystem>,
     account: &str,
 ) -> Result<IgnoreMatcher, GitError> {
-    let abs = format!("/local/{}/{}", account, OVGITIGNORE_PATH);
+    let abs = format!("/local/{}/{}", account, VKGITIGNORE_PATH);
     match vfs.read(&abs, 0, 0).await {
         Ok(bytes) => IgnoreMatcher::parse(&bytes),
         Err(e) if is_not_found(&e) => Ok(IgnoreMatcher::empty()),

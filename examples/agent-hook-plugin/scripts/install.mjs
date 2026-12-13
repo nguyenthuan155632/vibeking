@@ -44,7 +44,7 @@ const RUNTIME = [
   "lib",
   "scripts/hook.mjs",
   "scripts/uri-guard.mjs",
-  "scripts/ov-memory-doctor.mjs",
+  "scripts/vk-memory-doctor.mjs",
   "servers/mcp-proxy.mjs",
   "hosts/index.mjs",
   "hosts/cursor",
@@ -331,8 +331,8 @@ function main(argv) {
     console.log("Installed the VibeKing integration for Cursor. Restart Cursor.");
     if (foreignMcp) console.log(`The 'vibeking' server already in ${paths.mcp} was kept; remove it and run this again to use the bundled proxy.`);
     if (keptSkills.length) console.log(`Kept existing skills this script did not write: ${keptSkills.join(", ")}. Move them aside and run this again to replace them.`);
-    console.log("The server address comes from ~/.vibeking/ovcli.conf; for a local server: {\"url\": \"http://127.0.0.1:1933\"}");
-    console.log(`Check: node ${shellQuote(join(paths.root, "scripts", "ov-memory-doctor.mjs"))}`);
+    console.log("The server address comes from ~/.vibeking/vkcli.conf; for a local server: {\"url\": \"http://127.0.0.1:1933\"}");
+    console.log(`Check: node ${shellQuote(join(paths.root, "scripts", "vk-memory-doctor.mjs"))}`);
     return 0;
   } catch (error) {
     console.error(`install failed: ${error.message}`);

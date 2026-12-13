@@ -84,7 +84,7 @@ export const noLiteralMessage = {
       NewExpression(node) {
         if (
           node.callee.type === 'Identifier' &&
-          ['Error', 'DOMException', 'OvClientError'].includes(node.callee.name)
+          ['Error', 'DOMException', 'VkClientError'].includes(node.callee.name)
         ) {
           // AbortError is a control-flow signal, never a user-facing failure.
           if (

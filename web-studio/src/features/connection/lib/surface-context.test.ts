@@ -10,7 +10,7 @@ const profile: ConnectionProfile = {
   name: 'Server',
   connection: {
     serviceSelection: 'opensource',
-    baseUrl: 'https://ov.test',
+    baseUrl: 'https://vk.test',
     accountId: 'a',
     userId: 'alice',
     apiKey: 'alice-key',

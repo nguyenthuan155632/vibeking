@@ -34,17 +34,17 @@ test("the tool hooks keep their matchers", () => {
 });
 
 test("the doctor skill names the doctor entry, which hands over to Claude Code's doctor", () => {
-  const skill = readFileSync(join(pluginDir, "skills", "ov-memory-doctor", "SKILL.md"), "utf-8");
-  assert.match(skill, /node <directory of this skill>\/\.\.\/\.\.\/scripts\/ov-memory-doctor\.mjs/);
-  assert.ok(existsSync(join(pluginDir, "scripts", "ov-memory-doctor.mjs")));
-  assert.ok(existsSync(join(pluginDir, "hosts", "claude-code", "ov-memory-doctor.mjs")));
-  assert.match(readFileSync(join(pluginDir, "commands", "ov.md"), "utf-8"), /hosts\/claude-code\/ov-status\.mjs/);
+  const skill = readFileSync(join(pluginDir, "skills", "vk-memory-doctor", "SKILL.md"), "utf-8");
+  assert.match(skill, /node <directory of this skill>\/\.\.\/\.\.\/scripts\/vk-memory-doctor\.mjs/);
+  assert.ok(existsSync(join(pluginDir, "scripts", "vk-memory-doctor.mjs")));
+  assert.ok(existsSync(join(pluginDir, "hosts", "claude-code", "vk-memory-doctor.mjs")));
+  assert.match(readFileSync(join(pluginDir, "commands", "vk.md"), "utf-8"), /hosts\/claude-code\/vk-status\.mjs/);
 });
 
 test("hook commands run from plugin roots containing spaces", {
   skip: process.platform === "win32",
 }, async (t) => {
-  const home = mkdtempSync(join(tmpdir(), "ov-claude-hooks-"));
+  const home = mkdtempSync(join(tmpdir(), "vk-claude-hooks-"));
   const pluginRoot = join(home, "Application Support [plugin]");
   symlinkSync(pluginDir, pluginRoot, "dir");
   try {
@@ -60,8 +60,8 @@ test("hook commands run from plugin roots containing spaces", {
                 HOME: home,
                 CLAUDE_PLUGIN_ROOT: pluginRoot,
                 VIBEKING_HOME: join(home, ".vibeking"),
-                VIBEKING_CONFIG_FILE: join(home, "ov.conf"),
-                VIBEKING_CLI_CONFIG_FILE: join(home, "ovcli.conf"),
+                VIBEKING_CONFIG_FILE: join(home, "vk.conf"),
+                VIBEKING_CLI_CONFIG_FILE: join(home, "vkcli.conf"),
                 VIBEKING_MEMORY_ENABLED: "0",
               },
             });

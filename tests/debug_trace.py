@@ -107,7 +107,7 @@ def fetch_trace(trace_id: str) -> Optional[dict]:
         resp = requests.get(url, headers={"Authorization": f"Basic {auth_header}"}, timeout=15)
         if resp.status_code == 401:
             print(
-                "Authentication failed (401). Check telemetry.tracer ak/sk in ov.conf.",
+                "Authentication failed (401). Check telemetry.tracer ak/sk in vk.conf.",
                 file=sys.stderr,
             )
             return None

@@ -1,6 +1,6 @@
 import type { ResourceImportRequest } from '#/features/workbench/resources/lib/resource-import-types'
-import type { OvClientAdapter } from '#/shared/api/ov-client/index'
-import { postResources } from '#/shared/api/ov-client/index'
+import type { VkClientAdapter } from '#/shared/api/vk-client/index'
+import { postResources } from '#/shared/api/vk-client/index'
 
 type GeneratedResourceBody = Parameters<typeof postResources>[0]['body']
 
@@ -10,7 +10,7 @@ type GeneratedResourceBody = Parameters<typeof postResources>[0]['body']
  */
 export function postResourceImport(
   body: ResourceImportRequest,
-  options: { client: OvClientAdapter['client']; signal: AbortSignal },
+  options: { client: VkClientAdapter['client']; signal: AbortSignal },
 ) {
   return postResources({
     body: body as GeneratedResourceBody,

@@ -35,7 +35,7 @@ async function writeJson(path, value) {
 }
 
 /**
- * Child processes must not re-enter the plugin: every OV hook is disabled and
+ * Child processes must not re-enter the plugin: every VK hook is disabled and
  * MCP config is emptied, so the compressor cannot recurse or fan out tools.
  */
 function childEnv() {

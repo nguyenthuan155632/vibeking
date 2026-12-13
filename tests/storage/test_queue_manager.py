@@ -25,7 +25,7 @@ from vibeking.utils.async_client_cache import LoopScopedAsyncClientCache
 
 def test_queuefs_package_imports_in_a_clean_process(tmp_path) -> None:
     env = os.environ.copy()
-    env["VIBEKING_CONFIG_FILE"] = str(tmp_path / "missing-ov.conf")
+    env["VIBEKING_CONFIG_FILE"] = str(tmp_path / "missing-vk.conf")
 
     subprocess.run(
         [sys.executable, "-c", "from vibeking.storage.queuefs import QueueManager"],

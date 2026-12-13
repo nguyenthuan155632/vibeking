@@ -1,5 +1,5 @@
 /**
- * Interactive ovcli.conf setup wizard shared by the VibeKing memory plugins.
+ * Interactive vkcli.conf setup wizard shared by the VibeKing memory plugins.
  *
  * Writes the server URL and API key that both the lifecycle hooks and the
  * stdio MCP proxy read:
@@ -38,7 +38,7 @@ export async function runSetupWizard({
   env = process.env,
 } = {}) {
   // cliPath is empty until the file exists; first-run writes go to the candidate
-  // path (VIBEKING_CLI_CONFIG_FILE, else ~/.vibeking/ovcli.conf).
+  // path (VIBEKING_CLI_CONFIG_FILE, else ~/.vibeking/vkcli.conf).
   const { cliPath, cliPathCandidate } = loadCredentialFiles(env);
   const targetPath = cliPath || cliPathCandidate;
   const current = readJsonSafe(targetPath);

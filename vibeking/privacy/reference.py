@@ -15,12 +15,12 @@ from vibeking.privacy.validation import (
 )
 
 _REFERENCE_RE = re.compile(
-    r"^\{\{[ \t]*ov_privacy:(?P<owner>[^\s:{}]+):vibe://~/privacy/"
+    r"^\{\{[ \t]*vk_privacy:(?P<owner>[^\s:{}]+):vibe://~/privacy/"
     r"(?P<category>[^/\s]+)/(?P<target>[^#\s]+)#/values/"
     r"(?P<field>[^}\s]+)[ \t]*\}\}$"
 )
 # Anything the matcher and restorer could treat as a placeholder start.
-_EMBEDDED_REFERENCE_RE = re.compile(r"\{\{[ \t]*ov_privacy:")
+_EMBEDDED_REFERENCE_RE = re.compile(r"\{\{[ \t]*vk_privacy:")
 _FIELD_URI_RE = re.compile(
     r"^vibe://(?P<scope>~|user/(?P<owner>[^/]+))/privacy/"
     r"(?P<category>[^/]+)/(?P<target>[^#]+)#/values/(?P<field>.+)$"
@@ -69,7 +69,7 @@ def build_privacy_field_reference(
     validate_privacy_field_name(field, location="field")
 
     return (
-        f"{{{{ov_privacy:{owner_user_id}:vibe://~/privacy/"
+        f"{{{{vk_privacy:{owner_user_id}:vibe://~/privacy/"
         f"{quote(category, safe='')}/{quote(target_key, safe='')}"
         f"#/values/{quote(field, safe='')}}}}}"
     )
@@ -100,7 +100,7 @@ def parse_privacy_field_reference(value: str) -> PrivacyFieldReference | None:
 
 
 def contains_privacy_reference(value: str) -> bool:
-    """Whether a string contains anything shaped like an ``{{ov_privacy:...}}`` placeholder."""
+    """Whether a string contains anything shaped like an ``{{vk_privacy:...}}`` placeholder."""
     return _EMBEDDED_REFERENCE_RE.search(value) is not None
 
 

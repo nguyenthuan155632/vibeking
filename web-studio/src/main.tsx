@@ -44,13 +44,13 @@ async function start() {
   try {
     await initializeCredentialStorage()
     if (credentialStorageMode() === 'session') {
-      window.sessionStorage.removeItem('ov_studio_workspace_selected')
+      window.sessionStorage.removeItem('vk_studio_workspace_selected')
     }
   } catch {
     rootElement.textContent = i18n.t('studio:credentialStorage.startError')
     return
   }
-  window.addEventListener('ov-credential-storage-error', () => {
+  window.addEventListener('vk-credential-storage-error', () => {
     toast.error(i18n.t('studio:credentialStorage.saveError'), {
       id: 'credential-storage',
       duration: Infinity,

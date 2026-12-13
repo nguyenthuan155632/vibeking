@@ -1,4 +1,4 @@
-"""Dashboard reporting uses the configuration loaded from ov.conf."""
+"""Dashboard reporting uses the configuration loaded from vk.conf."""
 
 import asyncio
 import json
@@ -22,11 +22,11 @@ from vibeking_cli.utils.config.vibeking_config import (
 
 
 @pytest.fixture
-def reporting_ov_conf(tmp_path, monkeypatch):
+def reporting_vk_conf(tmp_path, monkeypatch):
     monkeypatch.setenv("NACOS_CONFIG_FILE", str(tmp_path / "missing.json"))
     monkeypatch.setenv("NACOS_SERVER_ADDR", "http://127.0.0.1:1")
-    monkeypatch.setenv("OV_REPORTING_TEST_PORT", "1944")
-    monkeypatch.setenv("OV_REPORTING_TEST_MODEL_KEY", "business-key")
+    monkeypatch.setenv("VK_REPORTING_TEST_PORT", "1944")
+    monkeypatch.setenv("VK_REPORTING_TEST_MODEL_KEY", "business-key")
     content = json.dumps(
         {
             "server": {
@@ -54,18 +54,18 @@ def reporting_ov_conf(tmp_path, monkeypatch):
             "vlm": {
                 "provider": "openai",
                 "model": "gpt-4o",
-                "api_key": "${OV_REPORTING_TEST_MODEL_KEY}",
+                "api_key": "${VK_REPORTING_TEST_MODEL_KEY}",
             },
         }
-    ).replace('"UNQUOTED_PORT"', "${OV_REPORTING_TEST_PORT}")
-    path = tmp_path / "ov.conf"
+    ).replace('"UNQUOTED_PORT"', "${VK_REPORTING_TEST_PORT}")
+    path = tmp_path / "vk.conf"
     path.write_text(content, encoding="utf-8")
     return path, content
 
 
 @pytest.mark.asyncio
-async def test_reporting_routes_events_to_jsonl_from_ov_conf(reporting_ov_conf, tmp_path):
-    path, _ = reporting_ov_conf
+async def test_reporting_routes_events_to_jsonl_from_vk_conf(reporting_vk_conf, tmp_path):
+    path, _ = reporting_vk_conf
     log_path = tmp_path / "private" / "logs" / "metric.log"
     request = {"method": "POST", "status": "202"}
     config = load_server_config(str(path))
@@ -191,8 +191,8 @@ def test_reporting_process_exits_when_file_writer_stalls(tmp_path):
     assert result.returncode == 0, result.stderr
 
 
-def test_config_readers_preserve_literal_credentials(reporting_ov_conf, monkeypatch):
-    path, content = reporting_ov_conf
+def test_config_readers_preserve_literal_credentials(reporting_vk_conf, monkeypatch):
+    path, content = reporting_vk_conf
     for field in ("_instance", "_config_file", "_config_file_revision", "_config_file_content"):
         monkeypatch.setattr(
             VibeKingConfigSingleton, field, getattr(VibeKingConfigSingleton, field)
@@ -219,7 +219,7 @@ async def test_invalid_or_disabled_reporting_config_stays_local(
             },
         },
     }
-    path = tmp_path / "ov.conf"
+    path = tmp_path / "vk.conf"
     path.write_text(json.dumps(data), encoding="utf-8")
 
     settings = load_server_config(str(path)).observability.reporting
@@ -228,7 +228,7 @@ async def test_invalid_or_disabled_reporting_config_stays_local(
 
 
 def test_top_level_reporting_fields_are_ignored(tmp_path, monkeypatch):
-    path = tmp_path / "ov.conf"
+    path = tmp_path / "vk.conf"
     data = {
         "storage": {"workspace": str(tmp_path / "data")},
         "metric_tracking_logs": {"enabled": True},
@@ -250,10 +250,10 @@ def test_top_level_reporting_fields_are_ignored(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("event_name", ["vlm.call", "embedding.call"])
 def test_model_billing_ownership_comes_from_the_call(event_name, monkeypatch):
-    monkeypatch.setenv("OV_MODEL_COST_BEARER", "ov")
+    monkeypatch.setenv("VK_MODEL_COST_BEARER", "vk")
     config = {
         "telemetry": {
-            "deployment": {"model_cost_bearer": "ov"},
+            "deployment": {"model_cost_bearer": "vk"},
             "model_cost_bearers": [
                 {"provider": "openai", "model_name": "test", "cost_bearer": "customer"}
             ],
@@ -271,8 +271,8 @@ def test_model_billing_ownership_comes_from_the_call(event_name, monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_reporting_file_initialization_failure_stays_local(reporting_ov_conf, monkeypatch):
-    path, _ = reporting_ov_conf
+async def test_reporting_file_initialization_failure_stays_local(reporting_vk_conf, monkeypatch):
+    path, _ = reporting_vk_conf
     monkeypatch.setattr(runtime, "FileEventReporter", Mock(side_effect=OSError("read-only volume")))
     settings = load_server_config(str(path)).observability.reporting
 

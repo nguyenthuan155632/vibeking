@@ -8,7 +8,7 @@
 //! | Skip if account-relative path matches | Reason |
 //! |---|---|
 //! | First path segment ∈ {`_system`, `tasks`, `temp`, `queue`, `upload`} | Internal scopes + runtime locks |
-//! | Any segment equals `.path.ovlock` OR starts with `.path.ovlock` | Runtime lock |
+//! | Any segment equals `.path.vklock` OR starts with `.path.vklock` | Runtime lock |
 //! | File extension is `.faiss` or `.index`, OR path contains an `embedding_cache/` segment | Vector index — derived data |
 //! | File name ends with `.abstract.md` or `.overview.md` | L0/L1 summaries — derived data |
 
@@ -31,7 +31,7 @@ const INTERNAL_FIRST_SEGMENTS: &[&str] = &["_system", "tasks", "temp", "queue", 
 /// "/local/{account}/" prefix). Examples of valid input:
 ///   - "resources/a.md"
 ///   - "_system/lock"
-///   - ".path.ovlock"
+///   - ".path.vklock"
 pub fn prune_path(rel: &str) -> bool {
     if rel.is_empty() {
         return true;
@@ -395,10 +395,10 @@ mod tests {
         assert!(prune_path("temp/x"));
         assert!(prune_path("queue/x"));
         assert!(prune_path("upload/x"));
-        assert!(prune_path("resources/.path.ovlock"));
-        assert!(prune_path(".path.ovlock"));
+        assert!(prune_path("resources/.path.vklock"));
+        assert!(prune_path(".path.vklock"));
         assert!(prune_path(
-            "resources/.exact.ovlock.file.txt.0123456789abcdef"
+            "resources/.exact.vklock.file.txt.0123456789abcdef"
         ));
         assert!(prune_path("resources/x.faiss"));
         assert!(prune_path("resources/x.index"));
@@ -414,8 +414,8 @@ mod tests {
         assert!(!prune_path("agent/skills/b.py"));
         // "_systemfoo" is NOT "_system", must survive.
         assert!(!prune_path("_systemfoo/x"));
-        // Per "any segment starting with .path.ovlock", ".path.ovlocking"
-        // is pruned even though it isn't exactly ".path.ovlock".
-        assert!(prune_path("resources/.path.ovlocking"));
+        // Per "any segment starting with .path.vklock", ".path.vklocking"
+        // is pruned even though it isn't exactly ".path.vklock".
+        assert!(prune_path("resources/.path.vklocking"));
     }
 }

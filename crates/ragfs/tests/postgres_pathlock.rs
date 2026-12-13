@@ -1,5 +1,5 @@
 //! Run explicitly against a disposable PostgreSQL database:
-//! OV_TEST_PG_DSN='host=127.0.0.1 port=... user=... dbname=postgres sslmode=disable'
+//! VK_TEST_PG_DSN='host=127.0.0.1 port=... user=... dbname=postgres sslmode=disable'
 //! cargo test -p ragfs --features postgres --test postgres_pathlock -- --ignored
 #![cfg(feature = "postgres")]
 
@@ -33,11 +33,11 @@ async fn provider(namespace: &str) -> Arc<PostgresPathLockProvider> {
     let namespace = namespace.to_owned();
     Arc::new(
         tokio::task::spawn_blocking(move || {
-            PostgresPathLockProvider::from_env("OV_TEST_PG_DSN", &namespace, 30.0)
+            PostgresPathLockProvider::from_env("VK_TEST_PG_DSN", &namespace, 30.0)
         })
         .await
         .unwrap()
-        .expect("set OV_TEST_PG_DSN to a disposable PostgreSQL database"),
+        .expect("set VK_TEST_PG_DSN to a disposable PostgreSQL database"),
     )
 }
 async fn acquire(
@@ -73,7 +73,7 @@ async fn cleanup(provider: &PostgresPathLockProvider, paths: &[&str]) {
 
 async fn database_now() -> u128 {
     tokio::task::spawn_blocking(|| {
-        let dsn = std::env::var("OV_TEST_PG_DSN").unwrap();
+        let dsn = std::env::var("VK_TEST_PG_DSN").unwrap();
         let mut admin = postgres::Client::connect(&dsn, postgres::NoTls).unwrap();
         let raw: String = admin
             .query_one(
@@ -93,7 +93,7 @@ async fn database_now() -> u128 {
 async fn inject_token(namespace: &str, paths: &[String], token: &LockToken) {
     let (namespace, paths, token) = (namespace.to_owned(), paths.to_vec(), token.clone());
     tokio::task::spawn_blocking(move || {
-        let dsn = std::env::var("OV_TEST_PG_DSN").unwrap();
+        let dsn = std::env::var("VK_TEST_PG_DSN").unwrap();
         let mut admin = postgres::Client::connect(&dsn, postgres::NoTls).unwrap();
         let mut tx = admin.transaction().unwrap();
         tx.query_one(
@@ -104,7 +104,7 @@ async fn inject_token(namespace: &str, paths: &[String], token: &LockToken) {
         for path in paths {
             assert_eq!(
                 tx.execute(
-                    "UPDATE public.ov_pathlock_tokens SET owner=$3,time_ns=$4,token=$5
+                    "UPDATE public.vk_pathlock_tokens SET owner=$3,time_ns=$4,token=$5
                      WHERE md5(namespace)=md5($1) AND namespace=$1
                      AND md5(path)=md5($2) AND path=$2",
                     &[
@@ -145,7 +145,7 @@ fn long_path() -> String {
 }
 
 #[tokio::test]
-#[ignore = "requires OV_TEST_PG_DSN"]
+#[ignore = "requires VK_TEST_PG_DSN"]
 async fn manager_long_paths_batch_renewal_and_tree_boundaries() {
     let root = long_path();
     // Exercise long namespace values too: no index may store them in full.
@@ -245,7 +245,7 @@ async fn manager_long_paths_batch_renewal_and_tree_boundaries() {
 }
 
 #[tokio::test]
-#[ignore = "requires OV_TEST_PG_DSN"]
+#[ignore = "requires VK_TEST_PG_DSN"]
 async fn binary_prefix_utf8_truncation_preserves_deep_subtree_boundaries() {
     // 2048 bytes end inside an emoji. All paths below share that binary prefix,
     // including a sibling that must be excluded by the complete path bounds.
@@ -291,7 +291,7 @@ async fn binary_prefix_utf8_truncation_preserves_deep_subtree_boundaries() {
 }
 
 #[tokio::test]
-#[ignore = "requires OV_TEST_PG_DSN"]
+#[ignore = "requires VK_TEST_PG_DSN"]
 async fn long_paths_cas_and_stale_subtree_cleanup() {
     let ns = namespace();
     let p = provider(&ns).await;
@@ -333,7 +333,7 @@ async fn long_paths_cas_and_stale_subtree_cleanup() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-#[ignore = "requires OV_TEST_PG_DSN"]
+#[ignore = "requires VK_TEST_PG_DSN"]
 async fn independent_connections_serialize_tree_and_descendant() {
     let ns = namespace();
     let mut providers = Vec::new();
@@ -403,7 +403,7 @@ async fn independent_connections_serialize_tree_and_descendant() {
 }
 
 #[tokio::test]
-#[ignore = "requires OV_TEST_PG_DSN"]
+#[ignore = "requires VK_TEST_PG_DSN"]
 async fn rollback_cas_and_namespace_isolation() {
     let ns = namespace();
     let p = provider(&ns).await;
@@ -459,7 +459,7 @@ async fn rollback_cas_and_namespace_isolation() {
 }
 
 #[tokio::test]
-#[ignore = "requires OV_TEST_PG_DSN"]
+#[ignore = "requires VK_TEST_PG_DSN"]
 async fn raw_create_and_legacy_refresh_use_database_clock() {
     let p = provider(&namespace()).await;
     for client_time in [0, 1, u128::MAX] {
@@ -528,7 +528,7 @@ async fn raw_create_and_legacy_refresh_use_database_clock() {
 }
 
 #[tokio::test]
-#[ignore = "requires OV_TEST_PG_DSN"]
+#[ignore = "requires VK_TEST_PG_DSN"]
 async fn raw_cas_rebases_changed_holders_and_preserves_other_references() {
     let ns = namespace();
     let p = provider(&ns).await;
@@ -587,7 +587,7 @@ async fn raw_cas_rebases_changed_holders_and_preserves_other_references() {
 }
 
 #[tokio::test]
-#[ignore = "requires OV_TEST_PG_DSN"]
+#[ignore = "requires VK_TEST_PG_DSN"]
 async fn raw_legacy_cas_preserves_kind_changes_and_rebases_renewals() {
     let p = provider(&namespace()).await;
     let supplied = LockToken {
@@ -639,7 +639,7 @@ async fn raw_legacy_cas_preserves_kind_changes_and_rebases_renewals() {
 }
 
 #[tokio::test]
-#[ignore = "requires OV_TEST_PG_DSN"]
+#[ignore = "requires VK_TEST_PG_DSN"]
 async fn database_clock_expiry_takeover_and_ordered_renewal() {
     let ns = namespace();
     let p = provider(&ns).await;
@@ -721,7 +721,7 @@ async fn database_clock_expiry_takeover_and_ordered_renewal() {
 }
 
 #[tokio::test]
-#[ignore = "requires OV_TEST_PG_DSN"]
+#[ignore = "requires VK_TEST_PG_DSN"]
 async fn manager_upgrade_handoff_and_database_clock_rollback() {
     let ns = namespace();
     let p = provider(&ns).await;
@@ -779,7 +779,7 @@ async fn manager_upgrade_handoff_and_database_clock_rollback() {
 }
 
 #[tokio::test]
-#[ignore = "requires OV_TEST_PG_DSN"]
+#[ignore = "requires VK_TEST_PG_DSN"]
 async fn connection_loss_reconnects_without_replaying_mutations() {
     let ns = namespace();
     let p = provider(&ns).await;
@@ -787,14 +787,14 @@ async fn connection_loss_reconnects_without_replaying_mutations() {
         .await
         .unwrap();
     // Terminate the provider connection by its unique application_name.
-    let dsn = std::env::var("OV_TEST_PG_DSN").unwrap();
+    let dsn = std::env::var("VK_TEST_PG_DSN").unwrap();
     tokio::task::spawn_blocking(move || {
         let mut admin = postgres::Client::connect(&dsn, postgres::NoTls).unwrap();
         let terminated = admin
             .query(
                 "SELECT pg_terminate_backend(pid) FROM pg_stat_activity
              WHERE application_name=$1 AND pid<>pg_backend_pid()",
-                &[&format!("ov-pathlock:{ns}")],
+                &[&format!("vk-pathlock:{ns}")],
             )
             .unwrap();
         assert_eq!(terminated.len(), 1);
@@ -813,12 +813,12 @@ async fn connection_loss_reconnects_without_replaying_mutations() {
 }
 
 #[test]
-#[ignore = "requires OV_TEST_PG_DSN; subprocess entry"]
+#[ignore = "requires VK_TEST_PG_DSN; subprocess entry"]
 fn process_worker() {
-    let Ok(ns) = std::env::var("OV_PG_WORKER_NAMESPACE") else {
+    let Ok(ns) = std::env::var("VK_PG_WORKER_NAMESPACE") else {
         return;
     };
-    let p = PostgresPathLockProvider::from_env("OV_TEST_PG_DSN", &ns, 30.0).unwrap();
+    let p = PostgresPathLockProvider::from_env("VK_TEST_PG_DSN", &ns, 30.0).unwrap();
     let rt = tokio::runtime::Runtime::new().unwrap();
     let result = rt.block_on(acquire(
         &p,
@@ -831,7 +831,7 @@ fn process_worker() {
 }
 
 #[tokio::test]
-#[ignore = "requires OV_TEST_PG_DSN"]
+#[ignore = "requires VK_TEST_PG_DSN"]
 async fn process_boundary_shares_authoritative_locks() {
     let ns = namespace();
     let p = provider(&ns).await;
@@ -840,7 +840,7 @@ async fn process_boundary_shares_authoritative_locks() {
         .unwrap();
     let status = std::process::Command::new(std::env::current_exe().unwrap())
         .args(["--exact", "process_worker", "--ignored", "--nocapture"])
-        .env("OV_PG_WORKER_NAMESPACE", &ns)
+        .env("VK_PG_WORKER_NAMESPACE", &ns)
         .status()
         .unwrap();
     assert!(status.success());
@@ -848,14 +848,14 @@ async fn process_boundary_shares_authoritative_locks() {
 }
 
 #[tokio::test]
-#[ignore = "requires OV_TEST_PG_DSN"]
+#[ignore = "requires VK_TEST_PG_DSN"]
 async fn configured_stacks_share_postgres_locks_without_cache() {
     let ns = namespace();
     let config = || RagfsConfig {
         pathlock: PathLockConfig {
             provider: "postgres".into(),
             service_name: Some(ns.clone()),
-            postgres_dsn_env: Some("OV_TEST_PG_DSN".into()),
+            postgres_dsn_env: Some("VK_TEST_PG_DSN".into()),
             ..PathLockConfig::default()
         },
         ..RagfsConfig::default()
@@ -882,11 +882,11 @@ async fn configured_stacks_share_postgres_locks_without_cache() {
 }
 
 #[tokio::test]
-#[ignore = "requires OV_TEST_PG_DSN"]
+#[ignore = "requires VK_TEST_PG_DSN"]
 async fn database_contention_returns_busy_and_recovers() {
     let ns = namespace();
     let p = provider(&ns).await;
-    let dsn = std::env::var("OV_TEST_PG_DSN").unwrap();
+    let dsn = std::env::var("VK_TEST_PG_DSN").unwrap();
     let (ready_tx, ready_rx) = tokio::sync::oneshot::channel();
     let (release_tx, release_rx) = std::sync::mpsc::channel();
     let blocker = tokio::task::spawn_blocking(move || {
@@ -913,7 +913,7 @@ async fn database_contention_returns_busy_and_recovers() {
 }
 
 #[tokio::test]
-#[ignore = "requires OV_TEST_PG_DSN"]
+#[ignore = "requires VK_TEST_PG_DSN"]
 async fn rollback_preserves_renewed_source_and_rejects_expired_source() {
     let ns = namespace();
     let p = provider(&ns).await;
@@ -977,7 +977,7 @@ async fn rollback_preserves_renewed_source_and_rejects_expired_source() {
 fn invalid_expiry_is_rejected_before_connecting() {
     for expiry in [0.0, 0.5, -1.0, f64::NAN, f64::INFINITY, f64::MAX] {
         assert!(matches!(
-            PostgresPathLockProvider::from_env("OV_UNUSED_ENV", "test", expiry),
+            PostgresPathLockProvider::from_env("VK_UNUSED_ENV", "test", expiry),
             Err(PathLockError::InvalidRequest(_))
         ));
     }

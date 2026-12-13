@@ -133,9 +133,9 @@ class SQLTaskWorkStore(TaskWorkStore):
         param_service_name = values.pop("service_name", DEFAULT_SERVICE_NAME)
         raw_service_name = service_name if service_name is not None else param_service_name
         self._service_name = normalize_service_name(raw_service_name)
-        table_prefix = validate_table_prefix(values.pop("table", "ov_tasks"), self.dialect_name)
+        table_prefix = validate_table_prefix(values.pop("table", "vk_tasks"), self.dialect_name)
         self._models: TaskStoreModels = make_task_store_models(table_prefix, self.dialect_name)
-        self._resource_id = os.environ.get("OV_RESOURCE_ID", "").strip()
+        self._resource_id = os.environ.get("VK_RESOURCE_ID", "").strip()
         self._url, self._engine_options = self._connection_options(values)
         self._sql_runtime = runtime or get_shared_sql_runtime()
         self._sql_lease = False

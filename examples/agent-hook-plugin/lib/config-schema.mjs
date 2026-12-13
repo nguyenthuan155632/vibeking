@@ -30,7 +30,7 @@ export const CAPABILITIES = ["connection", "peer", "recall", "capture", "session
 export const KNOBS = [
   // ── connection and identity ────────────────────────────────────────────
   // Credentials resolve through `credentials.mjs`; these entries exist so the
-  // doctor recognises them inside `plugin` and so ov.conf's harness section
+  // doctor recognises them inside `plugin` and so vk.conf's harness section
   // keeps working.
   { name: "enabled", type: "bool", default: true, env: "VIBEKING_MEMORY_ENABLED", capability: "connection" },
   { name: "apiKey", type: "string", default: "", capability: "connection" },
@@ -189,7 +189,7 @@ for (const knob of KNOBS) {
   for (const alias of knob.aliases || []) KNOB_BY_KEY.set(alias, knob);
 }
 
-/** Every key a user may legitimately write in `ovcli.conf`'s plugin section. */
+/** Every key a user may legitimately write in `vkcli.conf`'s plugin section. */
 export function pluginConfigKeys() {
   return new Set(KNOB_BY_KEY.keys());
 }
@@ -216,7 +216,7 @@ export const WORKSPACE_RANGES = Object.fromEntries(
 /**
  * The harnesses that may appear as a per-harness object inside `plugin`.
  *
- * The key is snake_case because that is what ov.conf's own sections use; the
+ * The key is snake_case because that is what vk.conf's own sections use; the
  * hyphenated spelling a host calls itself (`claude-code`) is accepted too, so
  * a user who copies the harness name out of the host lands on the right
  * override instead of on a silent no-op.

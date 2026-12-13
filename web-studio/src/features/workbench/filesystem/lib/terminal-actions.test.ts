@@ -98,7 +98,7 @@ describe('terminal import commands', () => {
   it('maps browser-safe resource URLs to the open-source resource API', () => {
     expect(
       parseAddResource(
-        `ov add-resource https://git.example.com/acme/repo --to vibe://resources/vibeking-repo --args '{"branch":"main"}'`,
+        `vk add-resource https://git.example.com/acme/repo --to vibe://resources/vibeking-repo --args '{"branch":"main"}'`,
       ),
     ).toEqual({
       path: 'https://git.example.com/acme/repo',
@@ -181,7 +181,7 @@ describe('resource task completion', () => {
 })
 
 describe('terminal resource deletion', () => {
-  it.each(['/rm', 'rm', 'ov rm'])(
+  it.each(['/rm', 'rm', 'vk rm'])(
     'accepts %s with an explicit target',
     (prefix) => {
       expect(parseRemove(`${prefix} "vibe://resources/old notes.md"`)).toEqual({
@@ -221,7 +221,7 @@ describe('terminal directory creation and transfers', () => {
   it('preserves quoted paths and directory descriptions', () => {
     expect(
       parseMkdir(
-        'ov mkdir "vibe://resources/new docs" --description "Project notes"',
+        'vk mkdir "vibe://resources/new docs" --description "Project notes"',
       ),
     ).toEqual({
       uri: 'vibe://resources/new docs',
@@ -255,7 +255,7 @@ describe('terminal directory creation and transfers', () => {
     (flag) => {
       expect(
         parseTransfer(
-          `ov cp ${flag} vibe://resources/a vibe://resources/b`,
+          `vk cp ${flag} vibe://resources/a vibe://resources/b`,
           'cp',
         ),
       ).toEqual({

@@ -108,7 +108,7 @@ const usersWithoutKeys = [
     accountId: 'team',
     userId: 'alice',
     role: 'user',
-    keyPrefix: 'ovk_123',
+    keyPrefix: 'vkk_123',
   },
 ]
 

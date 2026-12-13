@@ -104,7 +104,7 @@ async function card($: EngineInterface, e: ResolveInput, turn: Turn) {
           {summaryLine(c)}
         </Text>
         <Button
-          key={`ov-toggle-${turn.n}`}
+          key={`vk-toggle-${turn.n}`}
           label={isOpen ? "[Collapse]" : "[Expand]"}
           plain
           onPress={() => setExpanded($, turn.n, !isOpen)}
@@ -112,7 +112,7 @@ async function card($: EngineInterface, e: ResolveInput, turn: Turn) {
       </Box>
       {isOpen &&
         c.rows.map((r) => (
-          <Text key={`ov-src-${turn.n}-${r.uri}`} wrap="wrap">
+          <Text key={`vk-src-${turn.n}-${r.uri}`} wrap="wrap">
             {"  "}
             {ICON[groupOf(r.uri)]} {titleOf(r.uri)}
             <Text dimColor>
@@ -126,7 +126,7 @@ async function card($: EngineInterface, e: ResolveInput, turn: Turn) {
       {isOpen && lookups.length > 0 && <Text bold>Claude's own lookups</Text>}
       {isOpen &&
         lookups.map((l) => (
-          <Text key={`ov-lookup-${l.id}`} wrap="wrap">
+          <Text key={`vk-lookup-${l.id}`} wrap="wrap">
             {"  "}
             {l.query !== null ? `⌕ Searched “${l.query}” · ${l.found.length} results` : ""}
             {l.query !== null && l.opened.length ? " · " : ""}
@@ -179,7 +179,7 @@ export const register: Register = (on) => {
     return res;
   });
 
-  // Claude's own VibeKing reads and searches, through MCP or the `ov` CLI.
+  // Claude's own VibeKing reads and searches, through MCP or the `vk` CLI.
   on("tool.call", async ($, e, next) => {
     const found = await safely($, "classify tool call", async () => {
       const call = classifyCall(e.tool, { ...e } as Record<string, unknown>);

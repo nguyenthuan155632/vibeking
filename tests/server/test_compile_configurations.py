@@ -207,9 +207,9 @@ async def test_execution_reports_misplaced_scheduling_options(client, args):
     assert error["code"] == "INVALID_ARGUMENT"
     assert error["details"]["validation_errors"][0]["loc"] == ["body"]
     message = error["message"]
-    assert message.startswith("ov compile (POST /api/v1/compile)")
+    assert message.startswith("vk compile (POST /api/v1/compile)")
     assert ", ".join(sorted(args)) in message
-    assert "ov compile create --compile-name <name>" in message
+    assert "vk compile create --compile-name <name>" in message
     assert "POST /api/v1/compile/create" in message
     assert "POST /api/v1/compile/config/update" in message
     assert "https://docs.vibeking.invalid/en/api/23-agent-runtime" in message

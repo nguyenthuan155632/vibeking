@@ -34,7 +34,7 @@ import {
   fetchAdminAccounts,
   fetchAdminUsers,
 } from '#/shared/api/admin'
-import { ovClient } from '#/shared/api/ov-client/index'
+import { vkClient } from '#/shared/api/vk-client/index'
 import { VibeKingMark } from '#/shared/components/vibeking-mark'
 import { PLAIN_INPUT_PROPS } from '#/shared/lib/form-input'
 import { resolveConfiguredServiceProvider } from '#/shared/lib/studio-service'
@@ -63,8 +63,8 @@ export function selectAccountUser(
 }
 
 function currentRuntimeIdentity(): string {
-  const options = ovClient.getOptions()
-  const connection = ovClient.getConnection()
+  const options = vkClient.getOptions()
+  const connection = vkClient.getConnection()
   return JSON.stringify([
     options.baseUrl,
     connection.accountId,

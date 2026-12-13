@@ -36,7 +36,7 @@ class RestartRecovery:
             raise ValueError("Startup configuration is unavailable for restart recovery")
         with _config_file_lock(path):
             if hashlib.sha256(path.read_bytes()).hexdigest() != revision:
-                raise ValueError("ov.conf changed; reload before restarting")
+                raise ValueError("vk.conf changed; reload before restarting")
             fd, name = tempfile.mkstemp(
                 prefix=f".{path.name}.studio.restart.", suffix=".bak", dir=path.parent
             )
@@ -72,7 +72,7 @@ class RestartRecovery:
         with _config_file_lock(path):
             if hashlib.sha256(path.read_bytes()).hexdigest() != pending["revision"]:
                 raise RuntimeError(
-                    "ov.conf changed after restart; refusing to overwrite external edits"
+                    "vk.conf changed after restart; refusing to overwrite external edits"
                 )
             backup = Path(pending["backup"])
             _atomic_write(path, backup.read_bytes(), stat.S_IMODE(path.stat().st_mode))

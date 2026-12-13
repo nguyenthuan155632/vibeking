@@ -1,11 +1,11 @@
 import i18n from '#/i18n/core'
 import {
   getFsStat,
-  getOvClient,
-  getOvResult,
-  normalizeOvClientError,
-  unwrapOvResponse,
-} from '#/shared/api/ov-client'
+  getVkClient,
+  getVkResult,
+  normalizeVkClientError,
+  unwrapVkResponse,
+} from '#/shared/api/vk-client'
 import { isActiveTaskStatus } from '#/features/workbench/tasks/lib/task-record'
 
 import { isWithinRoot, normalizeVibeUri } from './uri'
@@ -51,12 +51,12 @@ function relatedTaskUri(task: ProcessingTask, source: string): string | null {
 }
 
 async function findActiveTaskUri(source: string): Promise<string | null> {
-  const client = getOvClient()
+  const client = getVkClient()
   for (const status of ['pending', 'running', 'cancelling']) {
     let cursor: string | undefined
     const seen = new Set<string>()
     for (;;) {
-      const page = await getOvResult<TaskPage | null>(
+      const page = await getVkResult<TaskPage | null>(
         client.instance.get('/api/v1/tasks', {
           baseURL: client.getOptions().baseUrl,
           params: {
@@ -98,7 +98,7 @@ async function findActiveTaskUri(source: string): Promise<string | null> {
 }
 
 async function findLockedUri(source: string): Promise<string | null> {
-  const stat = await getOvResult<{ isDir: boolean; isLocked: boolean } | null>(
+  const stat = await getVkResult<{ isDir: boolean; isLocked: boolean } | null>(
     getFsStat({ query: { uri: source } }),
   )
   if (
@@ -111,7 +111,7 @@ async function findLockedUri(source: string): Promise<string | null> {
   if (stat.isLocked) return source
   if (!stat.isDir) return null
 
-  const client = getOvClient()
+  const client = getVkClient()
   let offset = 0
   for (;;) {
     const response = await client.instance.get<{
@@ -130,7 +130,7 @@ async function findLockedUri(source: string): Promise<string | null> {
         offset,
       },
     })
-    const entries = unwrapOvResponse<Array<LockEntry | null>>(response)
+    const entries = unwrapVkResponse<Array<LockEntry | null>>(response)
     if (
       !Array.isArray(entries) ||
       typeof response.data.has_more !== 'boolean'
@@ -164,7 +164,7 @@ export async function assertResourceIdle(uri: string): Promise<void> {
   } catch (error) {
     throw new Error(
       i18n.t('arranger:errors.processingCheckFailed', {
-        detail: normalizeOvClientError(error).message,
+        detail: normalizeVkClientError(error).message,
       }),
       { cause: error },
     )

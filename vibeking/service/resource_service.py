@@ -621,7 +621,7 @@ class ResourceService:
         except Exception as exc:
             raise InvalidArgumentError(
                 "Feishu user-token watch requires FEISHU_APP_ID and "
-                "FEISHU_APP_SECRET, or feishu.app_id and feishu.app_secret in ov.conf."
+                "FEISHU_APP_SECRET, or feishu.app_id and feishu.app_secret in vk.conf."
             ) from exc
         # A user refresh token is bound to the Feishu application that issued
         # it. Persist the effective app identity even when the caller used the

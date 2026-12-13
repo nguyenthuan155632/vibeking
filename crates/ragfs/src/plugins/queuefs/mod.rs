@@ -1971,7 +1971,7 @@ mod tests {
                 ),
                 (
                     "postgres_dsn_env".into(),
-                    ConfigValue::String("OV_QUEUE_PG_DSN".into()),
+                    ConfigValue::String("VK_QUEUE_PG_DSN".into()),
                 ),
             ]),
         );

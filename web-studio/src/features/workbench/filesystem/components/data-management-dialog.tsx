@@ -25,8 +25,8 @@ import type { SnapshotCommit } from '#/features/workbench/filesystem/lib/data-ma
 import {
   commitSnapshot,
   createDataManagementClient,
-  exportOvpack,
-  importOvpack,
+  exportVkpack,
+  importVkpack,
   listSnapshots,
 } from '#/features/workbench/filesystem/lib/data-management'
 
@@ -49,7 +49,7 @@ function downloadBlob(blob: Blob, uri: string): void {
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
-  link.download = `${safeName}.ovpack`
+  link.download = `${safeName}.vkpack`
   document.body.append(link)
   link.click()
   link.remove()
@@ -214,7 +214,7 @@ export function DataManagementDialog({
                 disabled={busy || !isDirectory}
                 onClick={() =>
                   void run(async () => {
-                    const blob = await exportOvpack(source, uri, signal)
+                    const blob = await exportVkpack(source, uri, signal)
                     if (signal.aborted) return
                     downloadBlob(blob, uri)
                     toast.success(t('exported'))
@@ -242,8 +242,8 @@ export function DataManagementDialog({
               </p>
               <div>
                 <input
-                  id="ovpack-file"
-                  accept=".ovpack"
+                  id="vkpack-file"
+                  accept=".vkpack"
                   aria-label={t('chooseFile')}
                   className="peer sr-only"
                   disabled={busy || !isDirectory}
@@ -251,7 +251,7 @@ export function DataManagementDialog({
                   type="file"
                 />
                 <label
-                  htmlFor="ovpack-file"
+                  htmlFor="vkpack-file"
                   className="flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-md border border-dashed border-input px-4 py-5 text-center transition-colors hover:border-foreground/50 hover:bg-muted/40 peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-disabled:pointer-events-none peer-disabled:opacity-50"
                 >
                   <UploadIcon
@@ -267,7 +267,7 @@ export function DataManagementDialog({
                 </label>
               </div>
               <div className="space-y-1.5 text-sm">
-                <label htmlFor="ovpack-conflict">{t('conflict')}</label>
+                <label htmlFor="vkpack-conflict">{t('conflict')}</label>
                 <Select
                   disabled={busy}
                   items={[
@@ -281,7 +281,7 @@ export function DataManagementDialog({
                   value={conflict}
                 >
                   <SelectTrigger
-                    id="ovpack-conflict"
+                    id="vkpack-conflict"
                     className="w-full bg-card"
                   >
                     <SelectValue />
@@ -304,7 +304,7 @@ export function DataManagementDialog({
                 onClick={() =>
                   void run(async () => {
                     if (!file) return
-                    await importOvpack(source, uri, file, conflict, signal)
+                    await importVkpack(source, uri, file, conflict, signal)
                     if (signal.aborted) return
                     onClose()
                     onChanged()

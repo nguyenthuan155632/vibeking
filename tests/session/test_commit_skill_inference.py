@@ -437,7 +437,7 @@ tags:
     current = await privacy_config_service.get_current(ctx, "skill", "code-review")
     assert list(current.values.values()) == [secret]
     assert secret not in written
-    assert "{{ov_privacy:skill:code-review:" in written
+    assert "{{vk_privacy:skill:code-review:" in written
 
 
 def test_skill_loader_to_skill_md_round_trip_with_lists():
@@ -467,8 +467,8 @@ def test_skill_loader_to_skill_md_round_trip_with_lists():
 def test_skill_loader_preserves_metadata():
     skill_md = SkillLoader.to_skill_md(
         {
-            "name": "lark-ov-compile-progress",
-            "description": "Track OV Compile progress",
+            "name": "lark-vk-compile-progress",
+            "description": "Track VK Compile progress",
             "content": "Use lark-cli.",
             "metadata": {"runner": {"requires": {"bins": ["lark-cli"]}}},
         }

@@ -12,7 +12,7 @@ from vibeking_cli.utils.config.agfs_config import AGFSConfig
 
 @pytest.fixture
 def agfs_config(tmp_path, monkeypatch):
-    config_path = tmp_path / "ov.conf"
+    config_path = tmp_path / "vk.conf"
     config_path.write_text("{}")
     monkeypatch.setenv("VIBEKING_CONFIG_FILE", str(config_path))
     return RagfsBindingConfig(agfs=AGFSConfig(path=str(tmp_path / "data"), backend="local"))
@@ -31,7 +31,7 @@ def test_git_disabled_rejects_snapshot_reads(agfs_config, git_config):
 @pytest.mark.parametrize("explicit_dir", [False, True], ids=["default-dir", "configured-dir"])
 def test_git_reopens_snapshots_from_storage_directory(agfs_config, tmp_path, explicit_dir):
     storage_dir = Path(agfs_config.agfs.path)
-    default_dir = storage_dir / ".ovgit"
+    default_dir = storage_dir / ".vkgit"
     base_dir = tmp_path / "snapshot store" if explicit_dir else default_dir
     git_config = GitConfig(
         enabled=True, local=GitLocalConfig(base_dir=str(base_dir) if explicit_dir else "")

@@ -26,7 +26,7 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
-import vibeking as ov
+import vibeking as vk
 
 try:
     from vibeking_live_auth import API_KEY_HELP, resolve_api_key
@@ -84,7 +84,7 @@ def _local_server_available(url: str = DEFAULT_URL) -> bool:
         return False
 
 
-def _wait_for_task(client: ov.SyncHTTPClient, task_id: str, timeout: float) -> dict[str, Any]:
+def _wait_for_task(client: vk.SyncHTTPClient, task_id: str, timeout: float) -> dict[str, Any]:
     started = time.time()
     while time.time() - started < timeout:
         task = client.get_task(task_id)
@@ -116,7 +116,7 @@ def _entry_uri(entry: Any, parent: str) -> str:
 
 
 
-def _read_memory_diff(client: ov.SyncHTTPClient, archive_uri: str | None) -> dict[str, Any]:
+def _read_memory_diff(client: vk.SyncHTTPClient, archive_uri: str | None) -> dict[str, Any]:
     if not archive_uri:
         return {}
     diff_uri = f"{archive_uri.rstrip('/')}/memory_diff.json"
@@ -147,7 +147,7 @@ def _case_entries_from_memory_diff(diff: dict[str, Any]) -> list[str]:
     return entries
 
 
-def _read_case_memories(client: ov.SyncHTTPClient) -> list[tuple[str, str]]:
+def _read_case_memories(client: vk.SyncHTTPClient) -> list[tuple[str, str]]:
     try:
         entries = client.ls(CASES_DIR)
     except Exception as exc:
@@ -172,7 +172,7 @@ def _read_case_memories(client: ov.SyncHTTPClient) -> list[tuple[str, str]]:
 
 
 def run_ingest(
-    client: ov.SyncHTTPClient,
+    client: vk.SyncHTTPClient,
     session_id: str = DEFAULT_SESSION_ID,
     *,
     wait_processed: bool = True,
@@ -231,7 +231,7 @@ def run_ingest(
 # ── Phase 2: verify cases memory ────────────────────────────────────────────
 
 
-def run_verify(client: ov.SyncHTTPClient, archive_uri: str | None = None) -> list[tuple[str, str]]:
+def run_verify(client: vk.SyncHTTPClient, archive_uri: str | None = None) -> list[tuple[str, str]]:
     console.rule(f"[bold]Phase 2: 验证 cases 记忆写入 — {DISPLAY_NAME}[/bold]")
 
     diff = _read_memory_diff(client, archive_uri)
@@ -294,7 +294,7 @@ def run_verify(client: ov.SyncHTTPClient, archive_uri: str | None = None) -> lis
     reason=f"set RUN_LIVE_SERVER_TESTS=1 and run a VibeKing server at {DEFAULT_URL}",
 )
 def test_local_service_add_dialogue_commit_triggers_v3_case_extraction():
-    client = ov.SyncHTTPClient(url=DEFAULT_URL, api_key=resolve_api_key(), timeout=300)
+    client = vk.SyncHTTPClient(url=DEFAULT_URL, api_key=resolve_api_key(), timeout=300)
     try:
         client.initialize()
         ingest = run_ingest(client, session_id=f"{DEFAULT_SESSION_ID}-{int(time.time())}")
@@ -336,10 +336,10 @@ def main() -> None:
 
     api_key = resolve_api_key(args.api_key)
     if api_key:
-        _log("api key resolved from --api-key/env/ov.conf (not printed)")
+        _log("api key resolved from --api-key/env/vk.conf (not printed)")
     else:
-        _log("no api key resolved; relying on SyncHTTPClient ovcli.conf auto-load")
-    client = ov.SyncHTTPClient(url=args.url, api_key=api_key, timeout=max(args.timeout, 60))
+        _log("no api key resolved; relying on SyncHTTPClient vkcli.conf auto-load")
+    client = vk.SyncHTTPClient(url=args.url, api_key=api_key, timeout=max(args.timeout, 60))
     try:
         client.initialize()
         _log(f"connected: {args.url}")

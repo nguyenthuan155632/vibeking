@@ -58,7 +58,7 @@ function runSkillExperience(input, env) {
 }
 
 test("skill experience hook is disabled by default", async () => {
-  const tmp = await mkdtemp(join(tmpdir(), "ov-skill-exp-disabled-"));
+  const tmp = await mkdtemp(join(tmpdir(), "vk-skill-exp-disabled-"));
   try {
     const skillDir = join(tmp, "skills", "demo");
     await mkdir(skillDir, { recursive: true });
@@ -69,8 +69,8 @@ test("skill experience hook is disabled by default", async () => {
       { tool_name: "Read", tool_input: { file_path: skillPath } },
       {
         VIBEKING_MEMORY_ENABLED: "1",
-        VIBEKING_CONFIG_FILE: join(tmp, "missing-ov.conf"),
-        VIBEKING_CLI_CONFIG_FILE: join(tmp, "missing-ovcli.conf"),
+        VIBEKING_CONFIG_FILE: join(tmp, "missing-vk.conf"),
+        VIBEKING_CLI_CONFIG_FILE: join(tmp, "missing-vkcli.conf"),
       },
     );
     assert.deepEqual(JSON.parse(result.stdout.trim()), { decision: "approve" });
@@ -80,7 +80,7 @@ test("skill experience hook is disabled by default", async () => {
 });
 
 test("skill experience hook ignores non-skill files without network access", async () => {
-  const tmp = await mkdtemp(join(tmpdir(), "ov-skill-exp-nonskill-"));
+  const tmp = await mkdtemp(join(tmpdir(), "vk-skill-exp-nonskill-"));
   let requests = 0;
   try {
     await withMockVibeKing(async (_req, res) => {
@@ -92,8 +92,8 @@ test("skill experience hook ignores non-skill files without network access", asy
         {
           VIBEKING_MEMORY_ENABLED: "1",
           VIBEKING_SKILL_EXPERIENCE: "1",
-          VIBEKING_CONFIG_FILE: join(tmp, "missing-ov.conf"),
-          VIBEKING_CLI_CONFIG_FILE: join(tmp, "missing-ovcli.conf"),
+          VIBEKING_CONFIG_FILE: join(tmp, "missing-vk.conf"),
+          VIBEKING_CLI_CONFIG_FILE: join(tmp, "missing-vkcli.conf"),
           VIBEKING_URL: baseUrl,
         },
       );
@@ -106,7 +106,7 @@ test("skill experience hook ignores non-skill files without network access", asy
 });
 
 test("skill experience hook injects matching experience memories", async () => {
-  const tmp = await mkdtemp(join(tmpdir(), "ov-skill-exp-enabled-"));
+  const tmp = await mkdtemp(join(tmpdir(), "vk-skill-exp-enabled-"));
   const requests = [];
   try {
     const skillDir = join(tmp, "skills", "demo");
@@ -138,8 +138,8 @@ test("skill experience hook injects matching experience memories", async () => {
         {
           VIBEKING_MEMORY_ENABLED: "1",
           VIBEKING_SKILL_EXPERIENCE: "1",
-          VIBEKING_CONFIG_FILE: join(tmp, "missing-ov.conf"),
-          VIBEKING_CLI_CONFIG_FILE: join(tmp, "missing-ovcli.conf"),
+          VIBEKING_CONFIG_FILE: join(tmp, "missing-vk.conf"),
+          VIBEKING_CLI_CONFIG_FILE: join(tmp, "missing-vkcli.conf"),
           VIBEKING_URL: baseUrl,
         },
       );

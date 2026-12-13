@@ -183,7 +183,7 @@ pub enum GitError {
         requested: usize,
     },
 
-    /// `.ovgitignore` exceeds the configured size limit.
+    /// `.vkgitignore` exceeds the configured size limit.
     #[error("ignore file too large: {path} is {size} bytes, limit {max} bytes")]
     IgnoreFileTooLarge {
         /// Account-relative path of the offending file.
@@ -194,7 +194,7 @@ pub enum GitError {
         max: u64,
     },
 
-    /// `.ovgitignore` is syntactically invalid or cannot be decoded.
+    /// `.vkgitignore` is syntactically invalid or cannot be decoded.
     #[error("invalid ignore file {path}: {reason}")]
     InvalidIgnoreFile {
         /// Account-relative path of the offending file.

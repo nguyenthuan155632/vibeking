@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
 # SPDX-License-Identifier: AGPL-3.0
-"""Tests for `ov compile --skill memory` in-place memory consolidation."""
+"""Tests for `vk compile --skill memory` in-place memory consolidation."""
 
 import asyncio
 import logging
@@ -411,7 +411,7 @@ def test_provider_loads_single_schema_from_to():
 def test_provider_unknown_type_raises():
     provider = ConsolidationExtractContextProvider(memory_types=["does_not_exist"])
     with pytest.raises(
-        ValueError, match=r"use ov compile memory.*ov snapshot restore.*06-memory-consolidation\.md"
+        ValueError, match=r"use vk compile memory.*vk snapshot restore.*06-memory-consolidation\.md"
     ):
         provider.get_memory_schemas(_ctx())
 
@@ -1159,7 +1159,7 @@ async def test_xiaomei_default_all_runs_root_after_single_type_cases(monkeypatch
     from tests.integration import test_compile_memory_xiaomei as script
 
     client = SimpleNamespace(initialize=AsyncMock(), close=AsyncMock())
-    monkeypatch.setattr(script.ov, "AsyncHTTPClient", lambda **kwargs: client)
+    monkeypatch.setattr(script.vk, "AsyncHTTPClient", lambda **kwargs: client)
     monkeypatch.setattr(script, "resolve_api_key", lambda key: key)
     run_case = AsyncMock()
     monkeypatch.setattr(script, "_run_case", run_case)

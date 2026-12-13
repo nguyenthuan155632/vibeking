@@ -97,7 +97,7 @@ async def test_save_local_offloads_cleanup_writes_and_metadata(
     temp_file_id = await store.save_upload(_UploadFile([b"hello ", b"world"]), "local", object())
 
     assert (tmp_path / temp_file_id).read_bytes() == b"hello world"
-    assert (tmp_path / f"{temp_file_id}.ov_upload.meta").is_file()
+    assert (tmp_path / f"{temp_file_id}.vk_upload.meta").is_file()
     assert "_cleanup_local_temp_files" in calls
     assert "_open_binary_for_write" in calls
     assert "write" in calls

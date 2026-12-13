@@ -22,7 +22,7 @@ import { Button } from '#/shared/ui/button'
 
 import { useAppConnection } from '#/features/connection/hooks/use-app-connection'
 import { ObserverStatusContent } from '#/features/workbench/monitoring/components/observer-status-content'
-import { getObserverSystem, getOvResult } from '#/shared/api/ov-client/index'
+import { getObserverSystem, getVkResult } from '#/shared/api/vk-client/index'
 import { cn } from '#/shared/lib/utils'
 import { PageHeader } from '#/shared/components/page'
 import { Card } from '#/shared/ui/card'
@@ -72,7 +72,7 @@ function normalizeComponent(
 
 async function fetchMonitoringOverview(): Promise<MonitoringOverview> {
   const observer =
-    await getOvResult<Record<string, unknown>>(getObserverSystem())
+    await getVkResult<Record<string, unknown>>(getObserverSystem())
   const rawComponents = isRecord(observer.components) ? observer.components : {}
   const components: Record<string, ObserverComponent> = {}
 

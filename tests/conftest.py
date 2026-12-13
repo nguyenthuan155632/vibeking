@@ -28,7 +28,7 @@ def _use_hermetic_config() -> None:
         return
     root = Path(tempfile.mkdtemp(prefix="vibeking-tests-"))
     atexit.register(shutil.rmtree, root, ignore_errors=True)
-    config_path = root / "ov.conf"
+    config_path = root / "vk.conf"
     config_path.write_text(
         json.dumps(
             {

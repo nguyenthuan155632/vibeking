@@ -24,7 +24,7 @@ _CREDENTIAL_REF_REQUIRED_KEYS = (
     "account_id",
     "resource_id",
     "user_id",
-    "ov_user_id",
+    "vk_user_id",
     "platform",
     "type",
 )
@@ -117,9 +117,9 @@ async def restore_feishu_request(
 
 
 def validate_oauth_ref(
-    value: Any, ov_user_id: str, *, platform: str = "feishu_doc"
+    value: Any, vk_user_id: str, *, platform: str = "feishu_doc"
 ) -> Dict[str, str]:
-    legacy_keys = {"account_id", "user_id", "ov_user_id", "platform", "type"}
+    legacy_keys = {"account_id", "user_id", "vk_user_id", "platform", "type"}
     scoped_keys = legacy_keys | {"resource_id", "vibeking_account_id"}
     if not isinstance(value, dict) or set(value) not in (legacy_keys, scoped_keys):
         raise InvalidArgumentError("args.vibeking_oauth_ref contains an invalid OAuth reference.")
@@ -133,7 +133,7 @@ def validate_oauth_ref(
         ref[key] = field.strip()
     if ref["type"] != "oauth" or ref["platform"] != platform:
         raise InvalidArgumentError(f"This import requires a {platform} OAuth reference.")
-    if ref["ov_user_id"] != ov_user_id:
+    if ref["vk_user_id"] != vk_user_id:
         raise InvalidArgumentError(
             "OAuth reference does not belong to the current VibeKing user."
         )
@@ -166,7 +166,7 @@ def extract_credential_reference(
 def validate_credential_reference(value: Any) -> Dict[str, Any]:
     """Validate the VibeKing-managed credential reference shape.
 
-    DingTalk references include ``ov_account_id`` and a positive
+    DingTalk references include ``vk_account_id`` and a positive
     ``binding_version``. Historical DingTalk references use the default data
     space. Feishu references may omit both fields.
     """
@@ -179,7 +179,7 @@ def validate_credential_reference(value: Any) -> Dict[str, Any]:
         - set(_CREDENTIAL_REF_REQUIRED_KEYS)
         - {
             "binding_version",
-            "ov_account_id",
+            "vk_account_id",
         }
     )
     if extra or any(key not in value for key in _CREDENTIAL_REF_REQUIRED_KEYS):
@@ -198,15 +198,15 @@ def validate_credential_reference(value: Any) -> Dict[str, Any]:
         raise InvalidArgumentError(
             "connector_auth_config credential reference must be an OAuth type."
         )
-    if "ov_account_id" in value:
-        ov_account_id = value["ov_account_id"]
-        if not isinstance(ov_account_id, str) or not ov_account_id.strip():
+    if "vk_account_id" in value:
+        vk_account_id = value["vk_account_id"]
+        if not isinstance(vk_account_id, str) or not vk_account_id.strip():
             raise InvalidArgumentError(
-                "connector_auth_config ov_account_id must be a non-empty string."
+                "connector_auth_config vk_account_id must be a non-empty string."
             )
-        reference["ov_account_id"] = ov_account_id.strip()
+        reference["vk_account_id"] = vk_account_id.strip()
     elif reference["platform"] == "dingtalk":
-        reference["ov_account_id"] = "default"
+        reference["vk_account_id"] = "default"
     if "binding_version" in value:
         binding_version = value["binding_version"]
         if isinstance(binding_version, bool) or not isinstance(binding_version, int):
@@ -231,11 +231,11 @@ async def resolve_connector_auth_config(
     """
     reference = validate_credential_reference(reference)
     if reference["platform"] == "dingtalk":
-        if reference["ov_account_id"] != ctx.account_id:
+        if reference["vk_account_id"] != ctx.account_id:
             raise InvalidArgumentError(
                 "Credential reference does not belong to the current VibeKing data space."
             )
-        if reference["ov_user_id"] != ctx.user.user_id:
+        if reference["vk_user_id"] != ctx.user.user_id:
             raise InvalidArgumentError(
                 "Credential reference does not belong to the current VibeKing user."
             )

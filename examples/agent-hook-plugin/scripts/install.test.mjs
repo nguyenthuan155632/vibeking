@@ -9,11 +9,11 @@ import { fileURLToPath } from "node:url";
 import { claudeCodeCommands, install, installPaths, uninstall } from "./install.mjs";
 
 const pluginDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const SKILLS = ["ov-experience-memory", "ov-memory-doctor", "vibeking-memory", "vibeking-rule-search", "vibeking-skills"];
+const SKILLS = ["vk-experience-memory", "vk-memory-doctor", "vibeking-memory", "vibeking-rule-search", "vibeking-skills"];
 const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
 
 function tempHome(t) {
-  const home = realpathSync(mkdtempSync(join(tmpdir(), "ov-install-")));
+  const home = realpathSync(mkdtempSync(join(tmpdir(), "vk-install-")));
   t.after(() => rmSync(home, { recursive: true, force: true }));
   return home;
 }
@@ -34,7 +34,7 @@ test("install writes the runtime, hooks, MCP server, rule and skills", (t) => {
   assert.deepEqual(readJson(join(paths.root, "integration.json")), integration);
   assert.equal(integration.client, "cursor");
   assert.deepEqual(integration.capabilities, ["hooks", "mcp", "rules", "skills"]);
-  for (const rel of ["plugin.json", "scripts/hook.mjs", "scripts/uri-guard.mjs", "scripts/ov-memory-doctor.mjs", "servers/mcp-proxy.mjs", "hosts/index.mjs", "hosts/cursor/host.mjs", "hosts/cursor/hooks.json", "lib/flow/entry.mjs"]) {
+  for (const rel of ["plugin.json", "scripts/hook.mjs", "scripts/uri-guard.mjs", "scripts/vk-memory-doctor.mjs", "servers/mcp-proxy.mjs", "hosts/index.mjs", "hosts/cursor/host.mjs", "hosts/cursor/hooks.json", "lib/flow/entry.mjs"]) {
     assert.ok(existsSync(join(paths.root, rel)), rel);
   }
   assert.ok(!existsSync(join(paths.root, "hosts", "cursor", "fixtures")));
@@ -174,9 +174,9 @@ test("the doctor finds nothing wrong with a fresh install", { skip: process.plat
   const run = spawnSync(process.execPath, [script], { env, encoding: "utf8" });
   assert.equal(run.status, 0, run.stderr);
   mkdirSync(join(home, ".vibeking"), { recursive: true });
-  writeFileSync(join(home, ".vibeking", "ovcli.conf"), '{"url": "http://127.0.0.1:1933"}\n', { mode: 0o600 });
+  writeFileSync(join(home, ".vibeking", "vkcli.conf"), '{"url": "http://127.0.0.1:1933"}\n', { mode: 0o600 });
 
-  const doctor = spawnSync(process.execPath, [join(paths.root, "scripts", "ov-memory-doctor.mjs"), "--offline", "--json"], { env, cwd: home, encoding: "utf8" });
+  const doctor = spawnSync(process.execPath, [join(paths.root, "scripts", "vk-memory-doctor.mjs"), "--offline", "--json"], { env, cwd: home, encoding: "utf8" });
   const report = JSON.parse(doctor.stdout);
   assert.equal(report.harness, "cursor");
   assert.equal(report.pluginRoot, paths.root);

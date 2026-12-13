@@ -274,16 +274,16 @@ impl RagfsCacheConfig {
 }
 
 /// Load PathLock configuration from one canonical VibeKing config file.
-fn pathlock_config_from_ov_conf(path: &str, service_name: &str) -> Result<PathLockConfig, String> {
+fn pathlock_config_from_vk_conf(path: &str, service_name: &str) -> Result<PathLockConfig, String> {
     let raw = fs::read_to_string(path)
         .map_err(|error| format!("failed to read VibeKing config {path}: {error}"))?;
     let json: serde_json::Value = serde_json::from_str(&raw)
         .map_err(|error| format!("failed to parse VibeKing config {path}: {error}"))?;
-    pathlock_config_from_canonical_ov_conf(&json, service_name)
+    pathlock_config_from_canonical_vk_conf(&json, service_name)
 }
 
 /// Parse PathLock configuration from the canonical `storage.agfs.pathlock` section.
-fn pathlock_config_from_canonical_ov_conf(
+fn pathlock_config_from_canonical_vk_conf(
     json: &serde_json::Value,
     service_name: &str,
 ) -> Result<PathLockConfig, String> {
@@ -399,16 +399,16 @@ fn pathlock_config_from_value(
     })
 }
 
-fn cache_config_from_ov_conf(path: &str, service_name: &str) -> Result<RagfsCacheConfig, String> {
+fn cache_config_from_vk_conf(path: &str, service_name: &str) -> Result<RagfsCacheConfig, String> {
     let raw = fs::read_to_string(path)
         .map_err(|error| format!("failed to read VibeKing config {path}: {error}"))?;
     let json: serde_json::Value = serde_json::from_str(&raw)
         .map_err(|error| format!("failed to parse VibeKing config {path}: {error}"))?;
-    cache_config_from_canonical_ov_conf(&json, service_name)
+    cache_config_from_canonical_vk_conf(&json, service_name)
 }
 
 /// Load canonical cache configuration while forcing a shared Runtime consumer.
-fn cache_config_from_ov_conf_with_runtime(
+fn cache_config_from_vk_conf_with_runtime(
     path: &str,
     force_runtime: bool,
     service_name: &str,
@@ -417,15 +417,15 @@ fn cache_config_from_ov_conf_with_runtime(
         .map_err(|error| format!("failed to read VibeKing config {path}: {error}"))?;
     let json: serde_json::Value = serde_json::from_str(&raw)
         .map_err(|error| format!("failed to parse VibeKing config {path}: {error}"))?;
-    cache_config_from_canonical_ov_conf_with_runtime(&json, force_runtime, service_name)
+    cache_config_from_canonical_vk_conf_with_runtime(&json, force_runtime, service_name)
 }
 
-fn cache_config_from_canonical_ov_conf(
+fn cache_config_from_canonical_vk_conf(
     json: &serde_json::Value,
     service_name: &str,
 ) -> Result<RagfsCacheConfig, String> {
     let pathlock_uses_cache =
-        pathlock_config_from_canonical_ov_conf(json, service_name)?.provider == "cache";
+        pathlock_config_from_canonical_vk_conf(json, service_name)?.provider == "cache";
     let backups_use_cache = json
         .get("storage")
         .and_then(|storage| storage.get("agfs"))
@@ -433,7 +433,7 @@ fn cache_config_from_canonical_ov_conf(
         .and_then(|backups| backups.get("provider"))
         .and_then(serde_json::Value::as_str)
         == Some("cache");
-    cache_config_from_canonical_ov_conf_with_runtime(
+    cache_config_from_canonical_vk_conf_with_runtime(
         json,
         pathlock_uses_cache
             || backups_use_cache
@@ -446,7 +446,7 @@ fn cache_config_from_canonical_ov_conf(
 }
 
 /// Parse canonical cache configuration and optionally require its shared Runtime.
-fn cache_config_from_canonical_ov_conf_with_runtime(
+fn cache_config_from_canonical_vk_conf_with_runtime(
     json: &serde_json::Value,
     force_runtime: bool,
     service_name: &str,
@@ -604,7 +604,7 @@ fn cache_config_from_value(
     Ok(config)
 }
 
-/// Parse provider instances from canonical ov.conf configuration.
+/// Parse provider instances from canonical vk.conf configuration.
 fn parse_canonical_cache_instances(
     cache: &serde_json::Map<String, serde_json::Value>,
 ) -> Result<HashMap<String, RagfsCacheInstanceConfig>, String> {

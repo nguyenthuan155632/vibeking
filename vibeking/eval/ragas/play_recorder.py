@@ -7,10 +7,10 @@ Play recorder CLI tool.
 Replay recorded IO operations and compare performance across different backends.
 
 Usage:
-    uv run play_recorder.py --record_file ./records/io_recorder_20260214.jsonl --config_file ./ov.conf
+    uv run play_recorder.py --record_file ./records/io_recorder_20260214.jsonl --config_file ./vk.conf
     uv run play_recorder.py --record_file ./records/io_recorder_20260214.jsonl --stats-only
-    uv run play_recorder.py --record_file ./records/io_recorder_20260214.jsonl --config_file ./ov.conf --fs
-    uv run play_recorder.py --record_file ./records/io_recorder_20260214.jsonl --config_file ./ov.conf --vectordb
+    uv run play_recorder.py --record_file ./records/io_recorder_20260214.jsonl --config_file ./vk.conf --fs
+    uv run play_recorder.py --record_file ./records/io_recorder_20260214.jsonl --config_file ./vk.conf --vectordb
 """
 
 import argparse
@@ -162,19 +162,19 @@ Examples:
   uv run play_recorder.py --record_file ./records/io_recorder_20260214.jsonl --stats-only
 
   # Playback with remote config
-  uv run play_recorder.py --record_file ./records/io_recorder_20260214.jsonl --config_file ./ov-remote.conf
+  uv run play_recorder.py --record_file ./records/io_recorder_20260214.jsonl --config_file ./vk-remote.conf
 
   # Only test FS operations
-  uv run play_recorder.py --record_file ./records/io_recorder_20260214.jsonl --config_file ./ov.conf --fs
+  uv run play_recorder.py --record_file ./records/io_recorder_20260214.jsonl --config_file ./vk.conf --fs
 
   # Only test VectorDB operations
-  uv run play_recorder.py --record_file ./records/io_recorder_20260214.jsonl --config_file ./ov.conf --vectordb
+  uv run play_recorder.py --record_file ./records/io_recorder_20260214.jsonl --config_file ./vk.conf --vectordb
 
   # Filter by operation type
-  uv run play_recorder.py --record_file ./records/io_recorder_20260214.jsonl --config_file ./ov.conf --io-type fs --operation read
+  uv run play_recorder.py --record_file ./records/io_recorder_20260214.jsonl --config_file ./vk.conf --io-type fs --operation read
 
   # Save results to file
-  uv run play_recorder.py --record_file ./records/io_recorder_20260214.jsonl --config_file ./ov.conf --output results.json
+  uv run play_recorder.py --record_file ./records/io_recorder_20260214.jsonl --config_file ./vk.conf --output results.json
         """,
     )
 
@@ -188,7 +188,7 @@ Examples:
         "--config_file",
         type=str,
         default=None,
-        help="Path to VibeKing config file (ov.conf)",
+        help="Path to VibeKing config file (vk.conf)",
     )
     parser.add_argument(
         "--stats-only",

@@ -15,7 +15,7 @@ What this test covers
 
 Prerequisites
 -------------
-- ~/.vibeking/ov.conf has usable VLM/embedding configuration for memory extraction.
+- ~/.vibeking/vk.conf has usable VLM/embedding configuration for memory extraction.
 
 Run
 ---

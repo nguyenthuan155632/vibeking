@@ -25,7 +25,7 @@ def _get_scm_version(project_root: Path) -> str:
 def resolve_vibeking_version(
     env: Mapping[str, str] | None = None, project_root: Path | None = None
 ) -> str:
-    """Resolve the version shared by the Python package and bundled ov binary."""
+    """Resolve the version shared by the Python package and bundled vk binary."""
     env = env or os.environ
     project_root = project_root or PROJECT_ROOT
 

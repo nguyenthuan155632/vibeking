@@ -350,7 +350,7 @@ async def diff_paths(
 async def get_ignore(
     _ctx: RequestContext = Depends(get_request_context),
 ):
-    """Return the account ``.ovgitignore`` content (empty string if absent)."""
+    """Return the account ``.vkgitignore`` content (empty string if absent)."""
     service = get_service()
     try:
         result = await service.fs.get_gitignore(ctx=_ctx)
@@ -375,7 +375,7 @@ async def set_ignore(
     request: SetIgnoreRequest = Body(...),
     _ctx: RequestContext = Depends(get_request_context),
 ):
-    """Write the account ``.ovgitignore`` control file."""
+    """Write the account ``.vkgitignore`` control file."""
     service = get_service()
     try:
         await service.fs.set_gitignore(content=request.content, ctx=_ctx)
@@ -391,7 +391,7 @@ async def set_ignore(
 async def delete_ignore(
     _ctx: RequestContext = Depends(get_request_context),
 ):
-    """Delete the account ``.ovgitignore`` control file (missing is success)."""
+    """Delete the account ``.vkgitignore`` control file (missing is success)."""
     service = get_service()
     try:
         await service.fs.delete_gitignore(ctx=_ctx)

@@ -147,7 +147,7 @@ async def test_sqlite_factory_persistence_and_query_plan(tmp_path):
                 for internal in ("", " AND is_internal = 0"):
                     plan = await session.execute(
                         text(
-                            "EXPLAIN QUERY PLAN SELECT * FROM ov_tasks "
+                            "EXPLAIN QUERY PLAN SELECT * FROM vk_tasks "
                             "WHERE service_name = :service AND account_id = :account "
                             f"AND user_id = :user{internal} "
                             "ORDER BY created_at DESC, task_id DESC LIMIT 50"
@@ -198,7 +198,7 @@ async def test_sqlite_wal_reads_during_write_and_lock_timeout_recovers(tmp_path)
 
         async def hold_write():
             async with first._transaction() as session:
-                await session.execute(text("UPDATE ov_tasks SET stage='uncommitted'"))
+                await session.execute(text("UPDATE vk_tasks SET stage='uncommitted'"))
                 locked.set()
                 await asyncio.to_thread(release.wait)
 
@@ -238,7 +238,7 @@ async def test_sqlite_local_writers_queue_without_blocking_reads_and_cancel_clea
 
         async def hold_write(stage="uncommitted"):
             async with store._transaction() as session:
-                await session.execute(text("UPDATE ov_tasks SET stage=:stage"), {"stage": stage})
+                await session.execute(text("UPDATE vk_tasks SET stage=:stage"), {"stage": stage})
                 locked.set()
                 await asyncio.to_thread(release.wait)
 
@@ -317,7 +317,7 @@ async def test_sqlite_unrelated_unique_violation_is_not_business_conflict(tmp_pa
         async def add_constraint():
             async with store._transaction() as session:
                 await session.execute(
-                    text("CREATE UNIQUE INDEX test_resource ON ov_tasks(resource_id_hash)")
+                    text("CREATE UNIQUE INDEX test_resource ON vk_tasks(resource_id_hash)")
                 )
 
         await store._sql_runtime.run(add_constraint)

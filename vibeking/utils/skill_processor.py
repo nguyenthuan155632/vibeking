@@ -606,7 +606,7 @@ class SkillProcessor:
     def _referenced_privacy_fields(skill_dict: Dict[str, Any], ctx: RequestContext) -> set[str]:
         """Find references to this Skill's own config without resolving secrets."""
         skill_name = skill_dict["name"]
-        legacy_prefix = f"{{{{ov_privacy:skill:{skill_name}:"
+        legacy_prefix = f"{{{{vk_privacy:skill:{skill_name}:"
         fields: set[str] = set()
         for text in (skill_dict.get("content", ""), skill_dict.get("description", "")):
             for placeholder in re.findall(r"\{\{[^{}\r\n]*\}\}", text or ""):

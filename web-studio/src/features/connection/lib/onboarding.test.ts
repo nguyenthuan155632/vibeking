@@ -10,13 +10,13 @@ import {
   WORKSPACE_SESSION_KEY,
 } from '#/features/connection/lib/onboarding'
 import { PROFILES_STORAGE_KEY } from '#/features/connection/lib/profiles'
-import type * as ClientModule from '#/gen/ov-client/client'
-import { createClient } from '#/gen/ov-client/client'
-import { OvClientError } from '#/shared/api/ov-client/index'
+import type * as ClientModule from '#/gen/vk-client/client'
+import { createClient } from '#/gen/vk-client/client'
+import { VkClientError } from '#/shared/api/vk-client/index'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const get = vi.hoisted(() => vi.fn())
-vi.mock('#/gen/ov-client/client', async (original) => {
+vi.mock('#/gen/vk-client/client', async (original) => {
   const actual = await original<typeof ClientModule>()
   return {
     ...actual,
@@ -55,7 +55,7 @@ describe('first-use detection', () => {
   })
   it('restores a legacy connection even after the upgrade marked setup pending', async () => {
     localStorage.setItem(SETUP_STORAGE_KEY, 'pending')
-    localStorage.setItem('ov_console_connection', JSON.stringify(draft))
+    localStorage.setItem('vk_console_connection', JSON.stringify(draft))
     expect(needsStudioSetup()).toBe(false)
   })
   it('restores saved profiles in a new tab without a session marker', async () => {
@@ -70,7 +70,7 @@ describe('first-use detection', () => {
   })
   it('does not treat an automatically persisted empty same-origin connection as configured', async () => {
     localStorage.setItem(
-      'ov_console_connection',
+      'vk_console_connection',
       JSON.stringify({ ...draft, baseUrl: window.location.origin, apiKey: '' }),
     )
     expect(needsStudioSetup()).toBe(true)
@@ -86,7 +86,7 @@ describe('first-use detection', () => {
     expect(needsStudioSetup()).toBe(false)
     localStorage.removeItem(PROFILES_STORAGE_KEY)
     expect(needsStudioSetup()).toBe(false)
-    localStorage.removeItem('ov_console_connection')
+    localStorage.removeItem('vk_console_connection')
     expect(needsStudioSetup()).toBe(true)
   })
   it('completes setup when randomUUID is unavailable on an HTTP origin', async () => {
@@ -111,7 +111,7 @@ describe('first-use detection', () => {
         profiles: [{ id: 'removed', name: 'Removed', connection: removed }],
       }),
     )
-    localStorage.setItem('ov_console_connection', JSON.stringify(removed))
+    localStorage.setItem('vk_console_connection', JSON.stringify(removed))
     localStorage.setItem(SETUP_STORAGE_KEY, 'complete')
     expect(savedSetupConnections()).toEqual([])
     expect(needsStudioSetup()).toBe(true)
@@ -182,7 +182,7 @@ describe('verification', () => {
   it('identifies the failed verification stage and masks credentials', async () => {
     const error = new StudioSetupRequestError(
       'health',
-      new OvClientError({
+      new VkClientError({
         code: 'PaymentRequired',
         message: 'Account check failed for synthetic-key',
         statusCode: 402,
@@ -477,7 +477,7 @@ it('uses the credential that actually authenticated trusted mode when both field
 it('recovers a stale User key only after confirming trusted mode and validating the separate Root key', async () => {
   get
     .mockRejectedValueOnce(
-      new OvClientError({
+      new VkClientError({
         code: 'Unauthorized',
         statusCode: 401,
         message: 'invalid data credential',
@@ -513,7 +513,7 @@ it('recovers a stale User key only after confirming trusted mode and validating 
 it('does not retry an invalid data credential with Root in API Key mode', async () => {
   get
     .mockRejectedValueOnce(
-      new OvClientError({
+      new VkClientError({
         code: 'Unauthorized',
         statusCode: 401,
         message: 'invalid data credential',

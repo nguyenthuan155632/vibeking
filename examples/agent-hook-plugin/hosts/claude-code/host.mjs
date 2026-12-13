@@ -8,7 +8,7 @@ import { denyHookSpecificOutput, noticeHookSpecificOutput, readToolEvent } from 
 import { bindCurrentSession, currentSessionId } from "./binding.mjs";
 import { createHostCompressor } from "./compressor.mjs";
 import { decode } from "./decode.mjs";
-import { OV_HOME, readJsonState, writeJsonState } from "./state.mjs";
+import { VK_HOME, readJsonState, writeJsonState } from "./state.mjs";
 
 // The MCP proxy imports this module once, when Claude Code starts it.
 const STARTED_AT = Date.now();
@@ -80,13 +80,13 @@ function observeStart(ctx, outcome) {
     writeJsonState("last-session-event.json", {
       source,
       cc_session_id: ctx.payload.session_id,
-      ov_session_id: ctx.cfg.resumeArchiveInject ? ctx.sessionId : null,
+      vk_session_id: ctx.cfg.resumeArchiveInject ? ctx.sessionId : null,
       had_context: context.includes("<session-archive>"),
     });
   }
   if (context.includes('<vibeking-context source="session-start">')) {
     try {
-      const path = join(OV_HOME, "last_inject.md");
+      const path = join(VK_HOME, "last_inject.md");
       mkdirSync(dirname(path), { recursive: true });
       writeFileSync(path, context, "utf-8");
     } catch { /* audit copy only */ }
@@ -105,7 +105,7 @@ async function observeCapture(ctx, outcome) {
     committed: Boolean(outcome.committed),
     commit_count: 0,
     total_message_count: 0,
-    ov_session_id: ctx.sessionId,
+    vk_session_id: ctx.sessionId,
     cc_session_id: ctx.payload.session_id,
   };
   if (capture?.sent > 0) {

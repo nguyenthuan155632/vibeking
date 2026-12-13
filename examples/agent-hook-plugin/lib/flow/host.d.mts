@@ -192,8 +192,8 @@ export interface Host {
   facts?: HostFacts;
   /**
    * How this host's config differs from the default: the log file's name where
-   * it is not `<id>-hooks.log`, and whether a missing ovcli.conf key falls back
-   * to ov.conf's `server.root_api_key`.
+   * it is not `<id>-hooks.log`, and whether a missing vkcli.conf key falls back
+   * to vk.conf's `server.root_api_key`.
    */
   config?: { logFile?: string; rootKeyFallback?: boolean };
   /** Replacement tools and example calls the URI guard names; the shared table when absent. */

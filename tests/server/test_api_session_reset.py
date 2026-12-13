@@ -16,7 +16,7 @@ from vibeking_cli.utils.config.vibeking_config import VibeKingConfigSingleton
 
 @pytest.fixture(autouse=True)
 def isolated_config(tmp_path, monkeypatch):
-    config = tmp_path / "ov.conf"
+    config = tmp_path / "vk.conf"
     config.write_text(
         json.dumps(
             {

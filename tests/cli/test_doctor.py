@@ -27,7 +27,7 @@ from vibeking_cli.doctor import (
 
 class TestCheckConfig:
     def test_pass_with_valid_config(self, tmp_path: Path):
-        config = tmp_path / "ov.conf"
+        config = tmp_path / "vk.conf"
         config.write_text(json.dumps({"embedding": {"dense": {}}}))
         with patch("vibeking_cli.doctor._find_config", return_value=config):
             ok, detail, fix = check_config()
@@ -35,7 +35,7 @@ class TestCheckConfig:
         assert str(config) in detail
 
     def test_pass_with_utf8_bom_config(self, tmp_path: Path):
-        config = tmp_path / "ov.conf"
+        config = tmp_path / "vk.conf"
         config.write_text("\ufeff" + json.dumps({"embedding": {"dense": {}}}))
         with patch("vibeking_cli.doctor._find_config", return_value=config):
             ok, detail, fix = check_config()
@@ -50,7 +50,7 @@ class TestCheckConfig:
         assert fix is not None
 
     def test_fail_invalid_json(self, tmp_path: Path):
-        config = tmp_path / "ov.conf"
+        config = tmp_path / "vk.conf"
         config.write_text("{bad json")
         with patch("vibeking_cli.doctor._find_config", return_value=config):
             ok, detail, fix = check_config()
@@ -58,7 +58,7 @@ class TestCheckConfig:
         assert "Invalid JSON" in detail
 
     def test_pass_without_embedding_section(self, tmp_path: Path):
-        config = tmp_path / "ov.conf"
+        config = tmp_path / "vk.conf"
         config.write_text(json.dumps({"server": {}}))
         with patch("vibeking_cli.doctor._find_config", return_value=config):
             ok, detail, fix = check_config()
@@ -150,7 +150,7 @@ class TestCheckAgfs:
 
 class TestCheckEmbedding:
     def test_fail_local_default_when_optional_dependency_missing(self, tmp_path: Path):
-        config = tmp_path / "ov.conf"
+        config = tmp_path / "vk.conf"
         config.write_text(json.dumps({}))
 
         real_import_module = importlib.import_module
@@ -172,7 +172,7 @@ class TestCheckEmbedding:
         assert ".[local-embed]" in fix
 
     def test_pass_local_default_with_cached_model(self, tmp_path: Path):
-        config = tmp_path / "ov.conf"
+        config = tmp_path / "vk.conf"
         config.write_text(json.dumps({}))
         cached_model = (
             Path.home() / ".cache" / "vibeking" / "models" / "bge-small-zh-v1.5-f16.gguf"
@@ -198,7 +198,7 @@ class TestCheckEmbedding:
         assert fix is None
 
     def test_pass_local_default_reports_startup_download_when_cache_missing(self, tmp_path: Path):
-        config = tmp_path / "ov.conf"
+        config = tmp_path / "vk.conf"
         config.write_text(json.dumps({}))
         real_import = __import__
 
@@ -215,7 +215,7 @@ class TestCheckEmbedding:
         assert fix is None
 
     def test_fail_local_unknown_model(self, tmp_path: Path):
-        config = tmp_path / "ov.conf"
+        config = tmp_path / "vk.conf"
         config.write_text(
             json.dumps(
                 {
@@ -237,7 +237,7 @@ class TestCheckEmbedding:
         assert "Unknown local embedding model" in fix
 
     def test_pass_with_api_key(self, tmp_path: Path):
-        config = tmp_path / "ov.conf"
+        config = tmp_path / "vk.conf"
         config.write_text(
             json.dumps(
                 {
@@ -262,7 +262,7 @@ class TestCheckEmbedding:
         assert fix is None
 
     def test_pass_ollama_after_provider_probe(self, tmp_path: Path):
-        config = tmp_path / "ov.conf"
+        config = tmp_path / "vk.conf"
         config.write_text(
             json.dumps(
                 {
@@ -289,7 +289,7 @@ class TestCheckEmbedding:
         assert fix is None
 
     def test_pass_with_api_key_from_environment_variable(self, tmp_path: Path):
-        config = tmp_path / "ov.conf"
+        config = tmp_path / "vk.conf"
         config.write_text(
             json.dumps(
                 {
@@ -314,7 +314,7 @@ class TestCheckEmbedding:
         assert "openai" in detail
 
     def test_fail_no_api_key(self, tmp_path: Path):
-        config = tmp_path / "ov.conf"
+        config = tmp_path / "vk.conf"
         config.write_text(
             json.dumps(
                 {
@@ -336,7 +336,7 @@ class TestCheckEmbedding:
         assert "no API key" in detail
 
     def test_fail_invalid_json(self, tmp_path: Path):
-        config = tmp_path / "ov.conf"
+        config = tmp_path / "vk.conf"
         config.write_text("{not valid json")
         with patch("vibeking_cli.doctor._find_config", return_value=config):
             ok, detail, fix = check_embedding()
@@ -489,7 +489,7 @@ class TestCheckEmbedding:
 
 class TestCheckVlm:
     def test_pass_with_config(self, tmp_path: Path):
-        config = tmp_path / "ov.conf"
+        config = tmp_path / "vk.conf"
         config.write_text(
             json.dumps(
                 {"vlm": {"provider": "openai", "model": "gpt-4o-mini", "api_key": "sk-test"}}
@@ -500,7 +500,7 @@ class TestCheckVlm:
         assert ok
 
     def test_pass_with_credentials_config(self, tmp_path: Path):
-        config = tmp_path / "ov.conf"
+        config = tmp_path / "vk.conf"
         config.write_text(
             json.dumps(
                 {
@@ -522,14 +522,14 @@ class TestCheckVlm:
         assert fix is None
 
     def test_fail_no_provider(self, tmp_path: Path):
-        config = tmp_path / "ov.conf"
+        config = tmp_path / "vk.conf"
         config.write_text(json.dumps({"vlm": {}}))
         with patch("vibeking_cli.doctor._find_config", return_value=config):
             ok, detail, fix = check_vlm()
         assert not ok
 
     def test_fail_invalid_json(self, tmp_path: Path):
-        config = tmp_path / "ov.conf"
+        config = tmp_path / "vk.conf"
         config.write_text("{not valid json")
         with patch("vibeking_cli.doctor._find_config", return_value=config):
             ok, detail, fix = check_vlm()
@@ -537,7 +537,7 @@ class TestCheckVlm:
         assert "unreadable" in detail
 
     def test_pass_with_codex_oauth(self, tmp_path: Path):
-        config = tmp_path / "ov.conf"
+        config = tmp_path / "vk.conf"
         config.write_text(
             json.dumps({"vlm": {"provider": "openai-codex", "model": "gpt-5.3-codex"}})
         )
@@ -551,7 +551,7 @@ class TestCheckVlm:
         assert "oauth via vibeking" in detail
 
     def test_codex_oauth_path_still_validates_other_fields(self, tmp_path: Path):
-        config = tmp_path / "ov.conf"
+        config = tmp_path / "vk.conf"
         config.write_text(json.dumps({"vlm": {"provider": "openai-codex"}}))
 
         with patch("vibeking_cli.doctor._find_config", return_value=config):
@@ -559,10 +559,10 @@ class TestCheckVlm:
 
         assert not ok
         assert "requires 'model'" in detail
-        assert fix == "Fix vlm section in ov.conf"
+        assert fix == "Fix vlm section in vk.conf"
 
     def test_fail_with_codex_oauth_missing_auth(self, tmp_path: Path):
-        config = tmp_path / "ov.conf"
+        config = tmp_path / "vk.conf"
         config.write_text(
             json.dumps({"vlm": {"provider": "openai-codex", "model": "gpt-5.3-codex"}})
         )
@@ -574,7 +574,7 @@ class TestCheckVlm:
                 with patch(
                     "vibeking.models.vlm.backends.codex_auth.get_codex_auth_status",
                     return_value={
-                        "store_path": "/tmp/ov-codex.json",
+                        "store_path": "/tmp/vk-codex.json",
                         "bootstrap_path": "/tmp/codex/auth.json",
                     },
                 ):
@@ -584,7 +584,7 @@ class TestCheckVlm:
         assert "vibeking-server init" in fix
 
     def test_pass_with_default_provider_codex_oauth(self, tmp_path: Path):
-        config = tmp_path / "ov.conf"
+        config = tmp_path / "vk.conf"
         config.write_text(
             json.dumps(
                 {
@@ -616,7 +616,7 @@ class TestCheckOllama:
         assert fix is None
 
     def test_pass_when_config_does_not_use_ollama(self, tmp_path: Path):
-        config = tmp_path / "ov.conf"
+        config = tmp_path / "vk.conf"
         config.write_text(
             json.dumps(
                 {
@@ -637,7 +637,7 @@ class TestCheckOllama:
         assert fix is None
 
     def test_checks_embedding_ollama_api_base(self, tmp_path: Path):
-        config = tmp_path / "ov.conf"
+        config = tmp_path / "vk.conf"
         config.write_text(
             json.dumps(
                 {
@@ -662,7 +662,7 @@ class TestCheckOllama:
         assert fix is None
 
     def test_checks_vlm_ollama_api_base(self, tmp_path: Path):
-        config = tmp_path / "ov.conf"
+        config = tmp_path / "vk.conf"
         config.write_text(
             json.dumps(
                 {
@@ -685,7 +685,7 @@ class TestCheckOllama:
         assert fix is None
 
     def test_checks_query_planner_ollama_api_base(self, tmp_path: Path):
-        config = tmp_path / "ov.conf"
+        config = tmp_path / "vk.conf"
         config.write_text(
             json.dumps(
                 {
@@ -712,7 +712,7 @@ class TestCheckOllama:
         assert fix is None
 
     def test_fails_when_query_planner_ollama_is_unreachable(self, tmp_path: Path):
-        config = tmp_path / "ov.conf"
+        config = tmp_path / "vk.conf"
         config.write_text(
             json.dumps(
                 {
@@ -732,7 +732,7 @@ class TestCheckOllama:
         assert "ollama serve" in fix
 
     def test_fails_when_configured_ollama_is_unreachable(self, tmp_path: Path):
-        config = tmp_path / "ov.conf"
+        config = tmp_path / "vk.conf"
         config.write_text(
             json.dumps(
                 {
@@ -764,7 +764,7 @@ class TestCheckDisk:
 
 class TestRunDoctor:
     def test_returns_zero_when_all_pass(self, tmp_path: Path, capsys):
-        config = tmp_path / "ov.conf"
+        config = tmp_path / "vk.conf"
         config.write_text(
             json.dumps(
                 {

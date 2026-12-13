@@ -121,7 +121,7 @@ class TestVibeFSEncryptionWithAccounts:
         other_account = "other-account"
         ctx = RequestContext(user=UserIdentifier(account_id, "alice"), role=Role.USER)
 
-        header = b"OVE1\x01" + marker
+        header = b"VKE1\x01" + marker
 
         session = await service.sessions.create(ctx)
         message = "A private message inside the encrypted workspace."
@@ -167,7 +167,7 @@ class TestVibeFSEncryptionWithAccounts:
         await service.vibe_fs.write_file(uri, content, ctx=ctx)
         assert _backend_file_bytes(
             service, ctx, configured_service["test_data_dir"], uri
-        ).startswith(b"OVE1")
+        ).startswith(b"VKE1")
 
         for offset, limit, expected in ((0, -1, lines), (1, 3, lines[1:4]), (3, -1, lines[3:])):
             text = await service.vibe_fs.read_file(uri, offset=offset, limit=limit, ctx=ctx)
@@ -223,10 +223,10 @@ class TestAddResourceWithSemanticProcessing:
         for uri, plaintext in [(document, body), (f"{directory}/.abstract.md", abstract)]:
             raw = _backend_file_bytes(service, ctx, data["test_data_dir"], uri)
             if encryption_config["encryption"]["enabled"]:
-                assert raw.startswith(b"OVE1")
+                assert raw.startswith(b"VKE1")
                 assert plaintext.encode() not in raw
             else:
-                assert not raw.startswith(b"OVE1")
+                assert not raw.startswith(b"VKE1")
                 if uri == document:
                     assert raw == plaintext.encode()
                 else:

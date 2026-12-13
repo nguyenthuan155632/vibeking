@@ -2,10 +2,10 @@ import { normalizeReadContent } from '#/shared/lib/vibe-fs'
 import type { TaskRecord } from '#/features/workbench/tasks/lib/task-record'
 import i18n from '#/i18n/core'
 import {
-  getOvResult,
-  ovClient,
-  OvClientError,
-} from '#/shared/api/ov-client/index'
+  getVkResult,
+  vkClient,
+  VkClientError,
+} from '#/shared/api/vk-client/index'
 import { splitMarkdownFrontmatter } from '#/shared/lib/markdown-frontmatter'
 import { parse as parseYaml } from 'yaml'
 
@@ -59,11 +59,11 @@ const COMPILE_NAME =
   /^(?:[A-Za-z0-9_][A-Za-z0-9_-]{0,63}|[\p{Script=Han}A-Za-z0-9_][\p{Script=Han}A-Za-z0-9_-]{0,31})$/u
 export const isCompileName = (name: string) => COMPILE_NAME.test(name)
 export function fetchCompileConfigs(cursor?: string, signal?: AbortSignal) {
-  return getOvResult<{
+  return getVkResult<{
     configs: CompileConfigSummary[]
     next_cursor: string | null
   }>(
-    ovClient.client.get({
+    vkClient.client.get({
       url: '/api/v1/compile/configs',
       signal,
       query: { limit: 30, ...(cursor ? { cursor } : {}) },
@@ -71,8 +71,8 @@ export function fetchCompileConfigs(cursor?: string, signal?: AbortSignal) {
   )
 }
 export function fetchCompileConfig(compileName: string, signal?: AbortSignal) {
-  return getOvResult<CompileConfig>(
-    ovClient.client.get({
+  return getVkResult<CompileConfig>(
+    vkClient.client.get({
       url: '/api/v1/compile/config',
       signal,
       query: { compile_name: compileName },
@@ -80,13 +80,13 @@ export function fetchCompileConfig(compileName: string, signal?: AbortSignal) {
   )
 }
 export function createCompileConfig(body: CompileConfigCreate) {
-  return getOvResult<{ compile_name: string }>(
-    ovClient.client.post({ url: '/api/v1/compile/create', body }),
+  return getVkResult<{ compile_name: string }>(
+    vkClient.client.post({ url: '/api/v1/compile/create', body }),
   )
 }
 export function updateCompileConfig(body: CompileConfigUpdate) {
-  return getOvResult<CompileConfig>(
-    ovClient.client.post({
+  return getVkResult<CompileConfig>(
+    vkClient.client.post({
       url: '/api/v1/compile/config/update',
       body,
     }),
@@ -132,8 +132,8 @@ export async function fetchCompileTasks(
   cursor?: string,
   signal?: AbortSignal,
 ) {
-  const page = await getOvResult<TaskPagePayload>(
-    ovClient.client.get({
+  const page = await getVkResult<TaskPagePayload>(
+    vkClient.client.get({
       url: '/api/v1/tasks',
       signal,
       query: {
@@ -147,7 +147,7 @@ export async function fetchCompileTasks(
     }),
   )
   if (!Array.isArray(page.items))
-    throw new OvClientError({
+    throw new VkClientError({
       code: 'PAGINATION_UNSUPPORTED',
       message: i18n.t('compile:errors.upgrade'),
     })
@@ -155,8 +155,8 @@ export async function fetchCompileTasks(
 }
 export async function fetchCompileTask(id: string, signal?: AbortSignal) {
   return normalizeCompileTask(
-    await getOvResult<CompileTaskPayload>(
-      ovClient.client.get({
+    await getVkResult<CompileTaskPayload>(
+      vkClient.client.get({
         url: `/api/v1/tasks/${encodeURIComponent(id)}`,
         signal,
         query: { include_events: true },
@@ -169,8 +169,8 @@ export async function createCompile(
   key: string,
 ): Promise<CompileTask> {
   return normalizeCompileTask(
-    await getOvResult<CompileTaskPayload>(
-      ovClient.client.post({
+    await getVkResult<CompileTaskPayload>(
+      vkClient.client.post({
         url: '/api/v1/compile',
         body,
         headers: { 'Idempotency-Key': key },
@@ -180,24 +180,24 @@ export async function createCompile(
 }
 export async function cancelCompile(id: string) {
   return normalizeCompileTask(
-    await getOvResult<CompileTaskPayload>(
-      ovClient.client.post({
+    await getVkResult<CompileTaskPayload>(
+      vkClient.client.post({
         url: `/api/v1/tasks/${encodeURIComponent(id)}/cancel`,
       }),
     ),
   )
 }
 export function fetchCapabilities(signal?: AbortSignal) {
-  return getOvResult<{
+  return getVkResult<{
     configured: boolean
     can_create: boolean
     reason_code?: string
-  }>(ovClient.client.get({ url: '/api/v1/compile/capabilities', signal }))
+  }>(vkClient.client.get({ url: '/api/v1/compile/capabilities', signal }))
 }
 export async function lookupSubmission(key: string) {
   return normalizeCompileTask(
-    await getOvResult<CompileTaskPayload>(
-      ovClient.client.get({
+    await getVkResult<CompileTaskPayload>(
+      vkClient.client.get({
         url: `/api/v1/compile/submissions/${encodeURIComponent(key)}`,
       }),
     ),
@@ -214,7 +214,7 @@ export async function fetchCompileSkills(
   signal?: AbortSignal,
   targetUri?: string,
 ): Promise<CompileSkill[]> {
-  const result = await getOvResult<{
+  const result = await getVkResult<{
     skills: Array<{
       name: string
       uri?: string
@@ -222,7 +222,7 @@ export async function fetchCompileSkills(
       description?: string
     }>
   }>(
-    ovClient.client.get({
+    vkClient.client.get({
       url: '/api/v1/skills',
       signal,
       ...(targetUri ? { query: { target_uri: targetUri } } : {}),
@@ -240,8 +240,8 @@ export async function fetchCompileSkills(
     skills.map(async (skill): Promise<CompileSkill> => {
       if (skill.description) return skill
       try {
-        const content = await getOvResult<unknown>(
-          ovClient.client.get({
+        const content = await getVkResult<unknown>(
+          vkClient.client.get({
             url: '/api/v1/content/read',
             signal,
             query: {

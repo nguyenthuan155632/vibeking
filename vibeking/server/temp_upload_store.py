@@ -35,7 +35,7 @@ if TYPE_CHECKING:
 _CHUNK_SIZE = 1024 * 1024
 _SHARED_STORAGE_CHUNK_SIZE = 8 * 1024 * 1024
 _SHARED_UPLOAD_ROOT = "vibe://upload"
-_OVPACK_TASK_REFS = ".ovpack-tasks"
+_VKPACK_TASK_REFS = ".vkpack-tasks"
 _SHARED_CLEANUP_QUEUE_MAX_SIZE = 100
 # Seconds in one hour; shared uploads are grouped into `YYYYMMDDHH` (UTC) buckets
 # so the upload root never holds a single huge flat directory.
@@ -233,7 +233,7 @@ def _shared_upload_created_at(upload_id: str) -> Optional[float]:
 
 async def _stream_upload_to_local_temp(upload_file: Any, max_size_bytes: int) -> tuple[str, int]:
     suffix = Path(upload_file.filename or "upload.tmp").suffix or ".tmp"
-    temp_path = await asyncio.to_thread(_create_temp_file, prefix="ov_http_upload_", suffix=suffix)
+    temp_path = await asyncio.to_thread(_create_temp_file, prefix="vk_http_upload_", suffix=suffix)
     total = 0
     f = None
     try:
@@ -342,7 +342,7 @@ class TempUploadStore:
         for temp_file_id in temp_file_ids:
             upload_id = _parse_shared_temp_file_id(temp_file_id)
             if upload_id is None:
-                raise InvalidArgumentError("Asynchronous OVPack requires upload_mode=shared.")
+                raise InvalidArgumentError("Asynchronous VKPack requires upload_mode=shared.")
             bucket = _shared_bucket_from_upload_id(upload_id)
             if bucket is None:
                 if _shared_upload_created_at(upload_id) is None:
@@ -372,9 +372,9 @@ class TempUploadStore:
     async def record_pack_task(
         self, uri: str, task_id: str, ctx: RequestContext, *, lease_ref: dict
     ) -> None:
-        """Record the owning user for an OVPack task while holding the upload directory lease."""
+        """Record the owning user for a VKPack task while holding the upload directory lease."""
         await get_vibe_fs().write_file_bytes(
-            f"{uri}/{_OVPACK_TASK_REFS}/{task_id}",
+            f"{uri}/{_VKPACK_TASK_REFS}/{task_id}",
             ctx.user.user_id.encode(),
             ctx=self._internal_ctx(ctx),
             lease_ref=lease_ref,
@@ -420,7 +420,7 @@ class TempUploadStore:
             await asyncio.to_thread(_close_file, f)
 
         if upload_file.filename:
-            meta_path = temp_dir / f"{temp_filename}.ov_upload.meta"
+            meta_path = temp_dir / f"{temp_filename}.vk_upload.meta"
             meta = {
                 "original_filename": upload_file.filename,
                 "upload_time": time.time(),
@@ -534,7 +534,7 @@ class TempUploadStore:
                 return
             Thread(
                 target=TempUploadStore._run_shared_cleanup_worker,
-                name="ov-shared-upload-cleanup",
+                name="vk-shared-upload-cleanup",
                 daemon=True,
             ).start()
             _SHARED_CLEANUP_WORKER_STARTED = True
@@ -611,7 +611,7 @@ class TempUploadStore:
                 "HTTP server only accepts regular files from the upload temp directory."
             )
 
-        meta_path = upload_temp_dir / f"{temp_file_id}.ov_upload.meta"
+        meta_path = upload_temp_dir / f"{temp_file_id}.vk_upload.meta"
         meta = _read_upload_meta(meta_path)
         original_filename = meta.get("original_filename") if meta else None
         return ResolvedTempUpload(
@@ -640,7 +640,7 @@ class TempUploadStore:
 
         file_ext = meta.get("file_ext") or ".tmp"
         temp_path = await asyncio.to_thread(
-            _create_temp_file, prefix="ov_shared_upload_", suffix=file_ext
+            _create_temp_file, prefix="vk_shared_upload_", suffix=file_ext
         )
         try:
             await copy_shared_upload_to_file(
@@ -883,7 +883,7 @@ class TempUploadStore:
         from vibeking.service.task_tracker import get_task_tracker
 
         try:
-            references = await vfs.ls(f"{uri}/{_OVPACK_TASK_REFS}", node_limit=LS_ALL_NODES, ctx=ctx)
+            references = await vfs.ls(f"{uri}/{_VKPACK_TASK_REFS}", node_limit=LS_ALL_NODES, ctx=ctx)
         except Exception as exc:
             if is_not_found_error(exc):
                 return False
@@ -962,7 +962,7 @@ class TempUploadStore:
             file_age = now - file_path.stat().st_mtime
             if file_age > self.temp_cfg.ttl_seconds:
                 file_path.unlink(missing_ok=True)
-                if not file_path.name.endswith(".ov_upload.meta"):
-                    meta_path = temp_dir / f"{file_path.name}.ov_upload.meta"
+                if not file_path.name.endswith(".vk_upload.meta"):
+                    meta_path = temp_dir / f"{file_path.name}.vk_upload.meta"
                     if meta_path.exists():
                         meta_path.unlink(missing_ok=True)

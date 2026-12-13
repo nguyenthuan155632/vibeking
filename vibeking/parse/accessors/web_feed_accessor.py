@@ -297,7 +297,7 @@ class WebFeedAccessor(DataAccessor):
 
         temp_dir = await asyncio.to_thread(
             tempfile.mkdtemp,
-            prefix="ov_webfeed_",
+            prefix="vk_webfeed_",
             dir=get_parser_download_temp_dir(),
         )
         try:

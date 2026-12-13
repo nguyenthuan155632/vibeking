@@ -1328,7 +1328,7 @@ mod tests {
     #[test]
     fn test_listing_skips_entry_removed_after_readdir() {
         let dir = TempDir::new().unwrap();
-        write_file(dir.path(), ".path.ovlock", "lock");
+        write_file(dir.path(), ".path.vklock", "lock");
         let entry = fs::read_dir(dir.path()).unwrap().next().unwrap().unwrap();
         fs::remove_file(entry.path()).unwrap();
 

@@ -71,7 +71,7 @@ _USER_REINDEX_FIXED_ROOTS = ("resources", "skills", "memories", "peers")
 _USER_REINDEX_EXCLUDED_ROOTS = frozenset({"sessions", "privacy", "settings"})
 _MEMORY_NON_SOURCE_FILENAMES = ABSTRACT_OVERVIEW_FILENAMES | {
     ".relations.json",
-    ".ovgitignore",
+    ".vkgitignore",
 }
 
 

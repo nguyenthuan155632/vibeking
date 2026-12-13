@@ -10,7 +10,7 @@ import pytest
 import pytest_asyncio
 
 from tests.server.conftest import SAMPLE_MD_CONTENT
-from tests.server.ovpack_test_helpers import build_ovpack_bytes
+from tests.server.vkpack_test_helpers import build_vkpack_bytes
 from vibeking.server.identity import RequestContext, Role
 from vibeking.utils.time_utils import format_iso8601
 from vibeking_cli.client.http import AsyncHTTPClient
@@ -106,18 +106,18 @@ description: SDK localhost upload test
     assert "# SDK Skill" in await client.read(f"{root}/SKILL.md")
 
 
-async def test_sdk_import_ovpack_from_local_file(http_client, tmp_path):
+async def test_sdk_import_vkpack_from_local_file(http_client, tmp_path):
     client, _ = http_client
-    f = tmp_path / "sdk_import.ovpack"
-    f.write_bytes(build_ovpack_bytes())
+    f = tmp_path / "sdk_import.vkpack"
+    f.write_bytes(build_vkpack_bytes())
 
     parent = "vibe://resources/imported"
-    uri = await client.import_ovpack(str(f), parent=parent)
+    uri = await client.import_vkpack(str(f), parent=parent)
     assert uri == f"{parent}/pkg"
     assert await client.read(f"{uri}/content.md") == "# Demo\n"
 
-    f.write_bytes(build_ovpack_bytes(files={"content.md": b"# Replacement\n"}))
-    assert await client.import_ovpack(str(f), parent=parent, on_conflict="skip") == uri
+    f.write_bytes(build_vkpack_bytes(files={"content.md": b"# Replacement\n"}))
+    assert await client.import_vkpack(str(f), parent=parent, on_conflict="skip") == uri
     assert await client.read(f"{uri}/content.md") == "# Demo\n"
 
 

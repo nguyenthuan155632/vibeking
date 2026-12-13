@@ -164,43 +164,43 @@
     },
     {
       "id": "vibeking_gateway_key",
-      "pattern": "ovg[wm]_[A-Za-z0-9_-]{43}",
+      "pattern": "vkg[wm]_[A-Za-z0-9_-]{43}",
       "reject_repeated": true,
       "positive": [
-        ["ovgw_", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rUaB3dE5gH7jK"],
-        ["ovgm_", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rUaB3dE5gH7jK"]
+        ["vkgw_", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rUaB3dE5gH7jK"],
+        ["vkgm_", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rUaB3dE5gH7jK"]
       ],
       "negative": [
-        ["ovgw_", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rUaB3dE5gH7j"],
-        ["ovgw_", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rUaB3dE5gH7jK9"],
-        ["ovgx_", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rUaB3dE5gH7jK"],
-        ["ovgw_", "AAAAAA", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rUaB3dE"]
+        ["vkgw_", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rUaB3dE5gH7j"],
+        ["vkgw_", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rUaB3dE5gH7jK9"],
+        ["vkgx_", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rUaB3dE5gH7jK"],
+        ["vkgw_", "AAAAAA", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rUaB3dE"]
       ]
     },
     {
       "id": "vibeking_oauth_token",
-      "pattern": "ov(?:at|rt|ac)_[A-Za-z0-9_-]{54}",
+      "pattern": "vk(?:at|rt|ac)_[A-Za-z0-9_-]{54}",
       "reject_repeated": true,
       "positive": [
-        ["ovat_", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rUaB3dE5gH7jK9mN2pQ4sT6v"],
-        ["ovrt_", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rUaB3dE5gH7jK9mN2pQ4sT6v"],
-        ["ovac_", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rUaB3dE5gH7jK9mN2pQ4sT6v"]
+        ["vkat_", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rUaB3dE5gH7jK9mN2pQ4sT6v"],
+        ["vkrt_", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rUaB3dE5gH7jK9mN2pQ4sT6v"],
+        ["vkac_", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rUaB3dE5gH7jK9mN2pQ4sT6v"]
       ],
       "negative": [
-        ["ovat_", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rUaB3dE5gH7jK9mN2pQ4sT6"],
-        ["ovxt_", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rUaB3dE5gH7jK9mN2pQ4sT6v"]
+        ["vkat_", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rUaB3dE5gH7jK9mN2pQ4sT6"],
+        ["vkxt_", "aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1rUaB3dE5gH7jK9mN2pQ4sT6v"]
       ]
     },
     {
       "id": "vibeking_root_key",
-      "pattern": "ovrk_[0-9a-f]{64}",
+      "pattern": "vkrk_[0-9a-f]{64}",
       "reject_repeated": true,
       "positive": [
-        ["ovrk_", "0a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9"]
+        ["vkrk_", "0a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9"]
       ],
       "negative": [
-        ["ovrk_", "0a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f"],
-        ["ovrk_", "0a1b2c3d4e5f60718293a4b5c6d7e8f90A1B2C3D4E5F60718293A4B5C6D7E8F9"],
+        ["vkrk_", "0a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f"],
+        ["vkrk_", "0a1b2c3d4e5f60718293a4b5c6d7e8f90A1B2C3D4E5F60718293A4B5C6D7E8F9"],
         ["0a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9"]
       ]
     },
@@ -246,5 +246,5 @@
       ]
     }
   ],
-  "reference_pattern": "\\{\\{[ \\t]*ov_privacy:[^{}\\r\\n]+\\}\\}"
+  "reference_pattern": "\\{\\{[ \\t]*vk_privacy:[^{}\\r\\n]+\\}\\}"
 }

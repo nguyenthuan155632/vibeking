@@ -8,7 +8,7 @@ import { buildContextSearchBody } from "./recall-core.mjs";
 import { workspaceResourceUris } from "./workspace-peer.mjs";
 
 function scratch(t) {
-  const dir = mkdtempSync(join(tmpdir(), "ov-workspace-peer-"));
+  const dir = mkdtempSync(join(tmpdir(), "vk-workspace-peer-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   return { dir, env: { HOME: join(dir, "home"), VIBEKING_STATE_DIR: join(dir, "state") } };
 }

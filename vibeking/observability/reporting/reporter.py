@@ -60,7 +60,7 @@ class KafkaEventReporter:
         self.sent = self.failed = self.dropped = 0
         self._closed = False
         self._lock = threading.Lock()
-        self._thread = threading.Thread(target=self._run, name="ov-event-exporter", daemon=True)
+        self._thread = threading.Thread(target=self._run, name="vk-event-exporter", daemon=True)
         self._thread.start()
 
     def report(self, event: dict) -> bool:
@@ -71,7 +71,7 @@ class KafkaEventReporter:
             if len(payload) > 1024 * 1024:
                 raise ValueError("event too large")
             key = "|".join(
-                str(event.get(k) or "") for k in ("account_id", "resource_id", "ov_account_id")
+                str(event.get(k) or "") for k in ("account_id", "resource_id", "vk_account_id")
             ).encode()
             with self._lock:
                 if self._closed:

@@ -53,7 +53,7 @@ def offline_config(temp_dir, monkeypatch):
             "api_key": "unused-offline-key",
         },
     }
-    config_path = temp_dir / "ov.conf"
+    config_path = temp_dir / "vk.conf"
     config_path.write_text(json.dumps(config))
     monkeypatch.setenv("VIBEKING_CONFIG_FILE", str(config_path))
     VibeKingConfigSingleton.reset_instance()

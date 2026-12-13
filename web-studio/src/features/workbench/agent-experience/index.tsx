@@ -14,7 +14,7 @@ import * as React from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useAppConnection } from '#/features/connection/hooks/use-app-connection'
-import { isOvClientError } from '#/shared/api/ov-client/index'
+import { isVkClientError } from '#/shared/api/vk-client/index'
 import { cn } from '#/shared/lib/utils'
 import { Badge } from '#/shared/ui/badge'
 import { PageHeader } from '#/shared/components/page'
@@ -59,7 +59,7 @@ import {
 import type { ExperienceFileItem } from '#/features/workbench/agent-experience/lib/types'
 
 function getErrorMessage(error: unknown): string {
-  if (isOvClientError(error) || error instanceof Error) {
+  if (isVkClientError(error) || error instanceof Error) {
     return error.message
   }
   return String(error)
@@ -270,7 +270,7 @@ export function AgentExperienceRoute() {
   }, [experiences, experiencesQuery.isSuccess, experiencesUri])
 
   const connectionUnavailable =
-    isOvClientError(experiencesQuery.error) &&
+    isVkClientError(experiencesQuery.error) &&
     experiencesQuery.error.code === 'NETWORK_ERROR'
 
   const handleOpenPreview = (experience: ExperienceFileItem) => {

@@ -2,7 +2,7 @@ import type {
   ResourceUploadTask,
   ResourceUploadTaskStatus,
 } from '#/features/workbench/resources/hooks/use-resource-upload'
-import type { TaskListResult, TaskRecord } from '@ov-server/api/v1/tasks'
+import type { TaskListResult, TaskRecord } from '@vk-server/api/v1/tasks'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)

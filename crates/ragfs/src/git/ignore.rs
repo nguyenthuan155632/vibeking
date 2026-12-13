@@ -1,4 +1,4 @@
-//! Account-level `.ovgitignore` parsing and matching.
+//! Account-level `.vkgitignore` parsing and matching.
 //!
 //! The syntax is a documented VibeKing subset of root `.gitignore` rules.
 //! It intentionally rejects negation so callers do not assume full Git index
@@ -11,12 +11,12 @@ use ignore::gitignore::{Gitignore, GitignoreBuilder};
 use crate::git::error::GitError;
 
 /// Account-relative tree path of the control file.
-pub const OVGITIGNORE_PATH: &str = ".ovgitignore";
+pub const VKGITIGNORE_PATH: &str = ".vkgitignore";
 
 /// Hard size cap on the ignore file, in bytes.
-pub const OVGITIGNORE_MAX_BYTES: usize = 64 * 1024;
+pub const VKGITIGNORE_MAX_BYTES: usize = 64 * 1024;
 
-/// Compiled, account-level `.ovgitignore` rule set.
+/// Compiled, account-level `.vkgitignore` rule set.
 ///
 /// Holds `None` when the file is absent or contains no effective rules, in
 /// which case [`IgnoreMatcher::is_ignored`] always returns `false`.
@@ -37,24 +37,24 @@ impl IgnoreMatcher {
         Self { inner: None }
     }
 
-    /// Parse `.ovgitignore` bytes into a matcher.
+    /// Parse `.vkgitignore` bytes into a matcher.
     ///
     /// Enforces the documented subset: UTF-8 text within
-    /// [`OVGITIGNORE_MAX_BYTES`], no `!` negation, and no Git-style escaping
+    /// [`VKGITIGNORE_MAX_BYTES`], no `!` negation, and no Git-style escaping
     /// (a backslash is rejected rather than silently reinterpreted by the
     /// underlying matcher). Comments (`#`) and blank lines are skipped;
     /// leading/trailing whitespace is trimmed per the spec.
     pub fn parse(bytes: &[u8]) -> Result<Self, GitError> {
-        if bytes.len() > OVGITIGNORE_MAX_BYTES {
+        if bytes.len() > VKGITIGNORE_MAX_BYTES {
             return Err(GitError::IgnoreFileTooLarge {
-                path: OVGITIGNORE_PATH.to_string(),
+                path: VKGITIGNORE_PATH.to_string(),
                 size: bytes.len() as u64,
-                max: OVGITIGNORE_MAX_BYTES as u64,
+                max: VKGITIGNORE_MAX_BYTES as u64,
             });
         }
 
         let text = std::str::from_utf8(bytes).map_err(|e| GitError::InvalidIgnoreFile {
-            path: OVGITIGNORE_PATH.to_string(),
+            path: VKGITIGNORE_PATH.to_string(),
             reason: format!("must be UTF-8: {e}"),
         })?;
 
@@ -67,7 +67,7 @@ impl IgnoreMatcher {
             }
             if line.starts_with('!') {
                 return Err(GitError::InvalidIgnoreFile {
-                    path: OVGITIGNORE_PATH.to_string(),
+                    path: VKGITIGNORE_PATH.to_string(),
                     reason: format!(
                         "line {} uses unsupported negation: {}",
                         idx + 1,
@@ -81,7 +81,7 @@ impl IgnoreMatcher {
             // or fail on an incomplete trailing escape (`foo\`).
             if line.contains('\\') {
                 return Err(GitError::InvalidIgnoreFile {
-                    path: OVGITIGNORE_PATH.to_string(),
+                    path: VKGITIGNORE_PATH.to_string(),
                     reason: format!(
                         "line {} uses unsupported escaping: {}",
                         idx + 1,
@@ -89,9 +89,9 @@ impl IgnoreMatcher {
                     ),
                 });
             }
-            builder.add_line(Some(OVGITIGNORE_PATH.into()), line).map_err(|e| {
+            builder.add_line(Some(VKGITIGNORE_PATH.into()), line).map_err(|e| {
                 GitError::InvalidIgnoreFile {
-                    path: OVGITIGNORE_PATH.to_string(),
+                    path: VKGITIGNORE_PATH.to_string(),
                     reason: format!("line {} is invalid: {e}", idx + 1),
                 }
             })?;
@@ -103,7 +103,7 @@ impl IgnoreMatcher {
         }
 
         let inner = builder.build().map_err(|e| GitError::InvalidIgnoreFile {
-            path: OVGITIGNORE_PATH.to_string(),
+            path: VKGITIGNORE_PATH.to_string(),
             reason: e.to_string(),
         })?;
         Ok(Self { inner: Some(inner) })
@@ -114,13 +114,13 @@ impl IgnoreMatcher {
     /// `is_dir` must reflect whether `rel_path` is a directory: directory-only
     /// patterns such as `build/` only match a path that is itself a directory.
     /// Pass `false` for file paths (the common commit case, where enumeration
-    /// only yields files). The `.ovgitignore` file itself is never ignored.
+    /// only yields files). The `.vkgitignore` file itself is never ignored.
     pub fn is_ignored(&self, rel_path: &str, is_dir: bool) -> bool {
         let Some(inner) = &self.inner else {
             return false;
         };
         let cleaned = rel_path.trim_matches('/');
-        if cleaned.is_empty() || cleaned == OVGITIGNORE_PATH {
+        if cleaned.is_empty() || cleaned == VKGITIGNORE_PATH {
             return false;
         }
         inner
@@ -132,11 +132,11 @@ impl IgnoreMatcher {
 /// Whether `rel_path` should be included in a commit snapshot.
 ///
 /// Combines the hardcoded system pruning ([`crate::git::enumerate::prune_path`])
-/// with the account `.ovgitignore` rules. `rel_path` is treated as a file
+/// with the account `.vkgitignore` rules. `rel_path` is treated as a file
 /// (`is_dir = false`), which matches the commit flow — enumeration only
-/// yields file paths. The `.ovgitignore` file is always tracked.
+/// yields file paths. The `.vkgitignore` file is always tracked.
 pub fn should_track_path(rel_path: &str, matcher: &IgnoreMatcher) -> bool {
-    if rel_path == OVGITIGNORE_PATH {
+    if rel_path == VKGITIGNORE_PATH {
         return true;
     }
     !crate::git::enumerate::prune_path(rel_path) && !matcher.is_ignored(rel_path, false)
@@ -192,10 +192,10 @@ mod tests {
     }
 
     #[test]
-    fn ovgitignore_is_always_tracked() {
-        let m = matcher("*\n.ovgitignore\n");
+    fn vkgitignore_is_always_tracked() {
+        let m = matcher("*\n.vkgitignore\n");
         assert!(m.is_ignored("resources/a.md", false));
-        assert!(should_track_path(OVGITIGNORE_PATH, &m));
+        assert!(should_track_path(VKGITIGNORE_PATH, &m));
     }
 
     #[test]
@@ -222,7 +222,7 @@ mod tests {
 
     #[test]
     fn oversized_file_is_rejected() {
-        let bytes = vec![b'a'; OVGITIGNORE_MAX_BYTES + 1];
+        let bytes = vec![b'a'; VKGITIGNORE_MAX_BYTES + 1];
         let err = IgnoreMatcher::parse(&bytes).unwrap_err();
         assert!(matches!(err, GitError::IgnoreFileTooLarge { .. }));
     }

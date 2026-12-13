@@ -116,7 +116,7 @@ asyncio.run(main())
 python -m vibeking.eval.ragas.rag_eval \
     --docs_dir ./docs \
     --question_file ./questions.jsonl \
-    --config ./ov.conf \
+    --config ./vk.conf \
     --output ./results.json
 
 # Evaluate directly without loading a document set
@@ -209,25 +209,25 @@ Playback replays the recorded IO operations to compare the performance of differ
 # Replay with a remote configuration
 python -m vibeking.eval.ragas.play_recorder \
     --record_file ./records/io_recorder_20260223.jsonl \
-    --config_file ./.local/s3/ov-local.conf \
+    --config_file ./.local/s3/vk-local.conf \
     --output ./records/playback_results.json
 
 # Test FS operations only
 python -m vibeking.eval.ragas.play_recorder \
     --record_file ./records/io_recorder_20260214.jsonl \
-    --config_file ./ov.conf \
+    --config_file ./vk.conf \
     --fs
 
 # Test VectorDB operations only
 python -m vibeking.eval.ragas.play_recorder \
     --record_file ./records/io_recorder_20260214.jsonl \
-    --config_file ./ov.conf \
+    --config_file ./vk.conf \
     --vectordb
 
 # Filter by a specific operation type
 python -m vibeking.eval.ragas.play_recorder \
     --record_file ./records/io_recorder_20260214.jsonl \
-    --config_file ./ov.conf \
+    --config_file ./vk.conf \
     --io-type fs \
     --operation read
 ```
@@ -245,7 +245,7 @@ python -m vibeking.eval.ragas.rag_eval \
     --docs_dir ./docs \
     --question_file ./questions.jsonl \
     --recorder \
-    --config ./ov-local.conf
+    --config ./vk-local.conf
 
 # Step 2: analyze the recorded operations
 python -m vibeking.eval.ragas.analyze_records \
@@ -254,7 +254,7 @@ python -m vibeking.eval.ragas.analyze_records \
 # Step 3: replay with remote storage
 python -m vibeking.eval.ragas.play_recorder \
     --record_file ./records/io_recorder_20260215.jsonl \
-    --config_file ./ov.conf
+    --config_file ./vk.conf
 
 # Step 4: compare
 # The output shows the original duration vs the replay duration for each operation

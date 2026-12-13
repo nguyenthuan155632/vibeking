@@ -15,7 +15,7 @@ from vibeking.session.memory.merge_op import FieldType
 from vibeking.session.memory.utils.model import model_to_dict
 from vibeking.session.memory.utils.template_utils import TemplateUtils
 
-_PORTABLE_SEGMENT_MARKER = "~ov~"
+_PORTABLE_SEGMENT_MARKER = "~vk~"
 _PORTABLE_SEGMENT_HASH_LENGTH = 16
 _WINDOWS_INVALID_CHARS = frozenset('<>:"\\|?*')
 _TRUSTED_PATH_SEGMENT_TEMPLATE = re.compile(r"^\{\{\s*user_space\s*\}\}$")

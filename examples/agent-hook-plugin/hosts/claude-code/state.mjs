@@ -1,6 +1,6 @@
 /**
  * Small JSON snapshots under `<VIBEKING_HOME>/state/` that the statusline,
- * `/ov` and the MCP proxy read. Written atomically (temp file + rename); a
+ * `/vk` and the MCP proxy read. Written atomically (temp file + rename); a
  * snapshot older than `maxAgeMs` reads as null.
  */
 
@@ -8,10 +8,10 @@ import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-export const OV_HOME = process.env.VIBEKING_HOME && process.env.VIBEKING_HOME.trim()
+export const VK_HOME = process.env.VIBEKING_HOME && process.env.VIBEKING_HOME.trim()
   ? process.env.VIBEKING_HOME.replace(/^~(?=$|\/)/, homedir())
   : join(homedir(), ".vibeking");
-export const STATE_DIR = join(OV_HOME, "state");
+export const STATE_DIR = join(VK_HOME, "state");
 
 export function statePath(name) {
   return join(STATE_DIR, name);

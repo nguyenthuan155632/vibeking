@@ -2,7 +2,7 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { OvClientError } from '#/shared/api/ov-client/index'
+import { VkClientError } from '#/shared/api/vk-client/index'
 
 import { fetchSessionMessages } from '#/features/workbench/sessions/lib/api'
 
@@ -18,7 +18,7 @@ const {
   getContentReadMock: vi.fn(),
 }))
 
-vi.mock('#/gen/ov-client/sdk.gen', () => ({
+vi.mock('#/gen/vk-client/sdk.gen', () => ({
   deleteSessionBySessionId: vi.fn(),
   getContentRead: getContentReadMock,
   getSessionBySessionId: getSessionBySessionIdMock,
@@ -90,7 +90,7 @@ describe('fetchSessionMessages', () => {
       response({ messages: [message('current', 'readable')] }),
     )
     getSessionIdArchiveByArchiveIdMock.mockRejectedValue(
-      new OvClientError({
+      new VkClientError({
         code: 'ApiBlocked',
         statusCode: 403,
         message: 'Not exposed',
@@ -234,7 +234,7 @@ describe('fetchSessionMessages', () => {
   it('preserves access failures instead of treating protected history as empty', async () => {
     getSessionIdContextMock.mockReturnValue(response({ messages: [] }))
     getContentReadMock.mockRejectedValue(
-      new OvClientError({
+      new VkClientError({
         code: 'FORBIDDEN',
         statusCode: 403,
         message: 'History access denied',
@@ -290,7 +290,7 @@ describe('fetchSessionMessages', () => {
     getSessionBySessionIdMock.mockReturnValue(response({ commit_count: 2 }))
     getSessionIdArchiveByArchiveIdMock
       .mockRejectedValueOnce(
-        new OvClientError({
+        new VkClientError({
           code: 'NOT_FOUND',
           message: 'archive not found',
           statusCode: 404,

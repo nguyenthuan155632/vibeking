@@ -138,7 +138,7 @@ exports/
 tests/api_test/api-test-report.html
 tests/api_test/vibeking-server.log
 tests/api_test/vibeking-server.pid
-tests/oc2ov_test/config/settings.py
+tests/oc2vk_test/config/settings.py
 
 # Benchmark outputs
 examples/benchmark/outputs/
@@ -169,8 +169,8 @@ logs/
 *.tmp
 *.temp
 .tmp/
-ov.conf
-ovcli.conf
+vk.conf
+vkcli.conf
 result/
 
 # Jupyter Notebook

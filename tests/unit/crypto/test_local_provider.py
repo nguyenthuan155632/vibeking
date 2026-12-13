@@ -17,6 +17,6 @@ async def test_inline_and_file_local_providers_are_ciphertext_compatible(tmp_pat
     file_ciphertext = await file_encryptor.encrypt("test_account", plaintext)
     inline_ciphertext = await inline_encryptor.encrypt("test_account", plaintext)
 
-    assert file_ciphertext[:6] == inline_ciphertext[:6] == b"OVE1\x01\x01"
+    assert file_ciphertext[:6] == inline_ciphertext[:6] == b"VKE1\x01\x01"
     assert await inline_encryptor.decrypt("test_account", file_ciphertext) == plaintext
     assert await file_encryptor.decrypt("test_account", inline_ciphertext) == plaintext

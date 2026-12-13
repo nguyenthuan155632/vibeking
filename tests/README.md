@@ -20,10 +20,10 @@ tests/
 
 ### Configuration
 
-Set the `VIBEKING_CONFIG_FILE` environment variable to point to your `ov.conf` file, which manages VLM, Embedding, and other model settings in one place:
+Set the `VIBEKING_CONFIG_FILE` environment variable to point to your `vk.conf` file, which manages VLM, Embedding, and other model settings in one place:
 
 ```bash
-export VIBEKING_CONFIG_FILE="/path/to/ov.conf"
+export VIBEKING_CONFIG_FILE="/path/to/vk.conf"
 ```
 
 See [docs/en/guides/configuration.md](../docs/en/guides/configuration.md) for the config file format.
@@ -53,7 +53,7 @@ pytest tests/client tests/server tests/session tests/vectordb tests/misc tests/i
 pytest tests/client/test_http_client_config.py -v
 
 # Run a specific test class
-pytest tests/client/test_http_client_config.py::test_async_http_client_explicit_values_override_ovcli_config -v
+pytest tests/client/test_http_client_config.py::test_async_http_client_explicit_values_override_vkcli_config -v
 
 # Run a specific test function
 pytest tests/client/test_http_client_config.py -v

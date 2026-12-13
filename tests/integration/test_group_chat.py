@@ -20,7 +20,7 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
-import vibeking as ov
+import vibeking as vk
 
 # ── 常量 ───────────────────────────────────────────────────────────────────
 
@@ -87,7 +87,7 @@ CONVERSATION_3 = [
 CONVERSATION = CONVERSATION_1 + CONVERSATION_2 + CONVERSATION_3
 
 
-def run_ingest(client: ov.SyncHTTPClient, session_id_prefix: str):
+def run_ingest(client: vk.SyncHTTPClient, session_id_prefix: str):
     """多次 commit，每次对话独立，返回 trace_id 列表"""
     console.print()
     console.rule("[bold]写入对话数据（多次 commit）[/bold]")
@@ -169,7 +169,7 @@ def verify_isolation(url: str, api_key: str, account: str):
     results_table.add_column("描述", max_width=35)
 
     for query, expect_found, search_user, search_agent, desc in test_cases:
-        sc = ov.SyncHTTPClient(
+        sc = vk.SyncHTTPClient(
             url=url,
             api_key=api_key,
             account=account,
@@ -218,7 +218,7 @@ def run_test_for_account(account: str, url: str, root_key: str, wait: float) -> 
     )
 
     # 用 root key 创建 client
-    client = ov.SyncHTTPClient(
+    client = vk.SyncHTTPClient(
         url=url,
         api_key=root_key,
         account=account,

@@ -21,7 +21,7 @@ import {
 } from '#/features/workbench/resources/components/file-preview'
 import { saveFileContent } from '#/features/workbench/resources/lib/api'
 import type { VibeFsEntry } from '#/shared/types/vibe-fs'
-import { getContentDownload } from '#/shared/api/ov-client/index'
+import { getContentDownload } from '#/shared/api/vk-client/index'
 import { toast } from 'sonner'
 
 const previewState = vi.hoisted(() => ({
@@ -88,16 +88,16 @@ vi.mock('react-i18next', () => ({
   }),
 }))
 
-vi.mock('#/gen/ov-client/client.gen', () => ({
+vi.mock('#/gen/vk-client/client.gen', () => ({
   client: {
     buildUrl: ({ query }: { query: { uri: string } }) =>
       `/api/v1/content/download?uri=${encodeURIComponent(query.uri)}`,
   },
 }))
 
-vi.mock('#/shared/api/ov-client/index', () => ({
+vi.mock('#/shared/api/vk-client/index', () => ({
   getContentDownload: previewMocks.download,
-  ovClient: { getOptions: () => ({ baseUrl: '' }) },
+  vkClient: { getOptions: () => ({ baseUrl: '' }) },
 }))
 
 vi.mock('#/features/workbench/resources/hooks/vibe-fm', () => ({

@@ -6,7 +6,7 @@ import { cn } from '#/shared/lib/utils'
 import { StatusDot } from '#/shared/components/page'
 import { Button } from '#/shared/ui/button'
 import { TableCell, TableRow } from '#/shared/ui/table'
-import type { ConsoleAuditLogItem } from '@ov-server/api/v1/console'
+import type { ConsoleAuditLogItem } from '@vk-server/api/v1/console'
 
 import {
   formatDuration,

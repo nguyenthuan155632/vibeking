@@ -23,7 +23,7 @@ async def test_encrypt_decrypt_roundtrip(encryptor):
     plaintext = b"Hello, VibeKing!"
     ciphertext = await encryptor.encrypt("account1", plaintext)
 
-    assert ciphertext.startswith(b"OVE1\x01\x01")
+    assert ciphertext.startswith(b"VKE1\x01\x01")
     assert plaintext not in ciphertext
     assert await encryptor.decrypt("account1", ciphertext) == plaintext
     with pytest.raises(EncryptionError) as failure:
@@ -31,21 +31,21 @@ async def test_encrypt_decrypt_roundtrip(encryptor):
     assert isinstance(failure.value, AuthenticationFailedError)
 
 
-@pytest.mark.parametrize("plaintext", [b"", b"O", b"OV", b"OVE", b"Unencrypted data"])
+@pytest.mark.parametrize("plaintext", [b"", b"O", b"VK", b"VKE", b"Unencrypted data"])
 async def test_decrypt_unencrypted_data(encryptor, plaintext):
     assert await encryptor.decrypt("account1", plaintext) == plaintext
 
 
 async def test_decrypt_corrupted_ciphertext(encryptor):
     with pytest.raises(EncryptionError) as failure:
-        await encryptor.decrypt("account1", b"OVE1")
+        await encryptor.decrypt("account1", b"VKE1")
     assert isinstance(failure.value, CorruptedCiphertextError)
 
 
 async def test_encrypt_empty_data(encryptor):
     ciphertext = await encryptor.encrypt("account1", b"")
 
-    assert ciphertext.startswith(b"OVE1")
+    assert ciphertext.startswith(b"VKE1")
     assert await encryptor.decrypt("account1", ciphertext) == b""
 
 

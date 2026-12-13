@@ -14,7 +14,7 @@ import { ManagementKeyDialog } from './management-key-dialog'
 
 const mocks = vi.hoisted(() => ({
   connection: {
-    baseUrl: 'http://ov.test',
+    baseUrl: 'http://vk.test',
     accountId: 'a',
     userId: 'alice',
     apiKey: 'alice-key',
@@ -58,7 +58,7 @@ async function open() {
 
 it('keeps the entry available without credentials and opens guidance without making a management request', async () => {
   await open()
-  expect(screen.getByText('http://ov.test')).toBeTruthy()
+  expect(screen.getByText('http://vk.test')).toBeTruthy()
   expect(
     screen.getByText(
       /An Account Admin manages only the Account its key belongs to/,

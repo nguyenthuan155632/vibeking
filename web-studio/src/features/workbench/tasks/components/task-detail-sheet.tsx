@@ -22,7 +22,7 @@ import {
   formatTaskWaitingDuration,
   getTaskDate,
 } from '#/features/workbench/tasks/lib/task-time'
-import { getOvResult, getTaskByTaskId } from '#/shared/api/ov-client/index'
+import { getVkResult, getTaskByTaskId } from '#/shared/api/vk-client/index'
 import { Button } from '#/shared/ui/button'
 import {
   Sheet,
@@ -49,7 +49,7 @@ type TaskDetailSheetProps = {
 }
 
 async function fetchTask(taskId: string): Promise<TaskRecord> {
-  const result = await getOvResult<unknown>(
+  const result = await getVkResult<unknown>(
     getTaskByTaskId({
       path: { task_id: taskId },
       query: { include_events: true },

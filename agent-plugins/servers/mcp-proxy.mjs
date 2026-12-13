@@ -5,8 +5,8 @@
  *
  * A conforming Agent Plugins client starts this process as a local stdio MCP
  * server (see ../mcp.json). The proxy reads the same VibeKing credential
- * sources as the ov CLI (VIBEKING_* env → ~/.vibeking/ovcli.conf →
- * ~/.vibeking/ov.conf), forwards JSON-RPC requests to the server's /mcp
+ * sources as the vk CLI (VIBEKING_* env → ~/.vibeking/vkcli.conf →
+ * ~/.vibeking/vk.conf), forwards JSON-RPC requests to the server's /mcp
  * endpoint, and keeps stdout protocol-clean.
  *
  * The modules under ./shared/ are copies of the same files in

@@ -1,14 +1,14 @@
 import {
-  getOvResult,
-  normalizeOvClientError,
+  getVkResult,
+  normalizeVkClientError,
   postSearchFind,
   postSearchGlob,
   postSearchGrep,
   postSearchSearch,
-} from '#/shared/api/ov-client/index'
-import type { FindContextType, SearchResult } from '@ov-server/api/v1/search'
+} from '#/shared/api/vk-client/index'
+import type { FindContextType, SearchResult } from '@vk-server/api/v1/search'
 
-export type { FindContextType } from '@ov-server/api/v1/search'
+export type { FindContextType } from '@vk-server/api/v1/search'
 
 export interface FindResultItem {
   uri: string
@@ -84,7 +84,7 @@ export interface FetchGlobOptions {
 const FIND_CONTEXT_TYPES = ['resource', 'memory', 'skill'] as const
 
 function toVibeApiError(error: unknown): VibeApiError {
-  const normalized = normalizeOvClientError(error)
+  const normalized = normalizeVkClientError(error)
   return {
     code: normalized.code,
     details: normalized.details,
@@ -189,7 +189,7 @@ export async function fetchFind(
   options: FetchFindOptions = {},
 ): Promise<GroupedFindResult> {
   try {
-    const result = await getOvResult<SearchResult>(
+    const result = await getVkResult<SearchResult>(
       postSearchFind({
         body: {
           filter: options.filter,
@@ -226,7 +226,7 @@ export async function fetchSearch(
   options: FetchSearchOptions = {},
 ): Promise<GroupedFindResult> {
   try {
-    const result = await getOvResult<SearchResult>(
+    const result = await getVkResult<SearchResult>(
       postSearchSearch({
         body: {
           filter: options.filter,
@@ -305,7 +305,7 @@ export async function fetchGrep(
   options: FetchGrepOptions,
 ): Promise<GroupedFindResult> {
   try {
-    const result = await getOvResult<unknown>(
+    const result = await getVkResult<unknown>(
       postSearchGrep({
         body: {
           case_insensitive: options.caseInsensitive,
@@ -347,7 +347,7 @@ export async function fetchGlob(
   options: FetchGlobOptions = {},
 ): Promise<GroupedFindResult> {
   try {
-    const result = await getOvResult<unknown>(
+    const result = await getVkResult<unknown>(
       postSearchGlob({
         body: {
           node_limit: options.limit ?? 10,

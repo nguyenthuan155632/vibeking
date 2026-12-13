@@ -1,8 +1,8 @@
 import { createConnectionHealthHeaders } from '#/features/connection/lib/auth'
 import type { ConnectionDraft } from '#/features/connection/lib/types'
-import { createClient } from '#/gen/ov-client/client'
+import { createClient } from '#/gen/vk-client/client'
 import i18n from '#/i18n/core'
-import { getHealth } from '#/shared/api/ov-client/index'
+import { getHealth } from '#/shared/api/vk-client/index'
 
 import type { ServerAuthMode } from '#/shared/types/auth'
 

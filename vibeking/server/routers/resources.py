@@ -142,10 +142,10 @@ async def temp_upload(
     upload_mode: Optional[Literal["local", "shared"]] = Form(None),
     _ctx: RequestContext = Depends(get_upload_request_context),
 ):
-    """Upload a temporary file for add_resource or import_ovpack.
+    """Upload a temporary file for add_resource or import_vkpack.
 
     Two auth layers (see :func:`get_upload_request_context`): with an API key the file is
-    stored and its ``temp_file_id`` returned (used by the CLI and ``import_ovpack``). With a
+    stored and its ``temp_file_id`` returned (used by the CLI and ``import_vkpack``). With a
     signed ``?token=`` — minted by the MCP ``add_resource`` tool for local-file paths — the
     server additionally finishes ingestion in-request: it resolves the upload, calls
     ``add_resource`` with the token-bound ``to``/``reason``, and returns the final result, so

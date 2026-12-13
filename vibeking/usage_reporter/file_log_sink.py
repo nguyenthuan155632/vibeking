@@ -189,7 +189,7 @@ class FileLogUsageSink:
         *,
         path: str | os.PathLike[str],
         resource_id_source: str = "environment",
-        resource_id_env: str = "OV_RESOURCE_ID",
+        resource_id_env: str = "VK_RESOURCE_ID",
         rotation_interval_hours: int = 1,
         backup_count: int = 168,
     ) -> None:

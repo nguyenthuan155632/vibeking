@@ -20,7 +20,7 @@ pub(crate) const HEAD_SEGMENT_FILE_PREFIX: &str = "head-";
 /// Immutable sealed segment file prefix.
 pub(crate) const SEALED_SEGMENT_FILE_PREFIX: &str = "segment-";
 /// Segment blob file extension.
-pub(crate) const SEGMENT_FILE_EXTENSION: &str = ".ovsg";
+pub(crate) const SEGMENT_FILE_EXTENSION: &str = ".vksg";
 /// Checkpoint candidate directory prefix.
 pub(crate) const CHECKPOINT_DIR_PREFIX: &str = "cp-";
 /// Checkpoint candidate timestamp format.
@@ -28,7 +28,7 @@ pub(crate) const CHECKPOINT_DIR_TIME_FORMAT: &str = "%Y%m%d%H%M%S";
 /// Checkpoint chunk file prefix.
 pub(crate) const CHECKPOINT_CHUNK_FILE_PREFIX: &str = "chunk-";
 /// Checkpoint chunk file extension.
-pub(crate) const CHECKPOINT_CHUNK_FILE_EXTENSION: &str = ".ovcp";
+pub(crate) const CHECKPOINT_CHUNK_FILE_EXTENSION: &str = ".vkcp";
 
 /// Total number of fixed routing buckets.
 pub const VBUCKETS: u32 = 65_536;

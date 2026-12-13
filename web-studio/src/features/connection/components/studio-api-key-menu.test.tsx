@@ -15,8 +15,8 @@ const state = vi.hoisted(() => ({
     serviceSelection: 'opensource',
     accountId: 'team',
     userId: 'alice',
-    apiKey: 'ov-user-secret-1234',
-    adminApiKey: 'ov-root-secret-5678',
+    apiKey: 'vk-user-secret-1234',
+    adminApiKey: 'vk-root-secret-5678',
   },
   role: 'root',
   copy: vi.fn(),
@@ -41,8 +41,8 @@ vi.mock('sonner', () => ({
 }))
 beforeEach(() => {
   vi.clearAllMocks()
-  state.connection.apiKey = 'ov-user-secret-1234'
-  state.connection.adminApiKey = 'ov-root-secret-5678'
+  state.connection.apiKey = 'vk-user-secret-1234'
+  state.connection.adminApiKey = 'vk-root-secret-5678'
   state.connection.userId = 'alice'
   state.role = 'root'
   state.copy.mockResolvedValue(undefined)
@@ -55,7 +55,7 @@ it('shows the current User ID with a masked User Key, without putting either ful
   render(<StudioApiKeyMenu managementMode={false} />)
   open()
   expect(screen.getByText('alice')).toBeTruthy()
-  expect(screen.getByText('ov-u…1234')).toBeTruthy()
+  expect(screen.getByText('vk-u…1234')).toBeTruthy()
   expect(document.body.innerHTML).not.toContain(state.connection.apiKey)
   expect(document.body.innerHTML).not.toContain(state.connection.adminApiKey)
 })
@@ -68,7 +68,7 @@ it('reveals only the current User Key on demand and hides it again after closing
   fireEvent.click(screen.getByRole('button', { name: 'apiKey.title' }))
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   open()
-  expect(screen.getByText('ov-u…1234')).toBeTruthy()
+  expect(screen.getByText('vk-u…1234')).toBeTruthy()
   expect(document.body.innerHTML).not.toContain(state.connection.apiKey)
 })
 it('copies the real selected User Key rather than the masked value or Root key', async () => {
@@ -85,7 +85,7 @@ it('shows Root credential type instead of a tenant User ID in management mode', 
   render(<StudioApiKeyMenu managementMode />)
   open()
   expect(screen.getByText('apiKey.root')).toBeTruthy()
-  expect(screen.getByText('ov-r…5678')).toBeTruthy()
+  expect(screen.getByText('vk-r…5678')).toBeTruthy()
   expect(screen.queryByText('alice')).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: 'apiKey.copy' }))
   expect(state.copy).toHaveBeenCalledWith(state.connection.adminApiKey)
@@ -103,7 +103,7 @@ it('closes and resets visibility immediately when the User or mode changes', asy
   const view = render(<StudioApiKeyMenu managementMode={false} />)
   open()
   fireEvent.click(screen.getByRole('button', { name: 'apiKey.show' }))
-  state.connection.apiKey = 'ov-bob-secret-9012'
+  state.connection.apiKey = 'vk-bob-secret-9012'
   state.connection.userId = 'bob'
   view.rerender(<StudioApiKeyMenu managementMode={false} />)
   expect(screen.queryByRole('dialog')).toBeNull()

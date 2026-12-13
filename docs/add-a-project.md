@@ -9,22 +9,22 @@ Cursor. All commands run on your own machine.
 
    ```bash
    cd /path/to/vibeking
-   scripts/vk start                 # runs in the background
-   .venv/bin/ov status              # in another terminal
+   .venv/bin/vk start               # runs in the background
+   .venv/bin/vk status
    ```
 
-2. `ov` is on your path (add this line to `~/.zshrc`):
+2. `vk` is on your path (add this line to `~/.zshrc`):
 
    ```bash
-   alias ov=/path/to/vibeking/.venv/bin/ov
+   alias vk=/path/to/vibeking/.venv/bin/vk
    ```
 
 3. The plugin knows where the server is (once per machine):
 
    ```bash
    mkdir -p ~/.vibeking
-   [ -f ~/.vibeking/ovcli.conf ] || echo '{"url": "http://127.0.0.1:1933"}' > ~/.vibeking/ovcli.conf
-   chmod 600 ~/.vibeking/ovcli.conf
+   [ -f ~/.vibeking/vkcli.conf ] || echo '{"url": "http://127.0.0.1:1933"}' > ~/.vibeking/vkcli.conf
+   chmod 600 ~/.vibeking/vkcli.conf
    ```
 
 ## 1. Try a small part first
@@ -33,24 +33,24 @@ An import does two kinds of work for every file and directory:
 
 | Work | Done by | Costs money |
 |---|---|---|
-| Summaries (abstract and overview) | the VLM in `ov.conf` | yes, if the VLM is a paid API |
-| Vectors for search | the embedding model in `ov.conf` | no, if it runs locally |
+| Summaries (abstract and overview) | the VLM in `vk.conf` | yes, if the VLM is a paid API |
+| Vectors for search | the embedding model in `vk.conf` | no, if it runs locally |
 
 Import one folder first to see the speed and the cost on your setup:
 
 ```bash
-ov add-resource /path/to/project/docs \
+vk add-resource /path/to/project/docs \
   --to vibe://resources/my-project-docs --progress --wait
-ov observer models      # calls and tokens used so far
+vk observer models      # calls and tokens used so far
 ```
 
-Remove it again with `ov rm vibe://resources/my-project-docs -r` if you do not
+Remove it again with `vk rm vibe://resources/my-project-docs -r` if you do not
 want to keep it.
 
 ## 2. Import the project
 
 ```bash
-ov add-resource /path/to/project \
+vk add-resource /path/to/project \
   --to vibe://resources/my-project \
   --exclude "*.svg,*.png,*.jpg,*.csv,*.xlsx" \
   --progress --wait
@@ -75,21 +75,21 @@ time: the server keeps working. To really stop the work, stop the server.
 ## 3. Watch progress and cost
 
 ```bash
-ov observer queue       # Semantic-Nodes = summaries, Embedding = vectors
-ov observer models      # calls and tokens per model
-ov task list            # the import task and its errors
+vk observer queue       # Semantic-Nodes = summaries, Embedding = vectors
+vk observer models      # calls and tokens per model
+vk task list            # the import task and its errors
 ```
 
 The paid part is over when `Semantic-Nodes` shows 0 pending and 0 in progress
-and the token count in `ov observer models` stops growing. After that only the
+and the token count in `vk observer models` stops growing. After that only the
 embedding queue is left.
 
 ## 4. Check the result
 
 ```bash
-ov ls vibe://resources/my-project
-ov overview vibe://resources/my-project
-ov find "where are orders created" -u vibe://resources/my-project
+vk ls vibe://resources/my-project
+vk overview vibe://resources/my-project
+vk find "where are orders created" -u vibe://resources/my-project
 ```
 
 Or open `http://127.0.0.1:1933/studio`. Search results are complete only after
@@ -114,7 +114,7 @@ tools to find and read context, and saves each session as memory.
 
 ## 6. Keep it up to date
 
-Run the same `ov add-resource` command again after larger changes. Importing to
+Run the same `vk add-resource` command again after larger changes. Importing to
 an existing target updates it: the server compares file contents with what it
 already has and plans work for the differences. Or add `--watch-interval 60` to the import so
 the server checks the source every 60 minutes. Each refresh calls the models
@@ -146,7 +146,7 @@ What helps, most effective first:
    embedding model with billions of parameters is slow on a laptop. Choose the
    model before the first import: changing it later means building every
    vector again.
-4. **Tune concurrency in `~/.vibeking/ov.conf`** (restart the server after a
+4. **Tune concurrency in `~/.vibeking/vk.conf`** (restart the server after a
    change, and not during an import):
 
    | Key | Default | Meaning |
@@ -164,7 +164,7 @@ What helps, most effective first:
 ## Read the server log
 
 By default the server logs to its terminal. To write a file instead, add this
-to `~/.vibeking/ov.conf` and restart the server:
+to `~/.vibeking/vk.conf` and restart the server:
 
 ```json
 "log": { "output": "/Users/you/.vibeking/server.log" }

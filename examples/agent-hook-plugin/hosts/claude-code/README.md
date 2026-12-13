@@ -18,15 +18,15 @@ curl http://127.0.0.1:1933/health
 
 ### 2. Tell the plugin where the server is
 
-Write `~/.vibeking/ovcli.conf` (the same file the `ov` CLI uses). For a local server:
+Write `~/.vibeking/vkcli.conf` (the same file the `vk` CLI uses). For a local server:
 
 ```bash
 mkdir -p ~/.vibeking
-[ -f ~/.vibeking/ovcli.conf ] || echo '{"url": "http://127.0.0.1:1933"}' > ~/.vibeking/ovcli.conf
-chmod 600 ~/.vibeking/ovcli.conf
+[ -f ~/.vibeking/vkcli.conf ] || echo '{"url": "http://127.0.0.1:1933"}' > ~/.vibeking/vkcli.conf
+chmod 600 ~/.vibeking/vkcli.conf
 ```
 
-Add `"api_key"` (and, on a server in trusted mode, `"account"` and `"user"`) when the server asks for them. `node hosts/claude-code/setup.mjs` in this plugin's directory asks for the same values and writes the file. `VIBEKING_URL` / `VIBEKING_API_KEY` in Claude Code's environment override the file, and `ov.conf` is read when it is what you already maintain.
+Add `"api_key"` (and, on a server in trusted mode, `"account"` and `"user"`) when the server asks for them. `node hosts/claude-code/setup.mjs` in this plugin's directory asks for the same values and writes the file. `VIBEKING_URL` / `VIBEKING_API_KEY` in Claude Code's environment override the file, and `vk.conf` is read when it is what you already maintain.
 
 Until one of these names a server the plugin stays off: with no config file and no `VIBEKING_URL`, every hook exits at once.
 
@@ -63,18 +63,18 @@ Remove it with `claude plugin uninstall vibeking-memory@vibeking && claude plugi
 ```bash
 PLUGIN_DIR="$(pwd)/examples/agent-hook-plugin"
 
-# stdio MCP proxy — reads ovcli.conf / VIBEKING_* itself, no header wiring needed.
+# stdio MCP proxy — reads vkcli.conf / VIBEKING_* itself, no header wiring needed.
 claude mcp remove vibeking -s user 2>/dev/null
 claude mcp add --scope user -e VIBEKING_HOOK_SOURCE=claude-code vibeking -- node "$PLUGIN_DIR/servers/mcp-proxy.mjs"
 
 # Merge plugin hooks into ~/.claude/settings.json (with backup).
 mkdir -p ~/.claude && [ -f ~/.claude/settings.json ] || echo '{}' > ~/.claude/settings.json
 cp -p ~/.claude/settings.json ~/.claude/settings.json.bak.$(date +%s)
-sed "s|\${CLAUDE_PLUGIN_ROOT}|$PLUGIN_DIR|g" "$PLUGIN_DIR/hooks/hooks.json" > /tmp/ov-hooks.json
-jq --slurpfile h /tmp/ov-hooks.json '.hooks = ((.hooks // {}) * $h[0].hooks)' \
-  ~/.claude/settings.json > /tmp/ov-settings.json
-jq -e . /tmp/ov-settings.json >/dev/null && mv /tmp/ov-settings.json ~/.claude/settings.json
-rm -f /tmp/ov-hooks.json
+sed "s|\${CLAUDE_PLUGIN_ROOT}|$PLUGIN_DIR|g" "$PLUGIN_DIR/hooks/hooks.json" > /tmp/vk-hooks.json
+jq --slurpfile h /tmp/vk-hooks.json '.hooks = ((.hooks // {}) * $h[0].hooks)' \
+  ~/.claude/settings.json > /tmp/vk-settings.json
+jq -e . /tmp/vk-settings.json >/dev/null && mv /tmp/vk-settings.json ~/.claude/settings.json
+rm -f /tmp/vk-hooks.json
 ```
 
 ### 4. Start Claude Code
@@ -87,8 +87,8 @@ If it doesn't seem to fire, set `VIBEKING_DEBUG=1` and check `~/.vibeking/logs/c
 
 ## Verify
 
-- Run `/vibeking-memory:ov` in Claude Code: it prints the server, identity, last injection / recall and toggles (`hosts/claude-code/ov-status.mjs`).
-- The statusline under the input box shows `OV ✓` once the server answers (see [Statusline](#statusline)).
+- Run `/vibeking-memory:vk` in Claude Code: it prints the server, identity, last injection / recall and toggles (`hosts/claude-code/vk-status.mjs`).
+- The statusline under the input box shows `VK ✓` once the server answers (see [Statusline](#statusline)).
 - Run the doctor (see [Troubleshooting](#troubleshooting)).
 
 ## Hook timeouts
@@ -124,12 +124,12 @@ The command looks the installed plugin up on every run, so it follows reinstalls
 Examples:
 
 ```text
-OV ✓ │ Fable 5 · ctx 42% │ ↩ 6 mem · 50ms          6 memories injected; model + context usage
-OV ⚠ slow                                  probe missed the 1 s budget (server may be lagging)
-OV ✗ offline                               server unreachable
-OV ⚡ bypass │ Fable 5 · ctx 42%            VIBEKING_BYPASS_SESSION* matched
-OV ✓ │ ✎ 573/20k · 2 arch                  pending capture, two archives produced this session
-OV ✓ │ 🔗 resumed │ +3 today               session re-hydrated; 3 archives committed today
+VK ✓ │ Fable 5 · ctx 42% │ ↩ 6 mem · 50ms          6 memories injected; model + context usage
+VK ⚠ slow                                  probe missed the 1 s budget (server may be lagging)
+VK ✗ offline                               server unreachable
+VK ⚡ bypass │ Fable 5 · ctx 42%            VIBEKING_BYPASS_SESSION* matched
+VK ✓ │ ✎ 573/20k · 2 arch                  pending capture, two archives produced this session
+VK ✓ │ 🔗 resumed │ +3 today               session re-hydrated; 3 archives committed today
 ```
 
 The `ctx` percentage reproduces Claude Code's native context indicator (a custom statusLine replaces it), with the native color thresholds: `<70%` dim, `70–89%` yellow, `≥90%` red. Hide it with `VIBEKING_STATUSLINE_CTX=off`.
@@ -155,13 +155,13 @@ Disable / customize:
 Under each answer, the plugin adds a card listing the VibeKing sources that answer drew on: what auto-recall added to the prompt, and what Claude searched for and read on its own. The card is collapsed by default to one line:
 
 ```
-OV · 14 sources · 6 past events · 5 work memories · 2 team docs · 1 skill · 1 read in full  [Expand]
+VK · 14 sources · 6 past events · 5 work memories · 2 team docs · 1 skill · 1 read in full  [Expand]
 ```
 
 Expanded, it lists every source and Claude's own lookups:
 
 ```
-OV · 14 sources · … · 1 read in full  [Collapse]
+VK · 14 sources · … · 1 read in full  [Collapse]
   ◷ 10/3 release checklist additions · found by Claude · read in full
   ⚙ vibeking-release · auto-recalled
   …
@@ -171,7 +171,7 @@ Claude's own lookups
 ```
 
 - Groups: ★ preferences, ◷ past events, ◆ work memories (notes, lessons, your agents' memories), ▤ team docs, ⚙ skills.
-- **read in full**: Claude opened the file with `read`, through the MCP tool or `ov read`/`cat`/`abstract`/`overview`. A search hit doesn't count.
+- **read in full**: Claude opened the file with `read`, through the MCP tool or `vk read`/`cat`/`abstract`/`overview`. A search hit doesn't count.
 - An answer that used nothing from VibeKing gets no card.
 - Expand or collapse one card with its button. Expand or collapse every card with `/vibeking-usage expand` or `/vibeking-usage collapse`.
 
@@ -182,7 +182,7 @@ Claude's own lookups
 
 On builds between the first modules release and 2.1.286 with modules switched on, the module fails to load because it uses `session.append`. Claude Code logs that failure and still registers the command hooks.
 
-**Data.** The module reads the `<vibeking-context>` block this plugin's `UserPromptSubmit` hook returns, and the VibeKing MCP and `ov` CLI calls Claude makes. It makes no network calls and writes nothing to VibeKing.
+**Data.** The module reads the `<vibeking-context>` block this plugin's `UserPromptSubmit` hook returns, and the VibeKing MCP and `vk` CLI calls Claude makes. It makes no network calls and writes nothing to VibeKing.
 
 It keeps each answer's source URIs, scores, redacted search queries, and the transcript row id and a hash of the reply text it sits under (the desktop finds a card's reply by that hash) in Claude Code's plugin store, for the last 20 sessions, so cards survive `claude --continue`. Shell commands and prompt text are not stored. The card isn't sent to Claude, so it costs no tokens.
 
@@ -190,7 +190,7 @@ It keeps each answer's source URIs, scores, redacted search queries, and the tra
 
 ## Seal secrets
 
-Off by default; it runs on your machine and needs VibeKing server 0.5.7 or newer. Two settings in `ovcli.conf`, each with an environment override:
+Off by default; it runs on your machine and needs VibeKing server 0.5.7 or newer. Two settings in `vkcli.conf`, each with an environment override:
 
 ```json
 { "plugin": { "claude_code": { "sealSecrets": true, "enrollToolSecrets": false } } }
@@ -199,11 +199,11 @@ Off by default; it runs on your machine and needs VibeKing server 0.5.7 or newer
 - `sealSecrets` (`VIBEKING_SEAL_SECRETS`) turns sealing on.
 - `enrollToolSecrets` (`VIBEKING_ENROLL_TOOL_SECRETS`) also sends tool results with enrollment, so a secret first seen in a command's output or a file is saved too. It has no effect while `sealSecrets` is off.
 
-With `sealSecrets` on, Claude reads `{{ov_privacy:…}}` references in place of secrets, and tools get the real values:
+With `sealSecrets` on, Claude reads `{{vk_privacy:…}}` references in place of secrets, and tools get the real values:
 
-- **Your prompt.** Each prompt goes to VibeKing (`POST /api/v1/privacy-configs/seal`) before Claude Code sends it. Secrets already saved in Privacy are replaced with their references. Tokens the server's detector recognises (its built-in rules plus your `custom_rules`, minus `never_mask`) are saved as new entries in the `auto` category, such as `auto/github-k3j2m8`, and replaced too. While a prompt holds such a temporary entry, Claude gets a note telling it to save the entry under a proper name with a short description unless it is clearly for one-off use, use the reference that returns (for example with `ov privacy run`), and tell you what it stored. Slash commands and empty prompts are left alone.
+- **Your prompt.** Each prompt goes to VibeKing (`POST /api/v1/privacy-configs/seal`) before Claude Code sends it. Secrets already saved in Privacy are replaced with their references. Tokens the server's detector recognises (its built-in rules plus your `custom_rules`, minus `never_mask`) are saved as new entries in the `auto` category, such as `auto/github-k3j2m8`, and replaced too. While a prompt holds such a temporary entry, Claude gets a note telling it to save the entry under a proper name with a short description unless it is clearly for one-off use, use the reference that returns (for example with `vk privacy run`), and tell you what it stored. Slash commands and empty prompts are left alone.
 - **Tool results.** Every string in a tool's result (Bash output, a file Read returns, an MCP tool's answer, a failed command's error) is sealed before Claude reads it. Saved secrets are replaced; new ones are enrolled only with `enrollToolSecrets`. The transcript stores the sealed result.
-- **Tool arguments.** A reference Claude writes in a tool call is replaced by its value before the tool runs, so the command or the file gets the real secret, while the conversation keeps the reference Claude wrote. Only a whole reference to your own `credential` or `auto` entries is replaced, and only when the server resolves it and the value seals back to the same reference. A string with an `ov privacy` command, VibeKing's own tools, and tools that pass their arguments to a model (`Agent`, `Task`, `SendMessage`, `Workflow`, `Skill`) keep the references as written.
+- **Tool arguments.** A reference Claude writes in a tool call is replaced by its value before the tool runs, so the command or the file gets the real secret, while the conversation keeps the reference Claude wrote. Only a whole reference to your own `credential` or `auto` entries is replaced, and only when the server resolves it and the value seals back to the same reference. A string with a `vk privacy` command, VibeKing's own tools, and tools that pass their arguments to a model (`Agent`, `Task`, `SendMessage`, `Workflow`, `Skill`) keep the references as written.
 - **Attached and `@`-mentioned files, and reminders.** The text Claude Code injects for the model (a mentioned file's contents, `CLAUDE.md` files found while working, reminders, other hooks' context) is sealed without enrolling. The transcript keeps the engine's own record of these, with the original text.
 
 How it runs and fails:
@@ -213,11 +213,11 @@ How it runs and fails:
 - **The session text** (what Claude is told about references) comes with the first prompt the hooks module seals in a session, and again with the first one after a compaction or after the module reloads.
 - **Cost.** One server call per prompt, per tool result and per injected attachment (Claude Code asks once per attachment and keeps the answer), plus a resolve call and a check per reference in a tool call.
 - **Not covered.** The system prompt, slash-command arguments, skill bodies, and history written before sealing was turned on are not sealed. VibeKing's own tools are recognised by a name containing `vibeking`: with the VibeKing MCP server registered under another name, references in the arguments of its `privacy_upsert`, `write` or `remember` are replaced by their values before the call.
-- **Undoing a false positive.** Delete the entry (`ov privacy delete auto <target>`), and add the value to `never_mask` so it is not enrolled again.
-- **Requirements.** Sealing is part of the plugin's hooks module (`mods/seal/`), so it needs what [Source cards](#source-cards) need. On a Claude Code that does not load the module it does not run, and nothing is sealed. Reading the setting needs Claude Code's process API (the CLI has it). Where it is missing (or the helper gives no answer), sealing stays off without a message, whatever `ovcli.conf` says; set `VIBEKING_SEAL_SECRETS=1` there and prompts are stopped with a message that the settings could not be read.
+- **Undoing a false positive.** Delete the entry (`vk privacy delete auto <target>`), and add the value to `never_mask` so it is not enrolled again.
+- **Requirements.** Sealing is part of the plugin's hooks module (`mods/seal/`), so it needs what [Source cards](#source-cards) need. On a Claude Code that does not load the module it does not run, and nothing is sealed. Reading the setting needs Claude Code's process API (the CLI has it). Where it is missing (or the helper gives no answer), sealing stays off without a message, whatever `vkcli.conf` says; set `VIBEKING_SEAL_SECRETS=1` there and prompts are stopped with a message that the settings could not be read.
 - No sealing setting is a workspace setting, so a repository's `.vibeking/config.json` cannot switch them.
 
-To try it with a local server: save a value (`ov privacy upsert credential demo --values-json '{"token":"<value>"}'`), turn `sealSecrets` on, start `claude`, and ask it to `echo` the value: the answer it reads holds `{{ov_privacy:…}}`. Ask it to run `printf '%s' '{{ov_privacy:…}}' > /tmp/t` with that reference: `/tmp/t` holds the value.
+To try it with a local server: save a value (`vk privacy upsert credential demo --values-json '{"token":"<value>"}'`), turn `sealSecrets` on, start `claude`, and ask it to `echo` the value: the answer it reads holds `{{vk_privacy:…}}`. Ask it to run `printf '%s' '{{vk_privacy:…}}' > /tmp/t` with that reference: `/tmp/t` holds the value.
 
 ## Local recall compressor
 
@@ -236,10 +236,10 @@ Claude Code is the only hook host that captures subagents: on `SubagentStop` the
 Start with the bundled doctor — it checks the install (registration, enablement, hooks, MCP wiring), the resolved config (which file won, API key shown masked), the connection (reachability, auth, `/mcp`) and recent hook activity, and prints a fix for every finding:
 
 ```bash
-node "$(jq -r '.plugins["vibeking-memory@vibeking"][0].installPath' ~/.claude/plugins/installed_plugins.json)/hosts/claude-code/ov-memory-doctor.mjs"
+node "$(jq -r '.plugins["vibeking-memory@vibeking"][0].installPath' ~/.claude/plugins/installed_plugins.json)/hosts/claude-code/vk-memory-doctor.mjs"
 ```
 
-Or just ask Claude to check the plugin: the `ov-memory-doctor` skill runs the same script and walks the report. When the server runs on the same machine (loopback url) the report adds a Server health section — whether anything listens on the port, plugin-only keys in ov.conf that stop the server from starting, and `GET /ready`; everything else server-side (config validation, live embedding probe, native engine, disk) stays with `vibeking-server doctor`.
+Or just ask Claude to check the plugin: the `vk-memory-doctor` skill runs the same script and walks the report. When the server runs on the same machine (loopback url) the report adds a Server health section — whether anything listens on the port, plugin-only keys in vk.conf that stop the server from starting, and `GET /ready`; everything else server-side (config validation, live embedding probe, native engine, disk) stays with `vibeking-server doctor`.
 
 Set `VIBEKING_DEBUG=1` to write hook logs to `~/.vibeking/logs/cc-hooks.log`.
 
@@ -253,7 +253,7 @@ agent-hook-plugin/
 ├── .claude-plugin/marketplace.json  # makes this directory a local marketplace
 ├── hooks/hooks.json             # hook registrations + hooks module
 ├── .mcp.json                    # MCP server config (local stdio proxy)
-├── commands/ov.md               # /vibeking-memory:ov
+├── commands/vk.md               # /vibeking-memory:vk
 ├── mods/
 │   ├── register.ts              # hooks module entry
 │   ├── seal/                    # seal secrets
@@ -269,11 +269,11 @@ agent-hook-plugin/
     ├── host.mjs                 # how the flow reads Claude Code's payloads and transcripts
     ├── state.mjs                # statusline snapshots
     ├── compressor.mjs           # local recall compressor
-    ├── ov-status.mjs            # /vibeking-memory:ov report
-    ├── ov-memory-doctor.mjs     # diagnostics (ov-memory-doctor skill)
+    ├── vk-status.mjs            # /vibeking-memory:vk report
+    ├── vk-memory-doctor.mjs     # diagnostics (vk-memory-doctor skill)
     ├── skill-experience.mjs     # PostToolUse(Read) skill experience
     ├── seal-prompt.mjs          # setting helper for mods/seal
-    ├── setup.mjs                # interactive ovcli.conf wizard
+    ├── setup.mjs                # interactive vkcli.conf wizard
     └── STATUSLINE.md            # statusline glossary
 ```
 

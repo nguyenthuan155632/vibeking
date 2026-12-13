@@ -43,7 +43,7 @@ Install VibeKing with the `expiry` extra, then merge into your server config:
 
 Use a stable ResourceID across restarts; each Redis scope also includes the
 VibeKing Account ID. Production credentials and Redis durability are deployment
-configuration. The regular OV Docker image already includes the expiry extra.
+configuration. The regular VK Docker image already includes the expiry extra.
 No external Python class path, wheel or overlay image is needed.
 `ttl_adapter.cache.instance` stores directory indexes; `expiry.cache.instance`
 stores shared scheduler tasks. The example uses the same RAGFS-managed Redis
@@ -98,14 +98,14 @@ Concurrent misses share one load. This cache adds no periodic filesystem scan.
 
 The hidden ROOT-authenticated `/api/v1/admin/ttl/initial` endpoint registers or
 resets a fixed `initial` scan. Redis keeps its pending marker, checkpoint and done
-marker across OV restarts. Registration never lists business directories;
+marker across VK restarts. Registration never lists business directories;
 `initial.discover=1` defers missing or reset scope discovery to maintenance.
 Reset retains the old roots for policy checks until discovery replaces them.
-The OV writer registers hourly maintenance with the existing expiry scheduler,
+The VK writer registers hourly maintenance with the existing expiry scheduler,
 using a stable ResourceID offset. Its TTL consumer starts on first registration;
 Redis retains that activation across restarts. An overdue callback after restart
 schedules the next window instead of starting a scan or recycling. Configuration
-saves, first access and startup cannot bypass this window. OV discovers initial
+saves, first access and startup cannot bypass this window. VK discovers initial
 roots there, resumes saved checkpoints and recycles in later hourly rounds.
 The callback only schedules the next window and wakes maintenance; it never
 loads UserConfig. Maintenance isolates failures per Account. Completed initial

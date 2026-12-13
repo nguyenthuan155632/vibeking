@@ -44,9 +44,9 @@ async def test_add_resource_route_forwards_connector_auth_config(client, service
     reference = {
         "vibeking_credential_ref": {
             "account_id": "test_account",
-            "resource_id": "ov-resource",
+            "resource_id": "vk-resource",
             "user_id": "test_user",
-            "ov_user_id": "ov-user",
+            "vk_user_id": "vk-user",
             "type": "oauth",
             "platform": "dingtalk",
             "binding_version": 3,

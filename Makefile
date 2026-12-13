@@ -3,7 +3,7 @@
 # Variables
 PYTHON ?= python3
 SETUP_PY := setup.py
-OV_CLI_DIR := crates/ov_cli
+VK_CLI_DIR := crates/vk_cli
 
 # Dependency Versions
 MIN_PYTHON_VERSION := 3.10
@@ -20,7 +20,7 @@ CLEAN_DIRS := \
 	vibeking/bin/ \
 	vibeking/lib/ \
 	vibeking/web_studio/dist/ \
-	$(OV_CLI_DIR)/target/ \
+	$(VK_CLI_DIR)/target/ \
 	src/cmake_build/ \
 	.pytest_cache/ \
 	.coverage \
@@ -35,7 +35,7 @@ all: build
 help:
 	@echo "Available targets:"
 	@echo "  build           - Build ragfs-python and C++ extensions using setup.py"
-	@echo "  build-cli       - Build Rust CLI (ov) in development mode (fast) and copy to vibeking/bin/"
+	@echo "  build-cli       - Build Rust CLI (vk) in development mode (fast) and copy to vibeking/bin/"
 	@echo "  build-studio    - Build web-studio SPA and copy into vibeking/web_studio/dist/"
 	@echo "  clean           - Remove build artifacts and temporary files"
 	@echo "  check-deps      - Check if required dependencies (Rust, CMake, etc.) are installed"
@@ -158,8 +158,8 @@ clean:
 # Web Studio target
 build-studio:
 	@set -e; \
-	if [ "$$OV_SKIP_STUDIO_BUILD" = "1" ]; then \
-		echo "  [SKIP] web-studio build disabled by OV_SKIP_STUDIO_BUILD=1"; \
+	if [ "$$VK_SKIP_STUDIO_BUILD" = "1" ]; then \
+		echo "  [SKIP] web-studio build disabled by VK_SKIP_STUDIO_BUILD=1"; \
 	elif [ -f vibeking/web_studio/dist/index.html ]; then \
 		echo "  [OK] web-studio bundle already present"; \
 	elif ! command -v npm > /dev/null 2>&1; then \
@@ -177,10 +177,10 @@ build-studio:
 
 # Rust CLI targets
 build-cli:
-	@echo "Building Rust CLI (ov) in development mode..."
-	@cd $(OV_CLI_DIR) && cargo build
+	@echo "Building Rust CLI (vk) in development mode..."
+	@cd $(VK_CLI_DIR) && cargo build
 	@mkdir -p vibeking/bin
-	@cp target/debug/ov vibeking/bin/ov
-	@chmod +x vibeking/bin/ov
-	@echo "  [OK] CLI built at target/debug/ov"
-	@echo "  [OK] CLI copied to vibeking/bin/ov"
+	@cp target/debug/vk vibeking/bin/vk
+	@chmod +x vibeking/bin/vk
+	@echo "  [OK] CLI built at target/debug/vk"
+	@echo "  [OK] CLI copied to vibeking/bin/vk"

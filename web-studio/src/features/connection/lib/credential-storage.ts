@@ -5,12 +5,12 @@
  * Same-origin code can still ask Web Crypto to decrypt with that key.
  */
 export const CREDENTIAL_SLOTS = [
-  'ov_console_connection',
-  'ov_console_connection_profiles',
+  'vk_console_connection',
+  'vk_console_connection_profiles',
 ] as const
 type Slot = (typeof CREDENTIAL_SLOTS)[number]
-const FORMAT = 'ov-credentials-aes-gcm-v1'
-const DATABASE = 'ov-studio-credentials'
+const FORMAT = 'vk-credentials-aes-gcm-v1'
+const DATABASE = 'vk-studio-credentials'
 const KEY_STORE = 'keys'
 
 class CredentialStorageUnavailable extends Error {}
@@ -248,7 +248,7 @@ class PlaintextCredentialStorage extends SessionCredentialStorage {
       this.failures.delete(slot)
     } catch (error) {
       this.failures.set(slot, error)
-      window.dispatchEvent(new Event('ov-credential-storage-error'))
+      window.dispatchEvent(new Event('vk-credential-storage-error'))
       throw error
     }
   }
@@ -292,7 +292,7 @@ export async function initializeCredentialStorage(): Promise<void> {
     typeof indexedDB === 'undefined'
       ? unencryptedStorage()
       : new CredentialStorage(window.localStorage, browserKey, () => {
-          window.dispatchEvent(new Event('ov-credential-storage-error'))
+          window.dispatchEvent(new Event('vk-credential-storage-error'))
         })
   try {
     await storage.initialize()
@@ -302,7 +302,7 @@ export async function initializeCredentialStorage(): Promise<void> {
     await storage.initialize()
   }
   // The runtime SDK does not persist its key; remove the obsolete plaintext mirror.
-  window.sessionStorage.removeItem('ov_console_api_key')
+  window.sessionStorage.removeItem('vk_console_api_key')
 }
 export function readCredentialStorage(slot: Slot): string | null {
   return storage!.read(slot)

@@ -38,7 +38,7 @@ def build_credential_encryptor(encryption_config: Any) -> "FileEncryptor":
 
 
 # Magic number: VibeKing Encryption v1
-MAGIC = b"OVE1"
+MAGIC = b"VKE1"
 MAGIC_LENGTH = len(MAGIC)
 
 # Envelope format version
@@ -237,7 +237,7 @@ class FileEncryptor:
         Build Envelope.
 
         Envelope format:
-        - Magic (4B): b"OVE1"
+        - Magic (4B): b"VKE1"
         - Version (1B): 0x01
         - Provider Type (1B)
         - Encrypted File Key Length (2B, big-endian)

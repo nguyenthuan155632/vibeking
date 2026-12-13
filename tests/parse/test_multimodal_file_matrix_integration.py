@@ -9,7 +9,7 @@ from uuid import uuid4
 import pytest
 import pytest_asyncio
 
-import vibeking as ov
+import vibeking as vk
 
 pytestmark = pytest.mark.integration
 
@@ -260,17 +260,17 @@ def _request_timeout() -> float:
     return float(os.getenv("VIBEKING_MULTIMODAL_TIMEOUT", "600"))
 
 
-def _build_client() -> ov.AsyncHTTPClient:
+def _build_client() -> vk.AsyncHTTPClient:
     try:
-        return ov.AsyncHTTPClient(timeout=_request_timeout())
+        return vk.AsyncHTTPClient(timeout=_request_timeout())
     except ValueError as error:
         if "url is required" not in str(error):
             raise
-        return ov.AsyncHTTPClient(url=LOCAL_SERVICE_URL, timeout=_request_timeout())
+        return vk.AsyncHTTPClient(url=LOCAL_SERVICE_URL, timeout=_request_timeout())
 
 
 @pytest_asyncio.fixture(scope="module", loop_scope="module")
-async def ov_client():
+async def vk_client():
     client = _build_client()
     await client.initialize()
     try:
@@ -286,11 +286,11 @@ async def ov_client():
 )
 @pytest.mark.parametrize("case", MULTIMODAL_CASES, ids=lambda case: case.pytest_id)
 @pytest.mark.asyncio(loop_scope="module")
-async def test_multimodal_file_is_supported(case: MultimodalCase, ov_client):
+async def test_multimodal_file_is_supported(case: MultimodalCase, vk_client):
     target_uri = f"vibe://resources/multimodal-{RUN_ID}-{case.row:02d}-{case.label}"
 
-    result = await ov_client.add_resource(path=case.url, to=target_uri, wait=True)
+    result = await vk_client.add_resource(path=case.url, to=target_uri, wait=True)
 
     assert not result.get("errors"), result
     assert result["root_uri"] == target_uri
-    assert (await ov_client.stat(target_uri))["uri"] == target_uri
+    assert (await vk_client.stat(target_uri))["uri"] == target_uri

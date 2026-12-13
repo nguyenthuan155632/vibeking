@@ -19,9 +19,9 @@ import type { TaskRecord } from '#/features/workbench/tasks/lib/task-record'
 import en from '#/i18n/locales/en/workspace'
 
 const api = vi.hoisted(() => ({ getTask: vi.fn(), copy: vi.fn() }))
-vi.mock('#/shared/api/ov-client/index', () => ({
+vi.mock('#/shared/api/vk-client/index', () => ({
   getTaskByTaskId: api.getTask,
-  getOvResult: async (result: Promise<unknown>) => await result,
+  getVkResult: async (result: Promise<unknown>) => await result,
 }))
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
@@ -100,7 +100,7 @@ afterEach(() => {
 describe('recorded task execution events', () => {
   it('shows and copies backend events without synthetic lines', async () => {
     localStorage.setItem(
-      'ov_studio_task_history',
+      'vk_studio_task_history',
       JSON.stringify([{ ...task, resource_id: 'stale-private-session' }]),
     )
     await showDetail()

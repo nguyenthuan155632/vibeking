@@ -342,7 +342,7 @@ async def privacy_tree(
     """Find saved API keys, tokens and other private fields for the current user.
     Use when you need to check whether a GitHub PAT or a skill's api_key is saved.
     Returns categories, targets, active versions, configured flags and complete
-    {{ov_privacy:...}} references, plus each target's description when it has one,
+    {{vk_privacy:...}} references, plus each target's description when it has one,
     never secret values or history. Pass a returned
     reference to privacy_resolve when you need the actual value for a task.
     The automatically created entries of the auto category are left out unless
@@ -365,20 +365,20 @@ async def privacy_resolve(
         Field(
             min_length=1,
             max_length=2048,
-            description="Copy the entire {{ov_privacy:...}} placeholder unchanged, or supply one field-level Privacy URI. Omit surrounding text such as Authorization: Bearer.",
+            description="Copy the entire {{vk_privacy:...}} placeholder unchanged, or supply one field-level Privacy URI. Omit surrounding text such as Authorization: Bearer.",
         ),
     ],
 ) -> dict[str, Any]:
-    """Turn an {{ov_privacy:...}} placeholder into its actual API key or token.
+    """Turn an {{vk_privacy:...}} placeholder into its actual API key or token.
     When a SKILL.md, document or tool result contains, for example,
-    {{ov_privacy:alice:vibe://~/privacy/credential/github#/values/pat}},
+    {{vk_privacy:alice:vibe://~/privacy/credential/github#/values/pat}},
     and the task needs that credential, pass the whole placeholder as reference.
     Use the returned value in the API's Authorization header or credential field;
     do not send the placeholder itself as a key. Returns one current field owned
     by the caller. Keep references in saved documents and do not echo the secret
     in chat. If you do not know the reference, use privacy_tree first. To use a
     credential in a shell command without reading it, run
-    `ov privacy run --env NAME='<reference>' -- <command>` instead.
+    `vk privacy run --env NAME='<reference>' -- <command>` instead.
     """
     ctx = _get_ctx()
     return await resolve_privacy_field(get_service().privacy_configs, ctx, reference)
@@ -415,7 +415,7 @@ async def privacy_upsert(
     current value and removes the source if it was a temporary entry. Pass
     description to record what the target is for; privacy_tree shows it.
     Returns updated-field metadata and
-    {{ov_privacy:...}} references, never values. Use those references instead of
+    {{vk_privacy:...}} references, never values. Use those references instead of
     embedding the key in saved documents or memory.
     """
     ctx = _get_ctx()
@@ -1165,7 +1165,7 @@ def _mcp_download_hint(uri: str) -> str:
     filename = PurePosixPath(path).name or "download"
     return (
         f'Call the download tool with uri="{uri}" for a temporary curl-able URL, '
-        f'or use `ov get "{uri}" "./{filename}"` to fetch the original file.'
+        f'or use `vk get "{uri}" "./{filename}"` to fetch the original file.'
     )
 
 
@@ -1224,7 +1224,7 @@ async def read(
                     None,
                     _mcp_failure(
                         f"Cannot render {uri}: URI points to a directory. "
-                        "Use the list tool (or `ov ls` / `ov tree`) to browse its contents."
+                        "Use the list tool (or `vk ls` / `vk tree`) to browse its contents."
                     ),
                 )
             if is_video:
@@ -1843,7 +1843,7 @@ def _resolve_public_base_url() -> tuple[str, str]:
 
     1. ``env`` — ``VIBEKING_PUBLIC_BASE_URL`` environment variable. Operator-set,
        always wins.
-    2. ``config`` — ``ServerConfig.public_base_url``. Operator-set baseline in ov.conf.
+    2. ``config`` — ``ServerConfig.public_base_url``. Operator-set baseline in vk.conf.
     3. ``forwarded`` — ``X-Forwarded-Host`` (+ ``X-Forwarded-Proto``) from the request.
        Set by reverse proxies (nginx, ALB, ingress controllers, MCP proxies). Reliable
        when the proxy chain forwards these headers, which is the standard default.
@@ -2322,7 +2322,7 @@ async def add_skill(
     SKILL.md, revise the whole text, and call add_skill again with the same name and the same
     ``target_uri``; do not use the write or edit tools on files inside a skill package, and do
     not use forget or a directory move to delete or rename one -- remove a skill with
-    ``ov skills remove <name>`` or ``DELETE /api/v1/skills/{name}``, and rename it by
+    ``vk skills remove <name>`` or ``DELETE /api/v1/skills/{name}``, and rename it by
     installing it under the new name and removing the old one.
 
     Args:
@@ -2457,7 +2457,7 @@ async def add_skill(
 # MCP exposes the minimum closure: list + cancel. Pause/resume/trigger and
 # the unified `update` verb are intentionally NOT exposed — they're either
 # low-value for agents or invite unwanted autonomous decisions. Power users
-# should reach for the REST API or the `ov task watch *` CLI (`pause`,
+# should reach for the REST API or the `vk task watch *` CLI (`pause`,
 # `resume`, `trigger`, `update --interval`, etc.) for those operations.
 
 
@@ -2790,7 +2790,7 @@ async def forget(uri: str, recursive: bool = False) -> str:
     """Permanently delete a vibe:// URI from VibeKing. Irreversible — confirm with user before calling.
 
     Deleting a skill directory this way leaves the skill's stored privacy values behind:
-    remove a skill with ``ov skills remove <name>`` or ``DELETE /api/v1/skills/{name}``."""
+    remove a skill with ``vk skills remove <name>`` or ``DELETE /api/v1/skills/{name}``."""
     service = get_service()
     ctx = _get_ctx()
     resolved_uri = _resolve_mcp_workspace_uri(uri, ctx)

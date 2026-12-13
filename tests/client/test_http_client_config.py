@@ -13,7 +13,7 @@ from vibeking_cli.utils.config import VIBEKING_CLI_CONFIG_ENV
 
 @pytest.fixture(autouse=True)
 def isolated_config(tmp_path, monkeypatch):
-    path = tmp_path / "ovcli.conf"
+    path = tmp_path / "vkcli.conf"
     monkeypatch.setenv(VIBEKING_CLI_CONFIG_ENV, str(path))
     for var in (
         "VIBEKING_TIMEOUT",

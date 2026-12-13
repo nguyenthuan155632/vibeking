@@ -5,7 +5,7 @@ import { SESSION_TEXT, sealNote } from "../../hosts/claude-code/prompt-seal.mjs"
 // The wiring only: what reaches the session for each helper answer. The
 // decisions themselves are tested with node --test in hosts/claude-code/prompt-seal.test.mjs.
 const TOKEN = "ghp_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-const REF = "{{ov_privacy:alice:vibe://~/privacy/auto/github-k3j2m8#/values/token}}";
+const REF = "{{vk_privacy:alice:vibe://~/privacy/auto/github-k3j2m8#/values/token}}";
 const TEXT = `use ${TOKEN}`;
 // Typed at the prompt, as the engine raises it.
 const TYPED = { text: TEXT, wait: false, origin: { kind: "composer" } } as const;
@@ -13,7 +13,7 @@ const TYPED = { text: TEXT, wait: false, origin: { kind: "composer" } } as const
 type Run = { exitCode: number; stdout: string } | Error;
 type Answer = { status: number; json: unknown } | Error;
 
-const SERVER = { baseUrl: "http://ov.test:1933", headers: { Authorization: "Bearer sk-test" } };
+const SERVER = { baseUrl: "http://vk.test:1933", headers: { Authorization: "Bearer sk-test" } };
 
 // The setting helper (`setting` answers each run) and the server, reached
 // through $.http.fetch (`seal` and `resolve` answer each call).
@@ -54,7 +54,7 @@ const support = (actual: string | null) => ({
 });
 const ON = answer({ sealing: "on", enrollToolSecrets: false, server: SERVER, support: support("0.5.7") });
 const SETTING_RUN = ["node", expect.stringMatching(/\/scripts\/seal-prompt\.mjs$/)];
-const SEAL_URL = "http://ov.test:1933/api/v1/privacy-configs/seal";
+const SEAL_URL = "http://vk.test:1933/api/v1/privacy-configs/seal";
 
 function sessionSees(on: On) {
   const seen: { text: string; context?: readonly string[] }[] = [];
@@ -215,7 +215,7 @@ describe("prompt sealing", () => {
 // ── tool calls and attachments ──────────────────────────────────────────
 
 const VALUE = "ghp_REGISTEREDsecretVALUE1234567890abcd";
-const SAVED = "{{ov_privacy:alice:vibe://~/privacy/credential/github#/values/token}}";
+const SAVED = "{{vk_privacy:alice:vibe://~/privacy/credential/github#/values/token}}";
 
 // The server: VALUE is registered as SAVED.
 function sealBody(body: { texts: { text: string; enroll?: boolean }[] }): Answer {

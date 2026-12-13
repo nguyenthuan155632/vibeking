@@ -43,7 +43,7 @@ export const AGENT_TOOLS = new Set(["Agent", "Task", "SendMessage", "Workflow", 
 // What `tool.call`'s input carries beside the tool's own arguments.
 const RESERVED_KEYS = new Set(["tool", "tool_use_id", "agentId", "requestMeta", "consent"]);
 
-const SETTINGS_PLACE = "The settings go in the claude_code section of ~/.vibeking/ovcli.conf, or in the environment.";
+const SETTINGS_PLACE = "The settings go in the claude_code section of ~/.vibeking/vkcli.conf, or in the environment.";
 
 /** Why sealing cannot be done when VIBEKING_SEAL_SECRETS is on but the setting helper gave no answer. */
 export function settingUnknown() {

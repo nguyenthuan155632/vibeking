@@ -11,28 +11,28 @@ it('supports an insecure origin in page memory without reading, replacing or wri
   })
   vi.resetModules()
   const previous =
-    '{"format":"ov-credentials-aes-gcm-v1","ciphertext":"preserve-me"}'
-  localStorage.setItem('ov_console_connection_profiles', previous)
+    '{"format":"vk-credentials-aes-gcm-v1","ciphertext":"preserve-me"}'
+  localStorage.setItem('vk_console_connection_profiles', previous)
   const api = await import('#/features/connection/lib/credential-storage')
   await api.initializeCredentialStorage()
   expect(api.credentialStorageMode()).toBe('session')
-  expect(api.readCredentialStorage('ov_console_connection_profiles')).toBeNull()
+  expect(api.readCredentialStorage('vk_console_connection_profiles')).toBeNull()
   api.writeCredentialStorage(
-    'ov_console_connection_profiles',
+    'vk_console_connection_profiles',
     'synthetic-new-user-key',
   )
   await api.flushCredentialStorage()
-  expect(api.readCredentialStorage('ov_console_connection_profiles')).toBe(
+  expect(api.readCredentialStorage('vk_console_connection_profiles')).toBe(
     'synthetic-new-user-key',
   )
-  expect(localStorage.getItem('ov_console_connection_profiles')).toBe(previous)
+  expect(localStorage.getItem('vk_console_connection_profiles')).toBe(previous)
   vi.resetModules()
   const reloaded = await import('#/features/connection/lib/credential-storage')
   await reloaded.initializeCredentialStorage()
   expect(
-    reloaded.readCredentialStorage('ov_console_connection_profiles'),
+    reloaded.readCredentialStorage('vk_console_connection_profiles'),
   ).toBeNull()
-  expect(localStorage.getItem('ov_console_connection_profiles')).toBe(previous)
+  expect(localStorage.getItem('vk_console_connection_profiles')).toBe(previous)
 })
 
 it('falls back to memory when IndexedDB is exposed but opening it is denied', async () => {
@@ -45,17 +45,17 @@ it('falls back to memory when IndexedDB is exposed but opening it is denied', as
   })
   vi.resetModules()
   const previous =
-    '{"format":"ov-credentials-aes-gcm-v1","ciphertext":"preserve-me"}'
-  localStorage.setItem('ov_console_connection_profiles', previous)
+    '{"format":"vk-credentials-aes-gcm-v1","ciphertext":"preserve-me"}'
+  localStorage.setItem('vk_console_connection_profiles', previous)
   const api = await import('#/features/connection/lib/credential-storage')
   await api.initializeCredentialStorage()
   expect(api.credentialStorageMode()).toBe('session')
-  api.writeCredentialStorage('ov_console_connection_profiles', 'temporary-key')
+  api.writeCredentialStorage('vk_console_connection_profiles', 'temporary-key')
   await api.flushCredentialStorage()
-  expect(api.readCredentialStorage('ov_console_connection_profiles')).toBe(
+  expect(api.readCredentialStorage('vk_console_connection_profiles')).toBe(
     'temporary-key',
   )
-  expect(localStorage.getItem('ov_console_connection_profiles')).toBe(previous)
+  expect(localStorage.getItem('vk_console_connection_profiles')).toBe(previous)
 })
 
 it('does not fall back when an existing encrypted record has lost its key', async () => {
@@ -83,11 +83,11 @@ it('does not fall back when an existing encrypted record has lost its key', asyn
   })
   vi.resetModules()
   const previous =
-    '{"format":"ov-credentials-aes-gcm-v1","ciphertext":"preserve-me"}'
-  localStorage.setItem('ov_console_connection_profiles', previous)
+    '{"format":"vk-credentials-aes-gcm-v1","ciphertext":"preserve-me"}'
+  localStorage.setItem('vk_console_connection_profiles', previous)
   const api = await import('#/features/connection/lib/credential-storage')
   await expect(api.initializeCredentialStorage()).rejects.toThrow(
     'Credential key missing',
   )
-  expect(localStorage.getItem('ov_console_connection_profiles')).toBe(previous)
+  expect(localStorage.getItem('vk_console_connection_profiles')).toBe(previous)
 })

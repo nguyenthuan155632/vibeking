@@ -13,7 +13,7 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
-import vibeking as ov
+import vibeking as vk
 
 try:
     from vibeking_live_auth import API_KEY_HELP, resolve_api_key
@@ -301,7 +301,7 @@ def main():
 
 
 async def _main_async(args):
-    client = ov.AsyncHTTPClient(
+    client = vk.AsyncHTTPClient(
         url=args.url,
         api_key=resolve_api_key(args.api_key),
         account=args.account,

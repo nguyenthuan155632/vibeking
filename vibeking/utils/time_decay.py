@@ -14,7 +14,7 @@ from typing import Any, Optional
 from vibeking.utils.time_utils import parse_iso_datetime
 
 # This curve is an internal ranking contract; it is intentionally not part of
-# ov.conf or ovcli.conf.
+# vk.conf or vkcli.conf.
 EVENT_TIME_DECAY_SCALE = "7d"
 EVENT_TIME_DECAY_DECAY = 0.5
 # Match VectorDB's date_time duration limit: 3000 years of 365 days.

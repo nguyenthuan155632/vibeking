@@ -48,12 +48,12 @@ def validate_item_declaration(
 
 
 def encode_item_attrs(item_attrs: Mapping[str, str]) -> list[str]:
-    """Convert the OV map into the engine's existing list<string> representation."""
+    """Convert the VK map into the engine's existing list<string> representation."""
     return [f"{key}={item_attrs[key]}" for key in sorted(item_attrs)]
 
 
 def decode_item_attrs(item_attrs: Any) -> dict[str, str]:
-    """Decode engine values and keep malformed internal placeholders out of OV."""
+    """Decode engine values and keep malformed internal placeholders out of VK."""
     decoded: dict[str, str] = {}
     if not isinstance(item_attrs, list):
         return decoded

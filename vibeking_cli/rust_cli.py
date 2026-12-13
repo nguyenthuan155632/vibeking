@@ -1,4 +1,4 @@
-"""Minimal Python wrapper for the ov command
+"""Minimal Python wrapper for the vk command
 
 Design principles:
 1. Single responsibility: only locate the binary and execv it
@@ -41,23 +41,27 @@ def _exec_binary(binary: str, argv: list[str]) -> None:
 
 def main():
     """
-    Minimal entry point: locate the ov binary and execute it
+    Minimal entry point: locate the vk binary and execute it
 
     Lookup order:
-    0. Python-native subcommands (doctor)
-    1. ./target/release/ov (development environment)
-    2. Bundled in the wheel: {package_dir}/vibeking/bin/ov
-    3. PATH lookup: a system-wide ov install
+    0. Python-native subcommands (doctor, and start/stop of the local server)
+    1. ./target/release/vk (development environment)
+    2. Bundled in the wheel: {package_dir}/vibeking/bin/vk
+    3. PATH lookup: a system-wide vk install
     """
     # 0. Python-native subcommands (no Rust binary needed)
     if len(sys.argv) > 1 and sys.argv[1] == "doctor":
         from vibeking_cli.doctor import main as doctor_main
 
         sys.exit(doctor_main())
+    if len(sys.argv) > 1 and sys.argv[1] in ("start", "run", "stop", "restart", "logs"):
+        from vibeking_cli.server_control import main as server_control_main
+
+        sys.exit(server_control_main(sys.argv[1:]))
     # 1. Check the development environment (only applies when running the script directly)
     try:
         # __file__ is vibeking_cli/rust_cli.py, so parent is vibeking_cli directory
-        binary_name = "ov.exe" if sys.platform == "win32" else "ov"
+        binary_name = "vk.exe" if sys.platform == "win32" else "vk"
         dev_binary = Path(__file__).parent.parent / "target" / "release" / binary_name
         if dev_binary.exists() and os.access(dev_binary, os.X_OK):
             _exec_binary(str(dev_binary), sys.argv[1:])
@@ -69,7 +73,7 @@ def main():
         # __file__ is vibeking_cli/rust_cli.py, so parent is vibeking_cli directory
         package_dir = Path(__file__).parent.parent / "vibeking"
         package_bin = package_dir / "bin"
-        for binary_name in ["ov", "ov.exe"]:
+        for binary_name in ["vk", "vk.exe"]:
             binary = package_bin / binary_name
             if binary.exists() and os.access(binary, os.X_OK):
                 _exec_binary(str(binary), sys.argv[1:])
@@ -77,7 +81,7 @@ def main():
         pass
 
     # 3. Check PATH, skipping the current Python entry point
-    path_binary = which("ov")
+    path_binary = which("vk")
     if path_binary:
         try:
             candidate_path = Path(path_binary).resolve()
@@ -93,7 +97,7 @@ def main():
 
     # Nothing found; tell the user
     print(
-        """Error: ov binary not found.
+        """Error: vk binary not found.
 
         Install it in one of the following ways:
 
@@ -101,13 +105,13 @@ def main():
    uv pip install -e . --force-reinstall
 
         2. Install the native CLI package (zero Python overhead):
-   cargo install --path crates/ov_cli
+   cargo install --path crates/vk_cli
 
         3. Download from GitHub Releases (zero Python overhead):
    https://git.vibeking.invalid/vibeking/releases
 
         4. Build from source (zero Python overhead):
-   cargo install --path crates/ov_cli""",
+   cargo install --path crates/vk_cli""",
         file=sys.stderr,
     )
     return 1

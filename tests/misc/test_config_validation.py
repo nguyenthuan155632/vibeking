@@ -49,11 +49,11 @@ def test_redis_command_timeout_is_positive(timeout):
 def test_postgres_pathlock_binding_without_redis(tmp_path):
     config = AGFSConfig(
         path=str(tmp_path),
-        pathlock={"provider": "postgres", "postgres_dsn_env": "OV_POSTGRES_DSN"},
+        pathlock={"provider": "postgres", "postgres_dsn_env": "VK_POSTGRES_DSN"},
     )
     binding = RagfsBindingConfig(agfs=config, service_name="pg-community").to_binding_dict()
     assert binding["pathlock"]["provider"] == "postgres"
-    assert binding["pathlock"]["postgres_dsn_env"] == "OV_POSTGRES_DSN"
+    assert binding["pathlock"]["postgres_dsn_env"] == "VK_POSTGRES_DSN"
     assert binding["service_name"] == "pg-community"
     assert not binding["cache"]["enabled"]
 
@@ -63,7 +63,7 @@ def test_postgres_queuefs_binding_without_redis(tmp_path):
         path=str(tmp_path),
         queuefs={
             "backend": "postgres",
-            "postgres_dsn_env": "OV_QUEUE_PG_DSN",
+            "postgres_dsn_env": "VK_QUEUE_PG_DSN",
             "postgres_lease_seconds": 45,
         },
     )
@@ -72,7 +72,7 @@ def test_postgres_queuefs_binding_without_redis(tmp_path):
     assert plugins["queuefs"]["config"] == {
         "backend": "postgres",
         "service_name": "pg-queues",
-        "postgres_dsn_env": "OV_QUEUE_PG_DSN",
+        "postgres_dsn_env": "VK_QUEUE_PG_DSN",
         "postgres_lease_seconds": 45,
     }
     assert not binding["cache"]["enabled"]
@@ -90,7 +90,7 @@ def test_postgres_queuefs_rejects_invalid_lease(seconds):
     with pytest.raises(ValueError):
         AGFSConfig(queuefs={
             "backend": "postgres",
-            "postgres_dsn_env": "OV_QUEUE_PG_DSN",
+            "postgres_dsn_env": "VK_QUEUE_PG_DSN",
             "postgres_lease_seconds": seconds,
         })
 
@@ -133,7 +133,7 @@ def test_agfs_s3_normalize_encoding_chars_defaults_to_target_set():
 
 def test_agfs_s3_normalize_encoding_chars_is_forwarded_to_ragfs_plugin_config():
     config = AGFSConfig(
-        path="/tmp/ov-test",
+        path="/tmp/vk-test",
         backend="s3",
         s3=S3Config(
             bucket="my-bucket",
@@ -145,7 +145,7 @@ def test_agfs_s3_normalize_encoding_chars_is_forwarded_to_ragfs_plugin_config():
         ),
     )
 
-    plugins = _generate_plugin_config(config, Path("/tmp/ov-test"))
+    plugins = _generate_plugin_config(config, Path("/tmp/vk-test"))
 
     assert plugins["s3fs"]["config"]["normalize_encoding_chars"] == "?#"
 
@@ -192,7 +192,7 @@ def test_agfs_s3_auto_detect_content_type_defaults_to_false():
 
 def test_agfs_s3_auto_detect_content_type_is_forwarded_to_ragfs_plugin_config():
     config = AGFSConfig(
-        path="/tmp/ov-test",
+        path="/tmp/vk-test",
         backend="s3",
         s3=S3Config(
             bucket="my-bucket",
@@ -204,7 +204,7 @@ def test_agfs_s3_auto_detect_content_type_is_forwarded_to_ragfs_plugin_config():
         ),
     )
 
-    plugins = _generate_plugin_config(config, Path("/tmp/ov-test"))
+    plugins = _generate_plugin_config(config, Path("/tmp/vk-test"))
 
     assert plugins["s3fs"]["config"]["auto_detect_content_type"] is True
 
@@ -266,7 +266,7 @@ def test_agfs_s3_auto_detect_content_type_is_forwarded_to_ragfs_plugin_config():
     ],
 )
 def test_agfs_queuefs_validation_accepts_supported_shapes(queuefs, expected):
-    config_kwargs = {"path": "/tmp/ov-test", "backend": "local"}
+    config_kwargs = {"path": "/tmp/vk-test", "backend": "local"}
     if queuefs is not None:
         config_kwargs["queuefs"] = queuefs
 
@@ -290,7 +290,7 @@ def test_agfs_queuefs_validation_accepts_supported_shapes(queuefs, expected):
 )
 def test_agfs_queuefs_validation_rejects_invalid_shapes(queuefs, match):
     with pytest.raises(ValueError, match=match):
-        AGFSConfig(path="/tmp/ov-test", backend="local", queuefs=queuefs)
+        AGFSConfig(path="/tmp/vk-test", backend="local", queuefs=queuefs)
 
 
 @pytest.mark.parametrize("length", [64, 65])
@@ -326,7 +326,7 @@ def test_cache_instances_build_redis_binding_config():
             },
         },
         "storage": {
-            "workspace": "/tmp/ov-test",
+            "workspace": "/tmp/vk-test",
             "agfs": {"cachefs": {"backend": "cache"}},
         },
     })
@@ -422,7 +422,7 @@ def test_queuefs_cache_uses_default_instance_without_enabling_cachefs():
             },
         },
         "storage": {
-            "workspace": "/tmp/ov-test",
+            "workspace": "/tmp/vk-test",
             "agfs": {
                 "cachefs": {"backend": "local"},
                 "queuefs": {"backend": "cache"},
@@ -444,7 +444,7 @@ def test_queuefs_cache_uses_default_instance_without_enabling_cachefs():
 
     plugins = _generate_plugin_config(
         config.storage.agfs,
-        Path("/tmp/ov-test"),
+        Path("/tmp/vk-test"),
         service_name=config.service_name,
     )
     assert plugins["queuefs"]["config"]["service_name"] == "queue-runtime"
@@ -483,7 +483,7 @@ def test_cache_backend_requires_top_level_cache_config():
     with pytest.raises(ValueError, match="top-level cache config"):
         VibeKingConfig.model_validate({
             "storage": {
-                "workspace": "/tmp/ov-test",
+                "workspace": "/tmp/vk-test",
                 "agfs": {"cachefs": {"backend": "cache"}},
             }
         })
@@ -650,7 +650,7 @@ def test_rediss_scheme_enables_tls_without_boolean_flag():
         (
             None,
             None,
-            {"backend": "sqlite", "db_path": "/tmp/ov-test/_system/queue/queue.db"},
+            {"backend": "sqlite", "db_path": "/tmp/vk-test/_system/queue/queue.db"},
         ),
         (
             {"backend": "memory", "db_path": "/tmp/new-queue.db"},
@@ -661,7 +661,7 @@ def test_rediss_scheme_enables_tls_without_boolean_flag():
 )
 def test_generate_plugin_config_materializes_queuefs_paths(queuefs, queue_db_path, expected):
     config_kwargs = {
-        "path": "/tmp/ov-test",
+        "path": "/tmp/vk-test",
         "backend": "local",
         "queue_db_path": queue_db_path,
     }
@@ -669,7 +669,7 @@ def test_generate_plugin_config_materializes_queuefs_paths(queuefs, queue_db_pat
         config_kwargs["queuefs"] = queuefs
 
     config = AGFSConfig(**config_kwargs)
-    plugins = _generate_plugin_config(config, Path("/tmp/ov-test"))
+    plugins = _generate_plugin_config(config, Path("/tmp/vk-test"))
 
     queuefs_config = plugins["queuefs"]["config"]
     assert queuefs_config["backend"] == expected["backend"]
@@ -681,7 +681,7 @@ def test_generate_plugin_config_materializes_queuefs_paths(queuefs, queue_db_pat
 
 def test_generate_plugin_config_forwards_queuefs_runtime_options():
     config = AGFSConfig(
-        path="/tmp/ov-test",
+        path="/tmp/vk-test",
         backend="local",
         queuefs={
             "backend": "sqlite3",
@@ -690,7 +690,7 @@ def test_generate_plugin_config_forwards_queuefs_runtime_options():
         },
     )
 
-    plugins = _generate_plugin_config(config, Path("/tmp/ov-test"))
+    plugins = _generate_plugin_config(config, Path("/tmp/vk-test"))
 
     assert plugins["queuefs"]["config"]["backend"] == "sqlite3"
     assert plugins["queuefs"]["config"]["recover_stale_sec"] == 17
@@ -708,7 +708,7 @@ def test_agfs_redirects_without_backups_are_parse_only():
     ]
 
     config = AGFSConfig(
-        path="/tmp/ov-test",
+        path="/tmp/vk-test",
         backend="local",
         redirects=redirects,
     )
@@ -802,7 +802,7 @@ def test_generate_plugin_config_preserves_v2_backups_without_sync_type(tmp_path)
 def test_agfs_config_accepts_supported_v2_backup_providers(provider):
     """AGFS config must accept each specified metadata provider."""
     config = AGFSConfig(
-        path="/tmp/ov-test",
+        path="/tmp/vk-test",
         backend="local",
         backups={"provider": provider, "items": []},
     )
@@ -834,7 +834,7 @@ def test_agfs_config_accepts_supported_v2_backup_providers(provider):
 def test_agfs_config_rejects_invalid_v2_backups(backups, expected):
     """AGFS config must reject invalid V2 backup fields before Rust startup."""
     with pytest.raises(ValueError, match=expected):
-        AGFSConfig(path="/tmp/ov-test", backend="local", backups=backups)
+        AGFSConfig(path="/tmp/vk-test", backend="local", backups=backups)
 
 
 def test_generate_plugin_config_strips_legacy_multiwrite_fields(tmp_path):
@@ -1211,8 +1211,8 @@ def test_create_agfs_client_uses_single_binding_config_object(monkeypatch, tmp_p
     assert any(call[0] == "memfs" for call in client.mount_calls)
 
 
-def test_create_agfs_client_passes_resolved_ov_conf_path(monkeypatch, tmp_path):
-    config_path = tmp_path / "ov.conf"
+def test_create_agfs_client_passes_resolved_vk_conf_path(monkeypatch, tmp_path):
+    config_path = tmp_path / "vk.conf"
     config_path.write_text('{"storage": {"agfs": {"cachefs": {"backend": "local"}}}}')
     monkeypatch.setenv(VIBEKING_CONFIG_ENV, str(config_path))
 

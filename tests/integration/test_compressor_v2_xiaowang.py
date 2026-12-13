@@ -12,7 +12,7 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
-import vibeking as ov
+import vibeking as vk
 try:
     from vibeking_live_auth import API_KEY_HELP, resolve_api_key
 except ModuleNotFoundError:  # pytest/package import path
@@ -59,7 +59,7 @@ VERIFY_QUERIES = [
 # ── Phase 1: 写入对话并提交 ────────────────────────────────────────────────
 
 
-def run_ingest(client: ov.SyncHTTPClient, session_id: str, wait_seconds: float):
+def run_ingest(client: vk.SyncHTTPClient, session_id: str, wait_seconds: float):
     console.print()
     console.rule(f"[bold]Phase 1: 写入对话 — {DISPLAY_NAME} ({len(CONVERSATION)} 轮)[/bold]")
 
@@ -134,7 +134,7 @@ def run_ingest(client: ov.SyncHTTPClient, session_id: str, wait_seconds: float):
 # ── Phase 2: 验证记忆召回 ─────────────────────────────────────────────────
 
 
-def run_verify(client: ov.SyncHTTPClient):
+def run_verify(client: vk.SyncHTTPClient):
     console.print()
     console.rule(
         f"[bold]Phase 2: 验证记忆召回 — {DISPLAY_NAME} ({len(VERIFY_QUERIES)} 条查询)[/bold]"
@@ -234,7 +234,7 @@ def main():
         )
     )
 
-    client = ov.SyncHTTPClient(url=args.url, api_key=resolve_api_key(args.api_key), timeout=180)
+    client = vk.SyncHTTPClient(url=args.url, api_key=resolve_api_key(args.api_key), timeout=180)
 
     try:
         client.initialize()

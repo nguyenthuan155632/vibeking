@@ -463,7 +463,7 @@ async def test_recall_keeps_skill_placeholders_and_masks_stored_memories(service
     ctx = _ctx()
     skill_uri = f"{DEPLOY}/SKILL.md"
     event_uri = f"{USER_ROOT}/memories/events/garden.md"
-    skill_ref = "{{ov_privacy:skill:deploy:label}}"
+    skill_ref = "{{vk_privacy:skill:deploy:label}}"
     event_ref = build_privacy_field_reference(ctx.user.user_id, "credential", "garden", "label")
     # Store both bodies before enabling read-time masking.
     await service.vibe_fs.write_file(skill_uri, skill_ref, ctx=ctx)

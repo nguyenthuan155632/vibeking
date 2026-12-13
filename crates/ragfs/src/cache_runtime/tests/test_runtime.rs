@@ -168,9 +168,9 @@ async fn close_rejects_script_registration() {
 async fn query_cache_primitives_store_scan_and_unlink() {
     let provider = Arc::new(MemoryMockProvider::new());
     let runtime = CacheRuntime::memory_with_provider(Arc::clone(&provider));
-    let bucket = "svc:ov:cache:v1:/docs/a:read_dir";
-    let exact = "svc:ov:cache:v1:/docs:read_dir";
-    let other = "svc:ov:cache:v1:/other:read_dir";
+    let bucket = "svc:vk:cache:v1:/docs/a:read_dir";
+    let exact = "svc:vk:cache:v1:/docs:read_dir";
+    let other = "svc:vk:cache:v1:/other:read_dir";
 
     assert_eq!(runtime.hget(bucket, "query").await.unwrap(), None);
     assert_eq!(
@@ -203,7 +203,7 @@ async fn query_cache_primitives_store_scan_and_unlink() {
     assert_eq!(runtime.zadd("idx", vec![scored(12.0, other)]).await.unwrap(), 1);
 
     let mut descendants = runtime
-        .zscan_match("idx", "svc:ov:cache:v1:/docs/*:*", 100)
+        .zscan_match("idx", "svc:vk:cache:v1:/docs/*:*", 100)
         .await
         .unwrap();
     descendants.sort();
@@ -212,7 +212,7 @@ async fn query_cache_primitives_store_scan_and_unlink() {
     assert_eq!(runtime.zrem("idx", &descendants).await.unwrap(), 1);
     assert_eq!(
         runtime
-            .zscan_match("idx", "svc:ov:cache:v1:/docs/*:*", 100)
+            .zscan_match("idx", "svc:vk:cache:v1:/docs/*:*", 100)
             .await
             .unwrap(),
         Vec::<String>::new()

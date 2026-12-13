@@ -2,7 +2,7 @@
 import { queryClient as studioQueryClient } from '#/app/providers/query-client'
 import { CompileForm } from '#/features/workbench/compile/components/compile-form'
 import { prepareCompileHandoff } from '#/features/workbench/compile/lib/handoff'
-import { OvClientError } from '#/shared/api/ov-client/index'
+import { VkClientError } from '#/shared/api/vk-client/index'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import userEvent from '@testing-library/user-event'
 import {
@@ -504,7 +504,7 @@ it('recovers an accepted submission after response loss and reload without resub
     `compile --from vibe://resources/source --to vibe://resources/wiki --skill vibe://agent/skills/wiki --args '{"mode":"summary"}'`,
   )
   api.createCompile.mockRejectedValueOnce(
-    new OvClientError({ code: 'NETWORK_ERROR', message: 'Response lost' }),
+    new VkClientError({ code: 'NETWORK_ERROR', message: 'Response lost' }),
   )
   let page = mount()
   page.submit()
@@ -540,11 +540,11 @@ it('keeps the restored key after a lookup race and conflict, then finds the orig
   )
   api.lookupSubmission
     .mockRejectedValueOnce(
-      new OvClientError({ code: 'NOT_FOUND', message: 'Not yet visible' }),
+      new VkClientError({ code: 'NOT_FOUND', message: 'Not yet visible' }),
     )
     .mockResolvedValueOnce(task)
   api.createCompile.mockRejectedValueOnce(
-    new OvClientError({ code: 'CONFLICT', message: 'Different args' }),
+    new VkClientError({ code: 'CONFLICT', message: 'Different args' }),
   )
   const page = mount()
   page.submit()
@@ -561,7 +561,7 @@ it('does not resubmit or discard the recovery key when lookup is unavailable', a
   const key = `${Date.now()}:original-submission`
   sessionStorage.setItem(storageKey, key)
   api.lookupSubmission.mockRejectedValueOnce(
-    new OvClientError({ code: 'NETWORK_ERROR', message: 'Offline' }),
+    new VkClientError({ code: 'NETWORK_ERROR', message: 'Offline' }),
   )
   const page = mount()
   page.submit()

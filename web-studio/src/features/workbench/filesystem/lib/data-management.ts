@@ -1,15 +1,15 @@
 import { normalizeReadContent } from '#/shared/lib/vibe-fs'
-import { getContentRead } from '#/gen/ov-client/sdk.gen'
+import { getContentRead } from '#/gen/vk-client/sdk.gen'
 import i18n from '#/i18n/core'
 import {
-  createOvClient,
-  getOvResult,
-  normalizeOvClientError,
-  ovClient,
+  createVkClient,
+  getVkResult,
+  normalizeVkClientError,
+  vkClient,
   postPackImport,
   postResourcesTempUpload,
-} from '#/shared/api/ov-client/index'
-import type { OvClientAdapter } from '#/shared/api/ov-client/types'
+} from '#/shared/api/vk-client/index'
+import type { VkClientAdapter } from '#/shared/api/vk-client/types'
 import { createPatch } from 'diff'
 
 export interface SnapshotCommit {
@@ -24,22 +24,22 @@ export interface SnapshotComparison {
   missingTarget: boolean
 }
 
-export function createDataManagementClient(): OvClientAdapter {
-  return createOvClient({
-    ...ovClient.getOptions(),
+export function createDataManagementClient(): VkClientAdapter {
+  return createVkClient({
+    ...vkClient.getOptions(),
     apiKeyStorageKey: '',
-    connection: ovClient.getConnection(),
+    connection: vkClient.getConnection(),
   })
 }
 
 export async function listSnapshots(
-  source: OvClientAdapter,
+  source: VkClientAdapter,
   uri: string,
   signal: AbortSignal,
   limit = 20,
 ): Promise<SnapshotCommit[]> {
   try {
-    return await getOvResult<SnapshotCommit[]>(
+    return await getVkResult<SnapshotCommit[]>(
       source.client.get({
         url: '/api/v1/snapshot/log',
         query: { branch: 'main', limit, paths: [uri] },
@@ -47,18 +47,18 @@ export async function listSnapshots(
       }),
     )
   } catch (error) {
-    if (normalizeOvClientError(error).statusCode === 404) return []
+    if (normalizeVkClientError(error).statusCode === 404) return []
     throw error
   }
 }
 
 export async function commitSnapshot(
-  source: OvClientAdapter,
+  source: VkClientAdapter,
   uri: string,
   message: string,
   signal: AbortSignal,
 ): Promise<{ result: string; commit_oid: string }> {
-  return getOvResult(
+  return getVkResult(
     source.client.post({
       url: '/api/v1/snapshot/commit',
       body: { message, paths: [uri], branch: 'main' },
@@ -68,14 +68,14 @@ export async function commitSnapshot(
 }
 
 export async function diffSnapshot(
-  source: OvClientAdapter,
+  source: VkClientAdapter,
   uri: string,
   to: string,
   from: string | undefined,
   signal: AbortSignal,
 ): Promise<SnapshotComparison> {
   try {
-    const result = await getOvResult<{
+    const result = await getVkResult<{
       diff_text: string
       change_type?: 'added' | 'deleted' | 'modified' | 'unchanged'
     }>(
@@ -92,7 +92,7 @@ export async function diffSnapshot(
     }
   } catch (error) {
     // Some servers expose snapshot/show but do not route snapshot/diff.
-    if (normalizeOvClientError(error).statusCode !== 404) throw error
+    if (normalizeVkClientError(error).statusCode !== 404) throw error
     const [older, newer] = await Promise.all([
       from
         ? readSnapshotFile(source, uri, from, signal)
@@ -111,7 +111,7 @@ async function isMissingSnapshotBlob(
   error: unknown,
   uri: string,
 ): Promise<boolean> {
-  const normalized = normalizeOvClientError(error)
+  const normalized = normalizeVkClientError(error)
   if (normalized.statusCode !== 404) return false
   let code = normalized.code
   let details: unknown = normalized.details
@@ -142,7 +142,7 @@ async function isMissingSnapshotBlob(
 }
 
 async function readSnapshotFile(
-  source: OvClientAdapter,
+  source: VkClientAdapter,
   uri: string,
   ref: string,
   signal: AbortSignal,
@@ -168,7 +168,7 @@ async function readSnapshotFile(
 }
 
 export async function diffSnapshotWithCurrent(
-  source: OvClientAdapter,
+  source: VkClientAdapter,
   uri: string,
   from: string,
   signal: AbortSignal,
@@ -177,7 +177,7 @@ export async function diffSnapshotWithCurrent(
     from
       ? readSnapshotFile(source, uri, from, signal)
       : Promise.resolve({ content: '', missing: true }),
-    getOvResult<unknown>(
+    getVkResult<unknown>(
       getContentRead({
         client: source.client,
         query: { uri, offset: 0, limit: -1, raw: true } as Parameters<
@@ -194,8 +194,8 @@ export async function diffSnapshotWithCurrent(
   }
 }
 
-export async function exportOvpack(
-  source: OvClientAdapter,
+export async function exportVkpack(
+  source: VkClientAdapter,
   uri: string,
   signal: AbortSignal,
 ): Promise<Blob> {
@@ -212,14 +212,14 @@ export async function exportOvpack(
   return data
 }
 
-export async function importOvpack(
-  source: OvClientAdapter,
+export async function importVkpack(
+  source: VkClientAdapter,
   parent: string,
   file: File,
   onConflict: 'fail' | 'skip' | 'overwrite',
   signal: AbortSignal,
 ): Promise<{ uri: string }> {
-  const upload = await getOvResult<{ temp_file_id: string }>(
+  const upload = await getVkResult<{ temp_file_id: string }>(
     postResourcesTempUpload({
       client: source.client,
       body: { file },
@@ -228,7 +228,7 @@ export async function importOvpack(
   )
   if (!upload.temp_file_id)
     throw new Error(i18n.t('dataManagement:missingUploadId'))
-  return getOvResult(
+  return getVkResult(
     postPackImport({
       client: source.client,
       body: {

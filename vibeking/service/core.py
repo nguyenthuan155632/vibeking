@@ -110,12 +110,12 @@ class VibeKingService:
         """Initialize VibeKing service.
 
         Args:
-            path: Local storage path (overrides ov.conf storage path).
+            path: Local storage path (overrides vk.conf storage path).
             user: Username for session management.
         """
         from vibeking.server.config import UserConfigDefaults
 
-        # Initialize config from ov.conf
+        # Initialize config from vk.conf
         config = initialize_vibeking_config(
             user=user,
             path=path,
@@ -525,7 +525,7 @@ class VibeKingService:
 
     @property
     def pack_tasks(self) -> PackTasks:
-        """Get the OVPack task handler."""
+        """Get the VKPack task handler."""
         return self._pack_tasks
 
     @property

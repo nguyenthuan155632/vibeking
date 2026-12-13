@@ -108,7 +108,7 @@ class IngestPoller:
             if not messages:
                 from_value = (cursor or Cursor.zero(source.cursor_kind)).value
                 if new_cursor.value != from_value:
-                    sid = self.replayer.ov_session_id(name, ref.native_session_id)
+                    sid = self.replayer.vk_session_id(name, ref.native_session_id)
                     self.store.advance_cursor(
                         name, ref.native_session_id, sid, new_cursor, locator=ref.locator
                     )

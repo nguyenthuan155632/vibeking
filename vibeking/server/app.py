@@ -62,7 +62,7 @@ from vibeking.service.core import VibeKingService
 from vibeking_cli.exceptions import VibeKingError
 from vibeking_cli.utils import get_logger
 from vibeking_cli.utils.config import (
-    DEFAULT_OV_CONF,
+    DEFAULT_VK_CONF,
     VIBEKING_CONFIG_ENV,
     get_vibeking_config,
     resolve_config_path,
@@ -112,7 +112,7 @@ def create_worker_app() -> FastAPI:
     resolved_config_path = resolve_config_path(
         None,
         VIBEKING_CONFIG_ENV,
-        DEFAULT_OV_CONF,
+        DEFAULT_VK_CONF,
     )
     config_path = str(resolved_config_path) if resolved_config_path is not None else None
     config = load_server_config(config_path)
@@ -210,14 +210,14 @@ def create_app(
     Args:
         config: Server configuration. If None, loads from default location.
         service: Optional prepared service for tests; the caller owns its storage.
-        config_path: Resolved ov.conf path used for startup configuration.
+        config_path: Resolved vk.conf path used for startup configuration.
         server_overrides: CLI arguments reapplied when loading the startup file.
 
     Returns:
         FastAPI application instance
     """
     resolved_config_path = (
-        resolve_config_path(config_path, VIBEKING_CONFIG_ENV, DEFAULT_OV_CONF)
+        resolve_config_path(config_path, VIBEKING_CONFIG_ENV, DEFAULT_VK_CONF)
         if config_path is not None or config is None
         else None
     )
@@ -263,9 +263,9 @@ def create_app(
     )
 
     app.state.config = config
-    ov_config = get_vibeking_config()
-    app.state.service_name = ov_config.service_name
-    app.state.enable_default_resources = ov_config.enable_default_resources
+    vk_config = get_vibeking_config()
+    app.state.service_name = vk_config.service_name
+    app.state.enable_default_resources = vk_config.enable_default_resources
     app.state.server_config_overrides = server_overrides or {}
     from vibeking.server.restart import RestartController
 
@@ -474,7 +474,7 @@ def create_app(
     for _route, (_fname, _mime) in _favicon_files.items():
         app.add_api_route(_route, _make_favicon_handler(_fname, _mime), include_in_schema=False)
 
-    # Web Studio SPA: serve the static bundle when present so the same OV
+    # Web Studio SPA: serve the static bundle when present so the same VK
     # server origin can host the new frontend at /studio. The directory is
     # populated by the docker `web-studio-builder` stage and shipped inside
     # the vibeking python package (see pyproject.toml package-data). Outside

@@ -47,7 +47,7 @@ class TaskStoreModels:
 
 
 def make_task_store_models(
-    table_prefix: str = "ov_tasks", dialect: str = "mysql"
+    table_prefix: str = "vk_tasks", dialect: str = "mysql"
 ) -> TaskStoreModels:
     """Build isolated mappings for one configured table namespace."""
     if dialect not in {"mysql", "postgresql", "sqlite"}:

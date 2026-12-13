@@ -280,9 +280,9 @@ def test_cluster_rebuild_preserves_explicit_and_default_field_semantics():
 def test_account_patch_keeps_sparse_explicit_field_semantics():
     async def run():
         manager, _ = _make_manager(MemoryConfigSource())
-        await manager.patch_account("ov-a", {"vlm": {"model": "account-model"}})
+        await manager.patch_account("vk-a", {"vlm": {"model": "account-model"}})
 
-        account = manager._accounts["ov-a"].config
+        account = manager._accounts["vk-a"].config
         assert account.model_fields_set == {"vlm"}
         assert account.vlm.model_fields_set == {"model"}
         assert "temperature" not in account.vlm.model_fields_set
@@ -458,8 +458,8 @@ def test_invalid_patch_does_not_persist_or_publish():
 def test_get_account_auto_loads_missing_override_and_resolves_fallback():
     async def run():
         manager, _ = _make_manager(MemoryConfigSource())
-        vlm = await manager.get_account("ov-a", "vlm")
-        assert "ov-a" in manager._accounts
+        vlm = await manager.get_account("vk-a", "vlm")
+        assert "vk-a" in manager._accounts
         assert vlm.model is None
 
     asyncio.run(run())
@@ -469,7 +469,7 @@ def test_get_account_rejects_unknown_field():
     async def run():
         manager, _ = _make_manager(MemoryConfigSource())
         with pytest.raises(AttributeError):
-            await manager.get_account("ov-a", "unknown")
+            await manager.get_account("vk-a", "unknown")
 
     asyncio.run(run())
 
@@ -482,21 +482,21 @@ def test_account_patch_sets_override_and_publishes():
     async def run():
         await asyncio.gather(
             asyncio.to_thread(
-                lambda: asyncio.run(manager.patch_account("ov-a", {"vlm": {"model": "account"}}))
+                lambda: asyncio.run(manager.patch_account("vk-a", {"vlm": {"model": "account"}}))
             ),
             asyncio.to_thread(
                 lambda: asyncio.run(
-                    manager.patch_account("ov-a", {"memory": {"extraction_enabled": False}})
+                    manager.patch_account("vk-a", {"memory": {"extraction_enabled": False}})
                 )
             ),
         )
-        assert await source.load(ConfigScope.account("ov-a")) == {
+        assert await source.load(ConfigScope.account("vk-a")) == {
             "vlm": {"model": "account"},
             "memory": {"extraction_enabled": False},
         }
-        assert (await manager.get_account("ov-a", "vlm")).model == "account"
-        assert (await manager.get_account("ov-a", "memory")).extraction_enabled is False
-        assert (await manager.get_account("ov-b", "vlm")).model is None
+        assert (await manager.get_account("vk-a", "vlm")).model == "account"
+        assert (await manager.get_account("vk-a", "memory")).extraction_enabled is False
+        assert (await manager.get_account("vk-b", "vlm")).model is None
         assert holder["config"].vlm.model is None
 
     asyncio.run(run())
@@ -510,7 +510,7 @@ def test_account_storage_wait_does_not_block_unrelated_account_load():
             self.release = asyncio.Event()
 
         async def update(self, scope, mutate):
-            if scope == ConfigScope.account("ov-a"):
+            if scope == ConfigScope.account("vk-a"):
                 self.started.set()
                 await self.release.wait()
             return await super().update(scope, mutate)
@@ -518,10 +518,10 @@ def test_account_storage_wait_does_not_block_unrelated_account_load():
     async def run():
         source = BlockingSource()
         manager, _ = _make_manager(source)
-        patch = asyncio.create_task(manager.patch_account("ov-a", {"vlm": {"model": "slow"}}))
+        patch = asyncio.create_task(manager.patch_account("vk-a", {"vlm": {"model": "slow"}}))
         await source.started.wait()
 
-        other = asyncio.create_task(manager.get_account("ov-b", "vlm"))
+        other = asyncio.create_task(manager.get_account("vk-b", "vlm"))
         assert (await asyncio.wait_for(other, timeout=1)).model is None
 
         source.release.set()
@@ -544,13 +544,13 @@ def test_refresh_picks_up_out_of_band_write():
             sections={"vlm"},
             consumer=consumer,
         )
-        await manager.get_account("ov-a", "vlm")
+        await manager.get_account("vk-a", "vlm")
         # A different writer mutates the same override file directly, bypassing
         # the manager; the periodic refresh re-reads and republishes.
-        await source.update(ConfigScope.account("ov-a"), lambda _: {"vlm": {"model": "oob"}})
+        await source.update(ConfigScope.account("vk-a"), lambda _: {"vlm": {"model": "oob"}})
         await manager.refresh_once()
         assert reasons == [ConfigChangeReason.UPDATE]
-        assert (await manager.get_account("ov-a", "vlm")).model == "oob"
+        assert (await manager.get_account("vk-a", "vlm")).model == "oob"
 
     asyncio.run(run())
 
@@ -559,10 +559,10 @@ def test_refresh_does_not_resurrect_unloaded_account():
     async def run():
         source = MemoryConfigSource()
         manager, _ = _make_manager(source)
-        await source.update(ConfigScope.account("ov-x"), lambda _: {"vlm": {"model": "x"}})
+        await source.update(ConfigScope.account("vk-x"), lambda _: {"vlm": {"model": "x"}})
         # Never loaded: refresh must not create the cache entry (no implicit load).
         await manager.refresh_once()
-        assert "ov-x" not in manager._accounts
+        assert "vk-x" not in manager._accounts
 
     asyncio.run(run())
 
@@ -644,8 +644,8 @@ def test_idle_evict_notifies_all_account_consumers(monkeypatch):
             sections={"switch"},
             consumer=lifecycle_consumer,
         )
-        await manager.get_account("ov-a", "vlm")
-        await manager.patch_account("ov-a", {"vlm": {"model": "a"}})
+        await manager.get_account("vk-a", "vlm")
+        await manager.patch_account("vk-a", {"vlm": {"model": "a"}})
         clock[0] += 24 * 60 * 60 + 1
         await manager.refresh_once()
 
@@ -654,8 +654,8 @@ def test_idle_evict_notifies_all_account_consumers(monkeypatch):
             ConfigChangeReason.EVICT,
         ]
         assert lifecycle_reasons == [ConfigChangeReason.EVICT]
-        assert (await manager.get_account("ov-a", "vlm")).model == "a"
-        assert await source.load(ConfigScope.account("ov-a")) == {"vlm": {"model": "a"}}
+        assert (await manager.get_account("vk-a", "vlm")).model == "a"
+        assert await source.load(ConfigScope.account("vk-a")) == {"vlm": {"model": "a"}}
 
     asyncio.run(run())
 
@@ -674,16 +674,16 @@ def test_delete_account_clears_source_cache_and_notifies_consumers():
             sections={"vlm"},
             consumer=consumer,
         )
-        await manager.patch_account("ov-a", {"vlm": {"model": "old"}})
-        assert (await manager.get_account("ov-a", "vlm")).model == "old"
+        await manager.patch_account("vk-a", {"vlm": {"model": "old"}})
+        assert (await manager.get_account("vk-a", "vlm")).model == "old"
 
-        await manager.delete_account("ov-a")
-        assert await source.load(ConfigScope.account("ov-a")) is None
-        assert "ov-a" not in manager._accounts
+        await manager.delete_account("vk-a")
+        assert await source.load(ConfigScope.account("vk-a")) is None
+        assert "vk-a" not in manager._accounts
         assert reasons == [ConfigChangeReason.UPDATE, ConfigChangeReason.EVICT]
 
         # Reusing the account ID starts from a clean scope.
-        assert (await manager.get_account("ov-a", "vlm")).model is None
+        assert (await manager.get_account("vk-a", "vlm")).model is None
 
     asyncio.run(run())
 
@@ -696,12 +696,12 @@ def test_refresh_does_not_keep_idle_accounts_alive(monkeypatch):
 
     async def run():
         manager, _ = _make_manager(MemoryConfigSource())
-        await manager.get_account("ov-a", "vlm")
+        await manager.get_account("vk-a", "vlm")
         clock[0] += 24 * 60 * 60 + 1  # idle past the eviction TTL
         await manager.refresh_once()  # evicts the idle account
-        assert "ov-a" not in manager._accounts
-        assert (await manager.get_account("ov-a", "vlm")).model is None
-        assert "ov-a" in manager._accounts
+        assert "vk-a" not in manager._accounts
+        assert (await manager.get_account("vk-a", "vlm")).model is None
+        assert "vk-a" in manager._accounts
 
     asyncio.run(run())
 
@@ -719,13 +719,13 @@ def test_refresh_retries_failed_load_without_another_storage_change():
     async def run():
         source = FlakySource()
         manager, _ = _make_manager(source)
-        await manager.get_account("ov-a", "vlm")
-        await source.update(ConfigScope.account("ov-a"), lambda _: {"vlm": {"model": "new"}})
-        source.fail_scope = ConfigScope.account("ov-a")
+        await manager.get_account("vk-a", "vlm")
+        await source.update(ConfigScope.account("vk-a"), lambda _: {"vlm": {"model": "new"}})
+        source.fail_scope = ConfigScope.account("vk-a")
         await manager.refresh_once()
-        assert (await manager.get_account("ov-a", "vlm")).model is None
+        assert (await manager.get_account("vk-a", "vlm")).model is None
         await manager.refresh_once()
-        assert (await manager.get_account("ov-a", "vlm")).model == "new"
+        assert (await manager.get_account("vk-a", "vlm")).model == "new"
 
     asyncio.run(run())
 
@@ -735,9 +735,9 @@ def test_refresh_does_not_resurrect_evicted_account():
         source = MemoryConfigSource()
         manager, _ = _make_manager(source)
         # never loaded; a stray storage change must not create the account
-        await source.update(ConfigScope.account("ov-x"), lambda _: {"vlm": {"model": "x"}})
+        await source.update(ConfigScope.account("vk-x"), lambda _: {"vlm": {"model": "x"}})
         await manager.refresh_once()
-        assert "ov-x" not in manager._accounts
+        assert "vk-x" not in manager._accounts
 
     asyncio.run(run())
 
@@ -785,7 +785,7 @@ async def test_account_runtime_binding_and_updates_are_isolated():
         "provider": "openai",
         "api_key": "account-secret",
         "api_base": "https://account.invalid/v1",
-        "cost_bearer": "ov",
+        "cost_bearer": "vk",
     }
     settings = {
         "output_language_override": "",
@@ -817,7 +817,7 @@ async def test_account_runtime_binding_and_updates_are_isolated():
         account = await resolver.resolve("a")
         assert account.dedicated_vectordb and account.vectordb.dimension == 8
         assert account.embedding.dense.credentials[0].api_key == "account-secret"
-        assert account.embedding.dense.credentials[0].cost_bearer == "ov"
+        assert account.embedding.dense.credentials[0].cost_bearer == "vk"
         assert account.embedding.dense.api_key is None
         default = await resolver.resolve("b")
         assert default.embedding.dense.api_key == "cluster-secret"
@@ -829,7 +829,7 @@ async def test_account_runtime_binding_and_updates_are_isolated():
             await provider.close()
         vlm = (await manager.get_account("a", "vlm")).to_vlm_config(cluster.vlm)
         assert vlm.model == "account-vlm" and vlm.credentials[0].api_key == "account-secret"
-        assert vlm.credentials[0].cost_bearer == "ov"
+        assert vlm.credentials[0].cost_bearer == "vk"
         assert vlm.api_key is None
 
         before = await source.load(ConfigScope.account("a"))
@@ -850,7 +850,7 @@ async def test_account_runtime_binding_and_updates_are_isolated():
             "a", {"vlm": {"credentials": [{**credential, "cost_bearer": "customer"}]}}
         )
         assert (await manager.get_account("a", "vlm")).credentials[0].cost_bearer == "customer"
-        assert (await resolver.resolve("a")).embedding.dense.credentials[0].cost_bearer == "ov"
+        assert (await resolver.resolve("a")).embedding.dense.credentials[0].cost_bearer == "vk"
         assert (await resolver.resolve("b")).embedding.dense.api_key == "cluster-secret"
         await manager.patch_account("a", {"output_language_override": None, "memory": None})
         assert await get_output_language_override(manager, "a") == "en"
@@ -871,7 +871,7 @@ def test_account_config_ignores_inactive_sections_during_known_patch():
         )
 
         source = MemoryConfigSource()
-        scope = ConfigScope.account("ov-a")
+        scope = ConfigScope.account("vk-a")
         inactive_section = {"extraction_enabled": False}
         await source.update(scope, lambda _: {"memory": inactive_section})
 
@@ -880,8 +880,8 @@ def test_account_config_ignores_inactive_sections_during_known_patch():
         manager = manager_over_source(source, base_config=base)
         await manager.initialize()
         try:
-            assert await manager.get_account("ov-a", "acl") is None
-            await manager.patch_account("ov-a", {"acl": {"enabled": True}})
+            assert await manager.get_account("vk-a", "acl") is None
+            await manager.patch_account("vk-a", {"acl": {"enabled": True}})
             assert await source.load(scope) == {
                 "memory": inactive_section,
                 "acl": {"enabled": True},
@@ -938,18 +938,18 @@ def test_manager_resolves_account_override_fallback_and_no_fallback():
         manager, holder = _make_manager(MemoryConfigSource())
         holder["config"] = ClusterConfig(vlm=VLMSection(model="cluster-vlm"))
 
-        assert (await manager.get_account("ov-a", "vlm")).model == "cluster-vlm"
-        assert await manager.get_account("ov-a", "switch") is None
+        assert (await manager.get_account("vk-a", "vlm")).model == "cluster-vlm"
+        assert await manager.get_account("vk-a", "switch") is None
 
         await manager.patch_account(
-            "ov-a",
+            "vk-a",
             {
                 "vlm": {"model": "account-vlm"},
                 "switch": {"enabled": True},
             },
         )
-        assert (await manager.get_account("ov-a", "vlm")).model == "account-vlm"
-        assert (await manager.get_account("ov-a", "switch")).enabled is True
+        assert (await manager.get_account("vk-a", "vlm")).model == "account-vlm"
+        assert (await manager.get_account("vk-a", "switch")).enabled is True
 
     asyncio.run(run())
 
@@ -1025,9 +1025,9 @@ def test_manager_fallback_reads_latest_cluster_snapshot():
     async def run():
         manager, _ = _make_manager(MemoryConfigSource())
         await manager.patch_cluster({"vlm": {"model": "v1"}})
-        assert (await manager.get_account("ov-a", "vlm")).model == "v1"
+        assert (await manager.get_account("vk-a", "vlm")).model == "v1"
         await manager.patch_cluster({"vlm": {"model": "v2"}})
-        assert (await manager.get_account("ov-a", "vlm")).model == "v2"
+        assert (await manager.get_account("vk-a", "vlm")).model == "v2"
 
     asyncio.run(run())
 
@@ -1046,16 +1046,16 @@ def test_real_agent_evolution_precedence_and_fallback():
         manager = manager_over_source(MemoryConfigSource(), base_config=base)
         await manager.initialize()
         try:
-            assert not (await manager.get_account("ov-a", "agent_evolution")).enabled
+            assert not (await manager.get_account("vk-a", "agent_evolution")).enabled
 
             await manager.patch_cluster({"agent_evolution": {"enabled": True}})
-            assert (await manager.get_account("ov-a", "agent_evolution")).enabled
+            assert (await manager.get_account("vk-a", "agent_evolution")).enabled
 
-            await manager.patch_account("ov-a", {"agent_evolution": {"enabled": False}})
-            assert not (await manager.get_account("ov-a", "agent_evolution")).enabled
+            await manager.patch_account("vk-a", {"agent_evolution": {"enabled": False}})
+            assert not (await manager.get_account("vk-a", "agent_evolution")).enabled
 
-            await manager.patch_account("ov-a", {"agent_evolution": None})
-            assert (await manager.get_account("ov-a", "agent_evolution")).enabled
+            await manager.patch_account("vk-a", {"agent_evolution": None})
+            assert (await manager.get_account("vk-a", "agent_evolution")).enabled
         finally:
             VibeKingConfigSingleton.reset_instance()
 
@@ -1079,18 +1079,18 @@ def test_real_feishu_account_override_and_cluster_fallback():
         manager = manager_over_source(MemoryConfigSource(), base_config=base)
         await manager.initialize()
         try:
-            assert (await get_effective_feishu_config(manager, "ov-a")).app_id == "cluster-v1"
+            assert (await get_effective_feishu_config(manager, "vk-a")).app_id == "cluster-v1"
 
             await manager.patch_account(
-                "ov-a", {"feishu": {"app_id": "account-a", "app_secret": "a-secret"}}
+                "vk-a", {"feishu": {"app_id": "account-a", "app_secret": "a-secret"}}
             )
-            effective_a = await get_effective_feishu_config(manager, "ov-a")
+            effective_a = await get_effective_feishu_config(manager, "vk-a")
             assert effective_a.app_id == "account-a"
             assert effective_a.domain == base.feishu.domain
-            assert (await get_effective_feishu_config(manager, "ov-b")).app_id == "cluster-v1"
+            assert (await get_effective_feishu_config(manager, "vk-b")).app_id == "cluster-v1"
 
-            await manager.patch_account("ov-a", {"feishu": None})
-            assert (await get_effective_feishu_config(manager, "ov-a")).app_id == "cluster-v1"
+            await manager.patch_account("vk-a", {"feishu": None})
+            assert (await get_effective_feishu_config(manager, "vk-a")).app_id == "cluster-v1"
         finally:
             VibeKingConfigSingleton.reset_instance()
 
@@ -1126,11 +1126,11 @@ def test_real_feishu_account_section_only_inherits_cluster_domain():
         await manager.initialize()
         try:
             await manager.patch_account(
-                "ov-a",
+                "vk-a",
                 {"feishu": {"app_id": "account-app", "app_secret": "account-secret"}},
             )
 
-            effective = await get_effective_feishu_config(manager, "ov-a")
+            effective = await get_effective_feishu_config(manager, "vk-a")
 
             defaults = FeishuConfig()
             assert effective.app_id == "account-app"
@@ -1201,21 +1201,21 @@ def test_file_source_reads_and_writes_plaintext_json():
         import json
 
         agfs = _FakeAGFS()
-        account_path = "/local/ov-a/_system/setting.json"
+        account_path = "/local/vk-a/_system/setting.json"
         agfs.files[account_path] = json.dumps({"vlm": {"model": "legacy"}}).encode("utf-8")
 
         source = FileConfigSource(agfs)
-        scope = ConfigScope.account("ov-a")
+        scope = ConfigScope.account("vk-a")
         assert await source.load(scope) == {"vlm": {"model": "legacy"}}
 
         await source.update(scope, lambda cur: {**(cur or {}), "vlm": {"model": "new"}})
         # Written as plaintext JSON; AGFS applies transparent encryption at rest,
         # so this layer never adds an application-level codec.
         assert json.loads(agfs.files[account_path].decode("utf-8")) == {"vlm": {"model": "new"}}
-        assert agfs.files["/local/ov-a/_system/setting.backup.json"] == json.dumps(
+        assert agfs.files["/local/vk-a/_system/setting.backup.json"] == json.dumps(
             {"vlm": {"model": "legacy"}}
         ).encode("utf-8")
-        assert agfs.write_contexts["/local/ov-a/_system/setting.backup.json"] is None
+        assert agfs.write_contexts["/local/vk-a/_system/setting.backup.json"] is None
         assert await source.load(scope) == {"vlm": {"model": "new"}}
 
     asyncio.run(run())
@@ -1241,13 +1241,13 @@ def test_file_source_reuses_outer_account_tree_lease():
         lease = {"lease_ref": "account-tree"}
 
         await manager.patch_account(
-            "ov-a",
+            "vk-a",
             {"memory": {"extraction_enabled": False}},
             creating=True,
             lease_ref=lease,
         )
 
-        path = "/local/ov-a/_system/setting.json"
+        path = "/local/vk-a/_system/setting.json"
         assert agfs.acquired_paths == []
         assert agfs.released_leases == []
         assert agfs.write_contexts[path]["lease_ref"] == "account-tree"
@@ -1267,12 +1267,12 @@ def test_file_source_failed_publish_preserves_previous_file():
 
     async def run():
         agfs = FailingAGFS()
-        path = "/local/ov-a/_system/setting.json"
+        path = "/local/vk-a/_system/setting.json"
         agfs.files[path] = b'{"github":{"token":"old"}}'
         source = FileConfigSource(agfs)
         with pytest.raises(OSError, match="publish failed"):
-            await source.update(ConfigScope.account("ov-a"), lambda _: {"github": {"token": "new"}})
-        assert await source.load(ConfigScope.account("ov-a")) == {"github": {"token": "old"}}
+            await source.update(ConfigScope.account("vk-a"), lambda _: {"github": {"token": "new"}})
+        assert await source.load(ConfigScope.account("vk-a")) == {"github": {"token": "old"}}
 
     asyncio.run(run())
 
@@ -1287,18 +1287,18 @@ def test_file_source_recovers_from_backup_when_publish_and_rollback_are_interrup
 
     async def run():
         agfs = InterruptedAGFS()
-        path = "/local/ov-a/_system/setting.json"
+        path = "/local/vk-a/_system/setting.json"
         agfs.files[path] = b'{"github":{"token":"old"}}'
         source = FileConfigSource(agfs)
 
         with pytest.raises(OSError, match="interrupted publish"):
             await source.update(
-                ConfigScope.account("ov-a"),
+                ConfigScope.account("vk-a"),
                 lambda _: {"github": {"token": "new"}},
             )
 
         assert agfs.files[path] == b'{"github":'
-        assert await source.load(ConfigScope.account("ov-a")) == {"github": {"token": "old"}}
+        assert await source.load(ConfigScope.account("vk-a")) == {"github": {"token": "old"}}
 
     asyncio.run(run())
 
@@ -1306,13 +1306,13 @@ def test_file_source_recovers_from_backup_when_publish_and_rollback_are_interrup
 def test_file_source_rejects_invalid_config_without_backup():
     async def run():
         agfs = _FakeAGFS()
-        path = "/local/ov-a/_system/setting.json"
+        path = "/local/vk-a/_system/setting.json"
         agfs.files[path] = b'{"github":'
 
         source = FileConfigSource(agfs)
 
         with pytest.raises(RuntimeError, match="no valid backup"):
-            await source.load(ConfigScope.account("ov-a"))
+            await source.load(ConfigScope.account("vk-a"))
 
     asyncio.run(run())
 
@@ -1322,19 +1322,19 @@ def test_refresh_keeps_last_value_after_corruption_and_retries():
         import json
 
         agfs = _FakeAGFS()
-        path = "/local/ov-a/_system/setting.json"
+        path = "/local/vk-a/_system/setting.json"
         agfs.files[path] = json.dumps({"vlm": {"model": "old"}}).encode()
         manager, _ = _make_manager(FileConfigSource(agfs))
         await manager.initialize()
-        assert (await manager.get_account("ov-a", "vlm")).model == "old"
+        assert (await manager.get_account("vk-a", "vlm")).model == "old"
 
         agfs.files[path] = b'{"vlm":'
         await manager.refresh_once()
-        assert (await manager.get_account("ov-a", "vlm")).model == "old"
+        assert (await manager.get_account("vk-a", "vlm")).model == "old"
 
         agfs.files[path] = json.dumps({"vlm": {"model": "new"}}).encode()
         await manager.refresh_once()
-        assert (await manager.get_account("ov-a", "vlm")).model == "new"
+        assert (await manager.get_account("vk-a", "vlm")).model == "new"
 
     asyncio.run(run())
 
@@ -1343,7 +1343,7 @@ def test_file_source_supports_repeated_update_and_idempotent_delete():
     async def run():
         agfs = _FakeAGFS()
         source = FileConfigSource(agfs)
-        scope = ConfigScope.account("ov-a")
+        scope = ConfigScope.account("vk-a")
 
         await source.update(scope, lambda _: {"acl": {"enabled": True}})
         await source.update(scope, lambda _: {"acl": {"enabled": False}})
@@ -1352,7 +1352,7 @@ def test_file_source_supports_repeated_update_and_idempotent_delete():
         await source.delete(scope)
         await source.delete(scope)
         assert await source.load(scope) is None
-        assert "/local/ov-a/_system/setting.backup.json" not in agfs.files
+        assert "/local/vk-a/_system/setting.backup.json" not in agfs.files
 
     asyncio.run(run())
 

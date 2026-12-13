@@ -71,12 +71,12 @@ async def test_pack_partial_target_state_survives_persistence(
         monkeypatch.setattr(tracker, "patch_task", fail_initial)
 
     pack = SimpleNamespace(
-        _ensure_initialized=lambda: binding_fs, import_ovpack=apply, restore_ovpack=apply
+        _ensure_initialized=lambda: binding_fs, import_vkpack=apply, restore_vkpack=apply
     )
     handler = PackTasks(pack)
     handler.upload_store = SimpleNamespace(
         resolve_for_consume=AsyncMock(
-            return_value=SimpleNamespace(local_path="package.ovpack", cleanup=AsyncMock())
+            return_value=SimpleNamespace(local_path="package.vkpack", cleanup=AsyncMock())
         )
     )
     with bind_task_context("pack", task_type=f"pack_{operation}", **OWNER):
@@ -156,10 +156,10 @@ def _relational_backend(provider, tmp_path=None):
 
         store_class = MySQLTaskWorkStore
         schema_names = ["task_store_init.sql", "changes/0001_task_store_service_name.sql"]
-    raw = os.environ.get(f"OV_TEST_{provider.upper()}")
+    raw = os.environ.get(f"VK_TEST_{provider.upper()}")
     if not raw:
-        pytest.skip(f"Set OV_TEST_{provider.upper()} to exercise the shared Task/Work contract")
-    params = {**json.loads(raw), "table": f"ov_contract_{uuid4().hex[:12]}"}
+        pytest.skip(f"Set VK_TEST_{provider.upper()} to exercise the shared Task/Work contract")
+    params = {**json.loads(raw), "table": f"vk_contract_{uuid4().hex[:12]}"}
     return sqlalchemy, store_class, params, schema_names
 
 
@@ -174,7 +174,7 @@ def test_relational_provisioning_references_existing_scripts(monkeypatch, provid
         return None
 
     monkeypatch.setattr(pytest, "importorskip", require_module)
-    monkeypatch.setenv(f"OV_TEST_{provider.upper()}", '{"user":"test","database":"test"}')
+    monkeypatch.setenv(f"VK_TEST_{provider.upper()}", '{"user":"test","database":"test"}')
     _, _, _, schema_names = _relational_backend(provider)
     assert schema_names
     sql_dir = Path(__file__).resolve().parents[2] / "vibeking/service/sql"
@@ -191,7 +191,7 @@ async def _provision_task_schema(admin, params, schema_names):
                 for line in (sql_dir / name).read_text().splitlines()
                 if not line.lstrip().startswith("--")
             )
-            for statement in sql.replace("ov_tasks", params["table"]).split(";"):
+            for statement in sql.replace("vk_tasks", params["table"]).split(";"):
                 # The fixture already owns a transaction.
                 if statement.strip() and statement.strip().upper() not in {"BEGIN", "COMMIT"}:
                     await connection.exec_driver_sql(statement)
@@ -1027,7 +1027,7 @@ def test_mysql_task_store_schema_uses_service_name_partition():
     )
     assert override._service_name == "tenant-b"
 
-    models = make_task_store_models("ov_contract")
+    models = make_task_store_models("vk_contract")
     Task, Work, Event = models.Task, models.Work, models.Event
 
     assert [column.name for column in Task.__table__.primary_key.columns] == [
@@ -1050,38 +1050,38 @@ def test_mysql_task_store_schema_uses_service_name_partition():
         for constraint in Task.__table__.constraints
         if constraint.name
     }
-    assert task_uniques["uq_ov_contract_active_business_key"] == [
+    assert task_uniques["uq_vk_contract_active_business_key"] == [
         "service_name",
         "active_business_key",
     ]
     task_indexes = {
         index.name: [column.name for column in index.columns] for index in Task.__table__.indexes
     }
-    assert task_indexes["ix_ov_contract_owner_created"] == [
+    assert task_indexes["ix_vk_contract_owner_created"] == [
         "service_name",
         "account_id",
         "user_id",
         "created_at",
     ]
-    assert task_indexes["ix_ov_contract_acct_type_created"] == [
+    assert task_indexes["ix_vk_contract_acct_type_created"] == [
         "service_name",
         "account_id",
         "task_type",
         "created_at",
     ]
-    assert task_indexes["ix_ov_contract_acct_status_created"] == [
+    assert task_indexes["ix_vk_contract_acct_status_created"] == [
         "service_name",
         "account_id",
         "status",
         "created_at",
     ]
-    assert task_indexes["ix_ov_contract_acct_resource_created"] == [
+    assert task_indexes["ix_vk_contract_acct_resource_created"] == [
         "service_name",
         "account_id",
         "resource_id_hash",
         "created_at",
     ]
-    assert task_indexes["ix_ov_contract_acct_internal_created"] == [
+    assert task_indexes["ix_vk_contract_acct_internal_created"] == [
         "service_name",
         "account_id",
         "is_internal",

@@ -21,8 +21,8 @@ const skills = [
     description: '',
   },
   {
-    uri: 'vibe://system/compile/example-skills/ov-session-report',
-    name: 'ov-session-report',
+    uri: 'vibe://system/compile/example-skills/vk-session-report',
+    name: 'vk-session-report',
     description: '',
   },
   {

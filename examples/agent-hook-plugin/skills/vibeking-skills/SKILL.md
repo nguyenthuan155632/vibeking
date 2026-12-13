@@ -61,8 +61,8 @@ When SKILL.md relies on helper files:
 3. Run them from that directory.
 
 Skip the server's sidecars (`.abstract.md`, `.overview.md`, `.source.json`).
-`read` returns text only: fetch binary files with `ov get <uri> <local path>`
-when the `ov` CLI is installed, otherwise tell the user.
+`read` returns text only: fetch binary files with `vk get <uri> <local path>`
+when the `vk` CLI is installed, otherwise tell the user.
 
 ## Create or change a skill
 
@@ -118,7 +118,7 @@ version dropped.
   then `curl -sS -F "file=@/tmp/<name>.zip" "<upload url>"` and delete the
   archive. The response lists the installed URIs; nothing else to call. A
   skill that is only a SKILL.md can go through `data=` instead.
-- **`ov` CLI**, when installed: `ov skills add <path or URL>` (`-l` lists,
+- **`vk` CLI**, when installed: `vk skills add <path or URL>` (`-l` lists,
   `-s a,b` selects, `-p vibe://agent/skills` shares, `-y` skips the prompt).
 
 ## Share with the account
@@ -128,7 +128,7 @@ user asks for a team- or account-wide skill: everyone on the account sees it.
 
 ## Delete a skill
 
-Prefer `ov skills remove <name>` or VibeKing Studio; both also drop the
+Prefer `vk skills remove <name>` or VibeKing Studio; both also drop the
 skill's stored privacy values. `forget(uri="<skill uri>", recursive=true)`
 removes the directory but leaves those values behind, so use it only after the
 user confirms the exact URI.
@@ -170,8 +170,8 @@ of that skill.
    flip any verdict. Upload only what they approve.
 4. **Upload.** A skill that is only a SKILL.md goes through
    `add_skill(data=...)`; a folder with helper files goes through the zip
-   upload above, or `ov skills add <dir>` when the CLI is installed
-   (`ov skills validate <dir>` first catches format errors). VibeKing
+   upload above, or `vk skills add <dir>` when the CLI is installed
+   (`vk skills validate <dir>` first catches format errors). VibeKing
    requires `name` and `description` in the frontmatter; when a local skill
    lacks them, fix a copy in a temporary folder (the name is the folder
    name), never the user's own file.
@@ -190,7 +190,7 @@ of that skill.
   account.
 - Searching and writing memories and resources are covered by the `vibeking-memory` skill.
 - If the server has no `add_skill` tool (an older VibeKing), use
-  `ov skills add` when the CLI is installed; otherwise tell the user the server
+  `vk skills add` when the CLI is installed; otherwise tell the user the server
   needs an upgrade. Do not fall back to `write`, `edit`, or `add_resource`:
   under the user's own root they are refused, and under `vibe://agent/skills`
   a write lands as an ordinary file that never goes through installation.

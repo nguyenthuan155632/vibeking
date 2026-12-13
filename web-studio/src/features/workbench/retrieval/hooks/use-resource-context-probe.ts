@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 
-import { getFsLs, getOvResult } from '#/shared/api/ov-client/index'
-import type { FSListResult } from '@ov-server/api/v1/fs'
+import { getFsLs, getVkResult } from '#/shared/api/vk-client/index'
+import type { FSListResult } from '@vk-server/api/v1/fs'
 
 type ResourceProbeResult = {
   hasContext: boolean
@@ -30,7 +30,7 @@ function normalizeHasEntries(result: FSListResult | unknown): boolean {
 export function useResourceContextProbe() {
   return useQuery<ResourceProbeResult>({
     queryFn: async () => {
-      const result = await getOvResult<FSListResult>(
+      const result = await getVkResult<FSListResult>(
         getFsLs({
           query: {
             node_limit: 1,

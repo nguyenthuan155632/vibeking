@@ -14,7 +14,7 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { buildOvHeaders } from "../../lib/ov-http.mjs";
+import { buildVkHeaders } from "../../lib/vk-http.mjs";
 import { STATE_DIR } from "./state.mjs";
 
 const CACHE_FILE = join(STATE_DIR, "server-probe.json");
@@ -65,7 +65,7 @@ export async function probeServer(cfg, { ttlMs = DEFAULT_TTL_MS } = {}) {
 
   // No actor peer: /health is not scoped to one, and the statusline probe is
   // shared across every session on this machine.
-  const headers = buildOvHeaders(cfg);
+  const headers = buildVkHeaders(cfg);
 
   const t0 = Date.now();
   let healthy = false;

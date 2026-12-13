@@ -49,7 +49,7 @@ pub use config::{
     GitTuningConfig,
 };
 pub use error::{GitError, ObjectStoreError, RefStoreError};
-pub use ignore::{should_track_path, IgnoreMatcher, OVGITIGNORE_MAX_BYTES, OVGITIGNORE_PATH};
+pub use ignore::{should_track_path, IgnoreMatcher, VKGITIGNORE_MAX_BYTES, VKGITIGNORE_PATH};
 pub use index_store::{CommitIndex, IndexStore, IndexStoreError};
 pub use object_store::{ObjectMeta, ObjectStore};
 pub use ref_store::RefStore;

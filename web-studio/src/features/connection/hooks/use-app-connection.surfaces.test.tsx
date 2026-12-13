@@ -50,7 +50,7 @@ vi.mock('#/features/connection/lib/health', async (original) => ({
 }))
 const base = {
   serviceSelection: 'opensource' as const,
-  baseUrl: 'http://ov.test',
+  baseUrl: 'http://vk.test',
   accountId: 'a',
   userId: 'alice',
   apiKey: 'alice-key',
@@ -89,10 +89,10 @@ afterEach(() => {
 })
 function seed(extra: ConnectionProfiles['profiles'] = [], connection = base) {
   localStorage.setItem(
-    'ov_console_connection_profiles',
+    'vk_console_connection_profiles',
     JSON.stringify({
       activeId: 'main',
-      profiles: [{ id: 'main', name: 'OV', connection }, ...extra],
+      profiles: [{ id: 'main', name: 'VK', connection }, ...extra],
     }),
   )
 }

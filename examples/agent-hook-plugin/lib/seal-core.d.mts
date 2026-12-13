@@ -67,5 +67,5 @@ export function unsealValue<T>(
 export function sealNote(references: readonly string[]): string;
 export function withheld(reason?: string): string;
 export function isVibeKingTool(name: unknown, ownNames?: readonly string[]): boolean;
-export function containsOvPrivacy(text: unknown): boolean;
+export function containsVkPrivacy(text: unknown): boolean;
 export function isCanonicalReference(text: unknown): boolean;

@@ -48,7 +48,7 @@ def vibeking_server(tmp_path_factory: pytest.TempPathFactory) -> Generator[str, 
     storage_dir = tmp_path_factory.mktemp("vibeking_cli_data")
     port = _get_free_port()
 
-    base_conf_path = Path("examples/ov.conf").resolve()
+    base_conf_path = Path("examples/vk.conf").resolve()
     with open(base_conf_path) as f:
         conf_data = json.load(f)
 
@@ -63,7 +63,7 @@ def vibeking_server(tmp_path_factory: pytest.TempPathFactory) -> Generator[str, 
     conf_data["storage"].setdefault("agfs", {})
     conf_data["storage"]["agfs"]["backend"] = "local"
 
-    tmp_conf = storage_dir / "ov.conf"
+    tmp_conf = storage_dir / "vk.conf"
     with open(tmp_conf, "w") as f:
         json.dump(conf_data, f)
 
@@ -250,18 +250,18 @@ def _resolve_bin():
     import sys as _sys
 
     bin_dir = os.path.dirname(_sys.executable)
-    for name in ("vibeking", "ov"):
+    for name in ("vibeking", "vk"):
         for d in [bin_dir, "/usr/local/bin", "/usr/bin", os.path.expanduser("~/.local/bin")]:
             candidate = os.path.join(d, name)
             if os.path.isfile(candidate):
                 return candidate
-    for name in ("vibeking", "ov"):
+    for name in ("vibeking", "vk"):
         found = shutil.which(name)
         if found:
             return found
     try:
         result = subprocess.run(
-            ["bash", "-lc", "command -v vibeking || command -v ov"],
+            ["bash", "-lc", "command -v vibeking || command -v vk"],
             capture_output=True,
             text=True,
             timeout=10,
@@ -280,7 +280,7 @@ CLI_BIN = _resolve_bin()
 def _write_cli_config():
     config_dir = os.path.join(tempfile.gettempdir(), "vibeking_cli_test_config")
     os.makedirs(config_dir, exist_ok=True)
-    config_path = os.path.join(config_dir, "ovcli.conf")
+    config_path = os.path.join(config_dir, "vkcli.conf")
     config = {
         "url": BASE_URL,
         "api_key": API_KEY,
@@ -424,7 +424,7 @@ def _inject_global_args(args):
     return global_args + args
 
 
-def ov(args, timeout=120):
+def vk(args, timeout=120):
     cmd = [CLI_BIN] + _inject_global_args(args)
     result = subprocess.run(
         cmd,
@@ -443,9 +443,9 @@ def ov(args, timeout=120):
     }
 
 
-def ov_model_query(args, timeout=180):
+def vk_model_query(args, timeout=180):
     """Retry model TPM/RPM limits only for read-only find/search tests."""
-    return retry_model_query(lambda: ov(args, timeout=timeout))
+    return retry_model_query(lambda: vk(args, timeout=timeout))
 
 
 def _is_retryable_api_error(result: dict) -> bool:
@@ -476,7 +476,7 @@ def _retry_cli_call(args, *, attempts=15, interval=10, timeout=120):
     """
     r = None
     for _attempt in range(attempts):
-        r = ov(args, timeout=timeout)
+        r = vk(args, timeout=timeout)
         if r["exit_code"] == 0:
             return r
         skip_if_auth_error(r)
@@ -488,7 +488,7 @@ def _retry_cli_call(args, *, attempts=15, interval=10, timeout=120):
     return r
 
 
-def ov_add_resource(path, to_uri, *extra_args, attempts=15, interval=10):
+def vk_add_resource(path, to_uri, *extra_args, attempts=15, interval=10):
     """Add a resource with retries for CONFLICT/busy/network errors."""
     args = [
         "add-resource",
@@ -505,7 +505,7 @@ def ov_add_resource(path, to_uri, *extra_args, attempts=15, interval=10):
     )
 
 
-def ov_add_skill(path, *extra_args, attempts=15, interval=10):
+def vk_add_skill(path, *extra_args, attempts=15, interval=10):
     """Add a skill with retries for CONFLICT/busy/network errors."""
     args = [
         "add-skill",
@@ -518,16 +518,16 @@ def ov_add_skill(path, *extra_args, attempts=15, interval=10):
     return _retry_cli_call(args, attempts=attempts, interval=interval, timeout=120)
 
 
-def ov_mkdir(uri, *extra_args, attempts=15, interval=5):
+def vk_mkdir(uri, *extra_args, attempts=15, interval=5):
     """Create a directory with retries for CONFLICT/busy/network errors."""
     args = ["mkdir", uri, *extra_args, "-o", "json"]
     return _retry_cli_call(args, attempts=attempts, interval=interval, timeout=120)
 
 
-def ov_retry(args, *, attempts=5, interval=5, timeout=120, retry_if=None):
+def vk_retry(args, *, attempts=5, interval=5, timeout=120, retry_if=None):
     r = None
     for attempt in range(attempts):
-        r = ov(args, timeout=timeout)
+        r = vk(args, timeout=timeout)
         if r["exit_code"] == 0:
             return r
         skip_if_auth_error(r)
@@ -544,29 +544,29 @@ def ov_retry(args, *, attempts=5, interval=5, timeout=120, retry_if=None):
     return r
 
 
-def ov_rm(uri, *, recursive=True, attempts=15, interval=5):
+def vk_rm(uri, *, recursive=True, attempts=15, interval=5):
     args = ["rm", uri, "-o", "json"]
     if recursive:
         args.insert(2, "-r")
-    return ov_retry(args, attempts=attempts, interval=interval)
+    return vk_retry(args, attempts=attempts, interval=interval)
 
 
-def ov_mv(src_uri, dst_uri):
-    return ov_retry(["mv", src_uri, dst_uri, "-o", "json"], attempts=20, interval=15)
+def vk_mv(src_uri, dst_uri):
+    return vk_retry(["mv", src_uri, dst_uri, "-o", "json"], attempts=20, interval=15)
 
 
-def ov_cp(src_uri, dst_uri, *, recursive=False, output="json"):
+def vk_cp(src_uri, dst_uri, *, recursive=False, output="json"):
     args = ["cp"]
     if recursive:
         args.append("-r")
     args.extend([src_uri, dst_uri])
     if output:
         args.extend(["-o", output])
-    return ov_retry(args, attempts=20, interval=15)
+    return vk_retry(args, attempts=20, interval=15)
 
 
-def ov_write(uri, content, *extra_args):
-    return ov_retry(
+def vk_write(uri, content, *extra_args):
+    return vk_retry(
         [
             "write",
             uri,
@@ -583,21 +583,21 @@ def ov_write(uri, content, *extra_args):
     )
 
 
-def ov_reindex(uri):
-    return ov_retry(["reindex", uri, "--wait", "true", "-o", "json"], attempts=15, interval=15)
+def vk_reindex(uri):
+    return vk_retry(["reindex", uri, "--wait", "true", "-o", "json"], attempts=15, interval=15)
 
 
-def ov_session_new():
-    return ov_retry(["session", "new", "-o", "json"], attempts=5, interval=5)
+def vk_session_new():
+    return vk_retry(["session", "new", "-o", "json"], attempts=5, interval=5)
 
 
-def ov_session_delete(session_id):
-    return ov(["session", "delete", session_id, "-o", "json"])
+def vk_session_delete(session_id):
+    return vk(["session", "delete", session_id, "-o", "json"])
 
 
 def _wait_for_resource_ready(uri, retries=20, interval=10):
     for _attempt in range(retries):
-        r = ov(["read", uri, "-o", "json"], timeout=30)
+        r = vk(["read", uri, "-o", "json"], timeout=30)
         if r["exit_code"] == 0 and len(r["stdout"]) > 0:
             return True
         time.sleep(interval)
@@ -606,7 +606,7 @@ def _wait_for_resource_ready(uri, retries=20, interval=10):
 
 def _find_file_in_pack(pack_uri, retries=10, interval=5):
     for _attempt in range(retries):
-        ls_r = ov(["ls", pack_uri, "-o", "json"])
+        ls_r = vk(["ls", pack_uri, "-o", "json"])
         if ls_r["json"] and "result" in ls_r["json"]:
             items = ls_r["json"]["result"]
             for item in items:
@@ -622,16 +622,16 @@ def pytest_collection_modifyitems(items):
 
 @pytest.fixture(scope="session")
 def ensure_resources_dir():
-    existing = ov(["stat", "vibe://resources", "-o", "json"])
+    existing = vk(["stat", "vibe://resources", "-o", "json"])
     if existing["exit_code"] == 0:
         return
     skip_if_auth_error(existing)
-    r = ov_mkdir("vibe://resources")
+    r = vk_mkdir("vibe://resources")
     if r["exit_code"] != 0:
         if "already exists" in (r.get("stderr") or "").lower():
             return
         skip_if_auth_error(r)
-        r2 = ov(["stat", "vibe://resources", "-o", "json"])
+        r2 = vk(["stat", "vibe://resources", "-o", "json"])
         if r2["exit_code"] != 0:
             skip_if_auth_error(r2)
             pytest.fail(f"Failed to create resources dir: {r['stderr'][:300]}")
@@ -640,10 +640,10 @@ def ensure_resources_dir():
 @pytest.fixture(scope="session")
 def test_dir_uri(ensure_resources_dir):
     uri = f"vibe://resources/cli_test_{uuid.uuid4().hex[:8]}"
-    r = ov_mkdir(uri)
+    r = vk_mkdir(uri)
     assert r["exit_code"] == 0, f"mkdir failed after retries: {r['stderr'][:300]}"
     yield uri
-    ov_rm(uri, attempts=10, interval=5)
+    vk_rm(uri, attempts=10, interval=5)
 
 
 @pytest.fixture(scope="session")
@@ -653,7 +653,7 @@ def test_pack_uri(test_dir_uri):
         temp_path = f.name
     try:
         pack_uri = f"{test_dir_uri}/test_pack"
-        r = ov_add_resource(temp_path, pack_uri)
+        r = vk_add_resource(temp_path, pack_uri)
         assert r["exit_code"] == 0, f"add-resource failed after retries: {r['stderr']}"
     finally:
         os.unlink(temp_path)
@@ -669,15 +669,15 @@ def test_file_uri(test_pack_uri):
     file_uri = _find_file_in_pack(test_pack_uri, retries=10, interval=5)
     assert file_uri is not None, (
         f"Could not find file inside pack {test_pack_uri}. "
-        f"ls result: {ov(['ls', test_pack_uri, '-o', 'json'])['stdout'][:300]}"
+        f"ls result: {vk(['ls', test_pack_uri, '-o', 'json'])['stdout'][:300]}"
     )
     return file_uri
 
 
 @pytest.fixture(scope="session")
 def test_session_id():
-    r = ov_session_new()
+    r = vk_session_new()
     assert r["exit_code"] == 0, f"session new failed: {r['stderr']}"
     session_id = r["json"]["result"]["session_id"]
     yield session_id
-    ov_session_delete(session_id)
+    vk_session_delete(session_id)

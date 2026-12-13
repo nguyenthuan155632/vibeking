@@ -265,7 +265,7 @@ async def test_privacy_field_reference_is_safe_by_default_and_reveal_is_explicit
         "version": 1,
         "configured": True,
         "reference": (
-            f"{{{{ov_privacy:{owner}:vibe://~/privacy/credential/"
+            f"{{{{vk_privacy:{owner}:vibe://~/privacy/credential/"
             "github-prod#/values/api%2Fkey}}"
         ),
     }
@@ -311,7 +311,7 @@ async def test_privacy_field_list_returns_metadata_without_values(
                 "field": "pat",
                 "configured": True,
                 "reference": (
-                    f"{{{{ov_privacy:{owner}:vibe://~/privacy/credential/"
+                    f"{{{{vk_privacy:{owner}:vibe://~/privacy/credential/"
                     "github-fields#/values/pat}}"
                 ),
             },
@@ -319,7 +319,7 @@ async def test_privacy_field_list_returns_metadata_without_values(
                 "field": "region",
                 "configured": False,
                 "reference": (
-                    f"{{{{ov_privacy:{owner}:vibe://~/privacy/credential/"
+                    f"{{{{vk_privacy:{owner}:vibe://~/privacy/credential/"
                     "github-fields#/values/region}}"
                 ),
             },
@@ -510,7 +510,7 @@ async def test_privacy_resolve_accepts_reference_and_field_uri_and_checks_owner(
 
     for selector in (
         reference,
-        reference.replace("{{ov_privacy:", "{{ ov_privacy:").replace("}}", " }}"),
+        reference.replace("{{vk_privacy:", "{{ vk_privacy:").replace("}}", " }}"),
         "vibe://~/privacy/credential/selector-service#/values/api%2Fkey",
         f"vibe://user/{owner}/privacy/credential/selector-service#/values/api%2Fkey",
     ):
@@ -523,7 +523,7 @@ async def test_privacy_resolve_accepts_reference_and_field_uri_and_checks_owner(
         assert result["value"] == "selector-secret"
         assert result["reference"] == reference
 
-    spaced_reference = reference.replace("{{ov_privacy:", "{{ ov_privacy:").replace("}}", " }}")
+    spaced_reference = reference.replace("{{vk_privacy:", "{{ vk_privacy:").replace("}}", " }}")
     normalized_delete = await client.request(
         "DELETE",
         "/api/v1/privacy-configs/selector",
@@ -531,7 +531,7 @@ async def test_privacy_resolve_accepts_reference_and_field_uri_and_checks_owner(
     )
     assert normalized_delete.status_code == 404
 
-    foreign = reference.replace(f"ov_privacy:{owner}:", "ov_privacy:other-user:")
+    foreign = reference.replace(f"vk_privacy:{owner}:", "vk_privacy:other-user:")
     denied = await client.post(
         "/api/v1/privacy-configs/resolve",
         json={"selector": foreign},
@@ -723,7 +723,7 @@ async def test_privacy_seal_enrolls_new_tokens_once(client: httpx.AsyncClient, s
     assert re.fullmatch(r"github-[a-z0-9]+", target)
     assert reference.endswith(f"/privacy/auto/{target}#/values/token}}}}")
     current = (await client.get(f"/api/v1/privacy-configs/auto/{target}")).json()["result"]
-    assert current["meta"]["labels"] == {"ov.rule": "github"}
+    assert current["meta"]["labels"] == {"vk.rule": "github"}
     resolved = await client.post("/api/v1/privacy-configs/resolve", json={"selector": reference})
     assert resolved.status_code == 200, resolved.text
     assert resolved.json()["result"]["value"] == token
@@ -790,7 +790,7 @@ async def test_privacy_seal_follows_never_mask_and_custom_rules(client: httpx.As
     targets = await _auto_targets(client)
     assert len(targets) == 1 and targets[0].startswith("corp-")
     meta = (await client.get(f"/api/v1/privacy-configs/auto/{targets[0]}")).json()
-    assert meta["result"]["meta"]["labels"] == {"ov.rule": "corp"}
+    assert meta["result"]["meta"]["labels"] == {"vk.rule": "corp"}
 
 
 async def test_privacy_seal_rejects_invalid_requests_and_limits(

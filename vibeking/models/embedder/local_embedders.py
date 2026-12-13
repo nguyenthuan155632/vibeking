@@ -116,7 +116,7 @@ class LocalDenseEmbedder(DenseEmbedderBase):
             raise EmbeddingConfigurationError(
                 "Local embedding is enabled but 'llama-cpp-python' is not installed. "
                 'Install it with: uv pip install -e ".[local-embed]". '
-                "If you prefer a remote provider, set embedding.dense.provider explicitly in ov.conf."
+                "If you prefer a remote provider, set embedding.dense.provider explicitly in vk.conf."
             ) from exc
 
         llama_cls = getattr(module, "Llama", None)

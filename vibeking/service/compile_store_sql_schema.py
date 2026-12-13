@@ -27,7 +27,7 @@ from vibeking.core.identifiers import MAX_IDENTIFIER_LENGTH
 
 
 def make_compile_tables(
-    prefix: object = "ov_compile", dialect: str = "mysql"
+    prefix: object = "vk_compile", dialect: str = "mysql"
 ) -> tuple[Table, Table]:
     if dialect not in {"mysql", "postgresql", "sqlite"}:
         raise ValueError(f"Unsupported Compile SQL dialect: {dialect}")

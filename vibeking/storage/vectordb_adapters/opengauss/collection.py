@@ -133,8 +133,8 @@ class OpenGaussCollection(OpenGaussFulltextMixin, OpenGaussRetrievalMixin, IColl
       - Column ``id`` VARCHAR(256) PRIMARY KEY
       - One column per non-vector field
       - Column ``vector`` vector(dim) for dense vectors
-      - Metadata persisted in ``_ov_collection_meta`` table
-      - Index metadata persisted in ``_ov_index_{collection_name}`` table
+      - Metadata persisted in ``_vk_collection_meta`` table
+      - Index metadata persisted in ``_vk_index_{collection_name}`` table
     """
 
     def __init__(
@@ -373,15 +373,15 @@ class OpenGaussCollection(OpenGaussFulltextMixin, OpenGaussRetrievalMixin, IColl
 
     @staticmethod
     def _content_write_record(record, columns):
-        if "_ov_content_empty" in record:
-            raise ValueError("_ov_content_empty is an internal field")
+        if "_vk_content_empty" in record:
+            raise ValueError("_vk_content_empty is an internal field")
         if "content" not in record:
             return record
         content = record["content"]
         if content is not None and not isinstance(content, str):
             raise ValueError("content must be text or NULL")
-        if "_ov_content_empty" in columns:
-            return {**record, "_ov_content_empty": content == ""}
+        if "_vk_content_empty" in columns:
+            return {**record, "_vk_content_empty": content == ""}
         return record
 
     def _unstored_fields(self, columns=None) -> frozenset[str]:
@@ -414,15 +414,15 @@ class OpenGaussCollection(OpenGaussFulltextMixin, OpenGaussRetrievalMixin, IColl
                 cols.append(f"NULL AS {quoted}")
             else:
                 cols.append(quoted)
-        if "content" in output_fields and "_ov_content_empty" in physical_columns:
-            cols.append('"_ov_content_empty"')
+        if "content" in output_fields and "_vk_content_empty" in physical_columns:
+            cols.append('"_vk_content_empty"')
         return ", ".join(cols)
 
     def _row_to_dict(self, row, columns: List[str]) -> Dict[str, Any]:
         record = {}
         explicitly_empty = False
         for column, value in zip(columns, row, strict=True):
-            if column == "_ov_content_empty":
+            if column == "_vk_content_empty":
                 explicitly_empty = bool(value)
                 continue
             if column == "vector":
@@ -497,8 +497,8 @@ class OpenGaussCollection(OpenGaussFulltextMixin, OpenGaussRetrievalMixin, IColl
                     if not isinstance(field, dict) or not field.get("FieldName"):
                         raise ValueError("invalid field definition")
                     name = _validate_identifier(field["FieldName"], kind="openGauss field name")
-                    if name == "_ov_content_empty":
-                        raise ValueError("_ov_content_empty is an internal field")
+                    if name == "_vk_content_empty":
+                        raise ValueError("_vk_content_empty is an internal field")
                     if name in existing:
                         if existing[name].get("FieldType") != field.get("FieldType"):
                             raise ValueError(
@@ -552,7 +552,7 @@ class OpenGaussCollection(OpenGaussFulltextMixin, OpenGaussRetrievalMixin, IColl
             for field in meta.get("Fields", [])
             if (field.get("FieldName") or field.get("field_name") or field.get("name")) in physical
             and (field.get("FieldName") or field.get("field_name") or field.get("name"))
-            != "_ov_content_empty"
+            != "_vk_content_empty"
         ]
         meta["FullText"] = (
             [dict(item) for item in meta.get("FullText", [])]
@@ -1672,7 +1672,7 @@ class OpenGaussCollection(OpenGaussFulltextMixin, OpenGaussRetrievalMixin, IColl
                             _quote_identifier(column_name) for column_name in column_names
                         )
                         insert_placeholders = ", ".join(placeholders)
-                        cursor.execute("SAVEPOINT ov_upsert_insert")
+                        cursor.execute("SAVEPOINT vk_upsert_insert")
                         try:
                             cursor.execute(
                                 f"INSERT INTO {table_identifier} ({columns_sql}) "
@@ -1684,7 +1684,7 @@ class OpenGaussCollection(OpenGaussFulltextMixin, OpenGaussRetrievalMixin, IColl
                             # A disconnected cursor must not obscure the original failure.
                             if getattr(error, "pgcode", None) != "23505":
                                 raise
-                            cursor.execute("ROLLBACK TO SAVEPOINT ov_upsert_insert")
+                            cursor.execute("ROLLBACK TO SAVEPOINT vk_upsert_insert")
                             if update_set:
                                 cursor.execute(
                                     f"UPDATE {table_identifier} SET {update_set} "
@@ -1700,7 +1700,7 @@ class OpenGaussCollection(OpenGaussFulltextMixin, OpenGaussRetrievalMixin, IColl
                                 raise RuntimeError(
                                     f"openGauss concurrent upsert recovery failed for {record_id!r}"
                                 ) from error
-                        cursor.execute("RELEASE SAVEPOINT ov_upsert_insert")
+                        cursor.execute("RELEASE SAVEPOINT vk_upsert_insert")
                 if maintain_sparse:
                     self._sync_sparse_postings_on_cursor(
                         cursor, [row[0] for row in prepared_records]

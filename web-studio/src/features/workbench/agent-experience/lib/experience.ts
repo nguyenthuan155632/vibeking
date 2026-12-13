@@ -238,7 +238,7 @@ export function normalizeSourceTrajectoryLinks(
 }
 
 /** Local-storage key tracking the last time each experience was seen. */
-const EXPERIENCE_LAST_SEEN_KEY = 'ov_agent_experience_last_seen'
+const EXPERIENCE_LAST_SEEN_KEY = 'vk_agent_experience_last_seen'
 
 type LastSeenMap = Record<string, number>
 

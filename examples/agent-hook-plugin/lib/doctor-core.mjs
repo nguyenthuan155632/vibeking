@@ -1,7 +1,7 @@
 /**
  * Harness-agnostic building blocks for the memory plugin doctor scripts.
  *
- * Each harness ships a thin `ov-memory-doctor.mjs` entrypoint that knows its
+ * Each harness ships a thin `vk-memory-doctor.mjs` entrypoint that knows its
  * own install layout (where the plugin is registered, which hooks file, which
  * state directory) and delegates everything that is the same everywhere to
  * this module: config-file inspection, API key display, base URL linting,
@@ -20,7 +20,7 @@ import { homedir } from "node:os";
 import { join, resolve as resolvePath } from "node:path";
 
 import { HARNESS_CONFIG_KEYS, HARNESS_KEYS, harnessKey, KNOB_BY_NAME, pluginConfigKeys } from "./config-schema.mjs";
-import { buildOvHeaders } from "./ov-http.mjs";
+import { buildVkHeaders } from "./vk-http.mjs";
 import { resolveWorkspaceSettings } from "./plugin-config.mjs";
 import { peerScopeMemoPath } from "./recall-core.mjs";
 import { CONFIG_DIR_NAME, LOCAL_FILE, TEAM_FILE, workspaceConfigPaths } from "./workspace-config.mjs";
@@ -222,7 +222,7 @@ export function lintBaseUrl(url) {
   const problems = [];
   const value = String(url ?? "");
   if (!value.trim()) {
-    problems.push({ level: "fail", message: "base URL is empty", fix: "set url in ovcli.conf or VIBEKING_URL" });
+    problems.push({ level: "fail", message: "base URL is empty", fix: "set url in vkcli.conf or VIBEKING_URL" });
     return problems;
   }
   if (value !== value.trim() || /\s/.test(value)) {
@@ -298,20 +298,20 @@ export function inspectJsonFile(path) {
   return out;
 }
 
-const KNOWN_OVCLI_KEYS = new Set([
+const KNOWN_VKCLI_KEYS = new Set([
   "url", "api_key", "root_api_key", "account", "user", "account_id", "user_id",
   "actor_peer_id", "peer_id", "agent_id", "timeout", "output", "echo_command",
   "extra_headers", "gateway_token", "auth_mode", "ldap_username", "ldap_password", "plugin",
 ]);
 
-/** Keys in ovcli.conf that neither the CLI nor the plugins read — usually typos. */
-export function unknownOvcliKeys(data) {
+/** Keys in vkcli.conf that neither the CLI nor the plugins read — usually typos. */
+export function unknownVkcliKeys(data) {
   if (!data || typeof data !== "object") return [];
-  return Object.keys(data).filter((k) => !KNOWN_OVCLI_KEYS.has(k));
+  return Object.keys(data).filter((k) => !KNOWN_VKCLI_KEYS.has(k));
 }
 
 /**
- * Every knob a harness loader reads out of `ovcli.conf`'s `plugin` section.
+ * Every knob a harness loader reads out of `vkcli.conf`'s `plugin` section.
  *
  * `plugin` is on the allowlist above, which used to mean everything inside it
  * went unchecked — so `peerSorce` sat there doing nothing with no complaint.
@@ -490,7 +490,7 @@ export async function httpProbe({ url, method = "GET", headers = {}, body, timeo
 // A connection record carries no `sendIdentityHeaders`: the doctor asks with
 // the identity and reports whatever the server echoes back.
 function authHeaders(conn, { identity = true } = {}) {
-  return buildOvHeaders(conn, { actorPeerId: conn.peerId, identityHeaders: identity });
+  return buildVkHeaders(conn, { actorPeerId: conn.peerId, identityHeaders: identity });
 }
 
 export function serverErrorMessage(probe) {
@@ -577,7 +577,7 @@ export function assessProbes(report, probes, conn, keyInfo) {
       health = authed;
     } else if (!conn.apiKey && !conn.account && !conn.user) {
       report.fail(`GET /health → ${health.status} and no credentials are configured`, serverErrorMessage(health),
-        "this deployment authenticates /health itself; set api_key in ~/.vibeking/ovcli.conf or VIBEKING_API_KEY");
+        "this deployment authenticates /health itself; set api_key in ~/.vibeking/vkcli.conf or VIBEKING_API_KEY");
       return summary;
     } else {
       report.fail(`api key rejected on /health → ${authed?.status || health.status}`,
@@ -598,9 +598,9 @@ export function assessProbes(report, probes, conn, keyInfo) {
   }
   if (health.status === 503 && health.json?.status === "pending_initialization") {
     const fixes = Array.isArray(health.json.fix) ? health.json.fix.map((f) => `- ${f}`).join("\n") : "";
-    report.fail("the VibeKing docker container is up but has no ov.conf — every request answers 503 until it does",
+    report.fail("the VibeKing docker container is up but has no vk.conf — every request answers 503 until it does",
       `${health.json.error || ""}${health.json.config_file ? ` (expected at ${health.json.config_file} inside the container)` : ""}${fixes ? `\n${fixes}` : ""}`,
-      "mount ~/.vibeking (holding ov.conf) at /app/.vibeking, or run `docker exec -it vibeking vibeking-server init`");
+      "mount ~/.vibeking (holding vk.conf) at /app/.vibeking, or run `docker exec -it vibeking vibeking-server init`");
     return summary;
   }
   if (!health.ok || !health.json) {
@@ -623,7 +623,7 @@ export function assessProbes(report, probes, conn, keyInfo) {
     report.ok(`credentials accepted — account=${identity.account_id} user=${identity.user_id} role=${identity.role}`);
     if (identity.role === "root") {
       report.warn("using the ROOT api key", "root keys are rejected on tenant-data APIs and /mcp in api_key mode (403 'ROOT API keys cannot access tenant-scoped data APIs')",
-        "create a user key (POST /api/v1/admin/accounts/<account>/users with the root key) and put that in ovcli.conf");
+        "create a user key (POST /api/v1/admin/accounts/<account>/users with the root key) and put that in vkcli.conf");
     }
     if (summary.authMode === "api_key" && keyInfo?.format === "v2") {
       if (keyInfo.account && keyInfo.account !== identity.account_id) {
@@ -646,14 +646,14 @@ export function assessProbes(report, probes, conn, keyInfo) {
     if (identity?.account_id) summary.identity = { account: identity.account_id, user: identity.user_id, role: identity.role };
   } else if (conn.apiKey) {
     report.fail("api key rejected", `/health answered 200 but returned no identity for the key (${keyInfo?.display || "?"}) — the key is invalid, revoked, or belongs to another deployment`,
-      "check the key in ovcli.conf / VIBEKING_API_KEY against the one issued by the server admin");
+      "check the key in vkcli.conf / VIBEKING_API_KEY against the one issued by the server admin");
   } else if (summary.authMode === "api_key") {
     report.fail("no api key configured but the server requires one (auth_mode=api_key)", "",
-      "set api_key in ~/.vibeking/ovcli.conf or VIBEKING_API_KEY");
+      "set api_key in ~/.vibeking/vkcli.conf or VIBEKING_API_KEY");
   } else if (summary.authMode === "trusted") {
     if (!conn.account || !conn.user) {
       report.fail("server is in trusted mode and needs account + user", "requests without X-VibeKing-Account/User are rejected with HTTP 400",
-        "set account and user in ovcli.conf (or VIBEKING_ACCOUNT / VIBEKING_USER)");
+        "set account and user in vkcli.conf (or VIBEKING_ACCOUNT / VIBEKING_USER)");
     } else {
       summary.authOk = true;
       report.ok(`trusted mode — identity from headers account=${conn.account} user=${conn.user}`);
@@ -802,7 +802,7 @@ export function checkWorkspace(report, { cwd = process.cwd(), env = process.env,
   const summary = { root, rootKind, kind: git?.kind || "", files: [], settings: {}, provenance: {} };
   if (!root) {
     report.info(`not a workspace: ${homeShort(cwd)} is in no git repository and has no ${CONFIG_DIR_NAME}/${TEAM_FILE} above it`);
-    report.info("memories here carry no workspace peer and go to your user-level space; ovcli.conf and env still apply");
+    report.info("memories here carry no workspace peer and go to your user-level space; vkcli.conf and env still apply");
     report.info(`to give this directory its own memory, create ${CONFIG_DIR_NAME}/${TEAM_FILE} here with ${WORKSPACE_PEER_HINT}`);
     return summary;
   }
@@ -826,7 +826,7 @@ export function checkWorkspace(report, { cwd = process.cwd(), env = process.env,
 
   const keys = Object.keys(resolved.provenance || {}).sort();
   if (!keys.length) {
-    report.info("no workspace layer sets anything — every value comes from ovcli.conf, ov.conf or the environment");
+    report.info("no workspace layer sets anything — every value comes from vkcli.conf, vk.conf or the environment");
   }
   for (const key of keys) {
     const entry = resolved.provenance[key];
@@ -924,24 +924,24 @@ export function existsPath(path) {
 // Server health
 //
 // `GET /ready` is the server's own verdict on its subsystems and works
-// against any deployment. The port and ov.conf checks only apply when the
+// against any deployment. The port and vk.conf checks only apply when the
 // server runs on this machine (loopback url). Everything else server-side —
 // config validation, live embedding probe, native engine, disk — is
 // `vibeking-server doctor`, which runs in the server's Python environment.
 // ---------------------------------------------------------------------------
 
-// Every harness reads the ov.conf section named after it, so every one of
+// Every harness reads the vk.conf section named after it, so every one of
 // those names is a block a user may have written and the server refuses.
-const PLUGIN_ONLY_OV_CONF_KEYS = Object.fromEntries(
+const PLUGIN_ONLY_VK_CONF_KEYS = Object.fromEntries(
   Object.values(HARNESS_KEYS)
-    .map((key) => [key, `ovcli.conf plugin.${key}`]),
+    .map((key) => [key, `vkcli.conf plugin.${key}`]),
 );
 const READY_OK_VALUES = new Set(["ok", "not_configured", "not_supported"]);
 const READY_FIXES = {
-  embedding: "the server cannot embed with the configured provider — check embedding.dense.{provider,model,api_key,api_base} in ov.conf; `vibeking-server doctor` shows the provider's reply",
+  embedding: "the server cannot embed with the configured provider — check embedding.dense.{provider,model,api_key,api_base} in vk.conf; `vibeking-server doctor` shows the provider's reply",
   vectordb: "the vector index is unhealthy — check <storage.workspace>/vectordb and the server log; stop duplicate servers on the same workspace",
   agfs: "the content filesystem failed — check <storage.workspace>/vibe, free disk space and the server log",
-  ollama: "start Ollama (or fix its host/port in ov.conf) — the server cannot reach it",
+  ollama: "start Ollama (or fix its host/port in vk.conf) — the server cannot reach it",
 };
 
 function isObject(v) {
@@ -949,28 +949,28 @@ function isObject(v) {
 }
 
 /**
- * ov.conf keys that only the plugins read. The server validates its config
+ * vk.conf keys that only the plugins read. The server validates its config
  * strictly and refuses to start on them, which shows up as "the server is
- * gone since I edited ov.conf". Returns [{ level, message, detail, fix }].
+ * gone since I edited vk.conf". Returns [{ level, message, detail, fix }].
  */
 export function lintServerConf(data) {
   const out = [];
   if (!isObject(data)) return out;
-  for (const [key, dest] of Object.entries(PLUGIN_ONLY_OV_CONF_KEYS)) {
+  for (const [key, dest] of Object.entries(PLUGIN_ONLY_VK_CONF_KEYS)) {
     if (!(key in data)) continue;
     out.push({
       level: "warn",
-      message: `ov.conf has a top-level '${key}' block, which the server rejects at startup ("Unknown config field '${key}'")`,
+      message: `vk.conf has a top-level '${key}' block, which the server rejects at startup ("Unknown config field '${key}'")`,
       detail: "the plugin reads it, vibeking-server does not; a server that is already running is unaffected until its next restart",
-      fix: `move those settings to ${dest} (or VIBEKING_* env) and delete the block; if this ov.conf never starts a server, ignore`,
+      fix: `move those settings to ${dest} (or VIBEKING_* env) and delete the block; if this vk.conf never starts a server, ignore`,
     });
   }
   if (isObject(data.server) && "url" in data.server) {
     out.push({
       level: "warn",
-      message: "ov.conf server.url is rejected by the server at startup (\"Extra inputs are not permitted\")",
+      message: "vk.conf server.url is rejected by the server at startup (\"Extra inputs are not permitted\")",
       detail: "only the plugin and the CLI read server.url; the server validates its section strictly",
-      fix: "put the url in ovcli.conf (url) and remove server.url; if this ov.conf never starts a server, ignore",
+      fix: "put the url in vkcli.conf (url) and remove server.url; if this vk.conf never starts a server, ignore",
     });
   }
   return out;
@@ -1087,9 +1087,9 @@ function urlHostPort(baseUrl) {
  * The "Server health" section. `health` is the /health probe already taken
  * for the Connection section (effectiveHealthProbe, so a gateway that gates
  * /health does not read as "the server never answered"); `conn` carries the
- * credentials /ready may also need; `ovConf` is inspectJsonFile(<ov.conf path>).
+ * credentials /ready may also need; `vkConf` is inspectJsonFile(<vk.conf path>).
  */
-export async function checkServerHealth(report, { baseUrl, ovConf, health, conn = null, offline = false, timeoutMs = 5000 } = {}) {
+export async function checkServerHealth(report, { baseUrl, vkConf, health, conn = null, offline = false, timeoutMs = 5000 } = {}) {
   report.section("Server health");
   const answered = Boolean(health && !health.error && health.ok && isObject(health.json));
   const summary = { local: isLoopbackUrl(baseUrl), reachable: answered, ready: null, listener: null };
@@ -1098,8 +1098,8 @@ export async function checkServerHealth(report, { baseUrl, ovConf, health, conn 
   if (!summary.local) {
     report.info(`server at ${target?.host || baseUrl} is not on this machine — only /ready is probed; \`vibeking-server doctor\` on the server host covers the rest`);
   } else {
-    if (ovConf?.ok) {
-      for (const f of lintServerConf(ovConf.data)) report[f.level](f.message, f.detail, f.fix);
+    if (vkConf?.ok) {
+      for (const f of lintServerConf(vkConf.data)) report[f.level](f.message, f.detail, f.fix);
     }
     const listener = findPortListener(target.port);
     if (listener.pid) {
@@ -1129,13 +1129,13 @@ export async function checkServerHealth(report, { baseUrl, ovConf, health, conn 
 // lines in between (Claude Code's enable verdict). Each segment takes the harness spec `runDoctor` already carries.
 // ---------------------------------------------------------------------------
 
-/** ovcli.conf and ov.conf: where they are, whether they parse, what sits in them. */
+/** vkcli.conf and vk.conf: where they are, whether they parse, what sits in them. */
 export function inspectConfigFiles(report, { harness = "", launcherHint = "this harness" } = {}) {
   const key = harnessKey(harness);
-  const cliConf = inspectJsonFile(expandHome(process.env.VIBEKING_CLI_CONFIG_FILE || join(homedir(), ".vibeking", "ovcli.conf")));
-  const ovConf = inspectJsonFile(expandHome(process.env.VIBEKING_CONFIG_FILE || join(homedir(), ".vibeking", "ov.conf")));
+  const cliConf = inspectJsonFile(expandHome(process.env.VIBEKING_CLI_CONFIG_FILE || join(homedir(), ".vibeking", "vkcli.conf")));
+  const vkConf = inspectJsonFile(expandHome(process.env.VIBEKING_CONFIG_FILE || join(homedir(), ".vibeking", "vk.conf")));
 
-  for (const [label, conf] of [["ovcli.conf", cliConf], ["ov.conf", ovConf]]) {
+  for (const [label, conf] of [["vkcli.conf", cliConf], ["vk.conf", vkConf]]) {
     if (!conf.exists) {
       report.info(`${label}: ${homeShort(conf.path)} not present`);
       continue;
@@ -1145,28 +1145,28 @@ export function inspectConfigFiles(report, { harness = "", launcherHint = "this 
       continue;
     }
     report.ok(`${label}: ${homeShort(conf.path)} (mode ${conf.mode}, ${fmtBytes(conf.size)})`);
-    if (label === "ov.conf") {
-      if (key && conf.data[key]) report.info(`ov.conf has a legacy ${key} block (still honoured; prefer ovcli.conf plugin.${key} or env vars)`);
+    if (label === "vk.conf") {
+      if (key && conf.data[key]) report.info(`vk.conf has a legacy ${key} block (still honoured; prefer vkcli.conf plugin.${key} or env vars)`);
       continue;
     }
-    if (conf.mode !== "600" && conf.mode !== "400") report.warn("ovcli.conf is not private", `mode ${conf.mode}; it holds the api key`, `chmod 600 ${homeShort(conf.path)}`);
-    const unknown = unknownOvcliKeys(conf.data);
-    if (unknown.length) report.warn("ovcli.conf has keys nobody reads", unknown.join(", "), "typos such as apiKey/base_url/token are silently ignored — use url, api_key, account, user");
-    // `plugin` is on the ovcli allowlist, so nothing inside it is checked
+    if (conf.mode !== "600" && conf.mode !== "400") report.warn("vkcli.conf is not private", `mode ${conf.mode}; it holds the api key`, `chmod 600 ${homeShort(conf.path)}`);
+    const unknown = unknownVkcliKeys(conf.data);
+    if (unknown.length) report.warn("vkcli.conf has keys nobody reads", unknown.join(", "), "typos such as apiKey/base_url/token are silently ignored — use url, api_key, account, user");
+    // `plugin` is on the vkcli allowlist, so nothing inside it is checked
     // there — a misspelled knob would just sit doing nothing.
     for (const { key: knob, suggestion } of unknownPluginKeys(conf.data.plugin)) {
-      report.warn(`ovcli.conf ${knob} is not a knob any plugin reads`, "", suggestion ? `did you mean ${suggestion}?` : "remove it, or check the plugin README for the knob you meant");
+      report.warn(`vkcli.conf ${knob} is not a knob any plugin reads`, "", suggestion ? `did you mean ${suggestion}?` : "remove it, or check the plugin README for the knob you meant");
     }
     if (conf.data.extra_headers && Object.keys(conf.data.extra_headers).some((h) => /^x-api-key$/i.test(h))) {
-      report.warn("ovcli.conf extra_headers sets X-API-Key", "the server prefers X-API-Key over Authorization: Bearer, so it shadows api_key");
+      report.warn("vkcli.conf extra_headers sets X-API-Key", "the server prefers X-API-Key over Authorization: Bearer, so it shadows api_key");
     }
     const sections = Object.keys(conf.data.plugin || {}).filter((k) => HARNESS_CONFIG_KEYS.has(k));
     const others = sections.filter((k) => harnessKey(k) !== key);
     if (key && others.length && !sections.some((k) => harnessKey(k) === key)) {
-      report.info(`ovcli.conf ${others.map((k) => `plugin.${k}`).join(", ")} settings do not apply to ${launcherHint} (use plugin.${key})`);
+      report.info(`vkcli.conf ${others.map((k) => `plugin.${k}`).join(", ")} settings do not apply to ${launcherHint} (use plugin.${key})`);
     }
   }
-  return { cliConf, ovConf };
+  return { cliConf, vkConf };
 }
 
 /**
@@ -1180,46 +1180,46 @@ export function inspectConfigFiles(report, { harness = "", launcherHint = "this 
  * block from `server.root_api_key`.
  *
  * The identity has no such answer to read, so account and user follow the chain
- * in `resolveConnection` step for step: pinned to ovcli.conf it ends
+ * in `resolveConnection` step for step: pinned to vkcli.conf it ends
  * at that file's `plugin` section, and otherwise the environment wins and
- * ov.conf's harness block is last.
+ * vk.conf's harness block is last.
  */
-export function credentialSources(cfg, cliConf, ovConf, { section = harnessKey(cfg.harness || "") } = {}) {
+export function credentialSources(cfg, cliConf, vkConf, { section = harnessKey(cfg.harness || "") } = {}) {
   const env = process.env;
   const cliShort = homeShort(cliConf.path);
-  const ovShort = homeShort(ovConf.path);
+  const vkShort = homeShort(vkConf.path);
   const cli = cliConf.ok ? cliConf.data : {};
-  const ov = ovConf.ok ? ovConf.data : {};
+  const vk = vkConf.ok ? vkConf.data : {};
   const plugin = cli.plugin || {};
   const scoped = (section && plugin[section]) || {};
-  const block = (section && ov[section]) || {};
-  const server = ov.server || {};
-  // Pinned to ovcli.conf, the chain never looks at the environment; forced to
+  const block = (section && vk[section]) || {};
+  const server = vk.server || {};
+  // Pinned to vkcli.conf, the chain never looks at the environment; forced to
   // the environment, it never looks at a file.
-  const pinned = cfg.credentialSource === "ovcli";
+  const pinned = cfg.credentialSource === "vkcli";
   const envOnly = /^(env|environment)$/i.test(String(env.VIBEKING_CREDENTIAL_SOURCE || env.VIBEKING_CREDENTIALS_SOURCE || "").trim());
 
   const envUrl = env.VIBEKING_URL || env.VIBEKING_BASE_URL;
   const url = (!pinned && envUrl) ? "env"
     : envOnly ? "default (http://127.0.0.1:1933)"
       : cli.url ? cliShort
-        : server.url ? ovShort
-          : (server.host || server.port) ? `${ovShort} server.host/port` : "default (http://127.0.0.1:1933)";
+        : server.url ? vkShort
+          : (server.host || server.port) ? `${vkShort} server.host/port` : "default (http://127.0.0.1:1933)";
 
   let apiKey;
   if (cfg.apiKeySource === "env") {
     apiKey = env.VIBEKING_BEARER_TOKEN ? "env VIBEKING_BEARER_TOKEN" : "env VIBEKING_API_KEY";
-  } else if (cfg.apiKeySource === "ovcli") {
+  } else if (cfg.apiKeySource === "vkcli") {
     apiKey = cli.api_key ? cliShort
       : scoped.apiKey ? `${cliShort} plugin.${section}.apiKey`
         : plugin.apiKey ? `${cliShort} plugin.apiKey` : cliShort;
-  } else if (cfg.apiKeySource === "ov") {
-    apiKey = block.apiKey ? `${ovShort} ${section}.apiKey`
-      : server.root_api_key ? `${ovShort} server.root_api_key` : ovShort;
+  } else if (cfg.apiKeySource === "vk") {
+    apiKey = block.apiKey ? `${vkShort} ${section}.apiKey`
+      : server.root_api_key ? `${vkShort} server.root_api_key` : vkShort;
   } else if (cfg.apiKeySource === "host") {
     apiKey = "the host application";
   } else {
-    apiKey = pinned ? "(none — ovcli.conf mode ignores env)"
+    apiKey = pinned ? "(none — vkcli.conf mode ignores env)"
       : envOnly ? "(none — env mode reads no file)" : "(none)";
   }
 
@@ -1229,7 +1229,7 @@ export function credentialSources(cfg, cliConf, ovConf, { section = harnessKey(c
         : cliValue ? cliShort
           : scoped[name] ? `${cliShort} plugin.${section}.${name}`
             : plugin[name] ? `${cliShort} plugin.${name}`
-              : (!pinned && block[name]) ? `${ovShort} ${section}.${name}` : "(unset)"
+              : (!pinned && block[name]) ? `${vkShort} ${section}.${name}` : "(unset)"
   );
   return {
     url,
@@ -1247,16 +1247,16 @@ export function reportCredentials(report, cfg, sources, { account = "", user = "
   report.info(`url      ${cfg.baseUrl}  ← ${sources.url}`);
   for (const p of lintBaseUrl(cfg.baseUrl)) report[p.level](p.message, "", p.fix);
   if (sources.url.startsWith("default") && !isLoopbackUrl(cfg.baseUrl)) report.info("url fell back to the built-in default");
-  else if (sources.url.startsWith("default")) report.warn("no url configured — using the built-in default http://127.0.0.1:1933", "only right when the server runs on this machine", "set url in ovcli.conf or VIBEKING_URL");
+  else if (sources.url.startsWith("default")) report.warn("no url configured — using the built-in default http://127.0.0.1:1933", "only right when the server runs on this machine", "set url in vkcli.conf or VIBEKING_URL");
 
   const keyInfo = describeApiKey(cfg.apiKey);
   report.info(`api_key  ${keyInfo.display}  ← ${sources.apiKey}`);
   for (const p of keyInfo.problems) report.warn(`api key ${p}`, "", "re-copy the key exactly as issued");
   if (sources.apiKey.includes("root_api_key")) {
-    report.warn("api key falls back to ov.conf server.root_api_key", "the root key is refused on tenant data APIs and /mcp in api_key mode; against a remote server it is simply the wrong key",
-      "put a user/admin key in ovcli.conf api_key (or VIBEKING_API_KEY)");
+    report.warn("api key falls back to vk.conf server.root_api_key", "the root key is refused on tenant data APIs and /mcp in api_key mode; against a remote server it is simply the wrong key",
+      "put a user/admin key in vkcli.conf api_key (or VIBEKING_API_KEY)");
   }
-  if (!keyInfo.present && !isLoopbackUrl(cfg.baseUrl)) report.warn("no api key configured for a non-local server", "", "set api_key in ovcli.conf or VIBEKING_API_KEY");
+  if (!keyInfo.present && !isLoopbackUrl(cfg.baseUrl)) report.warn("no api key configured for a non-local server", "", "set api_key in vkcli.conf or VIBEKING_API_KEY");
   report.info(`account  ${account || "(unset)"}  ← ${sources.account}`);
   report.info(`user     ${user || "(unset)"}  ← ${sources.user}`);
   if (keyInfo.format === "v2") {
@@ -1325,7 +1325,7 @@ export function reportToggles(report, cfg, { harness = "" } = {}, toggles = []) 
   report.info(`toggles  ${toggles.join(", ")}`);
   if (!cfg.autoRecall || !cfg.autoCapture || cfg.noAutoInject) {
     report.warn("one or more injection paths are switched off", toggles.join(", "),
-      `check VIBEKING_AUTO_RECALL / VIBEKING_AUTO_CAPTURE / VIBEKING_NO_AUTO_INJECT and ovcli.conf plugin.${harnessKey(harness)}`);
+      `check VIBEKING_AUTO_RECALL / VIBEKING_AUTO_CAPTURE / VIBEKING_NO_AUTO_INJECT and vkcli.conf plugin.${harnessKey(harness)}`);
   }
 }
 
@@ -1368,7 +1368,7 @@ export function parseArgs(argv) {
     else if (arg === "--no-color") opts.color = false;
     else if (arg === "--timeout") opts.timeoutMs = Math.max(1000, Number(argv[++i]) || 5000);
     else if (arg === "-h" || arg === "--help") {
-      console.log("usage: ov-memory-doctor.mjs [--json] [--offline] [--timeout <ms>] [--no-color]");
+      console.log("usage: vk-memory-doctor.mjs [--json] [--offline] [--timeout <ms>] [--no-color]");
       process.exit(0);
     }
   }
@@ -1457,7 +1457,7 @@ export async function runDoctor(host) {
   const workspace = checkWorkspace(report, { clientVersion: cfg.clientVersion });
   const identity = host.resolveIdentity(cfg);
   const connection = await checkConnection(report, cfg, { ...configInfo, ...identity }, opts, host);
-  const serverHealth = await checkServerHealth(report, { baseUrl: cfg.baseUrl, ovConf: configInfo.ovConf, health: effectiveHealthProbe(connection?.probes), conn: connection?.conn, offline: opts.offline, timeoutMs: opts.timeoutMs });
+  const serverHealth = await checkServerHealth(report, { baseUrl: cfg.baseUrl, vkConf: configInfo.vkConf, health: effectiveHealthProbe(connection?.probes), conn: connection?.conn, offline: opts.offline, timeoutMs: opts.timeoutMs });
   host.checkActivity(report, cfg, connection);
 
   if (opts.json) {

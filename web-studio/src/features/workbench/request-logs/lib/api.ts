@@ -1,8 +1,8 @@
-import { getConsoleAudit, getOvResult } from '#/shared/api/ov-client/index'
+import { getConsoleAudit, getVkResult } from '#/shared/api/vk-client/index'
 import type {
   ConsoleAuditQuery,
   ConsoleAuditResult,
-} from '@ov-server/api/v1/console'
+} from '@vk-server/api/v1/console'
 
 import type { AuditFilters } from '#/features/workbench/request-logs/types/audit'
 
@@ -50,7 +50,7 @@ export function fetchAuditLogs(
   page: number,
   pageSize: number,
 ): Promise<ConsoleAuditResult> {
-  return getOvResult<ConsoleAuditResult>(
+  return getVkResult<ConsoleAuditResult>(
     getConsoleAudit({
       query: buildAuditQuery(filters, page, pageSize),
     }),

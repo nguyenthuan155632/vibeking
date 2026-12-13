@@ -67,7 +67,7 @@ it('groups workspace choices by endpoint despite different identities and creden
     userId: 'default',
   }
   localStorage.setItem(
-    'ov_console_connection_profiles',
+    'vk_console_connection_profiles',
     JSON.stringify({
       activeId: 'second',
       profiles: [
@@ -89,7 +89,7 @@ it('groups workspace choices by endpoint despite different identities and creden
         {
           id: 'third',
           name: 'Remote',
-          connection: { ...connection, baseUrl: 'https://remote.test/ov' },
+          connection: { ...connection, baseUrl: 'https://remote.test/vk' },
         },
       ],
     }),
@@ -121,7 +121,7 @@ it('groups workspace choices by endpoint despite different identities and creden
     screen.getByRole('combobox', { name: 'connectionChoice' }).textContent,
   ).toContain('openSourceConnection · remote.test')
   fireEvent.click(screen.getByRole('button', { name: 'next' }))
-  expect(screen.getAllByText('https://remote.test/ov').length).toBeGreaterThan(
+  expect(screen.getAllByText('https://remote.test/vk').length).toBeGreaterThan(
     0,
   )
   fireEvent.click(screen.getByRole('button', { name: 'back' }))
@@ -136,7 +136,7 @@ it('groups workspace choices by endpoint despite different identities and creden
 })
 it('requires a fresh API key each time for a saved connection', () => {
   localStorage.setItem(
-    'ov_console_connection_profiles',
+    'vk_console_connection_profiles',
     JSON.stringify({
       activeId: 'saved',
       profiles: [
@@ -145,7 +145,7 @@ it('requires a fresh API key each time for a saved connection', () => {
           name: 'Saved',
           connection: {
             serviceSelection: 'opensource',
-            baseUrl: 'https://saved.server.test/ov',
+            baseUrl: 'https://saved.server.test/vk',
             apiKey: 'saved-user-key',
             adminApiKey: 'saved-admin-key',
             accountId: 'default',
@@ -156,7 +156,7 @@ it('requires a fresh API key each time for a saved connection', () => {
     }),
   )
   const first = render(<StudioSetup onComplete={vi.fn()} />)
-  expect(screen.getByText('https://saved.server.test/ov')).toBeTruthy()
+  expect(screen.getByText('https://saved.server.test/vk')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'next' }))
   const key = screen.getByLabelText<HTMLInputElement>('keyLabel')
   expect(key.value).toBe('')
@@ -173,7 +173,7 @@ it('requires a fresh API key each time for a saved connection', () => {
 })
 it('reuses an existing profile only after the user reenters its API key', async () => {
   localStorage.setItem(
-    'ov_console_connection_profiles',
+    'vk_console_connection_profiles',
     JSON.stringify({
       activeId: 'saved',
       profiles: [
@@ -182,7 +182,7 @@ it('reuses an existing profile only after the user reenters its API key', async 
           name: 'Saved',
           connection: {
             serviceSelection: 'opensource',
-            baseUrl: 'https://saved.server.test/ov',
+            baseUrl: 'https://saved.server.test/vk',
             apiKey: 'saved-user-key',
             adminApiKey: '',
             accountId: 'team',
@@ -209,7 +209,7 @@ it('reuses an existing profile only after the user reenters its API key', async 
 })
 it('ignores a saved profile of a service type that no longer exists', () => {
   localStorage.setItem(
-    'ov_console_connection_profiles',
+    'vk_console_connection_profiles',
     JSON.stringify({
       activeId: 'removed',
       profiles: [
@@ -218,7 +218,7 @@ it('ignores a saved profile of a service type that no longer exists', () => {
           name: 'Removed',
           connection: {
             serviceSelection: 'volcengine',
-            baseUrl: 'https://saved.removed.test/ov',
+            baseUrl: 'https://saved.removed.test/vk',
             apiKey: 'saved-user-key',
             adminApiKey: '',
             accountId: 'default',
@@ -229,7 +229,7 @@ it('ignores a saved profile of a service type that no longer exists', () => {
     }),
   )
   render(<StudioSetup onComplete={vi.fn()} />)
-  expect(screen.queryByText('https://saved.removed.test/ov')).toBeNull()
+  expect(screen.queryByText('https://saved.removed.test/vk')).toBeNull()
   expect(
     screen.getByLabelText<HTMLInputElement>('settings:fields.baseUrl').value,
   ).toBe('')
@@ -354,7 +354,7 @@ it('keeps the user in setup on verification failure', async () => {
 it('cancels an in-flight verification without replacing the saved workspace', async () => {
   const onCancel = vi.fn()
   const onComplete = vi.fn()
-  localStorage.setItem('ov_studio_setup', 'complete')
+  localStorage.setItem('vk_studio_setup', 'complete')
   mocks.verify.mockImplementationOnce(() => new Promise(() => {}))
   render(<StudioSetup onComplete={onComplete} onCancel={onCancel} />)
   fireEvent.change(screen.getByLabelText('settings:fields.baseUrl'), {
@@ -369,7 +369,7 @@ it('cancels an in-flight verification without replacing the saved workspace', as
   expect(onCancel).toHaveBeenCalledOnce()
   expect(onComplete).not.toHaveBeenCalled()
   expect(mocks.complete).not.toHaveBeenCalled()
-  expect(localStorage.getItem('ov_studio_setup')).toBe('complete')
+  expect(localStorage.getItem('vk_studio_setup')).toBe('complete')
 })
 
 it('offers no exit on first use', () => {

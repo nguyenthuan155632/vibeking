@@ -180,7 +180,7 @@ async function recoverStaleProcessing(dir) {
  * Enqueue a failed operation to local disk.
  *
  * @param {string} type - "addMessage" or "commitSession"
- * @param {string} sessionId - OV session ID
+ * @param {string} sessionId - VK session ID
  * @param {object} payload - the data that failed to send
  * @param {object} options
  * @param {number} options.createdAt - optional queue timestamp override

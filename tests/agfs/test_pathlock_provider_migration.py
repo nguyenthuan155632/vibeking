@@ -76,7 +76,7 @@ Path(sys.argv[2]).write_text(json.dumps(handoff))
     handoff = json.loads(handoff_file.read_text())
     assert handoff["handle_mode"] == "lock_path"
     coverage = handoff["covered_paths"]
-    old_files = {p: p.read_bytes() for p in (tmp_path / "vibe").rglob(".exact.ovlock.*")}
+    old_files = {p: p.read_bytes() for p in (tmp_path / "vibe").rglob(".exact.vklock.*")}
     assert len(old_files) == 2
     if historic:
         handoff.pop("handle_mode")
@@ -257,7 +257,7 @@ async def test_sqlite_backlog_migrates_to_redis_and_is_consumed(
     assert producer.returncode == 0, producer.stderr
     expected = json.loads(manifest.read_text())
     by_uri = {item["uri"]: item for item in expected}
-    old_files = {p: p.read_bytes() for p in (tmp_path / "vibe").rglob(".exact.ovlock.*")}
+    old_files = {p: p.read_bytes() for p in (tmp_path / "vibe").rglob(".exact.vklock.*")}
     assert len(old_files) == 2
     # The previous writer has exited. Bootstrap against the same SQLite database,
     # immediately switching only the lock provider to Redis.
@@ -427,7 +427,7 @@ async def test_two_queue_managers_recover_same_backlog_coverage(tmp_path, monkey
     by_task = {item["task_id"]: item for item in expected}
     assert len(by_task) == 2
     assert len({item["old_owner"] for item in expected}) == 1
-    old_files = {p: p.read_bytes() for p in (tmp_path / "vibe").rglob(".exact.ovlock.*")}
+    old_files = {p: p.read_bytes() for p in (tmp_path / "vibe").rglob(".exact.vklock.*")}
     assert len(old_files) == 1
     config = RagfsBindingConfig(
         agfs=AGFSConfig(

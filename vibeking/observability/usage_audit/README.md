@@ -290,10 +290,10 @@ All endpoints live on the VibeKing Server side:
 The Console frontend accesses them through the Console server's allowlist proxy:
 
 ```text
-/console/api/v1/ov/console/dashboard/summary
-/console/api/v1/ov/console/tokens
-/console/api/v1/ov/console/context-commits
-/console/api/v1/ov/console/audit
+/console/api/v1/vk/console/dashboard/summary
+/console/api/v1/vk/console/tokens
+/console/api/v1/vk/console/context-commits
+/console/api/v1/vk/console/audit
 ```
 
 Permission requirements:
@@ -450,7 +450,7 @@ curl "http://127.0.0.1:1933/api/v1/console/dashboard/summary" \
   -H "X-VibeKing-User: default" \
 ```
 
-If you use the Console server, access the `/console/api/v1/ov/console/*` proxy paths instead.
+If you use the Console server, access the `/console/api/v1/vk/console/*` proxy paths instead.
 
 ## Tests
 
@@ -520,7 +520,7 @@ This setting only shares the Usage/Audit projections; business storage, locks, a
 The contract tests against a real PostgreSQL use a random isolated schema that is dropped automatically after the tests:
 
 ```bash
-OV_TEST_USAGE_AUDIT_POSTGRES='host=localhost dbname=testdb user=testuser' \
+VK_TEST_USAGE_AUDIT_POSTGRES='host=localhost dbname=testdb user=testuser' \
   python -m pytest tests/observability/test_usage_audit_postgres.py
 ```
 

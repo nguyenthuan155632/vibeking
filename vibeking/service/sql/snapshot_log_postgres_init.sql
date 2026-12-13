@@ -1,4 +1,4 @@
--- Provision once with a deployment/migration role before starting OV.
+-- Provision once with a deployment/migration role before starting VK.
 -- Runtime needs SELECT, INSERT, UPDATE and DELETE on snapshot_log, USAGE on its
 -- sequence, SELECT, INSERT and UPDATE on snapshot_log_generation, and
 -- SELECT, INSERT, UPDATE and DELETE on snapshot_commit.

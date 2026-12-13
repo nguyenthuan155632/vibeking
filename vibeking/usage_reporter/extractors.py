@@ -25,16 +25,16 @@ _RECALL_TOOL_OPERATIONS: dict[str, ToolOperation] = {
     "vibeking_find": "find",
     "vibeking_search": "search",
     "vibeking_list": "list",
-    "ov_search": "search",
-    "ov_list": "list",
+    "vk_search": "search",
+    "vk_list": "list",
 }
 _INJECTION_TOOL_OPERATIONS: dict[str, ToolOperation] = {
     "read": "read",
     "multi_read": "multi_read",
     "vibeking_read": "read",
     "vibeking_multi_read": "multi_read",
-    "ov_read": "read",
-    "ov_multi_read": "multi_read",
+    "vk_read": "read",
+    "vk_multi_read": "multi_read",
 }
 _MCP_VIBEKING_TOOL_RE = re.compile(
     r"^mcp__(?:vibeking|plugin_.+_vibeking)__(find|search|list|read|multi_read)$",

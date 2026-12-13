@@ -685,7 +685,7 @@ class TestVLMExtraRequestBody:
     def test_ollama_num_ctx_lands_in_ollama_options_on_the_wire(self):
         """The request LiteLLM actually sends must carry num_ctx under `options`.
 
-        Asserting the built kwargs only proves where OV puts the value; this
+        Asserting the built kwargs only proves where VK puts the value; this
         checks the field Ollama reads, which is what #5030 is about.
         """
         vlm = LiteLLMVLMProvider(

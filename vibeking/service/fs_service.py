@@ -143,7 +143,7 @@ def binary_file_read_error(uri: str, *, hint: str | None = None) -> InvalidArgum
         filename = PurePosixPath(uri.split("#", 1)[0].split("?", 1)[0]).name or "download"
         hint = (
             "Use GET /api/v1/content/download "
-            f'(or `ov get "{uri}" "./{filename}"`) to download the original file.'
+            f'(or `vk get "{uri}" "./{filename}"`) to download the original file.'
         )
     return InvalidArgumentError(
         f"Binary file is not readable as text: {uri}. {hint}",
@@ -3024,19 +3024,19 @@ class FSService:
         return await vibe_fs.log(branch=branch, limit=limit, offset=offset, paths=paths, ctx=ctx)
 
     async def get_gitignore(self, *, ctx: RequestContext) -> str:
-        """Forward to VibeFS.get_gitignore. Returns the account .ovgitignore
+        """Forward to VibeFS.get_gitignore. Returns the account .vkgitignore
         content, or an empty string if absent."""
         vibe_fs = self._ensure_initialized()
         return await vibe_fs.get_gitignore(ctx=ctx)
 
     async def set_gitignore(self, *, content: str, ctx: RequestContext) -> None:
-        """Forward to VibeFS.set_gitignore. Writes the account .ovgitignore
+        """Forward to VibeFS.set_gitignore. Writes the account .vkgitignore
         control file (validates the size limit)."""
         vibe_fs = self._ensure_initialized()
         await vibe_fs.set_gitignore(content, ctx=ctx)
 
     async def delete_gitignore(self, *, ctx: RequestContext) -> None:
         """Forward to VibeFS.delete_gitignore. Removes the account
-        .ovgitignore; missing is success."""
+        .vkgitignore; missing is success."""
         vibe_fs = self._ensure_initialized()
         await vibe_fs.delete_gitignore(ctx=ctx)

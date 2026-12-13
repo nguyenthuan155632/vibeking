@@ -138,7 +138,7 @@ class TestProbeGitRemoteHead:
         register_parser_network_adapter(
             SimpleNamespace(
                 supports=lambda context: context.operation is ParserNetworkOperation.GIT_COMMAND,
-                subprocess_env_overlay=lambda _context: {"OV_GIT_ROUTE": "adapter"},
+                subprocess_env_overlay=lambda _context: {"VK_GIT_ROUTE": "adapter"},
             )
         )
         try:
@@ -150,7 +150,7 @@ class TestProbeGitRemoteHead:
             reset_parser_network_adapter()
 
         assert result == ("refs/heads/main", "a" * 40)
-        assert run_git.await_args.kwargs["env"]["OV_GIT_ROUTE"] == "adapter"
+        assert run_git.await_args.kwargs["env"]["VK_GIT_ROUTE"] == "adapter"
 
     @pytest.mark.asyncio
     async def test_known_branch_uses_heads_refspec(self, monkeypatch):

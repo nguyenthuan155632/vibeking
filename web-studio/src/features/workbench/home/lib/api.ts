@@ -2,8 +2,8 @@ import {
   getConsoleContextCommits,
   getConsoleDashboardSummary,
   getConsoleTokens,
-  getOvResult,
-} from '#/shared/api/ov-client/index'
+  getVkResult,
+} from '#/shared/api/vk-client/index'
 
 import {
   COMMIT_SERIES_DAYS,
@@ -19,10 +19,10 @@ import type {
   ConsoleDashboardSummaryResult,
   ConsoleSeriesQuery,
   ConsoleTokenSeriesResult,
-} from '@ov-server/api/v1/console'
+} from '@vk-server/api/v1/console'
 
 export function fetchConsoleDashboardSummary(): Promise<ConsoleDashboardSummaryResult> {
-  return getOvResult<ConsoleDashboardSummaryResult>(
+  return getVkResult<ConsoleDashboardSummaryResult>(
     getConsoleDashboardSummary({ query: { timezone: getViewerTimezone() } }),
   )
 }
@@ -41,7 +41,7 @@ export function fetchConsoleTokenSeries(
     start_date: range.startDate,
     timezone: tz,
   }
-  return getOvResult<ConsoleTokenSeriesResult>(getConsoleTokens({ query }))
+  return getVkResult<ConsoleTokenSeriesResult>(getConsoleTokens({ query }))
 }
 
 export function fetchConsoleContextCommits(): Promise<ConsoleContextCommitsResult> {
@@ -53,7 +53,7 @@ export function fetchConsoleContextCommits(): Promise<ConsoleContextCommitsResul
     start_date: range.startDate,
     timezone: tz,
   }
-  return getOvResult<ConsoleContextCommitsResult>(
+  return getVkResult<ConsoleContextCommitsResult>(
     getConsoleContextCommits({ query }),
   )
 }

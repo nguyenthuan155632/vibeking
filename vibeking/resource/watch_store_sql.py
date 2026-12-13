@@ -320,7 +320,7 @@ class SQLWatchStore(WatchStore):
         values = dict(params or {})
         self._service_name = normalize_service_name(service_name)
         try:
-            self._table_name = validate_table_prefix(values.pop("table", "ov_watch_tasks"))
+            self._table_name = validate_table_prefix(values.pop("table", "vk_watch_tasks"))
         except ValueError as exc:
             raise ValueError(
                 "storage.watch_store.params.table must be a valid short SQL identifier "

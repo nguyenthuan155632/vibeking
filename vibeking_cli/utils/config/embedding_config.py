@@ -17,7 +17,7 @@ TEXT_SOURCES = SUMMARY_TEXT_SOURCES | {TEXT_SOURCE_CONTENT_ONLY}
 class EmbeddingCredential(BaseModel):
     """Single embedding credential configuration for multi-credential failover."""
 
-    cost_bearer: Optional[Literal["ov", "customer", "unknown"]] = Field(
+    cost_bearer: Optional[Literal["vk", "customer", "unknown"]] = Field(
         default=None, description="Billing owner supplied by the credential provisioner"
     )
 

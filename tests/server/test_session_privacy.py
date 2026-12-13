@@ -389,7 +389,7 @@ async def test_externalized_output_restores_without_corrupting_metadata(service,
     assert await service.fs.read(ref + "/output.txt", ctx=ctx) == output
     visible = await service.fs.read_visible(ref + "/output.txt", ctx=ctx)
     assert SECRET not in visible
-    assert "{{ov_privacy:" in visible
+    assert "{{vk_privacy:" in visible
     metadata = json.loads(await service.vibe_fs.read_file(ref + "/metadata.json", ctx=ctx))
     assert metadata["session_id"] == session.session_id
     reloaded = await service.sessions.get(session.session_id, ctx)

@@ -5,20 +5,20 @@
 import time
 
 import pytest
-from conftest import ov, ov_model_query, skip_if_auth_error
+from conftest import vk, vk_model_query, skip_if_auth_error
 
 pytestmark = pytest.mark.cli_remote
 
 
 class TestSearchFind:
     def test_find_basic(self):
-        r = ov_model_query(["find", "test", "-o", "json", "-n", "5"])
+        r = vk_model_query(["find", "test", "-o", "json", "-n", "5"])
         skip_if_auth_error(r)
         assert r["exit_code"] == 0, (
-            f"ov find should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
+            f"vk find should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
         )
         data = r["json"]
-        assert data is not None, f"ov find should return JSON, got stdout: {r['stdout'][:200]}"
+        assert data is not None, f"vk find should return JSON, got stdout: {r['stdout'][:200]}"
         assert data.get("ok") is True, f"Expected ok=true, got {data.get('ok')}"
         assert "result" in data, "'result' field should exist"
         result = data["result"]
@@ -28,10 +28,10 @@ class TestSearchFind:
         assert isinstance(result["resources"], list), "'resources' should be a list"
 
     def test_find_with_uri(self, test_dir_uri):
-        r = ov_model_query(["find", "test", "-u", test_dir_uri, "-o", "json", "-n", "5"])
+        r = vk_model_query(["find", "test", "-u", test_dir_uri, "-o", "json", "-n", "5"])
         skip_if_auth_error(r)
         assert r["exit_code"] == 0, (
-            f"ov find with uri should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
+            f"vk find with uri should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
         )
         data = r["json"]
         assert data is not None and data.get("ok") is True, "Expected ok=true"
@@ -39,24 +39,24 @@ class TestSearchFind:
 
 class TestSearchSearch:
     def test_search_basic(self):
-        r = ov_model_query(["search", "test", "-o", "json", "-n", "5"])
+        r = vk_model_query(["search", "test", "-o", "json", "-n", "5"])
         skip_if_auth_error(r)
         assert r["exit_code"] == 0, (
-            f"ov search should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
+            f"vk search should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
         )
         data = r["json"]
-        assert data is not None, f"ov search should return JSON, got stdout: {r['stdout'][:200]}"
+        assert data is not None, f"vk search should return JSON, got stdout: {r['stdout'][:200]}"
         assert data.get("ok") is True, f"Expected ok=true, got {data.get('ok')}"
         assert "result" in data, "'result' field should exist"
 
     def test_search_with_session(self, test_session_id):
-        r = ov_model_query(
+        r = vk_model_query(
             ["search", "test", "--session-id", test_session_id, "-o", "json", "-n", "5"],
             timeout=180,
         )
         skip_if_auth_error(r)
         assert r["exit_code"] == 0, (
-            f"ov search with session should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
+            f"vk search with session should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
         )
         data = r["json"]
         assert data is not None and data.get("ok") is True, "Expected ok=true"
@@ -66,28 +66,28 @@ class TestSearchGrep:
     def test_grep_basic(self, test_pack_uri):
         r = None
         for _attempt in range(5):
-            r = ov(["grep", "-u", test_pack_uri, "CLI", "-o", "json", "-n", "10"], timeout=120)
+            r = vk(["grep", "-u", test_pack_uri, "CLI", "-o", "json", "-n", "10"], timeout=120)
             if r["exit_code"] == 0:
                 break
             time.sleep(10)
         assert r["exit_code"] == 0, (
-            f"ov grep should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
+            f"vk grep should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
         )
         data = r["json"]
-        assert data is not None, f"ov grep should return JSON, got stdout: {r['stdout'][:200]}"
+        assert data is not None, f"vk grep should return JSON, got stdout: {r['stdout'][:200]}"
         assert data.get("ok") is True, f"Expected ok=true, got {data.get('ok')}"
 
     def test_grep_case_insensitive(self, test_pack_uri):
         r = None
         for _attempt in range(5):
-            r = ov(
+            r = vk(
                 ["grep", "-u", test_pack_uri, "-i", "cli", "-o", "json", "-n", "10"], timeout=120
             )
             if r["exit_code"] == 0:
                 break
             time.sleep(10)
         assert r["exit_code"] == 0, (
-            f"ov grep --ignore-case should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
+            f"vk grep --ignore-case should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
         )
         data = r["json"]
         assert data is not None and data.get("ok") is True, "Expected ok=true"
@@ -95,12 +95,12 @@ class TestSearchGrep:
 
 class TestSearchGlob:
     def test_glob_basic(self):
-        r = ov(["glob", "**/*.md", "-o", "json", "-n", "10"])
+        r = vk(["glob", "**/*.md", "-o", "json", "-n", "10"])
         assert r["exit_code"] == 0, (
-            f"ov glob should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
+            f"vk glob should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
         )
         data = r["json"]
-        assert data is not None, f"ov glob should return JSON, got stdout: {r['stdout'][:200]}"
+        assert data is not None, f"vk glob should return JSON, got stdout: {r['stdout'][:200]}"
         assert data.get("ok") is True, f"Expected ok=true, got {data.get('ok')}"
         assert "result" in data, "'result' field should exist"
         result = data["result"]
@@ -117,12 +117,12 @@ class TestSearchGlob:
     def test_glob_with_uri(self, test_dir_uri):
         r = None
         for _attempt in range(5):
-            r = ov(["glob", "**/*.md", "-u", test_dir_uri, "-o", "json"])
+            r = vk(["glob", "**/*.md", "-u", test_dir_uri, "-o", "json"])
             if r["exit_code"] == 0:
                 break
             time.sleep(10)
         assert r["exit_code"] == 0, (
-            f"ov glob with uri should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
+            f"vk glob with uri should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
         )
         data = r["json"]
         assert data is not None and data.get("ok") is True, "Expected ok=true"

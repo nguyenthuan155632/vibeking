@@ -1,14 +1,14 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { fetchConnectionHealth } from './health'
 import { verifyManagementKey } from './management-key'
-import { OvClientError } from '#/shared/api/ov-client/errors'
+import { VkClientError } from '#/shared/api/vk-client/errors'
 
 vi.mock('./health', async (original) => ({
   ...(await original<Record<string, unknown>>()),
   fetchConnectionHealth: vi.fn(),
 }))
 const connection = {
-  baseUrl: 'http://ov.test',
+  baseUrl: 'http://vk.test',
   accountId: 'a',
   userId: 'alice',
   apiKey: 'alice-key',
@@ -72,7 +72,7 @@ it.each([
 
 it('preserves the HTTP status while redacting a failed submitted key', async () => {
   vi.mocked(fetchConnectionHealth).mockRejectedValue(
-    new OvClientError({
+    new VkClientError({
       statusCode: 401,
       code: 'UNAUTHENTICATED',
       message: 'Invalid secret-key',

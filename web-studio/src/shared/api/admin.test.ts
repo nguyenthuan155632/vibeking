@@ -1,4 +1,4 @@
-import type * as Client from '#/gen/ov-client/client'
+import type * as Client from '#/gen/vk-client/client'
 import {
   fetchAdminUserDirectory,
   fetchAdminUsersPage,
@@ -6,7 +6,7 @@ import {
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { getMock } = vi.hoisted(() => ({ getMock: vi.fn() }))
-vi.mock('#/gen/ov-client/client', async (importOriginal) => {
+vi.mock('#/gen/vk-client/client', async (importOriginal) => {
   const original = await importOriginal<typeof Client>()
   return {
     ...original,

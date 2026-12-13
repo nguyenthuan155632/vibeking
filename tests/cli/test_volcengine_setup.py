@@ -47,7 +47,7 @@ def account_setup():
             "verification_uri": "https://signin.volcengine.com/device",
             "user_code": "1234",
         }
-        account.list_keys.return_value = [{"Id": 17, "Name": "OV", "ProjectName": "default"}]
+        account.list_keys.return_value = [{"Id": 17, "Name": "VK", "ProjectName": "default"}]
         account.model_activations.return_value = {
             p.default_vlm_model: "Available" for p in wizard.VOLCENGINE_PLANS
         } | {p.default_embedding_model: "Available" for p in wizard.VOLCENGINE_PLANS}
@@ -69,7 +69,7 @@ def test_authorized_setup_fills_models_without_cli_or_original_config(
     dense = config["embedding"]["dense"]
     assert dense["api_key"] == config["vlm"]["api_key"] == "ark-test-secret"
     assert dense["dimension"] == wizard.CLOUD_PROVIDERS[0].default_embedding_dim
-    target = tmp_path / "test" / "ov.conf"
+    target = tmp_path / "test" / "vk.conf"
     assert wizard._write_config(config, target)
     assert json.loads(target.read_text()) == config
     assert target.stat().st_mode & 0o777 == 0o600
@@ -435,7 +435,7 @@ def test_model_probes_use_expected_protocol_and_do_not_follow_redirects(input_ty
 
 def test_account_setup_is_routed_through_existing_save_flow(tmp_path):
     config = {"embedding": {"dense": {}}, "vlm": {}}
-    target = tmp_path / "ov.conf"
+    target = tmp_path / "vk.conf"
     with (
         patch.object(wizard, "_config_path", return_value=target),
         patch.object(wizard, "_prompt_choice", return_value=4),

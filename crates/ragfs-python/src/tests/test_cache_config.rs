@@ -13,7 +13,7 @@ fn missing_cache_config_defaults_to_disabled_runtime_map() {
     .unwrap();
 
     let cache_config =
-        cache_config_from_ov_conf(path.to_str().unwrap(), "test-service").unwrap();
+        cache_config_from_vk_conf(path.to_str().unwrap(), "test-service").unwrap();
 
     assert!(!cache_config.enabled);
     assert!(cache_config.instances.is_empty());
@@ -23,7 +23,7 @@ fn missing_cache_config_defaults_to_disabled_runtime_map() {
 }
 
 #[test]
-fn canonical_cache_config_is_parsed_from_ov_conf() {
+fn canonical_cache_config_is_parsed_from_vk_conf() {
     let path = std::env::temp_dir().join(format!(
         "vibeking-canonical-cache-config-{}.json",
         std::process::id()
@@ -55,7 +55,7 @@ fn canonical_cache_config_is_parsed_from_ov_conf() {
     )
     .unwrap();
 
-    let cache_config = cache_config_from_ov_conf(path.to_str().unwrap(), "tenant-a").unwrap();
+    let cache_config = cache_config_from_vk_conf(path.to_str().unwrap(), "tenant-a").unwrap();
 
     assert!(cache_config.enabled);
     assert!(cache_config.runtime_enabled);
@@ -156,7 +156,7 @@ fn canonical_cache_provider_name_is_trimmed() {
 /// Avoid opening configured cache providers until a consumer selects one.
 #[test]
 fn canonical_unused_cache_instances_do_not_enable_runtime() {
-    let config = cache_config_from_canonical_ov_conf(
+    let config = cache_config_from_canonical_vk_conf(
         &serde_json::json!({
             "cache": {
                 "instances": {
@@ -232,7 +232,7 @@ fn config_path_rejects_removed_nested_cache_schema() {
     )
     .unwrap();
 
-    let error = cache_config_from_ov_conf(path.to_str().unwrap(), "test-service").unwrap_err();
+    let error = cache_config_from_vk_conf(path.to_str().unwrap(), "test-service").unwrap_err();
 
     assert!(error.contains("storage.agfs.cache has been removed"));
     assert!(error.contains("cache.instances"));
@@ -252,7 +252,7 @@ fn config_path_rejects_removed_queuefs_redis_schema() {
     )
     .unwrap();
 
-    let error = cache_config_from_ov_conf(path.to_str().unwrap(), "test-service").unwrap_err();
+    let error = cache_config_from_vk_conf(path.to_str().unwrap(), "test-service").unwrap_err();
 
     assert!(error.contains("queuefs backend=redis has been removed"));
     assert!(error.contains("backend=cache"));
@@ -285,7 +285,7 @@ fn queuefs_cache_runtime_does_not_enable_cachefs() {
     .unwrap();
 
     let cache_config =
-        cache_config_from_ov_conf(path.to_str().unwrap(), "test-service").unwrap();
+        cache_config_from_vk_conf(path.to_str().unwrap(), "test-service").unwrap();
     let stack_config = cache_config.stack_config().unwrap();
 
     assert!(cache_config.runtime_enabled);
@@ -321,7 +321,7 @@ fn queuefs_cache_runtime_rejects_redis_provider_key_prefix() {
     )
     .unwrap();
 
-    let error = cache_config_from_ov_conf(path.to_str().unwrap(), "test-service").unwrap_err();
+    let error = cache_config_from_vk_conf(path.to_str().unwrap(), "test-service").unwrap_err();
 
     assert!(error.contains("key_prefix"));
 
@@ -352,7 +352,7 @@ fn queuefs_cache_runtime_rejects_unsupported_provider_name() {
     )
     .unwrap();
 
-    let error = cache_config_from_ov_conf(path.to_str().unwrap(), "test-service").unwrap_err();
+    let error = cache_config_from_vk_conf(path.to_str().unwrap(), "test-service").unwrap_err();
 
     assert!(error.contains("mooncake"));
 
@@ -495,7 +495,7 @@ fn canonical_config_rejects_removed_redis_fields() {
         .unwrap();
 
         let error =
-            cache_config_from_ov_conf(path.to_str().unwrap(), "test-service").unwrap_err();
+            cache_config_from_vk_conf(path.to_str().unwrap(), "test-service").unwrap_err();
 
         assert!(error.contains(field));
         fs::remove_file(path).unwrap();

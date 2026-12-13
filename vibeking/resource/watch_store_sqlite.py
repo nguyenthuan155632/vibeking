@@ -17,7 +17,7 @@ from vibeking.resource.watch_store_sql import SQLWatchStore, db_now
 def _sqlite_now(element: Any, compiler: Any, **kw: Any) -> str:
     # A per-connection function avoids the millisecond resolution of strftime
     # and keeps reservation timestamps distinct when a retry starts immediately.
-    return "ov_watch_now()"
+    return "vk_watch_now()"
 
 
 class SQLiteWatchStore(SQLWatchStore):
@@ -67,7 +67,7 @@ class SQLiteWatchStore(SQLWatchStore):
         @event.listens_for(engine.sync_engine, "connect")
         def connect(connection: Any, record: Any) -> None:
             connection.isolation_level = None
-            connection.create_function("ov_watch_now", 0, time.time)
+            connection.create_function("vk_watch_now", 0, time.time)
 
         @event.listens_for(engine.sync_engine, "begin")
         def begin(connection: Any) -> None:

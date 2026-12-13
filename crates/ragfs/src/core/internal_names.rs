@@ -1,15 +1,15 @@
 //! Static built-in internal names shared across the RAGFS stack.
 //!
-//! Every module that references `.path.ovlock` or `.exact.ovlock.*` must import
+//! Every module that references `.path.vklock` or `.exact.vklock.*` must import
 //! these constants from this single source of truth.
 
 /// Path-lock marker for directory-level locks.
-pub const PATH_LOCK_FILE: &str = ".path.ovlock";
+pub const PATH_LOCK_FILE: &str = ".path.vklock";
 
-/// Prefix for exact (sidecar) lock files: `.exact.ovlock.<safe_name>.<sha1-prefix>`.
-pub const EXACT_LOCK_FILE_PREFIX: &str = ".exact.ovlock.";
+/// Prefix for exact (sidecar) lock files: `.exact.vklock.<safe_name>.<sha1-prefix>`.
+pub const EXACT_LOCK_FILE_PREFIX: &str = ".exact.vklock.";
 
-/// Returns `true` when `name` is a runtime path-lock file (`.path.ovlock` or `.exact.ovlock.*`).
+/// Returns `true` when `name` is a runtime path-lock file (`.path.vklock` or `.exact.vklock.*`).
 pub fn is_hidden_runtime_lock_name(name: &str) -> bool {
     // Reserve the whole prefix, including names not produced by the lock resolver.
     name == PATH_LOCK_FILE || name.starts_with(EXACT_LOCK_FILE_PREFIX)
@@ -62,9 +62,9 @@ mod tests {
     #[test]
     fn reserves_entire_exact_lock_prefix() {
         for name in [
-            ".exact.ovlock.",
-            ".exact.ovlock.probe.md",
-            ".exact.ovlock.probe.md.0123456789abcdef",
+            ".exact.vklock.",
+            ".exact.vklock.probe.md",
+            ".exact.vklock.probe.md.0123456789abcdef",
         ] {
             assert!(is_hidden_runtime_lock_name(name));
             assert!(is_hidden_internal_name(name));
@@ -73,8 +73,8 @@ mod tests {
             "probe.md",
             "tasks",
             "_system",
-            ".exact.ovlock",
-            "x.exact.ovlock.foo",
+            ".exact.vklock",
+            "x.exact.vklock.foo",
         ] {
             assert!(!is_hidden_internal_name(name));
         }

@@ -1,5 +1,5 @@
 //! Real database contracts, explicitly run against a disposable provisioned database:
-//! OV_TEST_PG_DSN='...' cargo test -p ragfs --features postgres --test postgres_queuefs -- --ignored
+//! VK_TEST_PG_DSN='...' cargo test -p ragfs --features postgres --test postgres_queuefs -- --ignored
 #![cfg(feature = "postgres")]
 use ragfs::core::{
     plugin::ServicePlugin,
@@ -13,7 +13,7 @@ fn namespace() -> String {
 }
 async fn storage(ns: &str) -> Arc<PostgresQueueStorage> {
     Arc::new(
-        PostgresQueueStorage::from_env("OV_TEST_PG_DSN", ns, 10)
+        PostgresQueueStorage::from_env("VK_TEST_PG_DSN", ns, 10)
             .await
             .unwrap(),
     )
@@ -23,7 +23,7 @@ async fn admin<T: Send + 'static>(
 ) -> T {
     tokio::task::spawn_blocking(move || {
         let mut client = postgres::Client::connect(
-            &std::env::var("OV_TEST_PG_DSN").expect("use a disposable PostgreSQL database"),
+            &std::env::var("VK_TEST_PG_DSN").expect("use a disposable PostgreSQL database"),
             postgres::NoTls,
         )
         .unwrap();
@@ -35,12 +35,12 @@ async fn admin<T: Send + 'static>(
 async fn cleanup(ns: String) {
     admin(move |c| {
         c.execute(
-            "DELETE FROM public.ov_queuefs_queues WHERE namespace=$1",
+            "DELETE FROM public.vk_queuefs_queues WHERE namespace=$1",
             &[&ns],
         )
         .unwrap();
         c.execute(
-            "DELETE FROM public.ov_queuefs_workers WHERE namespace=$1",
+            "DELETE FROM public.vk_queuefs_workers WHERE namespace=$1",
             &[&ns],
         )
         .unwrap();
@@ -150,8 +150,8 @@ async fn heartbeat_protects_long_tasks_and_expired_owner_is_fenced() {
     let id = abandoned.id.clone();
     admin(move |c| {
         c.execute(
-            "UPDATE public.ov_queuefs_workers SET lease_expires_at=clock_timestamp()-interval '1 second'
-             WHERE namespace=$1 AND owner=(SELECT owner FROM public.ov_queuefs_messages
+            "UPDATE public.vk_queuefs_workers SET lease_expires_at=clock_timestamp()-interval '1 second'
+             WHERE namespace=$1 AND owner=(SELECT owner FROM public.vk_queuefs_messages
                  WHERE namespace=$1 AND message_id=$2)", &[&ns_expire, &id],
         ).unwrap();
     }).await;
@@ -206,7 +206,7 @@ async fn decoding_failure_rolls_back_claim_and_errors_redact_payload() {
     let ns_corrupt = ns.clone();
     admin(move |c| {
         c.execute(
-            "UPDATE public.ov_queuefs_messages SET payload='private-secret-invalid-json'
+            "UPDATE public.vk_queuefs_messages SET payload='private-secret-invalid-json'
             WHERE namespace=$1",
             &[&ns_corrupt],
         )
@@ -234,7 +234,7 @@ async fn filesystem_control_files_use_postgres() {
             ("service_name".into(), ConfigValue::String(ns.clone())),
             (
                 "postgres_dsn_env".into(),
-                ConfigValue::String("OV_TEST_PG_DSN".into()),
+                ConfigValue::String("VK_TEST_PG_DSN".into()),
             ),
             ("postgres_lease_seconds".into(), ConfigValue::Int(10)),
         ]),
@@ -274,12 +274,12 @@ async fn disconnected_client_reconnects_on_a_subsequent_operation() {
     admin(move |c| {
         let owner: String = c
             .query_one(
-                "SELECT owner FROM public.ov_queuefs_workers WHERE namespace=$1",
+                "SELECT owner FROM public.vk_queuefs_workers WHERE namespace=$1",
                 &[&ns_kill],
             )
             .unwrap()
             .get(0);
-        let application = format!("ov-queuefs-{owner}");
+        let application = format!("vk-queuefs-{owner}");
         let killed = c
             .query(
                 "SELECT pg_terminate_backend(pid) FROM pg_catalog.pg_stat_activity
@@ -400,19 +400,19 @@ async fn runtime_role_needs_no_ddl_and_missing_schema_fails_closed() {
         c.batch_execute(&format!(
             "CREATE ROLE {role_create} LOGIN;
              GRANT USAGE ON SCHEMA public TO {role_create};
-             GRANT SELECT ON public.ov_queuefs_schema TO {role_create};
-             GRANT SELECT,INSERT,UPDATE,DELETE ON public.ov_queuefs_queues,
-                 public.ov_queuefs_workers,public.ov_queuefs_messages TO {role_create};
-             GRANT USAGE ON SEQUENCE public.ov_queuefs_messages_sequence_seq TO {role_create}"
+             GRANT SELECT ON public.vk_queuefs_schema TO {role_create};
+             GRANT SELECT,INSERT,UPDATE,DELETE ON public.vk_queuefs_queues,
+                 public.vk_queuefs_workers,public.vk_queuefs_messages TO {role_create};
+             GRANT USAGE ON SEQUENCE public.vk_queuefs_messages_sequence_seq TO {role_create}"
         ))
         .unwrap();
         c.batch_execute(&format!("CREATE DATABASE {database_create}"))
             .unwrap();
     })
     .await;
-    let base = std::env::var("OV_TEST_PG_DSN").unwrap();
-    let role_env = format!("OV_QUEUE_ROLE_{suffix}");
-    let empty_env = format!("OV_QUEUE_EMPTY_{suffix}");
+    let base = std::env::var("VK_TEST_PG_DSN").unwrap();
+    let role_env = format!("VK_QUEUE_ROLE_{suffix}");
+    let empty_env = format!("VK_QUEUE_EMPTY_{suffix}");
     std::env::set_var(&role_env, format!("{base} user={role}"));
     std::env::set_var(&empty_env, format!("{base} dbname={database}"));
     let ns = namespace();

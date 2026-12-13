@@ -383,8 +383,8 @@ class TestVibeFSURITraversalGuard:
             {"name": "tasks", "isDir": True},
             {"name": "_system", "isDir": True},
             {"name": "notes.md", "isDir": False},
-            {"name": ".path.ovlock", "isDir": False},
-            {"name": ".exact.ovlock.notes.md.0123abcd", "isDir": False},
+            {"name": ".path.vklock", "isDir": False},
+            {"name": ".exact.vklock.notes.md.0123abcd", "isDir": False},
             {"name": ".redirect.json", "isDir": False},
             {"name": ".sync_log.json", "isDir": False},
         ]

@@ -27,7 +27,7 @@ describe('i18n lint boundaries', () => {
     'toast.error(t("failed"), { description: "Try again" })',
     'const message = "Failed to save"; throw new Error(message)',
     'const first = "Failed"; const second = first; toast.error(second)',
-    'new OvClientError({ code: "FAILED", message: "Failed to save" })',
+    'new VkClientError({ code: "FAILED", message: "Failed to save" })',
     'setError("Invalid value")',
     'const v = <span>{`Found ${count} results`}</span>',
     'const v = <button aria-label={`Delete ${name}`} />',
@@ -60,7 +60,7 @@ describe('i18n lint boundaries', () => {
     'const a = "first"; const b = "second"; const v = <span>{`${a} · ${b}`}</span>',
     'const v = <div className={`grid ${className}`} />',
     'new DOMException("Aborted", "AbortError")',
-    'const command = "ov status"',
+    'const command = "vk status"',
     'const message = t("failed"); toast.error(message)',
   ])(
     'preserves translated text, raw diagnostics and protocol strings: %s',

@@ -19,8 +19,8 @@ _READ_TOOL_OPERATIONS = {
     "multi_read": "multi_read",
     "vibeking_read": "read",
     "vibeking_multi_read": "multi_read",
-    "ov_read": "read",
-    "ov_multi_read": "multi_read",
+    "vk_read": "read",
+    "vk_multi_read": "multi_read",
 }
 _MCP_VIBEKING_READ_RE = re.compile(
     r"^mcp__(?:vibeking|plugin_.+_vibeking)__(read|multi_read)$",

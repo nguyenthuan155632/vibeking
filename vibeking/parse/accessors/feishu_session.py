@@ -107,7 +107,7 @@ class FeishuApiSession:
             if not app_id or not app_secret:
                 raise ValueError(
                     "Feishu credentials not configured. Set FEISHU_APP_ID and "
-                    "FEISHU_APP_SECRET environment variables, or configure in ov.conf."
+                    "FEISHU_APP_SECRET environment variables, or configure in vk.conf."
                 )
             builder = (
                 builder.app_id(app_id)
@@ -128,7 +128,7 @@ class FeishuApiSession:
         if not app_id or not app_secret:
             raise ValueError(
                 "Feishu credentials not configured. Set FEISHU_APP_ID and "
-                "FEISHU_APP_SECRET environment variables, or configure in ov.conf."
+                "FEISHU_APP_SECRET environment variables, or configure in vk.conf."
             )
         with self._tenant_token_cache.sdk_scope(
             app_id=app_id,

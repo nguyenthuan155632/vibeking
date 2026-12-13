@@ -4,7 +4,7 @@
 
 Before this was wired through, ``_build_openai_client_kwargs`` exposed a
 ``timeout`` parameter (#1208) but callers never passed it, so the default
-timeout was always used and end users could not override it via ``ov.conf``.
+timeout was always used and end users could not override it via ``vk.conf``.
 These tests lock in that the config value flows through to the underlying
 OpenAI and LiteLLM clients.
 """

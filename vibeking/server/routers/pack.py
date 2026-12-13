@@ -24,7 +24,7 @@ from vibeking.server.identity import RequestContext
 from vibeking.server.models import Response
 from vibeking.server.temp_upload_store import TempUploadStore
 from vibeking.service.pack_tasks import build_store_part_resolver
-from vibeking.storage.ovpack.format import normalize_max_part_size
+from vibeking.storage.vkpack.format import normalize_max_part_size
 from vibeking_cli.exceptions import InvalidArgumentError
 
 router = APIRouter(prefix="/api/v1/pack", tags=["pack"])
@@ -54,7 +54,7 @@ class BackupRequest(BaseModel):
 class ImportRequest(BaseModel):
     """Request model for import.
 
-    Provide either ``temp_file_id`` (single-file .ovpack) or
+    Provide either ``temp_file_id`` (single-file .vkpack) or
     ``manifest_temp_file_id`` with ``part_temp_file_ids`` (multi-part v3 bundle).
     """
 
@@ -110,12 +110,12 @@ def _validate_pack_upload_input(body: ImportRequest | RestoreRequest) -> bool:
 
 
 @router.post("/export")
-async def export_ovpack(
+async def export_vkpack(
     request: Request,
     body: ExportRequest,
     ctx: RequestContext = Depends(get_request_context),
 ):
-    """Export context as a single .ovpack stream or multi-part OVPack bundle."""
+    """Export context as a single .vkpack stream or multi-part VKPack bundle."""
     service = get_service()
 
     uri = validate_request_vibe_uri(resolve_path_variables(body.uri), ctx)
@@ -139,10 +139,10 @@ async def export_ovpack(
         return Response(status="ok", result=result)
 
     temp_dir = tempfile.gettempdir()
-    temp_file = os.path.join(temp_dir, f"export_{os.urandom(16).hex()}.ovpack")
+    temp_file = os.path.join(temp_dir, f"export_{os.urandom(16).hex()}.vkpack")
 
     try:
-        await service.pack.export_ovpack(
+        await service.pack.export_vkpack(
             uri,
             temp_file,
             ctx=ctx,
@@ -152,7 +152,7 @@ async def export_ovpack(
         base_name = uri.strip().rstrip("/").split("/")[-1]
         if not base_name:
             base_name = "export"
-        filename = f"{base_name}.ovpack"
+        filename = f"{base_name}.vkpack"
 
         def cleanup():
             if os.path.exists(temp_file):
@@ -174,12 +174,12 @@ async def export_ovpack(
 
 
 @router.post("/backup")
-async def backup_ovpack(
+async def backup_vkpack(
     request: Request,
     body: BackupRequest | None = None,
     ctx: RequestContext = Depends(get_request_context),
 ):
-    """Back up the current account as a single .ovpack stream or multi-part OVPack bundle."""
+    """Back up the current account as a single .vkpack stream or multi-part VKPack bundle."""
     service = get_service()
     include_vectors = bool(body.include_vectors) if body is not None else False
     wait = body.wait if body is not None else True
@@ -200,10 +200,10 @@ async def backup_ovpack(
         return Response(status="ok", result=result)
 
     temp_dir = tempfile.gettempdir()
-    temp_file = os.path.join(temp_dir, f"backup_{os.urandom(16).hex()}.ovpack")
+    temp_file = os.path.join(temp_dir, f"backup_{os.urandom(16).hex()}.vkpack")
 
     try:
-        await service.pack.backup_ovpack(
+        await service.pack.backup_vkpack(
             temp_file,
             ctx=ctx,
             include_vectors=include_vectors,
@@ -216,7 +216,7 @@ async def backup_ovpack(
         return FileResponse(
             path=temp_file,
             media_type="application/zip",
-            filename="vibeking-backup.ovpack",
+            filename="vibeking-backup.vkpack",
             background=BackgroundTask(cleanup),
         )
     except Exception as exc:
@@ -229,12 +229,12 @@ async def backup_ovpack(
 
 
 @router.post("/import")
-async def import_ovpack(
+async def import_vkpack(
     request: Request,
     body: ImportRequest,
     ctx: RequestContext = Depends(get_request_context),
 ):
-    """Import single .ovpack file or multi-part OVPack bundle."""
+    """Import single .vkpack file or multi-part VKPack bundle."""
     service = get_service()
     store = TempUploadStore.build(request.app.state.config)
 
@@ -254,7 +254,7 @@ async def import_ovpack(
         manifest_resolved = await store.resolve_for_consume(body.manifest_temp_file_id, ctx)
         try:
             part_resolver = build_store_part_resolver(store, body.part_temp_file_ids, ctx)
-            result = await service.pack.import_ovpack_bundle(
+            result = await service.pack.import_vkpack_bundle(
                 manifest_resolved.local_path,
                 parent,
                 ctx=ctx,
@@ -270,7 +270,7 @@ async def import_ovpack(
     assert body.temp_file_id is not None
     resolved = await store.resolve_for_consume(body.temp_file_id, ctx)
     try:
-        result = await service.pack.import_ovpack(
+        result = await service.pack.import_vkpack(
             resolved.local_path,
             parent,
             ctx=ctx,
@@ -284,12 +284,12 @@ async def import_ovpack(
 
 
 @router.post("/restore")
-async def restore_ovpack(
+async def restore_vkpack(
     request: Request,
     body: RestoreRequest,
     ctx: RequestContext = Depends(get_request_context),
 ):
-    """Restore single backup .ovpack file or multi-part backup OVPack bundle."""
+    """Restore single backup .vkpack file or multi-part backup VKPack bundle."""
     service = get_service()
     is_bundle = _validate_pack_upload_input(body)
     if not body.wait:
@@ -304,7 +304,7 @@ async def restore_ovpack(
         manifest_resolved = await store.resolve_for_consume(body.manifest_temp_file_id, ctx)
         try:
             part_resolver = build_store_part_resolver(store, body.part_temp_file_ids, ctx)
-            result = await service.pack.restore_ovpack_bundle(
+            result = await service.pack.restore_vkpack_bundle(
                 manifest_resolved.local_path,
                 ctx=ctx,
                 resolve_part=part_resolver,
@@ -319,7 +319,7 @@ async def restore_ovpack(
     assert body.temp_file_id is not None
     resolved = await store.resolve_for_consume(body.temp_file_id, ctx)
     try:
-        result = await service.pack.restore_ovpack(
+        result = await service.pack.restore_vkpack(
             resolved.local_path,
             ctx=ctx,
             on_conflict=body.on_conflict,
@@ -332,7 +332,7 @@ async def restore_ovpack(
 
 
 @router.get("/download/{task_id}")
-async def download_ovpack(
+async def download_vkpack(
     request: Request, task_id: str, ctx: RequestContext = Depends(get_request_context)
 ):
     filename, size, stream = await get_service().pack_tasks.download(task_id, ctx)
@@ -347,7 +347,7 @@ async def download_ovpack(
 
 
 @router.get("/download/{task_id}/manifest")
-async def download_ovpack_manifest(
+async def download_vkpack_manifest(
     request: Request, task_id: str, ctx: RequestContext = Depends(get_request_context)
 ):
     filename, size, data = await get_service().pack_tasks.download_manifest(task_id, ctx)
@@ -362,7 +362,7 @@ async def download_ovpack_manifest(
 
 
 @router.get("/download/{task_id}/parts/{part_index}")
-async def download_ovpack_part(
+async def download_vkpack_part(
     request: Request,
     task_id: str,
     part_index: int,

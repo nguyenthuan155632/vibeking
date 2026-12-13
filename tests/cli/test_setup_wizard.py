@@ -133,9 +133,9 @@ class TestConfigBuilding:
         embedding = EMBEDDING_PRESETS[0]  # qwen3-embedding:0.6b
         vlm = VLM_PRESETS[0]  # qwen3.5:4b
 
-        config = _build_ollama_config(embedding, vlm, "/tmp/ov_test")
+        config = _build_ollama_config(embedding, vlm, "/tmp/vk_test")
 
-        assert config["storage"]["workspace"] == "/tmp/ov_test"
+        assert config["storage"]["workspace"] == "/tmp/vk_test"
 
         dense = config["embedding"]["dense"]
         assert dense["provider"] == "ollama"
@@ -148,7 +148,7 @@ class TestConfigBuilding:
         assert vlm_cfg["model"] == "ollama/qwen3.5:4b"
         assert vlm_cfg["api_key"] == "no-key"
         assert vlm_cfg["api_base"] == "http://localhost:11434"
-        # Ollama needs a larger context window (default 4096 truncates OV's
+        # Ollama needs a larger context window (default 4096 truncates VK's
         # ~5k-token extraction prompt) and thinking disabled.
         assert vlm_cfg["extra_request_body"] == {"num_ctx": 16384, "think": False}
 
@@ -198,7 +198,7 @@ class TestQueryPlanner:
         # Prompt selection happens at retrieval time from the configured model;
         # the wizard must not write a prompt override or prompts.templates_dir.
         config_dict: dict = {"embedding": {}, "vlm": {}}
-        config_path = tmp_path / "ov.conf"
+        config_path = tmp_path / "vk.conf"
         with (
             patch.dict(os.environ, {"VIBEKING_CONFIG_FILE": str(config_path)}, clear=False),
             patch("vibeking_cli.setup_wizard._prompt_confirm", return_value=True),
@@ -216,7 +216,7 @@ class TestQueryPlanner:
 
     def test_wizard_v4_sets_planner_and_returns_none(self, tmp_path):
         config_dict: dict = {"embedding": {}, "vlm": {}}
-        config_path = tmp_path / "ov.conf"
+        config_path = tmp_path / "vk.conf"
         with (
             patch.dict(os.environ, {"VIBEKING_CONFIG_FILE": str(config_path)}, clear=False),
             patch("vibeking_cli.setup_wizard._prompt_confirm", return_value=True),
@@ -328,7 +328,7 @@ class TestRAMRecommendations:
 
 class TestConfigWriting:
     def test_write_new_config(self, tmp_path):
-        config_path = tmp_path / "ov.conf"
+        config_path = tmp_path / "vk.conf"
         config = _build_ollama_config(EMBEDDING_PRESETS[0], VLM_PRESETS[0], str(tmp_path / "data"))
 
         assert _write_config(config, config_path) is True
@@ -339,36 +339,36 @@ class TestConfigWriting:
         assert loaded["embedding"]["dense"]["provider"] == "ollama"
 
     def test_backup_existing(self, tmp_path):
-        config_path = tmp_path / "ov.conf"
+        config_path = tmp_path / "vk.conf"
         config_path.write_text('{"old": true}', encoding="utf-8")
 
         config = _build_ollama_config(EMBEDDING_PRESETS[0], VLM_PRESETS[0], str(tmp_path / "data"))
         assert _write_config(config, config_path) is True
 
-        backup = tmp_path / "ov.conf.bak"
+        backup = tmp_path / "vk.conf.bak"
         assert backup.exists()
         assert backup.stat().st_mode & 0o777 == 0o600
         assert json.loads(backup.read_text())["old"] is True
 
     def test_creates_parent_dirs(self, tmp_path):
-        config_path = tmp_path / "subdir" / "ov.conf"
+        config_path = tmp_path / "subdir" / "vk.conf"
         config = _build_ollama_config(EMBEDDING_PRESETS[0], VLM_PRESETS[0], "/tmp/data")
 
         assert _write_config(config, config_path) is True
         assert config_path.exists()
 
     def test_replace_failure_preserves_existing_config(self, tmp_path):
-        config_path = tmp_path / "ov.conf"
+        config_path = tmp_path / "vk.conf"
         config_path.write_text('{"old": true}', encoding="utf-8")
 
         with patch("vibeking_cli.setup_wizard.os.replace", side_effect=OSError("replace")):
             assert _write_config({"new": True}, config_path) is False
 
         assert json.loads(config_path.read_text()) == {"old": True}
-        assert not list(tmp_path.glob(".ov.conf.*"))
+        assert not list(tmp_path.glob(".vk.conf.*"))
 
     def test_backup_copy_failure_leaves_no_public_backup(self, tmp_path):
-        config_path = tmp_path / "ov.conf"
+        config_path = tmp_path / "vk.conf"
         config_path.write_text('{"secret": true}', encoding="utf-8")
 
         def fail_after_partial_copy(source, target):
@@ -379,11 +379,11 @@ class TestConfigWriting:
             assert _write_config({"new": True}, config_path) is False
 
         assert json.loads(config_path.read_text()) == {"secret": True}
-        assert not (tmp_path / "ov.conf.bak").exists()
-        assert not list(tmp_path.glob(".ov.conf*.*"))
+        assert not (tmp_path / "vk.conf.bak").exists()
+        assert not list(tmp_path.glob(".vk.conf*.*"))
 
     def test_run_init_redacts_summary_output(self, tmp_path):
-        config_path = tmp_path / "ov.conf"
+        config_path = tmp_path / "vk.conf"
         config = {
             "embedding": {
                 "dense": {
@@ -428,13 +428,13 @@ class TestConfigWriting:
         assert "default config location" in output
 
     def test_env_overrides_config_path_and_derives_workspace(self, tmp_path):
-        config_path = tmp_path / "runtime" / "ov.conf"
+        config_path = tmp_path / "runtime" / "vk.conf"
         with patch.dict(os.environ, {"VIBEKING_CONFIG_FILE": str(config_path)}, clear=False):
             assert _config_path() == config_path
             assert _workspace_path() == str(config_path.parent / "data")
 
     def test_run_init_writes_to_env_config_path(self, tmp_path):
-        config_path = tmp_path / "runtime" / "ov.conf"
+        config_path = tmp_path / "runtime" / "vk.conf"
         config = {
             "embedding": {"dense": {"provider": "ollama", "model": "qwen", "dimension": 1024}},
             "storage": {"workspace": str(config_path.parent / "data")},
@@ -836,32 +836,32 @@ class TestCustomVlm:
 
 class TestBackupRotation:
     def test_first_backup_uses_bak_suffix(self, tmp_path):
-        config_path = tmp_path / "ov.conf"
-        assert _next_backup_path(config_path) == tmp_path / "ov.conf.bak"
+        config_path = tmp_path / "vk.conf"
+        assert _next_backup_path(config_path) == tmp_path / "vk.conf.bak"
 
     def test_rotates_when_bak_exists(self, tmp_path):
-        config_path = tmp_path / "ov.conf"
-        (tmp_path / "ov.conf.bak").write_text("old", encoding="utf-8")
-        assert _next_backup_path(config_path) == tmp_path / "ov.conf.bak.1"
+        config_path = tmp_path / "vk.conf"
+        (tmp_path / "vk.conf.bak").write_text("old", encoding="utf-8")
+        assert _next_backup_path(config_path) == tmp_path / "vk.conf.bak.1"
 
     def test_skips_existing_numbered_backups(self, tmp_path):
-        config_path = tmp_path / "ov.conf"
-        (tmp_path / "ov.conf.bak").write_text("0", encoding="utf-8")
-        (tmp_path / "ov.conf.bak.1").write_text("1", encoding="utf-8")
-        (tmp_path / "ov.conf.bak.2").write_text("2", encoding="utf-8")
-        assert _next_backup_path(config_path) == tmp_path / "ov.conf.bak.3"
+        config_path = tmp_path / "vk.conf"
+        (tmp_path / "vk.conf.bak").write_text("0", encoding="utf-8")
+        (tmp_path / "vk.conf.bak.1").write_text("1", encoding="utf-8")
+        (tmp_path / "vk.conf.bak.2").write_text("2", encoding="utf-8")
+        assert _next_backup_path(config_path) == tmp_path / "vk.conf.bak.3"
 
     def test_write_config_rotates_existing_backup(self, tmp_path):
-        config_path = tmp_path / "ov.conf"
+        config_path = tmp_path / "vk.conf"
         config_path.write_text('{"v":1}', encoding="utf-8")
-        (tmp_path / "ov.conf.bak").write_text('{"old":true}', encoding="utf-8")
+        (tmp_path / "vk.conf.bak").write_text('{"old":true}', encoding="utf-8")
 
         config = _build_ollama_config(EMBEDDING_PRESETS[0], VLM_PRESETS[0], str(tmp_path / "data"))
         assert _write_config(config, config_path) is True
 
         # Original backup preserved, new one rotated to .bak.1
-        assert (tmp_path / "ov.conf.bak").read_text() == '{"old":true}'
-        assert (tmp_path / "ov.conf.bak.1").read_text() == '{"v":1}'
+        assert (tmp_path / "vk.conf.bak").read_text() == '{"old":true}'
+        assert (tmp_path / "vk.conf.bak.1").read_text() == '{"v":1}'
 
 
 class TestApiKeyMasking:
@@ -984,7 +984,7 @@ class TestCurrentConfigSeeding:
         assert _vlm_option_index_for({"provider": "litellm", "model": "ollama/qwen3.6:27b"}) == 8
 
     def test_run_init_menu_shows_current_values(self, tmp_path):
-        config_path = tmp_path / "ov.conf"
+        config_path = tmp_path / "vk.conf"
         config_path.write_text(json.dumps(_existing_config()), encoding="utf-8")
         with (
             patch.dict(os.environ, {"VIBEKING_CONFIG_FILE": str(config_path)}, clear=False),
@@ -1006,7 +1006,7 @@ class TestCurrentConfigSeeding:
         assert "Current configuration" in output
 
     def test_update_section_shows_change_diff(self, tmp_path):
-        config_path = tmp_path / "ov.conf"
+        config_path = tmp_path / "vk.conf"
         config_path.write_text(json.dumps(_existing_config()), encoding="utf-8")
         new_vlm = {"provider": "kimi", "model": "kimi-code", "api_base": "https://new"}
         with (
@@ -1131,7 +1131,7 @@ class TestQueryPlannerAlreadyConfigured:
 
 class TestCloudOtherRoutesToCustom:
     def test_run_init_exits_cleanly_on_custom_sentinel(self, tmp_path):
-        config_path = tmp_path / "ov.conf"
+        config_path = tmp_path / "vk.conf"
         with (
             patch.dict(os.environ, {"VIBEKING_CONFIG_FILE": str(config_path)}, clear=False),
             patch("vibeking_cli.setup_wizard._prompt_choice", return_value=1),
@@ -1190,7 +1190,7 @@ class TestEnvApiKey:
 
 def _existing_config() -> dict:
     return {
-        "storage": {"workspace": "/tmp/ov"},
+        "storage": {"workspace": "/tmp/vk"},
         "embedding": {"dense": {"provider": "ollama", "model": "qwen", "dimension": 1024}},
         "vlm": {"provider": "openai", "model": "old-vlm", "api_base": "https://old"},
         "server": {"host": "127.0.0.1"},
@@ -1199,7 +1199,7 @@ def _existing_config() -> dict:
 
 class TestPartialUpdate:
     def test_update_vlm_only(self, tmp_path):
-        config_path = tmp_path / "ov.conf"
+        config_path = tmp_path / "vk.conf"
         config_path.write_text(json.dumps(_existing_config()), encoding="utf-8")
         new_vlm = {"provider": "kimi", "model": "kimi-code", "api_base": "https://new"}
 
@@ -1214,10 +1214,10 @@ class TestPartialUpdate:
         data = json.loads(config_path.read_text(encoding="utf-8"))
         assert data["vlm"] == new_vlm
         assert data["embedding"] == _existing_config()["embedding"]  # untouched
-        assert (tmp_path / "ov.conf.bak").exists()  # old config backed up
+        assert (tmp_path / "vk.conf.bak").exists()  # old config backed up
 
     def test_update_server_drops_login_settings_and_keeps_the_rest(self, tmp_path):
-        config_path = tmp_path / "ov.conf"
+        config_path = tmp_path / "vk.conf"
         original = _existing_config()
         original["server"].update(
             {
@@ -1251,7 +1251,7 @@ class TestPartialUpdate:
         assert data["vlm"] == _existing_config()["vlm"]
 
     def test_embedding_dimension_change_requires_confirmation(self, tmp_path):
-        config_path = tmp_path / "ov.conf"
+        config_path = tmp_path / "vk.conf"
         original = _existing_config()
         config_path.write_text(json.dumps(original), encoding="utf-8")
         new_dense = {"provider": "local", "model": "bge-small-zh-v1.5-f16", "dimension": 512}
@@ -1270,7 +1270,7 @@ class TestPartialUpdate:
         assert json.loads(config_path.read_text(encoding="utf-8")) == original
 
     def test_unreadable_config_returns_error(self, tmp_path):
-        config_path = tmp_path / "ov.conf"
+        config_path = tmp_path / "vk.conf"
         config_path.write_text("{not json", encoding="utf-8")
         with patch("builtins.print"):
             assert _update_existing_config(config_path, "vlm") == 1
@@ -1279,7 +1279,7 @@ class TestPartialUpdate:
 class TestRunInitExistingConfigMenu:
     @pytest.mark.parametrize("choice,section", [(2, "vlm"), (4, "server")])
     def test_dispatches_partial_update(self, tmp_path, choice, section):
-        config_path = tmp_path / "ov.conf"
+        config_path = tmp_path / "vk.conf"
         config_path.write_text(json.dumps(_existing_config()), encoding="utf-8")
         with (
             patch.dict(os.environ, {"VIBEKING_CONFIG_FILE": str(config_path)}, clear=False),
@@ -1293,7 +1293,7 @@ class TestRunInitExistingConfigMenu:
         mock_update.assert_called_once_with(config_path, section)
 
     def test_cancel_leaves_config_untouched(self, tmp_path):
-        config_path = tmp_path / "ov.conf"
+        config_path = tmp_path / "vk.conf"
         original = json.dumps(_existing_config())
         config_path.write_text(original, encoding="utf-8")
         with (
@@ -1475,7 +1475,7 @@ class TestBackNavigation:
         assert config["embedding"]["dense"] == dense2
 
     def test_run_init_back_from_two_step_reshows_mode_menu(self, tmp_path):
-        config_path = tmp_path / "ov.conf"
+        config_path = tmp_path / "vk.conf"
         ollama_config = {
             "embedding": {"dense": {"provider": "ollama", "model": "q", "dimension": 1024}},
             "storage": {"workspace": str(tmp_path / "data")},

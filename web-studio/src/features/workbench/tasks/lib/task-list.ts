@@ -3,7 +3,7 @@ import type {
   TaskStatus,
 } from '#/features/workbench/tasks/lib/task-record'
 import { normalizeTasks } from '#/features/workbench/tasks/lib/task-record'
-import { getOvResult, getTasks } from '#/shared/api/ov-client/index'
+import { getVkResult, getTasks } from '#/shared/api/vk-client/index'
 
 export type TaskStatusFilter = Exclude<TaskStatus, 'unknown'> | 'all'
 
@@ -23,7 +23,7 @@ export async function fetchTasks(
   taskType: TaskTypeFilter,
   status: TaskStatusFilter,
 ): Promise<TaskRecord[]> {
-  const result = await getOvResult<unknown>(
+  const result = await getVkResult<unknown>(
     getTasks({
       query: {
         limit: MAX_TASKS,

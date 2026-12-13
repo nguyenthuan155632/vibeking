@@ -62,7 +62,7 @@ http://127.0.0.1:3000
 To override the initial server URL:
 
 ```bash
-VITE_OV_BASE_URL=http://127.0.0.1:1933 npm run dev
+VITE_VK_BASE_URL=http://127.0.0.1:1933 npm run dev
 ```
 
 The connection dialog can still override the server URL, API key, account ID, and user ID at runtime.
@@ -75,14 +75,14 @@ The former `/playground` route redirects to `/filesystem`, preserving the select
 
 ## Connection and Auth
 
-Application code should use the adapter under `src/shared/api/ov-client` instead of importing from `src/gen/ov-client` directly. The adapter centralizes base URL handling, auth headers, telemetry defaults, and error normalization.
+Application code should use the adapter under `src/shared/api/vk-client` instead of importing from `src/gen/vk-client` directly. The adapter centralizes base URL handling, auth headers, telemetry defaults, and error normalization.
 
 Browser storage:
 
 | Value                         | Storage          | Key                     |
 | ----------------------------- | ---------------- | ----------------------- |
-| API key                       | `sessionStorage` | `ov_console_api_key`    |
-| Base URL, account ID, user ID | `localStorage`   | `ov_console_connection` |
+| API key                       | `sessionStorage` | `vk_console_api_key`    |
+| Base URL, account ID, user ID | `localStorage`   | `vk_console_connection` |
 
 Request headers injected by the adapter:
 
@@ -103,14 +103,14 @@ For production or multi-tenant deployments, configure a real `server.root_api_ke
 | `npm run format`            | Check formatting with Prettier.                     |
 | `npm run check`             | Run Prettier write mode and ESLint autofix.         |
 | `npm run test`              | Run Vitest.                                         |
-| `npm run gen-server-client` | Regenerate `src/gen/ov-client` from server OpenAPI. |
+| `npm run gen-server-client` | Regenerate `src/gen/vk-client` from server OpenAPI. |
 
 ## Generated OpenAPI Client
 
 Generated code lives under:
 
 ```text
-src/gen/ov-client
+src/gen/vk-client
 ```
 
 Do not edit generated files by hand. Regenerate them from the target VibeKing Server version:
@@ -140,10 +140,10 @@ src/features/resource-acl/ Resource permission management shared by both modes
 src/features/oauth/      Authorization and cross-device verification
 src/routes/              Thin TanStack Router declarations; stable public URLs
 src/shared/              Base UI, transport, pure models and utilities
-src/gen/ov-client/       Generated OpenAPI client
+src/gen/vk-client/       Generated OpenAPI client
 src/i18n/                Translation runtime and resources
 src/styles.css           Global styles and design tokens
-types/ov-server/         Supplemental typed server-result subsets
+types/vk-server/         Supplemental typed server-result subsets
 ```
 
 Implementation belongs to its feature; routes only assemble pages, validate search parameters and redirect. Ownership and dependency rules are checked by `script/architecture.test.ts`. Follow the [internationalization guide](./CONTRIBUTING.md) for user-visible text.
@@ -160,13 +160,13 @@ Production-like example:
 vibeking-server --host 0.0.0.0 --port 1933
 ```
 
-Production deployments should configure `server.root_api_key` in `ov.conf`. If Web Studio and VibeKing Server are served from different origins, include the Web Studio origin in `server.cors_origins`.
+Production deployments should configure `server.root_api_key` in `vk.conf`. If Web Studio and VibeKing Server are served from different origins, include the Web Studio origin in `server.cors_origins`.
 
 Minimum health checks:
 
 ```bash
-curl https://ov-api.example.com/health
-curl https://ov-api.example.com/ready
+curl https://vk-api.example.com/health
+curl https://vk-api.example.com/ready
 ```
 
 ### 2. Build Static Files
@@ -176,10 +176,10 @@ For a separate frontend host:
 ```bash
 cd web-studio
 npm ci
-VITE_OV_BASE_URL=https://ov-api.example.com npm run build
+VITE_VK_BASE_URL=https://vk-api.example.com npm run build
 ```
 
-`VITE_OV_BASE_URL` is the initial VibeKing API origin used in the browser. Users can still change it in the connection dialog.
+`VITE_VK_BASE_URL` is the initial VibeKing API origin used in the browser. Users can still change it in the connection dialog.
 
 ### 3. Serve from a Dedicated Host
 
@@ -210,7 +210,7 @@ server {
 Example URL:
 
 ```text
-https://ov.example.com/
+https://vk.example.com/
 ```
 
 Proxy VibeKing API paths to the server and serve Web Studio at `/`:
@@ -218,7 +218,7 @@ Proxy VibeKing API paths to the server and serve Web Studio at `/`:
 ```nginx
 server {
     listen 80;
-    server_name ov.example.com;
+    server_name vk.example.com;
 
     root /srv/web-studio/dist;
     index index.html;
@@ -244,7 +244,7 @@ server {
 Build with:
 
 ```bash
-VITE_OV_BASE_URL=https://ov.example.com npm run build
+VITE_VK_BASE_URL=https://vk.example.com npm run build
 ```
 
 ### 5. Serve from a Same-Host Subpath
@@ -252,15 +252,15 @@ VITE_OV_BASE_URL=https://ov.example.com npm run build
 Example URL:
 
 ```text
-https://ov.example.com/web-studio/
+https://vk.example.com/web-studio/
 ```
 
 In this layout, Web Studio is mounted under `/web-studio/`, while VibeKing API paths stay at the host root:
 
 ```text
-https://ov.example.com/api/*
-https://ov.example.com/health
-https://ov.example.com/ready
+https://vk.example.com/api/*
+https://vk.example.com/health
+https://vk.example.com/ready
 ```
 
 Build with both values:
@@ -268,12 +268,12 @@ Build with both values:
 ```bash
 cd web-studio
 npm ci
-VITE_OV_BASE_URL=https://ov.example.com npm run build -- --base=/web-studio/
+VITE_VK_BASE_URL=https://vk.example.com npm run build -- --base=/web-studio/
 ```
 
 Meaning:
 
-- `VITE_OV_BASE_URL=https://ov.example.com`: API origin used by browser requests.
+- `VITE_VK_BASE_URL=https://vk.example.com`: API origin used by browser requests.
 - `--base=/web-studio/`: Vite public asset base and TanStack Router mount path.
 
 Publish `dist/` to:
@@ -287,7 +287,7 @@ nginx example:
 ```nginx
 server {
     listen 80;
-    server_name ov.example.com;
+    server_name vk.example.com;
 
     root /srv;
 
@@ -313,7 +313,7 @@ server {
 }
 ```
 
-Do not set `VITE_OV_BASE_URL` to `https://ov.example.com/web-studio`. `/web-studio/` is only the frontend mount path; VibeKing API requests should still go to `https://ov.example.com/api/*`.
+Do not set `VITE_VK_BASE_URL` to `https://vk.example.com/web-studio`. `/web-studio/` is only the frontend mount path; VibeKing API requests should still go to `https://vk.example.com/api/*`.
 
 ## Troubleshooting
 
@@ -323,7 +323,7 @@ Do not set `VITE_OV_BASE_URL` to `https://ov.example.com/web-studio`. `/web-stud
 
 ### Browser Shows CORS Errors
 
-If Web Studio and VibeKing Server use different origins, add the Web Studio origin to `server.cors_origins` in `ov.conf` and restart the server. For same-origin deployment, proxy `/api/`, `/health`, and `/ready` to VibeKing Server.
+If Web Studio and VibeKing Server use different origins, add the Web Studio origin to `server.cors_origins` in `vk.conf` and restart the server. For same-origin deployment, proxy `/api/`, `/health`, and `/ready` to VibeKing Server.
 
 ### Connection Dialog Keeps Reopening
 

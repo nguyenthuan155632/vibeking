@@ -2,17 +2,17 @@ import { createApiKeyHeaders } from '#/shared/api/auth'
 import type { ServerMode } from '#/shared/types/auth'
 import axios from 'axios'
 
-import { createClient } from '#/gen/ov-client/client'
+import { createClient } from '#/gen/vk-client/client'
 import {
   deleteAdminAccountByAccountId,
   deleteAdminAccountIdUserByUserId,
   getAdminAccountIdUsers,
   getAdminAccounts,
-  getOvResult,
+  getVkResult,
   postAdminAccountIdUserIdKey,
   postAdminAccounts,
   putAdminAccountIdUserIdRole,
-} from '#/shared/api/ov-client/index'
+} from '#/shared/api/vk-client/index'
 
 import type { UserMemoryPolicy } from '#/shared/lib/user-memory-policy'
 
@@ -362,7 +362,7 @@ export async function fetchAdminAccounts(
   connection: AdminConnection,
   signal?: AbortSignal,
 ): Promise<AdminAccount[]> {
-  const result = await getOvResult<unknown[]>(
+  const result = await getVkResult<unknown[]>(
     getAdminAccounts({
       client: createAdminClient(connection),
       signal,
@@ -378,7 +378,7 @@ export async function fetchAdminUsers(
   accountId: string,
   includeCredentials = true,
 ): Promise<AdminUser[]> {
-  const result = await getOvResult<unknown[]>(
+  const result = await getVkResult<unknown[]>(
     includeCredentials
       ? getAdminAccountIdUsers({
           client: createAdminClient(connection),
@@ -402,7 +402,7 @@ export async function fetchAdminUserDirectory(
   connection: AdminConnection,
   accountId: string,
 ): Promise<AdminUser[]> {
-  const result = await getOvResult<unknown[]>(
+  const result = await getVkResult<unknown[]>(
     createAdminClient(connection).get({
       url: '/api/v1/admin/accounts/{account_id}/users',
       path: { account_id: accountId },
@@ -427,7 +427,7 @@ export async function fetchAdminUsersPage(
   accountId: string,
   options: { page: number; pageSize: number; search: string },
 ): Promise<AdminUserPage> {
-  const result = await getOvResult<{
+  const result = await getVkResult<{
     users: unknown[]
     total: number
     account_total: number
@@ -460,7 +460,7 @@ export async function createAdminAccount(
   connection: AdminConnection,
   input: CreateAccountInput,
 ): Promise<KeyResult> {
-  const result = await getOvResult<unknown>(
+  const result = await getVkResult<unknown>(
     postAdminAccounts({
       body: {
         account_id: input.accountId,
@@ -476,7 +476,7 @@ export async function deleteAdminAccount(
   connection: AdminConnection,
   accountId: string,
 ): Promise<string> {
-  const result = await getOvResult<{ task_id: string }>(
+  const result = await getVkResult<{ task_id: string }>(
     deleteAdminAccountByAccountId({
       client: createAdminClient(connection),
       path: {
@@ -491,7 +491,7 @@ export async function createAdminUser(
   connection: AdminConnection,
   input: CreateUserInput,
 ): Promise<KeyResult> {
-  const result = await getOvResult<unknown>(
+  const result = await getVkResult<unknown>(
     createAdminClient(connection).post({
       url: '/api/v1/admin/accounts/{account_id}/users',
       headers: { 'Content-Type': 'application/json' },
@@ -515,7 +515,7 @@ export async function regenerateAdminUserKey(
   accountId: string,
   userId: string,
 ): Promise<KeyResult> {
-  const result = await getOvResult<unknown>(
+  const result = await getVkResult<unknown>(
     postAdminAccountIdUserIdKey({
       client: createAdminClient(connection),
       path: {
@@ -536,7 +536,7 @@ export async function removeAdminUser(
   accountId: string,
   userId: string,
 ): Promise<void> {
-  await getOvResult<unknown>(
+  await getVkResult<unknown>(
     deleteAdminAccountIdUserByUserId({
       client: createAdminClient(connection),
       path: {
@@ -551,7 +551,7 @@ export async function updateAdminUserRole(
   connection: AdminConnection,
   input: UpdateUserRoleInput,
 ): Promise<void> {
-  await getOvResult<unknown>(
+  await getVkResult<unknown>(
     putAdminAccountIdUserIdRole({
       body: {
         role: input.role,
@@ -572,7 +572,7 @@ export async function fetchUserMemorySettings(
   accountId: string,
   userId: string,
 ): Promise<UserMemorySettings> {
-  return getOvResult<UserMemorySettings>(
+  return getVkResult<UserMemorySettings>(
     createAdminClient(connection).get({
       url: '/api/v1/admin/accounts/{account_id}/users/{user_id}/settings',
       path: { account_id: accountId, user_id: userId },
@@ -586,7 +586,7 @@ export async function updateUserMemorySettings(
   userId: string,
   memoryPolicy: UserMemoryPolicy,
 ): Promise<UserMemorySettings> {
-  return getOvResult<UserMemorySettings>(
+  return getVkResult<UserMemorySettings>(
     createAdminClient(connection).patch({
       url: '/api/v1/admin/accounts/{account_id}/users/{user_id}/settings',
       path: { account_id: accountId, user_id: userId },
@@ -601,7 +601,7 @@ export type AdminGroup = { group_id: string; member_count: number }
 const groupsUrl = '/api/v1/admin/accounts/{account_id}/groups'
 
 export function fetchAdminGroups(connection: AdminConnection) {
-  return getOvResult<AdminGroup[]>(
+  return getVkResult<AdminGroup[]>(
     createAdminClient(connection).get({
       url: groupsUrl,
       path: { account_id: connection.accountId },
@@ -610,7 +610,7 @@ export function fetchAdminGroups(connection: AdminConnection) {
 }
 
 export function createAdminGroup(connection: AdminConnection, groupId: string) {
-  return getOvResult<AdminGroup>(
+  return getVkResult<AdminGroup>(
     createAdminClient(connection).post({
       url: groupsUrl,
       path: { account_id: connection.accountId },
@@ -621,7 +621,7 @@ export function createAdminGroup(connection: AdminConnection, groupId: string) {
 }
 
 export function deleteAdminGroup(connection: AdminConnection, groupId: string) {
-  return getOvResult<{ deleted: boolean }>(
+  return getVkResult<{ deleted: boolean }>(
     createAdminClient(connection).delete({
       url: `${groupsUrl}/{group_id}`,
       path: { account_id: connection.accountId, group_id: groupId },
@@ -633,7 +633,7 @@ export function fetchAdminGroupMembers(
   connection: AdminConnection,
   groupId: string,
 ) {
-  return getOvResult<{ group_id: string; members: string[] }>(
+  return getVkResult<{ group_id: string; members: string[] }>(
     createAdminClient(connection).get({
       url: `${groupsUrl}/{group_id}/members`,
       path: { account_id: connection.accountId, group_id: groupId },
@@ -657,7 +657,7 @@ export function updateAdminGroupMember(
     headers: { 'Content-Type': 'application/json' },
     body: { user_ids: [userId] },
   }
-  return getOvResult<unknown>(
+  return getVkResult<unknown>(
     add ? client.put(options) : client.delete(options),
   )
 }

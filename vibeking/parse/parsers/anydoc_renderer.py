@@ -1,4 +1,4 @@
-"""Render firecrawl-anydoc document models into Markdown with OV media rewrites."""
+"""Render firecrawl-anydoc document models into Markdown with VK media rewrites."""
 
 from __future__ import annotations
 

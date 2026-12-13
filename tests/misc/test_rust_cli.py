@@ -6,9 +6,9 @@ from vibeking_cli import rust_cli
 
 
 def test_main_prefers_windows_development_binary_then_falls_back_to_npm(monkeypatch, tmp_path):
-    wrapper = tmp_path / "ov"
+    wrapper = tmp_path / "vk"
     wrapper.write_text("#!/usr/bin/env node\n", encoding="utf-8")
-    binary = tmp_path / "target" / "release" / "ov.exe"
+    binary = tmp_path / "target" / "release" / "vk.exe"
     binary.parent.mkdir(parents=True)
     binary.write_text("development executable", encoding="utf-8")
     binary.chmod(0o755)

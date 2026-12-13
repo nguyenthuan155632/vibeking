@@ -41,7 +41,7 @@ def _normalize_x86_variants(raw_variants: Iterable[str]) -> tuple[str, ...]:
 
 def get_requested_x86_build_variants(raw_value: str | None = None) -> tuple[str, ...]:
     if raw_value is None:
-        raw_value = os.environ.get("OV_X86_BUILD_VARIANTS", "")
+        raw_value = os.environ.get("VK_X86_BUILD_VARIANTS", "")
 
     if not raw_value.strip():
         return DEFAULT_X86_VARIANTS

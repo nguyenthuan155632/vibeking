@@ -495,7 +495,7 @@ class AsyncHTTPClient:
                 actual = hashlib.sha256(content).hexdigest()
                 if actual != expected_sha256.lower():
                     raise ValueError(
-                        f"Downloaded OVPack checksum mismatch for {target_path}: "
+                        f"Downloaded VKPack checksum mismatch for {target_path}: "
                         f"expected {expected_sha256}, got {actual}"
                     )
             _atomic_write_bytes(target_path, content)
@@ -525,7 +525,7 @@ class AsyncHTTPClient:
                     actual = hasher.hexdigest()
                     if actual != expected_sha256.lower():
                         raise ValueError(
-                            f"Downloaded OVPack checksum mismatch for {target_path}: "
+                            f"Downloaded VKPack checksum mismatch for {target_path}: "
                             f"expected {expected_sha256}, got {actual}"
                         )
                 os.replace(tmp_name, target_path)
@@ -2335,14 +2335,14 @@ class AsyncHTTPClient:
         while True:
             task = await self.get_task(task_id)
             if not task:
-                raise VibeKingError(f"OVPack task not found: {task_id}", code="NOT_FOUND")
+                raise VibeKingError(f"VKPack task not found: {task_id}", code="NOT_FOUND")
             status = task.get("status")
             if status == "completed":
                 return dict(task.get("result") or {})
             if status in {"failed", "cancelled"}:
                 result = task.get("result") or {}
                 raise VibeKingError(
-                    task.get("error") or "OVPack task failed",
+                    task.get("error") or "VKPack task failed",
                     code=result.get("code") or "INTERNAL",
                     details=result.get("details"),
                 )
@@ -2361,22 +2361,22 @@ class AsyncHTTPClient:
             or filename in {".", ".."}
             or any(sep in filename for sep in ("/", "\\", "\x00", ":"))
         ):
-            raise ValueError(f"Invalid OVPack bundle filename: {filename!r}")
+            raise ValueError(f"Invalid VKPack bundle filename: {filename!r}")
         rel = Path(filename)
         if rel.is_absolute() or rel.parts != (filename,):
-            raise ValueError(f"Invalid OVPack bundle filename: {filename!r}")
+            raise ValueError(f"Invalid VKPack bundle filename: {filename!r}")
         resolved_dir = base_dir.resolve()
         candidate = base_dir / filename
         if require_contained_file:
             if not candidate.is_file():
-                raise FileNotFoundError(f"Missing OVPack bundle part file: {candidate}")
+                raise FileNotFoundError(f"Missing VKPack bundle part file: {candidate}")
             resolved_candidate = candidate.resolve()
             if resolved_candidate.parent != resolved_dir:
-                raise ValueError(f"OVPack bundle part escapes bundle directory: {filename!r}")
+                raise ValueError(f"VKPack bundle part escapes bundle directory: {filename!r}")
             return candidate
         resolved_target = (resolved_dir / filename).resolve()
         if resolved_target.parent != resolved_dir:
-            raise ValueError(f"OVPack bundle filename escapes target directory: {filename!r}")
+            raise ValueError(f"VKPack bundle filename escapes target directory: {filename!r}")
         return candidate
 
     async def _export_pack_bundle(
@@ -2391,7 +2391,7 @@ class AsyncHTTPClient:
         out_dir = Path(to)
         if out_dir.is_file():
             raise ValueError(
-                f"Output path {to} is an existing file; multi-part OVPack requires a directory"
+                f"Output path {to} is an existing file; multi-part VKPack requires a directory"
             )
         out_dir.mkdir(parents=True, exist_ok=True)
         submit_payload = {**payload, "max_part_size": max_part_size, "wait": False}
@@ -2422,12 +2422,12 @@ class AsyncHTTPClient:
     @staticmethod
     def _detect_pack_bundle(path: Path) -> Optional[Tuple[Path, List[Path]]]:
         if not path.exists():
-            raise FileNotFoundError(f"Local ovpack file not found: {path}")
+            raise FileNotFoundError(f"Local vkpack file not found: {path}")
         if path.is_dir():
             manifest_path = path / "manifest.json"
             if not manifest_path.is_file():
                 raise ValueError(
-                    f"Path {path} is not a file or OVPack bundle directory (missing manifest.json)"
+                    f"Path {path} is not a file or VKPack bundle directory (missing manifest.json)"
                 )
         elif path.name == "manifest.json":
             manifest_path = path
@@ -2435,16 +2435,16 @@ class AsyncHTTPClient:
             return None
 
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        if not isinstance(manifest, dict) or manifest.get("kind") != "vibeking.ovpack.bundle":
-            raise ValueError(f"Invalid OVPack bundle manifest: {manifest_path}")
+        if not isinstance(manifest, dict) or manifest.get("kind") != "vibeking.vkpack.bundle":
+            raise ValueError(f"Invalid VKPack bundle manifest: {manifest_path}")
         parts = manifest.get("parts")
         if not isinstance(parts, list) or not parts:
-            raise ValueError(f"OVPack bundle manifest has no parts: {manifest_path}")
+            raise ValueError(f"VKPack bundle manifest has no parts: {manifest_path}")
         part_paths: List[Path] = []
         for part in parts:
             filename = part.get("filename") if isinstance(part, dict) else None
             if not isinstance(filename, str) or not filename:
-                raise ValueError(f"Invalid part entry in OVPack bundle manifest: {manifest_path}")
+                raise ValueError(f"Invalid part entry in VKPack bundle manifest: {manifest_path}")
             part_path = AsyncHTTPClient._resolve_bundle_child_path(
                 manifest_path.parent,
                 filename,
@@ -2453,7 +2453,7 @@ class AsyncHTTPClient:
             part_paths.append(part_path)
         return manifest_path, part_paths
 
-    async def export_ovpack(
+    async def export_vkpack(
         self,
         uri: str,
         to: str,
@@ -2471,9 +2471,9 @@ class AsyncHTTPClient:
         to_path = Path(to)
         if to_path.is_dir():
             base_name = uri.strip().rstrip("/").split("/")[-1] or "export"
-            to_path = to_path / f"{base_name}.ovpack"
-        elif not str(to_path).endswith(".ovpack"):
-            to_path = Path(str(to_path) + ".ovpack")
+            to_path = to_path / f"{base_name}.vkpack"
+        elif not str(to_path).endswith(".vkpack"):
+            to_path = Path(str(to_path) + ".vkpack")
         to_path.parent.mkdir(parents=True, exist_ok=True)
         await self._stream_to_file(
             "POST",
@@ -2483,7 +2483,7 @@ class AsyncHTTPClient:
         )
         return str(to_path)
 
-    async def backup_ovpack(
+    async def backup_vkpack(
         self,
         to: str,
         include_vectors: bool = False,
@@ -2498,9 +2498,9 @@ class AsyncHTTPClient:
             )
         to_path = Path(to)
         if to_path.is_dir():
-            to_path = to_path / "vibeking-backup.ovpack"
-        elif not str(to_path).endswith(".ovpack"):
-            to_path = Path(str(to_path) + ".ovpack")
+            to_path = to_path / "vibeking-backup.vkpack"
+        elif not str(to_path).endswith(".vkpack"):
+            to_path = Path(str(to_path) + ".vkpack")
         to_path.parent.mkdir(parents=True, exist_ok=True)
         await self._stream_to_file(
             "POST",
@@ -2510,7 +2510,7 @@ class AsyncHTTPClient:
         )
         return str(to_path)
 
-    async def import_ovpack(
+    async def import_vkpack(
         self,
         file_path: str,
         parent: str,
@@ -2538,7 +2538,7 @@ class AsyncHTTPClient:
         result = self._handle_response(response)
         return result.get("uri", "")
 
-    async def restore_ovpack(
+    async def restore_vkpack(
         self,
         file_path: str,
         on_conflict: Optional[str] = None,
@@ -3032,13 +3032,13 @@ class AsyncHTTPClient:
         return self._handle_response(response)
 
     async def git_get_ignore(self) -> str:
-        """Return the account ``.ovgitignore`` content (empty string if absent)."""
+        """Return the account ``.vkgitignore`` content (empty string if absent)."""
         response = await self._request("GET", "/api/v1/snapshot/ignore")
         result = self._handle_response(response)
         return result if isinstance(result, str) else ""
 
     async def git_set_ignore(self, *, content: str) -> None:
-        """Write the account ``.ovgitignore`` control file."""
+        """Write the account ``.vkgitignore`` control file."""
         response = await self._request(
             "PUT",
             "/api/v1/snapshot/ignore",
@@ -3047,7 +3047,7 @@ class AsyncHTTPClient:
         self._handle_response(response)
 
     async def git_delete_ignore(self) -> None:
-        """Delete the account ``.ovgitignore`` control file (missing is success)."""
+        """Delete the account ``.vkgitignore`` control file (missing is success)."""
         response = await self._request("DELETE", "/api/v1/snapshot/ignore")
         self._handle_response(response)
 
@@ -3962,7 +3962,7 @@ class SyncHTTPClient:
             kwargs["peer_id"] = peer_id
         return run_async(self._async_client.add_message(session_id, **kwargs))
 
-    def export_ovpack(
+    def export_vkpack(
         self,
         uri: str,
         to: str,
@@ -3970,7 +3970,7 @@ class SyncHTTPClient:
         max_part_size: Optional[int] = None,
     ) -> str:
         return run_async(
-            self._async_client.export_ovpack(
+            self._async_client.export_vkpack(
                 uri,
                 to,
                 include_vectors=include_vectors,
@@ -3978,21 +3978,21 @@ class SyncHTTPClient:
             )
         )
 
-    def backup_ovpack(
+    def backup_vkpack(
         self,
         to: str,
         include_vectors: bool = False,
         max_part_size: Optional[int] = None,
     ) -> str:
         return run_async(
-            self._async_client.backup_ovpack(
+            self._async_client.backup_vkpack(
                 to,
                 include_vectors=include_vectors,
                 max_part_size=max_part_size,
             )
         )
 
-    def import_ovpack(
+    def import_vkpack(
         self,
         file_path: str,
         parent: str,
@@ -4000,7 +4000,7 @@ class SyncHTTPClient:
         vector_mode: Optional[str] = None,
     ) -> str:
         return run_async(
-            self._async_client.import_ovpack(
+            self._async_client.import_vkpack(
                 file_path,
                 parent,
                 on_conflict=on_conflict,
@@ -4008,14 +4008,14 @@ class SyncHTTPClient:
             )
         )
 
-    def restore_ovpack(
+    def restore_vkpack(
         self,
         file_path: str,
         on_conflict: Optional[str] = None,
         vector_mode: Optional[str] = None,
     ) -> str:
         return run_async(
-            self._async_client.restore_ovpack(
+            self._async_client.restore_vkpack(
                 file_path,
                 on_conflict=on_conflict,
                 vector_mode=vector_mode,

@@ -18,7 +18,7 @@ import remarkGfm from 'remark-gfm'
 import { toast } from 'sonner'
 
 import { useAppConnection } from '#/features/connection/hooks/use-app-connection'
-import { isOvClientError } from '#/shared/api/ov-client/index'
+import { isVkClientError } from '#/shared/api/vk-client/index'
 import { copyTextToClipboard } from '#/shared/lib/clipboard'
 import { Button } from '#/shared/ui/button'
 import {
@@ -57,7 +57,7 @@ type DetailTab = 'impact' | 'source'
 const DETAIL_TABS: readonly DetailTab[] = ['impact', 'source']
 
 function getErrorMessage(error: unknown): string {
-  if (isOvClientError(error) || error instanceof Error) {
+  if (isVkClientError(error) || error instanceof Error) {
     return error.message
   }
   return String(error)

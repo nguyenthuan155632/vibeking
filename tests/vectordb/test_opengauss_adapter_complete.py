@@ -605,9 +605,9 @@ def test_long_collection_name_fits_physical_sql_identifiers():
     assert again["_pg_index_name"] == physical
 
     assert _bounded_identifier("idx_context_default_vec") == "idx_context_default_vec"
-    assert _index_meta_table_name("context") == "_ov_index_context"
+    assert _index_meta_table_name("context") == "_vk_index_context"
     long_collection = "n" * 54
-    assert len(f"_ov_index_{long_collection}") > 63
+    assert len(f"_vk_index_{long_collection}") > 63
     catalog = _index_meta_table_name(long_collection)
     assert len(catalog) <= 63
     assert _validate_identifier(catalog) == catalog
@@ -795,7 +795,7 @@ def test_sparse_and_hybrid_queries_rank_scoped_candidates_before_pagination():
     cursor = collection._conn.cursor.return_value
     cursor.description = [
         (name,)
-        for name in ("id", "uri", "_ov_dense_distance", "_ov_sparse_score", "_ov_decay_time")
+        for name in ("id", "uri", "_vk_dense_distance", "_vk_sparse_score", "_vk_decay_time")
     ]
     cursor.fetchall.return_value = [
         ("old", "/resources/old", None, 0.4, None),
@@ -1435,7 +1435,7 @@ def test_fulltext_pagination_completes_boundary_ties_or_fails_explicitly(monkeyp
     collection._get_column_types = Mock(return_value={"content": "text"})
     collection._execute = Mock(return_value=[(True, True, "bm25", "content", True, 1)])
     cursor = collection._conn.cursor.return_value
-    cursor.description = [("id",), ("content",), ("_ov_fulltext_score",)]
+    cursor.description = [("id",), ("content",), ("_vk_fulltext_score",)]
     tied = [("a", "retrieval", 2.0), ("b", "retrieval", 2.0), ("c", "retrieval", 2.0)]
     # The initial native prefix can omit the smallest ID in a boundary tie.
     cursor.fetchall.side_effect = [tied[1:], tied, tied, tied]
@@ -1596,11 +1596,11 @@ def test_upsert_recovers_concurrent_insert_unique_race():
     executed_sql = [call.args[0] for call in cursor.execute.call_args_list]
     assert executed_sql == [
         'UPDATE "context" SET "vector" = %s::vector WHERE "id" = %s',
-        "SAVEPOINT ov_upsert_insert",
+        "SAVEPOINT vk_upsert_insert",
         'INSERT INTO "context" ("id", "vector") VALUES (%s, %s::vector)',
-        "ROLLBACK TO SAVEPOINT ov_upsert_insert",
+        "ROLLBACK TO SAVEPOINT vk_upsert_insert",
         'UPDATE "context" SET "vector" = %s::vector WHERE "id" = %s',
-        "RELEASE SAVEPOINT ov_upsert_insert",
+        "RELEASE SAVEPOINT vk_upsert_insert",
     ]
     collection._conn.commit.assert_called_once_with()
 
@@ -1613,7 +1613,7 @@ def test_load_index_meta_tolerates_only_missing_catalog_table():
     collection._indexes = {}
 
     collection._execute = Mock(
-        side_effect=_UndefinedTableError('relation "_ov_index_context" does not exist')
+        side_effect=_UndefinedTableError('relation "_vk_index_context" does not exist')
     )
     collection._load_index_meta()
     assert collection._indexes == {}

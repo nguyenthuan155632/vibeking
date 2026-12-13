@@ -156,7 +156,7 @@ async def test_read_content(client, service, monkeypatch, raw):
         assert err["code"] == "INVALID_ARGUMENT"
         assert err["details"] == {"resource": pdf_uri, "expected": "text", "actual": "binary"}
         assert "GET /api/v1/content/download" in err["message"]
-        assert f'ov get "{pdf_uri}" "./report.pdf"' in err["message"]
+        assert f'vk get "{pdf_uri}" "./report.pdf"' in err["message"]
         assert await service.fs.read_visible_many([pdf_uri], ctx=ctx) == {}
         agfs_stat.assert_not_awaited()
         agfs_read.assert_not_awaited()

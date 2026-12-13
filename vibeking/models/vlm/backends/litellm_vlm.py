@@ -103,7 +103,7 @@ PROVIDER_CONFIGS: Dict[str, Dict[str, Any]] = {
 
 
 # Ollama defaults to a 4096-token context window and silently truncates any
-# longer prompt to fit. OV prompts (memory extraction is ~5k+ tokens) overflow
+# longer prompt to fit. VK prompts (memory extraction is ~5k+ tokens) overflow
 # it, so the model never sees the real input and returns empty/garbage with no
 # error. Default to a larger window for Ollama models; callers can override via
 # ``extra_request_body["num_ctx"]``.

@@ -24,7 +24,7 @@ from .config_utils import (
 )
 from .consts import (
     DEFAULT_CONFIG_DIR,
-    DEFAULT_OV_CONF,
+    DEFAULT_VK_CONF,
     SYSTEM_CONFIG_DIR,
     VIBEKING_CONFIG_ENV,
 )
@@ -836,11 +836,11 @@ class VibeKingConfig(BaseModel):
 class VibeKingConfigSingleton:
     """Global singleton for VibeKingConfig.
 
-    Resolution chain for ov.conf:
+    Resolution chain for vk.conf:
       1. Explicit path passed to initialize()
       2. VIBEKING_CONFIG_FILE environment variable
-      3. ~/.vibeking/ov.conf
-      4. /etc/vibeking/ov.conf
+      3. ~/.vibeking/vk.conf
+      4. /etc/vibeking/vk.conf
       5. Error with clear guidance
 
     ``_initializing`` prevents a same-thread deadlock: loading the config
@@ -876,13 +876,13 @@ class VibeKingConfigSingleton:
                     cls._initializing = True
                     try:
                         config_path = resolve_config_path(
-                            None, VIBEKING_CONFIG_ENV, DEFAULT_OV_CONF
+                            None, VIBEKING_CONFIG_ENV, DEFAULT_VK_CONF
                         )
                         if config_path is not None:
                             cls._instance = cls._load_from_file(str(config_path))
                         else:
-                            default_path_user = DEFAULT_CONFIG_DIR / DEFAULT_OV_CONF
-                            default_path_system = SYSTEM_CONFIG_DIR / DEFAULT_OV_CONF
+                            default_path_user = DEFAULT_CONFIG_DIR / DEFAULT_VK_CONF
+                            default_path_system = SYSTEM_CONFIG_DIR / DEFAULT_VK_CONF
                             raise FileNotFoundError(
                                 f"VibeKing configuration file not found.\n"
                                 f"Please create {default_path_user} or {default_path_system}, "
@@ -906,7 +906,7 @@ class VibeKingConfigSingleton:
 
         Args:
             config_dict: Direct config dictionary (highest priority).
-            config_path: Explicit path to ov.conf file.
+            config_path: Explicit path to vk.conf file.
         """
         with cls._lock:
             cls._initializing = True
@@ -917,12 +917,12 @@ class VibeKingConfigSingleton:
                     cls._config_file_revision = None
                     cls._config_file_content = None
                 else:
-                    path = resolve_config_path(config_path, VIBEKING_CONFIG_ENV, DEFAULT_OV_CONF)
+                    path = resolve_config_path(config_path, VIBEKING_CONFIG_ENV, DEFAULT_VK_CONF)
                     if path is not None:
                         cls._instance = cls._load_from_file(str(path))
                     else:
-                        default_path_user = DEFAULT_CONFIG_DIR / DEFAULT_OV_CONF
-                        default_path_system = SYSTEM_CONFIG_DIR / DEFAULT_OV_CONF
+                        default_path_user = DEFAULT_CONFIG_DIR / DEFAULT_VK_CONF
+                        default_path_system = SYSTEM_CONFIG_DIR / DEFAULT_VK_CONF
                         raise FileNotFoundError(
                             f"VibeKing configuration file not found.\n"
                             f"Please create {default_path_user} or {default_path_system}, "
@@ -1036,7 +1036,7 @@ def initialize_vibeking_config(
     """
     Initialize VibeKing configuration with provided parameters.
 
-    Loads ov.conf from the standard resolution chain, then applies
+    Loads vk.conf from the standard resolution chain, then applies
     parameter overrides.
 
     Args:

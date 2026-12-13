@@ -14,7 +14,7 @@ import {
   synchronizeResolvedDataIdentity,
 } from '#/features/connection/lib/connection-runtime'
 import '#/i18n'
-import { ovClient } from '#/shared/api/ov-client/index'
+import { vkClient } from '#/shared/api/vk-client/index'
 
 const acceptClientError = () => true
 
@@ -261,7 +261,7 @@ describe('synchronizeConnectionRuntime', () => {
       baseUrl: 'http://localhost:1933/',
       userId: 'bob',
     })
-    expect(ovClient.getConnection()).toMatchObject({
+    expect(vkClient.getConnection()).toMatchObject({
       accountId: 'account-b',
       adminApiKey: 'root-key',
       apiKey: 'account-b-user-key',
@@ -282,7 +282,7 @@ describe('synchronizeConnectionRuntime', () => {
       },
       'dev',
     )
-    expect(ovClient.getConnection()).toMatchObject({
+    expect(vkClient.getConnection()).toMatchObject({
       accountId: 'work-memory',
       userId: 'alice',
       identityHeaders: true,

@@ -26,7 +26,7 @@ use crate::core::types::FileInfo;
 use crate::core::{FsContextInner, FsContextView, PathLockContext, FS_CTX};
 use crate::git::{
     error::{GitError, ObjectStoreError, RefStoreError},
-    ignore::{should_track_path, IgnoreMatcher, OVGITIGNORE_PATH},
+    ignore::{should_track_path, IgnoreMatcher, VKGITIGNORE_PATH},
     index_store::{CommitIndex, IndexStore},
     object_store::ObjectStore,
     ref_store::RefStore,

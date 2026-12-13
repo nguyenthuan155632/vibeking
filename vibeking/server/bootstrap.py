@@ -35,7 +35,7 @@ from vibeking_cli.utils.config.config_loader import (
     UnsetEnvironmentReferenceError,
     resolve_config_path,
 )
-from vibeking_cli.utils.config.consts import DEFAULT_OV_CONF
+from vibeking_cli.utils.config.consts import DEFAULT_VK_CONF
 from vibeking_cli.utils.logger import configure_server_logging, configure_uvicorn_logging
 
 
@@ -216,13 +216,13 @@ def _main(recovery):
         "--config",
         type=str,
         default=None,
-        help="Path to ov.conf config file",
+        help="Path to vk.conf config file",
     )
     parser.add_argument(
         "--workers",
         type=int,
         default=None,
-        help="Number of uvicorn worker processes (default: 1, or server.workers in ov.conf)",
+        help="Number of uvicorn worker processes (default: 1, or server.workers in vk.conf)",
     )
     parser.add_argument(
         "--roles",
@@ -240,17 +240,17 @@ def _main(recovery):
 
     from vibeking_cli.utils.config.vibeking_config import VibeKingConfigSingleton
 
-    # Load server config from ov.conf
+    # Load server config from vk.conf
     resolved_config_path: Path | None = None
-    ov_config = None
+    vk_config = None
     try:
         resolved_config_path = resolve_config_path(
             args.config,
             VIBEKING_CONFIG_ENV,
-            DEFAULT_OV_CONF,
+            DEFAULT_VK_CONF,
         )
         config = load_server_config(args.config)
-        ov_config = VibeKingConfigSingleton.initialize(config_path=args.config)
+        vk_config = VibeKingConfigSingleton.initialize(config_path=args.config)
     except (FileNotFoundError, ValueError) as e:
         if isinstance(e, UnsetEnvironmentReferenceError):
             # The message names variables and config keys only; it never includes values.
@@ -265,7 +265,7 @@ def _main(recovery):
             print(
                 "\nValidate the configuration with:\n"
                 "  vibeking-server doctor\n\n"
-                "See examples/ov.conf.example for supported fields.",
+                "See examples/vk.conf.example for supported fields.",
                 file=sys.stderr,
                 flush=True,
             )
@@ -285,9 +285,9 @@ def _main(recovery):
     try:
         from vibeking_cli.utils.ollama import detect_ollama_in_config, ensure_ollama_for_server
 
-        if ov_config is None:
-            ov_config = VibeKingConfigSingleton.get_instance()
-        uses_ollama, ollama_host, ollama_port = detect_ollama_in_config(ov_config)
+        if vk_config is None:
+            vk_config = VibeKingConfigSingleton.get_instance()
+        uses_ollama, ollama_host, ollama_port = detect_ollama_in_config(vk_config)
         if uses_ollama:
             result = ensure_ollama_for_server(ollama_host, ollama_port)
             if result.success:
@@ -328,8 +328,8 @@ def _main(recovery):
     restart_requested = False
     try:
         with _sigterm_runs_finally():
-            expiry = getattr(ov_config, "expiry", None)
-            uses_expiry = (ov_config is not None and ov_config.uses_expiry()) or (
+            expiry = getattr(vk_config, "expiry", None)
+            uses_expiry = (vk_config is not None and vk_config.uses_expiry()) or (
                 config.ttl_adapter is not None and config.ttl_adapter.writer_enabled
             )
             if (
@@ -340,7 +340,7 @@ def _main(recovery):
             ):
                 if resolved_config_path is None:
                     raise RuntimeError(
-                        "Cannot start expiry publisher without a resolved ov.conf path"
+                        "Cannot start expiry publisher without a resolved vk.conf path"
                     )
                 expiry_publisher_process = _start_expiry_publisher(resolved_config_path)
 

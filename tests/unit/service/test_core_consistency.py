@@ -20,7 +20,7 @@ from vibeking_cli.utils.config.vlm_config import VLMConfig
 async def test_service_applies_configured_queue_worker_limits(tmp_path, monkeypatch) -> None:
     from vibeking.service.task_tracker import set_task_tracker
 
-    config_file = tmp_path / "ov.conf"
+    config_file = tmp_path / "vk.conf"
     config_file.write_text(
         json.dumps(
             {

@@ -132,8 +132,8 @@ async def readiness_check(request: Request):
             from vibeking_cli.utils.config.vibeking_config import VibeKingConfigSingleton
             from vibeking_cli.utils.ollama import check_ollama_running, detect_ollama_in_config
 
-            ov_config = VibeKingConfigSingleton.get_instance()
-            uses_ollama, ollama_host, ollama_port = detect_ollama_in_config(ov_config)
+            vk_config = VibeKingConfigSingleton.get_instance()
+            uses_ollama, ollama_host, ollama_port = detect_ollama_in_config(vk_config)
             if uses_ollama:
                 if check_ollama_running(ollama_host, ollama_port):
                     checks["ollama"] = "ok"

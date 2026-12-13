@@ -6,7 +6,7 @@ import {
   asString,
 } from '#/features/workbench/home/lib/format'
 import type { TokenPoint } from '#/features/workbench/home/types/dashboard'
-import type { ConsoleContextCommitItem } from '@ov-server/api/v1/console'
+import type { ConsoleContextCommitItem } from '@vk-server/api/v1/console'
 
 export function normalizeTokenSeries(items: unknown): TokenPoint[] {
   return asArray(items).map((raw) => {

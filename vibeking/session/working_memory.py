@@ -5,10 +5,10 @@
 Phase 2 of a commit generates / updates a structured 7-section Working
 Memory document stored at ``archive_NNN/.overview.md``.
 
-* First commit: call ``compression.ov_wm_v2`` with a plain completion unless
+* First commit: call ``compression.vk_wm_v2`` with a plain completion unless
   partial-Turn retention also needs checkpoint summaries. In that case the
   same call uses ``create_working_memory`` and returns both products.
-* Subsequent commits: call ``compression.ov_wm_v2_update`` with the
+* Subsequent commits: call ``compression.vk_wm_v2_update`` with the
   ``update_working_memory`` tool to get a per-section decision plus any
   requested checkpoint summaries, then run section-level merge against the
   previous WM.
@@ -446,7 +446,7 @@ def wm_recover_ops_from_raw(raw_str: str) -> Dict[str, Any]:
     """Best-effort regex recovery of per-section ops from a malformed
     tool_call arguments string.
 
-    Used when OV's VLM backend wraps non-JSON tool-call args as
+    Used when VK's VLM backend wraps non-JSON tool-call args as
     ``{"raw": "..."}`` (typical when the LLM emits unescaped characters
     inside a string value, uses curly quotes, or emits a truncated JSON).
     Scans the raw text for each of the 7 fixed section names and their

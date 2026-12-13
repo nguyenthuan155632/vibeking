@@ -1,6 +1,6 @@
 import { normalizeVibeUri } from './uri'
 
-const STORAGE_KEY = 'ov-arranger-path-history'
+const STORAGE_KEY = 'vk-arranger-path-history'
 const HISTORY_LIMIT = 20
 
 function storageKey(identityScopeKey: string): string {

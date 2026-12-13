@@ -31,7 +31,7 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
-import vibeking as ov
+import vibeking as vk
 from vibeking.session.memory.dataclass import MemoryFile, StoredLink
 from vibeking.session.memory.utils.memory_file_utils import MemoryFileUtils
 
@@ -941,7 +941,7 @@ async def _run_case(client, args, case: CompileCase) -> None:
 
 
 async def _main_async(args) -> None:
-    client = ov.AsyncHTTPClient(
+    client = vk.AsyncHTTPClient(
         url=args.url,
         api_key=resolve_api_key(args.api_key),
         account=args.account,

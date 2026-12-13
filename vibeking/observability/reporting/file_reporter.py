@@ -96,7 +96,7 @@ class FileEventReporter:
         )
         self.path = Path(os.path.expandvars(os.path.expanduser(path)))
         _create_log_directory(self.path.parent, directory_mode)
-        self._thread = threading.Thread(target=self._run, name="ov-event-file-writer", daemon=True)
+        self._thread = threading.Thread(target=self._run, name="vk-event-file-writer", daemon=True)
         self._handler = _MetricFileHandler(
             filename=self.path,
             file_mode=file_mode,

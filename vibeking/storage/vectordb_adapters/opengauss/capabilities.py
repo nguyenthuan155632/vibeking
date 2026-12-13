@@ -139,10 +139,10 @@ def _probe_sparse_candidates(cursor):
 
 
 def _probe_additional_capabilities(cursor, result):
-    settings = _optional_probe(cursor, "ov_cap_settings", lambda: _probe_server_settings(cursor))
+    settings = _optional_probe(cursor, "vk_cap_settings", lambda: _probe_server_settings(cursor))
     values = settings.get("values", {})
-    recovery = _optional_probe(cursor, "ov_cap_recovery", lambda: _probe_recovery(cursor))
-    identity = _optional_probe(cursor, "ov_cap_identity", lambda: _probe_identity(cursor))
+    recovery = _optional_probe(cursor, "vk_cap_recovery", lambda: _probe_recovery(cursor))
+    identity = _optional_probe(cursor, "vk_cap_identity", lambda: _probe_identity(cursor))
     distributed = _setting_bool(values.get("enable_multiple_nodes"))
     node_role = values.get("pgxc_node_type") or values.get("node_role")
     # A node name is not evidence of distributed mode: single-node openGauss
@@ -215,9 +215,9 @@ def _probe_additional_capabilities(cursor, result):
         "table_storage_verified": False,
     }
     result["index_methods"] = _optional_probe(
-        cursor, "ov_cap_methods", lambda: _probe_index_methods(cursor)
+        cursor, "vk_cap_methods", lambda: _probe_index_methods(cursor)
     )
-    sparse = _optional_probe(cursor, "ov_cap_sparse", lambda: _probe_sparse_candidates(cursor))
+    sparse = _optional_probe(cursor, "vk_cap_sparse", lambda: _probe_sparse_candidates(cursor))
     sparse.setdefault("candidates", [])
     sparse.update(
         {
@@ -273,7 +273,7 @@ def probe_fulltext_capabilities(conn) -> dict[str, Any]:
         cursor.execute("SET TRANSACTION READ ONLY")
         cursor.execute("SELECT version()")
         result["server_version"] = cursor.fetchone()[0]
-        cursor.execute("SAVEPOINT ov_capability_probe")
+        cursor.execute("SAVEPOINT vk_capability_probe")
         try:
             cursor.execute(
                 """SELECT
@@ -299,9 +299,9 @@ def probe_fulltext_capabilities(conn) -> dict[str, Any]:
                 "text_operator": bool(operator),
             }
         except Exception as error:
-            cursor.execute("ROLLBACK TO SAVEPOINT ov_capability_probe")
+            cursor.execute("ROLLBACK TO SAVEPOINT vk_capability_probe")
             result["bm25"] = _probe_error(error)
-        cursor.execute("RELEASE SAVEPOINT ov_capability_probe")
+        cursor.execute("RELEASE SAVEPOINT vk_capability_probe")
         # Optional server/catalog observations never revoke successful engine probes.
         try:
             _probe_additional_capabilities(cursor, result)

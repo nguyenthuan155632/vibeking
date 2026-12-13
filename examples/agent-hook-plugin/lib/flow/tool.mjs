@@ -20,13 +20,13 @@ export function nativeSessionId(host, event, payload, read = host.read(event, pa
 }
 
 /** The VibeKing session a host session, or a child of it, is captured into. */
-export function ovSessionId(host, nativeId, child = "") {
+export function vkSessionId(host, nativeId, child = "") {
   return deriveHarnessSessionId(host.sessionPrefix, nativeId, child);
 }
 
 /** The same for an event: a host with a derivation of its own names the session in `read.session`. */
 export function eventSessionId(host, read, nativeId) {
-  return read?.session || ovSessionId(host, nativeId, String(read?.child || ""));
+  return read?.session || vkSessionId(host, nativeId, String(read?.child || ""));
 }
 
 /** `session_history` arguments with this session filled in, or null when the model named one. */

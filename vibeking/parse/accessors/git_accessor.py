@@ -149,7 +149,7 @@ class GitAccessor(DataAccessor):
             # Create local temp directory (non-blocking)
             temp_local_dir = await asyncio.to_thread(
                 tempfile.mkdtemp,
-                prefix="ov_git_",
+                prefix="vk_git_",
                 dir=get_parser_download_temp_dir(),
             )
             logger.debug(

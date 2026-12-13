@@ -570,7 +570,7 @@ async def test_source_read_slice_is_cut_from_the_visible_text(service):
     page = await history.session_history(service, ctx, action="read", sessions=sid, id="1")
     assert "first-half" not in page.text and "second-half" not in page.text
     # The slice keeps its stored length, so it now ends inside the placeholder.
-    assert "a" * 100 + " {{ov_priva" in page.text
+    assert "a" * 100 + " {{vk_priva" in page.text
 
 
 async def test_one_read_per_tool_result_per_call(service, monkeypatch):

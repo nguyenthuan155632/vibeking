@@ -51,7 +51,7 @@ def _message_request(
 
 @pytest.fixture(autouse=True)
 def _configure_test_env(monkeypatch, tmp_path):
-    config_path = tmp_path / "ov.conf"
+    config_path = tmp_path / "vk.conf"
     config_path.write_text(
         json.dumps(
             {

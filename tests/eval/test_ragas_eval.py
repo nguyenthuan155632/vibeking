@@ -147,7 +147,7 @@ async def test_run_ragas_evaluation_with_file():
 
     This test requires LLM configuration via:
     - Environment variables: RAGAS_LLM_API_KEY, RAGAS_LLM_API_BASE, RAGAS_LLM_MODEL
-    - Or VibeKing VLM config in ~/.vibeking/ov.conf
+    - Or VibeKing VLM config in ~/.vibeking/vk.conf
     """
     results = load_eval_results()
 
@@ -159,7 +159,7 @@ async def test_run_ragas_evaluation_with_file():
     if evaluator.llm is None:
         pytest.skip(
             "RAGAS LLM not configured. Set RAGAS_LLM_API_KEY, RAGAS_LLM_API_BASE, "
-            "RAGAS_LLM_MODEL environment variables or configure VLM in ~/.vibeking/ov.conf"
+            "RAGAS_LLM_MODEL environment variables or configure VLM in ~/.vibeking/vk.conf"
         )
 
     samples = []
@@ -197,7 +197,7 @@ async def test_run_ragas_evaluation_single_sample():
     if evaluator.llm is None:
         pytest.skip(
             "RAGAS LLM not configured. Set RAGAS_LLM_API_KEY, RAGAS_LLM_API_BASE, "
-            "RAGAS_LLM_MODEL environment variables or configure VLM in ~/.vibeking/ov.conf"
+            "RAGAS_LLM_MODEL environment variables or configure VLM in ~/.vibeking/vk.conf"
         )
 
     sample = EvalSample(

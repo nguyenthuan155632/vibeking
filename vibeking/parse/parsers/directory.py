@@ -188,15 +188,15 @@ class DirectoryParser(BaseParser):
 
             registry = get_registry()
             parser_router = ParserRouter(registry)
-            ov_config = get_vibeking_config()
-            directory_config = getattr(ov_config, "directory", None) or DirectoryConfig()
+            vk_config = get_vibeking_config()
+            directory_config = getattr(vk_config, "directory", None) or DirectoryConfig()
 
             split_content = kwargs.get("split_content", True)
             plan = kwargs.get("_feishu_import_plan")
             # Ordinary source jobs use INTERNAL for directory orchestration;
             # their files still select a parser independently by extension.
             backend = normalize_parser_backend(kwargs.get("parser_backend")) if plan else None
-            parser_api_config = getattr(ov_config, "parser_api", None)
+            parser_api_config = getattr(vk_config, "parser_api", None)
             understanding_limits_enabled = bool(
                 split_content
                 and backend is not ParserBackend.INTERNAL
@@ -391,7 +391,7 @@ class DirectoryParser(BaseParser):
             understanding_results: Dict[int, Dict[str, Any]] = {}
 
             if understanding_jobs:
-                parser_api = getattr(ov_config, "parser_api", None)
+                parser_api = getattr(vk_config, "parser_api", None)
                 job_timeout = self._get_parser_api_job_timeout(parser_api)
                 logger.debug(
                     "Processing Understanding files total=%d concurrency=%d timeout=%.1fs",

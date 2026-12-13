@@ -55,7 +55,7 @@ class VibeURI:
     """
 
     SCHEME = "vibe"
-    # SCOPES that can be listed in root directory (ov ls)
+    # SCOPES that can be listed in root directory (vk ls)
     LISTABLE_SCOPES = {
         "resources",
         "user",

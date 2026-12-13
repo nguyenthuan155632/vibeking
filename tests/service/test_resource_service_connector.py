@@ -50,7 +50,7 @@ _GIT_REPO_PREFIX = "https://git.example/"
 
 class _FakeEncryptor:
     async def encrypt(self, _account_id, plaintext):
-        return b"OVE1" + plaintext[::-1]
+        return b"VKE1" + plaintext[::-1]
 
     async def decrypt(self, _account_id, ciphertext):
         return ciphertext[4:][::-1]
@@ -377,7 +377,7 @@ async def test_feishu_document_connector_separates_private_auth(
     reference = {
         "account_id": "external",
         "user_id": "owner",
-        "ov_user_id": "alice",
+        "vk_user_id": "alice",
         "type": "oauth",
         "platform": "feishu_doc",
     }
@@ -2507,7 +2507,7 @@ async def test_confluence_uses_oauth_ref_only_when_present(
     reference = {
         "account_id": "cloud-account",
         "user_id": "cloud-user",
-        "ov_user_id": "alice",
+        "vk_user_id": "alice",
         "platform": "confluence",
         "type": "oauth",
     }
@@ -2669,7 +2669,7 @@ async def test_project_oauth_dispatch_and_watch_replay(
     reference = {
         "account_id": "cloud-account",
         "user_id": "cloud-user",
-        "ov_user_id": "alice",
+        "vk_user_id": "alice",
         "platform": "feishu_project",
         "type": "oauth",
     }
@@ -2720,9 +2720,9 @@ def _feishu_oauth_reference(**changes):
     return {
         "account_id": "external",
         "user_id": "owner",
-        "resource_id": "ov-resource",
+        "resource_id": "vk-resource",
         "vibeking_account_id": "kernel",
-        "ov_user_id": "alice",
+        "vk_user_id": "alice",
         "type": "oauth",
         "platform": "feishu_doc",
         **changes,
@@ -2773,7 +2773,7 @@ async def test_document_auth_resolves_token_and_retains_only_private_reference(
     [
         {"feishu_access_token": "secret"},
         {"auth_config": {}},
-        {"vibeking_oauth_ref": _feishu_oauth_reference(ov_user_id="bob")},
+        {"vibeking_oauth_ref": _feishu_oauth_reference(vk_user_id="bob")},
         {"vibeking_oauth_ref": _feishu_oauth_reference(platform="feishu_project")},
         {"vibeking_oauth_ref": {"account_id": "missing"}},
     ],
@@ -2795,10 +2795,10 @@ _DINGTALK_URL = "https://alidocs.dingtalk.com/i/nodes/NODE1"
 def _dingtalk_credential_ref(**changes):
     return {
         "account_id": "acct",
-        "resource_id": "ov-resource",
+        "resource_id": "vk-resource",
         "user_id": "alice",
-        "ov_user_id": "alice",
-        "ov_account_id": "acct",
+        "vk_user_id": "alice",
+        "vk_account_id": "acct",
         "type": "oauth",
         "platform": "dingtalk",
         "binding_version": 3,
@@ -2870,7 +2870,7 @@ async def test_dingtalk_import_checks_space_before_resolving_credential(
         "to": "vibe://resources/docs",
         "args": {"binding_version": 3},
         "connector_auth_config": {
-            "vibeking_credential_ref": _dingtalk_credential_ref(ov_account_id=space)
+            "vibeking_credential_ref": _dingtalk_credential_ref(vk_account_id=space)
         },
     }
     if space != ctx.account_id:
@@ -2880,7 +2880,7 @@ async def test_dingtalk_import_checks_space_before_resolving_credential(
         client.submit_doc_add.assert_not_awaited()
     else:
         await service.add_resource(**request)
-        assert fetch.call_args.args[-1]["ov_account_id"] == space
+        assert fetch.call_args.args[-1]["vk_account_id"] == space
         assert client.submit_doc_add.await_args.kwargs["auth_config"] == _dingtalk_auth_config(
             "live-token"
         )

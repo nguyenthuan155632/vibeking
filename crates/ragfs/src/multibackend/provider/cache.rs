@@ -395,7 +395,7 @@ impl CacheProvider {
             ));
         }
         let prefix = format!(
-            "{{{}}}:ov:multiwrite:{}:{}",
+            "{{{}}}:vk:multiwrite:{}:{}",
             self.namespace, scope.account_id, scope.partition_id
         );
         Ok(CachePartitionKeys {

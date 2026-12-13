@@ -302,7 +302,7 @@ async def test_skill_read_restores_placeholder(service, monkeypatch):
     current = await service.privacy_configs.get_current(ctx, "skill", name)
     [field] = current.values
     assert current.values == {field: SECRET}
-    assert f"{{{{ov_privacy:skill:{name}:{field}}}}}" in stored
+    assert f"{{{{vk_privacy:skill:{name}:{field}}}}}" in stored
     resolver.get_vlm.assert_not_awaited()
 
 
@@ -317,7 +317,7 @@ async def test_skill_default_read_preserves_references_and_raw_restores_credenti
     reference = build_privacy_field_reference(ctx.user.user_id, "credential", "managed", "key")
     local = build_privacy_field_reference(ctx.user.user_id, "skill", "read-boundary", "token")
     content = (
-        f"token={{{{ov_privacy:skill:read-boundary:token}}}}\nlocal={local}\nmanaged={reference}\n"
+        f"token={{{{vk_privacy:skill:read-boundary:token}}}}\nlocal={local}\nmanaged={reference}\n"
     )
     root = f"{canonical_user_root(ctx)}/skills/read-boundary"
     await service.vibe_fs.mkdir(root, exist_ok=True, ctx=ctx)
@@ -407,7 +407,7 @@ async def test_skill_filters_vlm_candidates_before_matching():
     )
     assert isinstance(result, SkillPrivacyExtractionResult)
     assert result.values == {"api_key": SECRET}
-    placeholder = "{{ov_privacy:skill:extract-block-skill:api_key}}"
+    placeholder = "{{vk_privacy:skill:extract-block-skill:api_key}}"
     assert result.sanitized_content == content.replace(SECRET, placeholder)
 
 
@@ -423,8 +423,8 @@ async def test_skill_read_appends_notice_for_unreplaced_placeholders(service):
     await service.vibe_fs.write_file(
         f"{skill_uri}/SKILL.md",
         (
-            'api_key: "{{ov_privacy:skill:partial-restore-skill:api_key}}"\n'
-            'region: "{{ov_privacy:skill:partial-restore-skill:region}}"\n'
+            'api_key: "{{vk_privacy:skill:partial-restore-skill:api_key}}"\n'
+            'region: "{{vk_privacy:skill:partial-restore-skill:region}}"\n'
         ),
         ctx=ctx,
     )
@@ -440,7 +440,7 @@ async def test_skill_read_appends_notice_for_unreplaced_placeholders(service):
     restored = await service.fs.read(f"{skill_uri}/SKILL.md", ctx=ctx)
 
     assert 'api_key: "secret-xyz"' in restored
-    assert "{{ov_privacy:skill:partial-restore-skill:region}}" in restored
+    assert "{{vk_privacy:skill:partial-restore-skill:region}}" in restored
     assert "[Privacy Config Notice]" in restored
     assert "Missing config: region=<missing>" in restored
     assert "Configured but not referenced in content: environment=cn" in restored
@@ -483,13 +483,13 @@ def test_placeholderization_only_replaces_structured_values():
 
     assert result.replaced_values == values
     assert result.sanitized_content == (
-        "region: {{ov_privacy:skill:skill-example:region}}\r\n"
+        "region: {{vk_privacy:skill:skill-example:region}}\r\n"
         "notes: region is cn in docs\r\n"
-        "token:\t{{ov_privacy:skill:skill-example:token}}  \r\n"
+        "token:\t{{vk_privacy:skill:skill-example:token}}  \r\n"
         "text: a.b+c?[x] should stay here\r\n"
-        'note: use "{{ov_privacy:skill:skill-example:api_key}}" in prose\n'
-        'api_key: "{{ov_privacy:skill:skill-example:api_key}}"\n'
-        "backup={{ov_privacy:skill:skill-example:api_key}}"
+        'note: use "{{vk_privacy:skill:skill-example:api_key}}" in prose\n'
+        'api_key: "{{vk_privacy:skill:skill-example:api_key}}"\n'
+        "backup={{vk_privacy:skill:skill-example:api_key}}"
     )
 
 
@@ -625,7 +625,7 @@ async def test_concurrent_enrollment_from_two_service_instances_creates_one_entr
     targets = await service.privacy_configs.list_targets(ctx, "auto")
     assert len(targets) == 1 and targets[0].startswith("github-")
     meta = await service.privacy_configs.get_meta(ctx, "auto", targets[0])
-    assert meta.labels == {"ov.rule": "github"}
+    assert meta.labels == {"vk.rule": "github"}
 
 
 async def _enroll(privacy, ctx, target_key: str, value: str) -> str:
@@ -635,7 +635,7 @@ async def _enroll(privacy, ctx, target_key: str, value: str) -> str:
         "auto",
         target_key,
         {"token": value},
-        labels={"ov.rule": "github"},
+        labels={"vk.rule": "github"},
     )
     return build_privacy_field_reference(ctx.user.user_id, "auto", target_key, "token")
 
@@ -665,7 +665,7 @@ async def test_reference_value_renames_and_rotates_credentials(service):
 
     # A Credential source is kept, whatever its labels say.
     await privacy.upsert(
-        ctx, "credential", "manual", {"token": "manual-secret-1"}, labels={"ov.source": "x"}
+        ctx, "credential", "manual", {"token": "manual-secret-1"}, labels={"vk.source": "x"}
     )
     patched = await privacy.patch_values(
         ctx,
@@ -736,7 +736,7 @@ async def test_reference_value_rejects_every_other_reference_form(service):
         build_privacy_field_reference(owner, "auto", "missing", "token"),
         build_privacy_field_reference(owner, "credential", "source", "missing"),
         f"Bearer {valid}",
-        "{{ov_privacy:session:demo:abcdefgh}}",
+        "{{vk_privacy:session:demo:abcdefgh}}",
     ]
     for value in invalid_values:
         for write in (privacy.upsert, privacy.patch_values):
@@ -752,7 +752,7 @@ async def test_reference_value_rejects_every_other_reference_form(service):
 async def test_value_only_patch_keeps_labels():
     privacy = UserPrivacyConfigService(_MemoryPrivacyStorage())
     ctx = RequestContext(user=UserIdentifier.the_default_user("privacy_labels"), role=Role.ROOT)
-    labels = {"description": "GitHub PAT", "ov.source": "manual"}
+    labels = {"description": "GitHub PAT", "vk.source": "manual"}
     await privacy.patch_values(ctx, "credential", "github", {"pat": "secret-1"}, labels=labels)
     await privacy.patch_values(ctx, "credential", "github", {"pat": "secret-2"})
     await privacy.patch_values(ctx, "credential", "github", {"pat": "secret-2"})

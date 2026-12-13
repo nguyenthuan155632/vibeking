@@ -21,7 +21,7 @@ export function StudioFeatureBoundary({ children }: { children: ReactNode }) {
   const service = useStudioService()
   const feature = featureForPath(pathname)
   if (isConnectionSettingsPath(pathname) || pathname === '/') return children
-  // In dev mode the local root edits ov.conf without a management key.
+  // In dev mode the local root edits vk.conf without a management key.
   const localConfiguration =
     serverMode === 'dev' &&
     connectionRole === 'root' &&

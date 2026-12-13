@@ -204,12 +204,12 @@ async fn pathlock_files_are_not_stored_in_query_cache() {
         .await
         .unwrap();
     backend
-        .write("/docs/.path.ovlock", b"lock", 0, WriteFlag::Create)
+        .write("/docs/.path.vklock", b"lock", 0, WriteFlag::Create)
         .await
         .unwrap();
     backend
         .write(
-            "/docs/.exact.ovlock.visible.txt.1234",
+            "/docs/.exact.vklock.visible.txt.1234",
             b"lock",
             0,
             WriteFlag::Create,
@@ -232,8 +232,8 @@ async fn pathlock_files_are_not_stored_in_query_cache() {
     assert_eq!(
         sorted_names(cached.read_internal_dir("/docs").await.unwrap()),
         vec![
-            ".exact.ovlock.visible.txt.1234",
-            ".path.ovlock",
+            ".exact.vklock.visible.txt.1234",
+            ".path.vklock",
             "visible.txt",
         ]
     );
@@ -256,12 +256,12 @@ async fn pathlock_files_are_not_stored_in_query_cache() {
     assert!(envelope.request_matches(&request));
     assert_eq!(sorted_names(envelope.into_payload()), vec!["visible.txt"]);
 
-    cached.stat("/docs/.path.ovlock").await.unwrap();
+    cached.stat("/docs/.path.vklock").await.unwrap();
     let (_, internal_hash) = canonical_query_request(json!({
-        "path": "/docs/.path.ovlock",
+        "path": "/docs/.path.vklock",
     }))
     .unwrap();
-    let internal_bucket = query_bucket_key(SERVICE_NAME, "/docs/.path.ovlock", "stat");
+    let internal_bucket = query_bucket_key(SERVICE_NAME, "/docs/.path.vklock", "stat");
     assert_eq!(
         runtime
             .hget(&internal_bucket, &internal_hash)

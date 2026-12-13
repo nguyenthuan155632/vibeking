@@ -192,7 +192,7 @@ def test_pool_budget_and_catalog_use_write_pool(monkeypatch, minimum, maximum, r
     driver.pool.ThreadedConnectionPool.side_effect = pools
     monkeypatch.setattr(pgvector_adapter, "_import_psycopg2", lambda: driver)
     monkeypatch.setattr(pgvector_adapter, "_ensure_meta_table", Mock())
-    monkeypatch.setenv("OV_POSTGRES_DSN", "test DSN")
+    monkeypatch.setenv("VK_POSTGRES_DSN", "test DSN")
     adapter = pgvector_adapter.PgvectorCollectionAdapter.__new__(
         pgvector_adapter.PgvectorCollectionAdapter
     )
@@ -236,7 +236,7 @@ def test_split_initialization_preserves_error_and_closes_created_pools(
         connection.cursor.return_value.fetchone.return_value = ("0.8.0",)
         write.getconn.return_value = connection
         monkeypatch.setattr(pgvector_adapter, "_ensure_meta_table", Mock(side_effect=error))
-    monkeypatch.setenv("OV_POSTGRES_DSN", "test DSN")
+    monkeypatch.setenv("VK_POSTGRES_DSN", "test DSN")
     monkeypatch.setattr(pgvector_adapter, "_import_psycopg2", lambda: driver)
     adapter = pgvector_adapter.PgvectorCollectionAdapter.__new__(
         pgvector_adapter.PgvectorCollectionAdapter

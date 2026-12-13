@@ -27,7 +27,7 @@ import {
 
 import { commitSession } from '#/features/workbench/sessions/lib/api'
 import type { TaskRecord } from '#/features/workbench/tasks/lib/task-record'
-import { postResources } from '#/gen/ov-client'
+import { postResources } from '#/gen/vk-client'
 import { Route } from '#/routes/tasks/route'
 import { toast } from 'sonner'
 
@@ -39,13 +39,13 @@ vi.mock('@tanstack/react-router', async (importOriginal) => ({
   useNavigate: () => navigationMocks.navigate,
 }))
 
-vi.mock('#/shared/api/ov-client/index', () => ({
-  getOvResult: async (value: unknown) => value,
+vi.mock('#/shared/api/vk-client/index', () => ({
+  getVkResult: async (value: unknown) => value,
   getTasks: clientMocks.getTasks,
-  ovClient: { instance: { post: vi.fn() } },
+  vkClient: { instance: { post: vi.fn() } },
 }))
 
-vi.mock('#/gen/ov-client', () => ({ postResources: vi.fn() }))
+vi.mock('#/gen/vk-client', () => ({ postResources: vi.fn() }))
 vi.mock('#/features/workbench/sessions/lib/api', () => ({
   commitSession: vi.fn(),
 }))

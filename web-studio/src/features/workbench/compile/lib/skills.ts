@@ -24,7 +24,7 @@ export function skillGuide(skill: CompileSkill, t: TFunction<'compile'>) {
       'knowledge-distillation',
       'daily-report',
       'knowledge-graph',
-      'ov-session-report',
+      'vk-session-report',
     ].includes(key ?? '')
   )
     return null
@@ -34,7 +34,7 @@ export function skillGuide(skill: CompileSkill, t: TFunction<'compile'>) {
     inputs: t(`builtin.${key}.inputs`),
     outputs: t(`builtin.${key}.outputs`),
     limits: t(`builtin.${key}.limits`),
-    specialized: key === 'ov-session-report',
+    specialized: key === 'vk-session-report',
   }
 }
 

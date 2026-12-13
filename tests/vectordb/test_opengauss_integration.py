@@ -76,7 +76,7 @@ def _drop_quietly(adapter: OpenGaussCollectionAdapter | None) -> None:
 
 
 def test_opengauss_context_retrieval_and_mutation_contract():
-    collection_name = f"ov_it_{uuid.uuid4().hex[:12]}"
+    collection_name = f"vk_it_{uuid.uuid4().hex[:12]}"
     adapter = _build_adapter(collection_name)
     try:
         schema = _context_schema(collection_name)
@@ -249,7 +249,7 @@ def test_opengauss_context_retrieval_and_mutation_contract():
 
 
 def test_opengauss_reconnect_preserves_collection_data_and_indexes():
-    collection_name = f"ov_it_{uuid.uuid4().hex[:12]}"
+    collection_name = f"vk_it_{uuid.uuid4().hex[:12]}"
     original = _build_adapter(collection_name, distance_metric="cosine")
     reopened = None
     try:

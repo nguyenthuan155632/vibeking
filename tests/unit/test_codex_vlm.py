@@ -278,7 +278,7 @@ def test_vlm_config_empty_provider_block_without_model_fails_validation():
 
 
 def test_codex_auth_bootstraps_into_vibeking_store(tmp_path, monkeypatch):
-    ov_auth_path = tmp_path / "codex_auth.json"
+    vk_auth_path = tmp_path / "codex_auth.json"
     bootstrap_path = tmp_path / "codex_cli_auth.json"
     bootstrap_path.write_text(
         json.dumps(
@@ -292,14 +292,14 @@ def test_codex_auth_bootstraps_into_vibeking_store(tmp_path, monkeypatch):
         ),
         encoding="utf-8",
     )
-    monkeypatch.setenv("VIBEKING_CODEX_AUTH_PATH", str(ov_auth_path))
+    monkeypatch.setenv("VIBEKING_CODEX_AUTH_PATH", str(vk_auth_path))
     monkeypatch.setenv("VIBEKING_CODEX_BOOTSTRAP_PATH", str(bootstrap_path))
 
     creds = resolve_codex_runtime_credentials(refresh_if_expiring=False)
 
-    assert creds["path"] == str(ov_auth_path)
-    assert ov_auth_path.exists()
-    persisted = json.loads(ov_auth_path.read_text(encoding="utf-8"))
+    assert creds["path"] == str(vk_auth_path)
+    assert vk_auth_path.exists()
+    persisted = json.loads(vk_auth_path.read_text(encoding="utf-8"))
     assert persisted["provider"] == "openai-codex"
     assert persisted["auth_owner"] == "external"
     assert persisted["tokens"]["refresh_token"] == "refresh-token"
@@ -307,11 +307,11 @@ def test_codex_auth_bootstraps_into_vibeking_store(tmp_path, monkeypatch):
 
 
 def test_codex_auth_resyncs_external_tokens_before_cached_token_expires(tmp_path, monkeypatch):
-    ov_auth_path = tmp_path / "codex_auth.json"
+    vk_auth_path = tmp_path / "codex_auth.json"
     bootstrap_path = tmp_path / "codex_cli_auth.json"
     old_access_token = _make_jwt_token({"exp": 9999999999, "version": "old"})
     new_access_token = _make_jwt_token({"exp": 9999999999, "version": "new"})
-    ov_auth_path.write_text(
+    vk_auth_path.write_text(
         json.dumps(
             {
                 "auth_owner": "external",
@@ -335,23 +335,23 @@ def test_codex_auth_resyncs_external_tokens_before_cached_token_expires(tmp_path
         ),
         encoding="utf-8",
     )
-    monkeypatch.setenv("VIBEKING_CODEX_AUTH_PATH", str(ov_auth_path))
+    monkeypatch.setenv("VIBEKING_CODEX_AUTH_PATH", str(vk_auth_path))
 
     creds = resolve_codex_runtime_credentials()
 
     assert creds["api_key"] == new_access_token
-    persisted = json.loads(ov_auth_path.read_text(encoding="utf-8"))
+    persisted = json.loads(vk_auth_path.read_text(encoding="utf-8"))
     assert persisted["tokens"]["refresh_token"] == "new-refresh"
 
 
 def test_codex_auth_force_refresh_resyncs_external_credentials_once(tmp_path, monkeypatch):
-    ov_auth_path = tmp_path / "codex_auth.json"
+    vk_auth_path = tmp_path / "codex_auth.json"
     bootstrap_path = tmp_path / "codex_cli_auth.json"
     old_access_token = _make_jwt_token({"exp": 9999999999, "version": "old"})
     new_access_token = _make_jwt_token({"exp": 9999999999, "version": "new"})
     payload = {"tokens": {"access_token": new_access_token, "refresh_token": "new-refresh"}}
     bootstrap_path.write_text(json.dumps(payload), encoding="utf-8")
-    ov_auth_path.write_text(
+    vk_auth_path.write_text(
         json.dumps(
             {
                 "tokens": {
@@ -364,12 +364,12 @@ def test_codex_auth_force_refresh_resyncs_external_credentials_once(tmp_path, mo
         ),
         encoding="utf-8",
     )
-    monkeypatch.setenv("VIBEKING_CODEX_AUTH_PATH", str(ov_auth_path))
+    monkeypatch.setenv("VIBEKING_CODEX_AUTH_PATH", str(vk_auth_path))
 
     with patch.object(
         codex_auth,
-        "_write_tokens_to_ov_store",
-        wraps=codex_auth._write_tokens_to_ov_store,
+        "_write_tokens_to_vk_store",
+        wraps=codex_auth._write_tokens_to_vk_store,
     ) as mock_write:
         creds = resolve_codex_runtime_credentials(force_refresh=True)
 
@@ -379,11 +379,11 @@ def test_codex_auth_force_refresh_resyncs_external_credentials_once(tmp_path, mo
 
 
 def test_codex_auth_parse_failure_preserves_external_owner(tmp_path, monkeypatch):
-    ov_auth_path = tmp_path / "codex_auth.json"
+    vk_auth_path = tmp_path / "codex_auth.json"
     bootstrap_path = tmp_path / "codex_cli_auth.json"
     old_access_token = _make_jwt_token({"exp": 9999999999, "version": "old"})
     new_access_token = _make_jwt_token({"exp": 9999999999, "version": "new"})
-    ov_payload = {
+    vk_payload = {
         "tokens": {
             "access_token": old_access_token,
             "refresh_token": "old-refresh",
@@ -391,15 +391,15 @@ def test_codex_auth_parse_failure_preserves_external_owner(tmp_path, monkeypatch
         "auth_owner": "external",
         "imported_from": str(bootstrap_path),
     }
-    ov_auth_path.write_text(json.dumps(ov_payload), encoding="utf-8")
+    vk_auth_path.write_text(json.dumps(vk_payload), encoding="utf-8")
     bootstrap_path.write_text("{invalid", encoding="utf-8")
-    monkeypatch.setenv("VIBEKING_CODEX_AUTH_PATH", str(ov_auth_path))
+    monkeypatch.setenv("VIBEKING_CODEX_AUTH_PATH", str(vk_auth_path))
 
     with patch.object(codex_auth, "refresh_codex_oauth") as mock_refresh:
         with pytest.raises(codex_auth.CodexAuthError, match="exists but could not be read"):
             resolve_codex_runtime_credentials(force_refresh=True)
 
-    persisted = json.loads(ov_auth_path.read_text(encoding="utf-8"))
+    persisted = json.loads(vk_auth_path.read_text(encoding="utf-8"))
     assert persisted["auth_owner"] == "external"
     assert persisted["imported_from"] == str(bootstrap_path)
     assert persisted["tokens"]["refresh_token"] == "old-refresh"
@@ -421,18 +421,18 @@ def test_codex_auth_parse_failure_preserves_external_owner(tmp_path, monkeypatch
 
     assert recovered["api_key"] == new_access_token
     assert recovered["auth_owner"] == "external"
-    recovered_persisted = json.loads(ov_auth_path.read_text(encoding="utf-8"))
+    recovered_persisted = json.loads(vk_auth_path.read_text(encoding="utf-8"))
     assert recovered_persisted["auth_owner"] == "external"
     assert recovered_persisted["imported_from"] == str(bootstrap_path)
 
 
 def test_codex_auth_native_login_defaults_to_vibeking_owner(tmp_path, monkeypatch):
-    ov_auth_path = tmp_path / "codex_auth.json"
-    monkeypatch.setenv("VIBEKING_CODEX_AUTH_PATH", str(ov_auth_path))
+    vk_auth_path = tmp_path / "codex_auth.json"
+    monkeypatch.setenv("VIBEKING_CODEX_AUTH_PATH", str(vk_auth_path))
 
     codex_auth.save_codex_tokens("header.payload.signature", "refresh-token")
 
-    persisted = json.loads(ov_auth_path.read_text(encoding="utf-8"))
+    persisted = json.loads(vk_auth_path.read_text(encoding="utf-8"))
     assert persisted["auth_owner"] == "vibeking"
     assert "imported_from" not in persisted
 
@@ -448,7 +448,7 @@ def test_codex_auth_atomic_write_replaces_file_in_place(tmp_path):
 
 
 def test_codex_auth_store_uses_windows_lock_when_fcntl_is_unavailable(tmp_path, monkeypatch):
-    ov_auth_path = tmp_path / "codex_auth.json"
+    vk_auth_path = tmp_path / "codex_auth.json"
     lock_calls: list[tuple[int, int]] = []
 
     class _FakeMsvcrt:
@@ -459,13 +459,13 @@ def test_codex_auth_store_uses_windows_lock_when_fcntl_is_unavailable(tmp_path, 
         def locking(fd: int, mode: int, size: int) -> None:
             lock_calls.append((mode, size))
 
-    monkeypatch.setenv("VIBEKING_CODEX_AUTH_PATH", str(ov_auth_path))
+    monkeypatch.setenv("VIBEKING_CODEX_AUTH_PATH", str(vk_auth_path))
     monkeypatch.setattr(codex_auth, "fcntl", None)
     monkeypatch.setattr(codex_auth, "msvcrt", _FakeMsvcrt)
 
     codex_auth.save_codex_tokens("header.payload.signature", "refresh-token")
 
-    assert ov_auth_path.exists()
+    assert vk_auth_path.exists()
     assert lock_calls == [(_FakeMsvcrt.LK_LOCK, 1), (_FakeMsvcrt.LK_UNLCK, 1)]
 
 
@@ -477,10 +477,10 @@ def _make_jwt_token(payload: dict) -> str:
 
 
 def test_codex_auth_takeover_refreshes_when_external_store_missing(tmp_path, monkeypatch):
-    ov_auth_path = tmp_path / "codex_auth.json"
+    vk_auth_path = tmp_path / "codex_auth.json"
     missing_external = tmp_path / "codex_cli_auth.json"
     expiring_access_token = _make_jwt_token({"exp": 0, "aud": "app_testclient"})
-    ov_auth_path.write_text(
+    vk_auth_path.write_text(
         json.dumps(
             {
                 "provider": "openai-codex",
@@ -497,7 +497,7 @@ def test_codex_auth_takeover_refreshes_when_external_store_missing(tmp_path, mon
         + "\n",
         encoding="utf-8",
     )
-    monkeypatch.setenv("VIBEKING_CODEX_AUTH_PATH", str(ov_auth_path))
+    monkeypatch.setenv("VIBEKING_CODEX_AUTH_PATH", str(vk_auth_path))
 
     class _Response:
         status_code = 200
@@ -515,16 +515,16 @@ def test_codex_auth_takeover_refreshes_when_external_store_missing(tmp_path, mon
 
     assert creds["source"] == "vibeking"
     assert creds["auth_owner"] == "vibeking"
-    persisted = json.loads(ov_auth_path.read_text(encoding="utf-8"))
+    persisted = json.loads(vk_auth_path.read_text(encoding="utf-8"))
     assert persisted["auth_owner"] == "vibeking"
     assert "imported_from" not in persisted
     assert persisted["tokens"]["refresh_token"] == "new-refresh"
 
 
 def test_codex_auth_refresh_uses_persisted_client_id(tmp_path, monkeypatch):
-    ov_auth_path = tmp_path / "codex_auth.json"
+    vk_auth_path = tmp_path / "codex_auth.json"
     access_token = _make_jwt_token({"exp": 0, "aud": "app_from_aud"})
-    ov_auth_path.write_text(
+    vk_auth_path.write_text(
         json.dumps(
             {
                 "provider": "openai-codex",
@@ -540,7 +540,7 @@ def test_codex_auth_refresh_uses_persisted_client_id(tmp_path, monkeypatch):
         + "\n",
         encoding="utf-8",
     )
-    monkeypatch.setenv("VIBEKING_CODEX_AUTH_PATH", str(ov_auth_path))
+    monkeypatch.setenv("VIBEKING_CODEX_AUTH_PATH", str(vk_auth_path))
     recorded: dict[str, str] = {}
 
     class _Response:
@@ -566,9 +566,9 @@ def test_codex_auth_refresh_uses_persisted_client_id(tmp_path, monkeypatch):
 
 
 def test_codex_auth_refresh_requires_persisted_client_id(tmp_path, monkeypatch):
-    ov_auth_path = tmp_path / "codex_auth.json"
+    vk_auth_path = tmp_path / "codex_auth.json"
     access_token = _make_jwt_token({"exp": 0, "aud": "app_from_aud"})
-    ov_auth_path.write_text(
+    vk_auth_path.write_text(
         json.dumps(
             {
                 "provider": "openai-codex",
@@ -583,7 +583,7 @@ def test_codex_auth_refresh_requires_persisted_client_id(tmp_path, monkeypatch):
         + "\n",
         encoding="utf-8",
     )
-    monkeypatch.setenv("VIBEKING_CODEX_AUTH_PATH", str(ov_auth_path))
+    monkeypatch.setenv("VIBEKING_CODEX_AUTH_PATH", str(vk_auth_path))
 
     with pytest.raises(codex_auth.CodexAuthError, match="client_id"):
         resolve_codex_runtime_credentials(force_refresh=True)

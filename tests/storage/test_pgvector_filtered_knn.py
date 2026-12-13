@@ -37,16 +37,16 @@ EVIDENCE: list[dict[str, Any]] = []
 @pytest.fixture(scope="session", autouse=True)
 def save_evidence():
     yield
-    if os.environ.get("OV_E2E_EVIDENCE"):
-        Path(os.environ["OV_E2E_EVIDENCE"]).write_text(
+    if os.environ.get("VK_E2E_EVIDENCE"):
+        Path(os.environ["VK_E2E_EVIDENCE"]).write_text(
             json.dumps({"comparisons": EVIDENCE}, ensure_ascii=False, indent=2)
         )
 
 
 @pytest.fixture(autouse=True)
 def require_databases():
-    if not all(os.environ.get(key) for key in ("OV_ENHANCED_TEST_DSN", "OV_NATIVE_TEST_DSN")):
-        pytest.skip("Set OV_ENHANCED_TEST_DSN and OV_NATIVE_TEST_DSN")
+    if not all(os.environ.get(key) for key in ("VK_ENHANCED_TEST_DSN", "VK_NATIVE_TEST_DSN")):
+        pytest.skip("Set VK_ENHANCED_TEST_DSN and VK_NATIVE_TEST_DSN")
 
 
 @pytest.fixture
@@ -79,7 +79,7 @@ def config(
         sparse_weight=0.5,
         pgvector=PgvectorConfig.model_validate(
             {
-                "dsn_env": f"OV_{db.upper()}_TEST_DSN",
+                "dsn_env": f"VK_{db.upper()}_TEST_DSN",
                 "index_type": index_type,
                 "search_implementation": implementation,
                 "filtered_knn_options": options or {},
@@ -351,11 +351,11 @@ def test_search_implementation_shared_hook(
         assert_equal(enhanced.query(**kwargs), baseline.query(**kwargs))
         assert bool(diagnostics) == (implementation == "enhanced")
         assert captured
-        assert ("ov_filtered_knn(" in captured[-1]) == (implementation == "enhanced")
+        assert ("vk_filtered_knn(" in captured[-1]) == (implementation == "enhanced")
         # A real account predicate must preserve the selected implementation.
         kwargs["filter"] = Eq("account_id", "allowed")
         assert_equal(enhanced.query(**kwargs), baseline.query(**kwargs))
-        assert ("ov_filtered_knn(" in captured[-1]) == (implementation == "enhanced")
+        assert ("vk_filtered_knn(" in captured[-1]) == (implementation == "enhanced")
         if implementation == "enhanced":
             assert diagnostics[-1]["stats"]["eligible_count"] == 8
         else:
@@ -390,10 +390,10 @@ def test_native_preserves_rls(hybrid, monkeypatch, diagnostics):
             cursor.execute(f'ALTER TABLE "{table}" ENABLE ROW LEVEL SECURITY')
             cursor.execute(f"CREATE POLICY allowed ON \"{table}\" USING (account_id = 'allowed')")
             monkeypatch.setenv(
-                "OV_ROLE_TEST_DSN", os.environ["OV_ENHANCED_TEST_DSN"] + f" user={role}"
+                "VK_ROLE_TEST_DSN", os.environ["VK_ENHANCED_TEST_DSN"] + f" user={role}"
             )
             cfg = config(implementation="native", name=table)
-            cfg.pgvector.dsn_env = "OV_ROLE_TEST_DSN"
+            cfg.pgvector.dsn_env = "VK_ROLE_TEST_DSN"
             restricted = create_collection_adapter(cfg)
             query: dict[str, Any] = {"query_vector": [1, 0.1, 0.1], "limit": 20}
             if hybrid:
@@ -423,12 +423,12 @@ def test_search_implementations(db, implementation, diagnostics):
         raw = a.get_collection()._Collection__collection
         has_marker = raw._execute(
             "SELECT count(*) FROM pg_attribute WHERE attrelid=%s::regclass "
-            "AND attname='_ov_vector_nonzero' AND NOT attisdropped",
+            "AND attname='_vk_vector_nonzero' AND NOT attisdropped",
             (a.collection_name,),
             fetch=True,
         )
         assert has_marker == [(1 if implementation == "enhanced" else 0,)]
-        assert "_ov_vector_nonzero" not in a.get(["id_00"])[0]
+        assert "_vk_vector_nonzero" not in a.get(["id_00"])[0]
 
 
 @pytest.mark.parametrize("metric,index_type", [("l1", "hnsw"), ("cosine", "flat")])
@@ -445,7 +445,7 @@ def test_unsupported_structure(metric, index_type, implementation, diagnostics):
         raw = a.get_collection()._Collection__collection
         assert raw._execute(
             "SELECT count(*) FROM pg_attribute WHERE attrelid=%s::regclass "
-            "AND attname='_ov_vector_nonzero' AND NOT attisdropped",
+            "AND attname='_vk_vector_nonzero' AND NOT attisdropped",
             (a.collection_name,),
             fetch=True,
         ) == [(0,)]
@@ -556,7 +556,7 @@ def test_large_memory_budget(memory_limit, route, diagnostics):
 
 @contextmanager
 def admin(db="enhanced"):
-    conn = psycopg2.connect(os.environ[f"OV_{db.upper()}_TEST_DSN"])
+    conn = psycopg2.connect(os.environ[f"VK_{db.upper()}_TEST_DSN"])
     conn.autocommit = True
     try:
         with conn.cursor() as cursor:
@@ -579,15 +579,15 @@ def admin(db="enhanced"):
 def test_sql_memory_budget_validation(memory_limit, error):
     with admin() as cursor:
         cursor.execute(
-            "CREATE TEMP TABLE ov_budget_validation (id text PRIMARY KEY, vector vector(3))"
+            "CREATE TEMP TABLE vk_budget_validation (id text PRIMARY KEY, vector vector(3))"
         )
         cursor.execute(
-            "CREATE INDEX ov_budget_validation_idx ON ov_budget_validation "
+            "CREATE INDEX vk_budget_validation_idx ON vk_budget_validation "
             "USING hnsw (vector vector_cosine_ops)"
         )
         with pytest.raises(psycopg2.Error, match=error):
             cursor.execute(
-                "SELECT ov_filtered_knn('ov_budget_validation_idx'::regclass, "
+                "SELECT vk_filtered_knn('vk_budget_validation_idx'::regclass, "
                 "'[1,0,0]'::vector, NULL, 4, %s::jsonb)",
                 (json.dumps({"eligible_memory_limit": memory_limit}),),
             )
@@ -595,11 +595,11 @@ def test_sql_memory_budget_validation(memory_limit, error):
 
 def test_version_mismatch():
     with admin() as cursor:
-        cursor.execute("SELECT pg_get_functiondef('ov_filtered_knn_version()'::regprocedure)")
+        cursor.execute("SELECT pg_get_functiondef('vk_filtered_knn_version()'::regprocedure)")
         original = cursor.fetchone()[0]
         try:
             cursor.execute(
-                "CREATE OR REPLACE FUNCTION ov_filtered_knn_version() RETURNS integer "
+                "CREATE OR REPLACE FUNCTION vk_filtered_knn_version() RETURNS integer "
                 "LANGUAGE SQL IMMUTABLE AS 'SELECT 2'"
             )
             with pytest.raises(FailedPreconditionError, match="capability"):
@@ -607,14 +607,14 @@ def test_version_mismatch():
         finally:
             cursor.execute(original)
 
-    if os.environ.get("OV_LEGACY_TEST_DSN"):
+    if os.environ.get("VK_LEGACY_TEST_DSN"):
         with collection(db="legacy", implementation="native") as a:
             a.upsert([{"id": "a", "vector": [1, 0, 0]}])
             b = create_collection_adapter(config(db="legacy", name=a.collection_name))
             try:
                 c = b.get_collection()
                 raw = c._Collection__collection
-                assert raw._execute("SELECT ov_filtered_knn_version()", fetch=True) == [(1,)]
+                assert raw._execute("SELECT vk_filtered_knn_version()", fetch=True) == [(1,)]
                 filenode_sql = "SELECT pg_relation_filenode(%s::regclass)"
                 filenode = raw._execute(filenode_sql, (a.collection_name,), fetch=True)
                 with pytest.raises(FailedPreconditionError, match="upgrade the extension first"):
@@ -622,7 +622,7 @@ def test_version_mismatch():
                 assert raw._execute(filenode_sql, (a.collection_name,), fetch=True) == filenode
                 assert raw._execute(
                     "SELECT count(*) FROM pg_attribute WHERE attrelid=%s::regclass "
-                    "AND attname='_ov_vector_nonzero' AND NOT attisdropped",
+                    "AND attname='_vk_vector_nonzero' AND NOT attisdropped",
                     (a.collection_name,),
                     fetch=True,
                 ) == [(0,)]
@@ -647,28 +647,28 @@ def test_same_named_nonextension_functions_are_not_capability():
     with admin("native") as cursor:
         try:
             cursor.execute(
-                "CREATE FUNCTION ov_filtered_knn(regclass, vector, jsonb, integer, jsonb)"
+                "CREATE FUNCTION vk_filtered_knn(regclass, vector, jsonb, integer, jsonb)"
                 " RETURNS jsonb LANGUAGE SQL STABLE AS 'SELECT ''{}''::jsonb'"
             )
             cursor.execute(
-                "CREATE FUNCTION ov_filtered_knn_version() RETURNS integer "
+                "CREATE FUNCTION vk_filtered_knn_version() RETURNS integer "
                 "LANGUAGE SQL IMMUTABLE AS 'SELECT 1'"
             )
             with pytest.raises(FailedPreconditionError, match="capability"):
                 create_collection_adapter(config(db="native"))
         finally:
             cursor.execute(
-                "DROP FUNCTION IF EXISTS ov_filtered_knn(regclass, vector, jsonb, integer, jsonb)"
+                "DROP FUNCTION IF EXISTS vk_filtered_knn(regclass, vector, jsonb, integer, jsonb)"
             )
-            cursor.execute("DROP FUNCTION IF EXISTS ov_filtered_knn_version()")
+            cursor.execute("DROP FUNCTION IF EXISTS vk_filtered_knn_version()")
 
 
 def test_capability_probe_error_is_not_absence(monkeypatch):
     with admin() as cursor:
-        cursor.execute("SELECT pg_get_functiondef('ov_filtered_knn_version()'::regprocedure)")
+        cursor.execute("SELECT pg_get_functiondef('vk_filtered_knn_version()'::regprocedure)")
         original = cursor.fetchone()[0]
         try:
-            cursor.execute("""CREATE OR REPLACE FUNCTION ov_filtered_knn_version()
+            cursor.execute("""CREATE OR REPLACE FUNCTION vk_filtered_knn_version()
                 RETURNS integer LANGUAGE plpgsql STABLE AS $body$
                 BEGIN RAISE EXCEPTION 'probe failure'; END $body$""")
             with pytest.raises(psycopg2.Error, match="probe failure"):
@@ -683,13 +683,13 @@ def test_capability_probe_error_is_not_absence(monkeypatch):
         raw = a.get_collection()._Collection__collection
         a.upsert([{"id": "a", "vector": [1, 0, 0]}, {"id": "z", "vector": [0, 0, 0]}])
         assert raw._execute(
-            f'SELECT id,_ov_vector_nonzero FROM "{a.collection_name}" ORDER BY id', fetch=True
+            f'SELECT id,_vk_vector_nonzero FROM "{a.collection_name}" ORDER BY id', fetch=True
         ) == [("a", True), ("z", False)]
-        raw._execute(f'ALTER TABLE "{a.collection_name}" DROP COLUMN _ov_vector_nonzero')
+        raw._execute(f'ALTER TABLE "{a.collection_name}" DROP COLUMN _vk_vector_nonzero')
 
         cfg = config(name=a.collection_name)
         b = create_collection_adapter(cfg)
-        writer = psycopg2.connect(os.environ["OV_ENHANCED_TEST_DSN"])
+        writer = psycopg2.connect(os.environ["VK_ENHANCED_TEST_DSN"])
         try:
             with monkeypatch.context() as mp:
                 for target, attr in (
@@ -725,10 +725,10 @@ def test_capability_probe_error_is_not_absence(monkeypatch):
                 cursor.execute(f'GRANT USAGE, CREATE ON SCHEMA public TO "{role}"')
                 cursor.execute(f'GRANT SELECT ON ALL TABLES IN SCHEMA public TO "{role}"')
                 monkeypatch.setenv(
-                    "OV_NONZERO_ROLE_DSN", os.environ["OV_ENHANCED_TEST_DSN"] + f" user={role}"
+                    "VK_NONZERO_ROLE_DSN", os.environ["VK_ENHANCED_TEST_DSN"] + f" user={role}"
                 )
                 rcfg = config(name=a.collection_name)
-                rcfg.pgvector.dsn_env = "OV_NONZERO_ROLE_DSN"
+                rcfg.pgvector.dsn_env = "VK_NONZERO_ROLE_DSN"
                 restricted = create_collection_adapter(rcfg)
                 assert restricted.collection_exists() and restricted.count() == 2
                 rc = restricted.get_collection()
@@ -762,24 +762,24 @@ def test_capability_probe_error_is_not_absence(monkeypatch):
         )
         a.upsert([{"id": "a", "vector": [0, 0, 0]}, {"id": "z", "vector": [1, 0, 0]}])
         assert raw._execute(
-            f'SELECT id,_ov_vector_nonzero FROM "{a.collection_name}" ORDER BY id', fetch=True
+            f'SELECT id,_vk_vector_nonzero FROM "{a.collection_name}" ORDER BY id', fetch=True
         ) == [("a", False), ("z", True)]
-        raw._execute(f'ALTER TABLE "{a.collection_name}" DROP COLUMN _ov_vector_nonzero')
+        raw._execute(f'ALTER TABLE "{a.collection_name}" DROP COLUMN _vk_vector_nonzero')
         raw._execute(
-            f'ALTER TABLE "{a.collection_name}" ADD COLUMN _ov_vector_nonzero boolean '
+            f'ALTER TABLE "{a.collection_name}" ADD COLUMN _vk_vector_nonzero boolean '
             "GENERATED ALWAYS AS (vector_norm(vector) >= '0'::float8) STORED"
         )
         with pytest.raises(Exception, match="invalid stored nonzero"):
             migrate()
 
-    conn = psycopg2.connect(os.environ["OV_ENHANCED_TEST_DSN"])
+    conn = psycopg2.connect(os.environ["VK_ENHANCED_TEST_DSN"])
     try:
         with conn.cursor() as cur:
             cur.execute("CREATE TEMP TABLE probe_sentinel (id integer)")
             pgvector_adapter._require_stored_nonzero_capability(cur, "public")
             cur.execute(
                 "SELECT relname FROM pg_class WHERE relnamespace=pg_my_temp_schema() "
-                "AND starts_with(relname, 'ov_nonzero_probe_')"
+                "AND starts_with(relname, 'vk_nonzero_probe_')"
             )
             assert cur.fetchall() == []
             cur.execute("SELECT count(*) FROM probe_sentinel")
@@ -803,10 +803,10 @@ def test_rls_and_runtime_execute_revocation(route, monkeypatch, diagnostics):
             cursor.execute(f'GRANT SELECT ON ALL TABLES IN SCHEMA public TO "{role}"')
             cursor.execute(f'ALTER TABLE "{table}" ENABLE ROW LEVEL SECURITY')
             cursor.execute(f"CREATE POLICY allowed ON \"{table}\" USING (account_id = 'allowed')")
-            dsn = os.environ["OV_ENHANCED_TEST_DSN"] + f" user={role}"
-            monkeypatch.setenv("OV_ROLE_TEST_DSN", dsn)
+            dsn = os.environ["VK_ENHANCED_TEST_DSN"] + f" user={role}"
+            monkeypatch.setenv("VK_ROLE_TEST_DSN", dsn)
             cfg = config(options=options, name=table)
-            cfg.pgvector.dsn_env = "OV_ROLE_TEST_DSN"
+            cfg.pgvector.dsn_env = "VK_ROLE_TEST_DSN"
             restricted = create_collection_adapter(cfg)
             visible = restricted.query(query_vector=[1, 0.1, 0.1], limit=20)
             assert len(visible) == 8
@@ -819,7 +819,7 @@ def test_rls_and_runtime_execute_revocation(route, monkeypatch, diagnostics):
             assert len(visible) == 8
             assert all(r["account_id"] == "allowed" for r in visible)
             cursor.execute(
-                "REVOKE EXECUTE ON FUNCTION ov_filtered_knn"
+                "REVOKE EXECUTE ON FUNCTION vk_filtered_knn"
                 "(regclass, vector, jsonb, integer, jsonb) FROM PUBLIC"
             )
             try:
@@ -832,7 +832,7 @@ def test_rls_and_runtime_execute_revocation(route, monkeypatch, diagnostics):
                     create_collection_adapter(cfg)
             finally:
                 cursor.execute(
-                    "GRANT EXECUTE ON FUNCTION ov_filtered_knn"
+                    "GRANT EXECUTE ON FUNCTION vk_filtered_knn"
                     "(regclass, vector, jsonb, integer, jsonb) TO PUBLIC"
                 )
         finally:
@@ -856,15 +856,15 @@ def test_candidates_and_fields_share_statement_snapshot(diagnostics):
         lock_key = 7261112601
         barrier.execute(f"SELECT pg_advisory_lock({lock_key})")
         barrier.execute(
-            "ALTER FUNCTION ov_filtered_knn(regclass,vector,jsonb,integer,jsonb) "
-            "RENAME TO ov_filtered_knn_real"
+            "ALTER FUNCTION vk_filtered_knn(regclass,vector,jsonb,integer,jsonb) "
+            "RENAME TO vk_filtered_knn_real"
         )
         barrier.execute(f"""
-            CREATE FUNCTION ov_filtered_knn(regclass, vector, jsonb, integer, jsonb)
+            CREATE FUNCTION vk_filtered_knn(regclass, vector, jsonb, integer, jsonb)
             RETURNS jsonb LANGUAGE plpgsql STABLE AS $body$
             BEGIN
                 PERFORM pg_advisory_xact_lock({lock_key});
-                RETURN ov_filtered_knn_real($1,$2,$3,$4,$5);
+                RETURN vk_filtered_knn_real($1,$2,$3,$4,$5);
             END $body$
         """)
         try:
@@ -901,8 +901,8 @@ def test_candidates_and_fields_share_statement_snapshot(diagnostics):
             assert a.query(query_vector=[1, 0, 0], filter=Eq("account_id", "allowed")) == []
         finally:
             barrier.execute(f"SELECT pg_advisory_unlock({lock_key})")
-            barrier.execute("DROP FUNCTION ov_filtered_knn(regclass,vector,jsonb,integer,jsonb)")
+            barrier.execute("DROP FUNCTION vk_filtered_knn(regclass,vector,jsonb,integer,jsonb)")
             barrier.execute(
-                "ALTER FUNCTION ov_filtered_knn_real"
-                "(regclass,vector,jsonb,integer,jsonb) RENAME TO ov_filtered_knn"
+                "ALTER FUNCTION vk_filtered_knn_real"
+                "(regclass,vector,jsonb,integer,jsonb) RENAME TO vk_filtered_knn"
             )

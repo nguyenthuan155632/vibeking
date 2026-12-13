@@ -6,7 +6,7 @@ const { getHealthMock } = vi.hoisted(() => ({
   getHealthMock: vi.fn(),
 }))
 
-vi.mock('#/shared/api/ov-client/index', () => ({
+vi.mock('#/shared/api/vk-client/index', () => ({
   getHealth: getHealthMock,
 }))
 

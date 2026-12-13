@@ -11,7 +11,7 @@ import {
   tokenize,
 } from '#/features/workbench/compile/lib/commands'
 import { isRejectedCompileSubmission } from '#/features/workbench/compile/lib/errors'
-import { isOvClientError } from '#/shared/api/ov-client/index'
+import { isVkClientError } from '#/shared/api/vk-client/index'
 import { createRandomUuid } from '#/shared/lib/browser-crypto'
 
 export async function runCompileCommand(
@@ -93,7 +93,7 @@ export async function runCompileSubmission(
         taskId: task.task_id,
       }
     } catch (error) {
-      if (!isOvClientError(error) || error.code !== 'NOT_FOUND') throw error
+      if (!isVkClientError(error) || error.code !== 'NOT_FOUND') throw error
     }
     const submittedAt = Number(restoredKey.split(':')[0])
     if (!Number.isFinite(submittedAt) || Date.now() - submittedAt > 86400000)

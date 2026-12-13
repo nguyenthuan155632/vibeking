@@ -23,17 +23,17 @@ import {
   readPreferredMode,
   resolveStudioEntry,
 } from '#/features/connection/lib/studio-mode'
-import { createClient } from '#/gen/ov-client/client'
+import { createClient } from '#/gen/vk-client/client'
 import i18n from '#/i18n/core'
 import {
-  getOvResult,
-  normalizeOvClientError,
-} from '#/shared/api/ov-client/index'
+  getVkResult,
+  normalizeVkClientError,
+} from '#/shared/api/vk-client/index'
 import { createRandomUuid } from '#/shared/lib/browser-crypto'
 import { isSupportedServiceSelection } from '#/shared/lib/studio-service'
 
-export const SETUP_STORAGE_KEY = 'ov_studio_setup'
-export const WORKSPACE_SESSION_KEY = 'ov_studio_workspace_selected'
+export const SETUP_STORAGE_KEY = 'vk_studio_setup'
+export const WORKSPACE_SESSION_KEY = 'vk_studio_workspace_selected'
 export class StudioSetupError extends Error {
   constructor(public readonly code: 'invalidService' | 'keyRequired') {
     super(code)
@@ -50,7 +50,7 @@ export class StudioSetupRequestError extends Error {
     cause: unknown,
     connection: ConnectionDraft,
   ) {
-    const error = normalizeOvClientError(cause)
+    const error = normalizeVkClientError(cause)
     let message = error.message
     for (const secret of [connection.apiKey, connection.adminApiKey].flatMap(
       (key) => [key, key.trim()],
@@ -131,7 +131,7 @@ export function savedSetupConnections(): Array<{
           connection: normalizeProfileConnection(profile.connection),
         }))
     const legacy: unknown = JSON.parse(
-      readCredentialStorage('ov_console_connection') || 'null',
+      readCredentialStorage('vk_console_connection') || 'null',
     )
     if (
       hasConnection(
@@ -263,7 +263,7 @@ export async function verifyStudioSetup(
     // a new administrator open Users and mint a separate user credential.
     if (health.role !== 'root' && health.role !== 'admin')
       throw new StudioSetupError('keyRequired')
-    await getOvResult(
+    await getVkResult(
       dataClient.get({
         url:
           health.role === 'root'
@@ -276,7 +276,7 @@ export async function verifyStudioSetup(
       throw new StudioSetupRequestError('data', error, connection)
     })
   } else
-    await getOvResult(
+    await getVkResult(
       dataClient.get({
         url: '/api/v1/fs/ls',
         query: {
@@ -330,7 +330,7 @@ export async function completeStudioSetup(
     // page just read, so another window's newer records must win for them.
     (stored, incoming) => mergeConnectionProfiles(stored, incoming, [id]),
   )
-  writeCredentialStorage('ov_console_connection', JSON.stringify(connection))
+  writeCredentialStorage('vk_console_connection', JSON.stringify(connection))
   await flushCredentialStorage()
   localStorage.setItem(SETUP_STORAGE_KEY, 'complete')
   sessionStorage.setItem(WORKSPACE_SESSION_KEY, 'selected')

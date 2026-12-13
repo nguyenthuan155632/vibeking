@@ -29,7 +29,7 @@ def test_confirmed_batches_and_commit_survive_reopen(tmp_path):
         assert pending.pending_baseline == pending.last_appended_count == 3
         assert pending.pending_count == 2
         assert pending.locator == "/log.jsonl"
-        assert pending.ov_session_id == session_id
+        assert pending.vk_session_id == session_id
         assert pending.needs_commit
         assert pending.last_committed_at is None
 

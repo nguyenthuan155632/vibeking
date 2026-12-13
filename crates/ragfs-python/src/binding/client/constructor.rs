@@ -2,7 +2,7 @@
 impl RAGFSBindingClient {
     /// Create a new RAGFS binding client.
     ///
-    /// `config_path` loads the canonical ov.conf schema. `config.service_name` must be supplied
+    /// `config_path` loads the canonical vk.conf schema. `config.service_name` must be supplied
     /// by the Python runtime.
     /// `config` is an optional sectioned dict produced by the Python runtime. The `encryption`
     /// section, when present, carries `root_key` (32 bytes) + `provider_type` (int) and causes the
@@ -92,7 +92,7 @@ impl RAGFSBindingClient {
                     .as_deref()
                     .ok_or_else(|| PyValueError::new_err("service_name is required"))?;
                 ragfs_cfg.pathlock =
-                    pathlock_config_from_ov_conf(path, service_name).map_err(|error| {
+                    pathlock_config_from_vk_conf(path, service_name).map_err(|error| {
                         PyRuntimeError::new_err(format!("Invalid PathLock config: {error}"))
                     })?;
             }
@@ -171,13 +171,13 @@ impl RAGFSBindingClient {
                     .as_deref()
                     .ok_or_else(|| "service_name is required".to_string())?;
                 if inline_cache_configured {
-                    cache_config_from_ov_conf_with_runtime(path, false, service_name)
+                    cache_config_from_vk_conf_with_runtime(path, false, service_name)
                 } else if coordination_uses_cache {
-                    cache_config_from_ov_conf_with_runtime(path, true, service_name)
+                    cache_config_from_vk_conf_with_runtime(path, true, service_name)
                 } else if inline_pathlock_configured {
-                    cache_config_from_ov_conf_with_runtime(path, pathlock_uses_cache, service_name)
+                    cache_config_from_vk_conf_with_runtime(path, pathlock_uses_cache, service_name)
                 } else {
-                    cache_config_from_ov_conf(path, service_name)
+                    cache_config_from_vk_conf(path, service_name)
                 }
             })
             .transpose()

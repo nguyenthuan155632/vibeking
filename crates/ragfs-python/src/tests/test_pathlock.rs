@@ -44,7 +44,7 @@ fn pathlock_contention_survives_filesystem_wrappers() {
         for wrapped in [false, true] {
             for contention in [
                 PathLockError::Busy {
-                    lock_path: "/data/.path.ovlock".to_string(),
+                    lock_path: "/data/.path.vklock".to_string(),
                     operation: "remove".to_string(),
                 },
                 PathLockError::Timeout {
@@ -189,8 +189,8 @@ fn canonical_redis_pathlock_config_is_parsed_and_enables_runtime() {
     )
     .unwrap();
 
-    let pathlock = pathlock_config_from_ov_conf(path.to_str().unwrap(), "prod-a").unwrap();
-    let cache = cache_config_from_ov_conf(path.to_str().unwrap(), "prod-a").unwrap();
+    let pathlock = pathlock_config_from_vk_conf(path.to_str().unwrap(), "prod-a").unwrap();
+    let cache = cache_config_from_vk_conf(path.to_str().unwrap(), "prod-a").unwrap();
 
     assert_eq!(pathlock.provider, "cache");
     assert_eq!(pathlock.service_name.as_deref(), Some("prod-a"));
@@ -206,7 +206,7 @@ fn canonical_redis_pathlock_config_is_parsed_and_enables_runtime() {
 
 #[test]
 fn redis_pathlock_config_uses_runtime_service_name() {
-    let pathlock = pathlock_config_from_canonical_ov_conf(
+    let pathlock = pathlock_config_from_canonical_vk_conf(
         &serde_json::json!({
             "service_name": "prod-a",
             "storage": {
@@ -323,7 +323,7 @@ fn canonical_sqlite_default_requires_workspace_and_preserves_explicit_path() {
         let json = serde_json::json!({
             "storage": {"workspace": "relative/workspace", "agfs": {"pathlock": pathlock}}
         });
-        let config = pathlock_config_from_canonical_ov_conf(&json, "local-a").unwrap();
+        let config = pathlock_config_from_canonical_vk_conf(&json, "local-a").unwrap();
         let expected = std::path::absolute("relative/workspace")
             .unwrap()
             .join("_system/pathlock/pathlock.db");
@@ -338,7 +338,7 @@ fn canonical_sqlite_default_requires_workspace_and_preserves_explicit_path() {
         let json = serde_json::json!({
             "storage": {"workspace": workspace, "agfs": {"pathlock": {"provider": "sqlite"}}}
         });
-        let error = pathlock_config_from_canonical_ov_conf(&json, "local-a").unwrap_err();
+        let error = pathlock_config_from_canonical_vk_conf(&json, "local-a").unwrap_err();
         assert!(error.contains("storage.workspace"), "{error}");
     }
     let path = std::env::temp_dir().join("explicit-pathlock.db");
@@ -346,14 +346,14 @@ fn canonical_sqlite_default_requires_workspace_and_preserves_explicit_path() {
         "storage": {"agfs": {"pathlock": {"provider": "sqlite", "sqlite_path": path}}}
     });
     assert_eq!(
-        pathlock_config_from_canonical_ov_conf(&json, "local-a")
+        pathlock_config_from_canonical_vk_conf(&json, "local-a")
             .unwrap()
             .sqlite_path
             .as_deref(),
         path.to_str()
     );
     assert_eq!(
-        pathlock_config_from_canonical_ov_conf(&serde_json::json!({}), "local-a")
+        pathlock_config_from_canonical_vk_conf(&serde_json::json!({}), "local-a")
             .unwrap()
             .provider,
         "filesystem"
@@ -383,12 +383,12 @@ fn sqlite_pathlock_config_parses_shared_path_and_namespace() {
 fn postgres_pathlock_config_parses_environment_and_namespace() {
     let config = pathlock_config_from_value(
         &serde_json::json!({
-            "provider": "postgres", "postgres_dsn_env": "OV_POSTGRES_DSN"
+            "provider": "postgres", "postgres_dsn_env": "VK_POSTGRES_DSN"
         }),
         "community",
     )
     .unwrap();
-    assert_eq!(config.postgres_dsn_env.as_deref(), Some("OV_POSTGRES_DSN"));
+    assert_eq!(config.postgres_dsn_env.as_deref(), Some("VK_POSTGRES_DSN"));
     assert_eq!(config.service_name.as_deref(), Some("community"));
     for value in [
         serde_json::json!({"provider": "postgres"}),

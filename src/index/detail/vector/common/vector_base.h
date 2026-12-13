@@ -9,35 +9,35 @@
 // Platform & SIMD Detection
 #if defined(__x86_64__) || defined(_M_X64) || defined(__i386__) || \
     defined(_M_IX86)
-#define OV_PLATFORM_X86
+#define VK_PLATFORM_X86
 #include <immintrin.h>
-#if defined(__AVX512F__) && !defined(OV_DISABLE_AVX512)
-#define OV_SIMD_AVX512
+#if defined(__AVX512F__) && !defined(VK_DISABLE_AVX512)
+#define VK_SIMD_AVX512
 #endif
 #if defined(__AVX__)
-#define OV_SIMD_AVX
+#define VK_SIMD_AVX
 #endif
 #if defined(__SSE3__) || defined(__SSE4_2__) || defined(__SSE__)
-#define OV_SIMD_SSE
+#define VK_SIMD_SSE
 #endif
 #endif
 
 // ARM Platform Detection
 #if defined(__aarch64__) || defined(_M_ARM64)
-#define OV_PLATFORM_ARM
-#define OV_SIMD_NEON
+#define VK_PLATFORM_ARM
+#define VK_SIMD_NEON
 #if defined(__ARM_FEATURE_SVE)
-#define OV_SIMD_SVE
+#define VK_SIMD_SVE
 #endif
 #endif
 
 // Memory Alignment Macros
 #if defined(_MSC_VER)
-#define OV_ALIGN_32 __declspec(align(32))
-#define OV_ALIGN_64 __declspec(align(64))
+#define VK_ALIGN_32 __declspec(align(32))
+#define VK_ALIGN_64 __declspec(align(64))
 #else
-#define OV_ALIGN_32 __attribute__((aligned(32)))
-#define OV_ALIGN_64 __attribute__((aligned(64)))
+#define VK_ALIGN_32 __attribute__((aligned(32)))
+#define VK_ALIGN_64 __attribute__((aligned(64)))
 #endif
 
 namespace vectordb {

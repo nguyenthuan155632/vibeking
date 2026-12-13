@@ -9,7 +9,7 @@
 import { statSync } from "node:fs";
 import { createInterface } from "node:readline";
 
-import { buildOvHeaders } from "./ov-http.mjs";
+import { buildVkHeaders } from "./vk-http.mjs";
 
 const DEFAULT_PROTOCOL_VERSION = "2025-06-18";
 const SESSION_HISTORY_TOOL = "session_history";
@@ -146,7 +146,7 @@ export function createVibeKingMcpProxy({
   loggerFactory,
   fetchImpl = globalThis.fetch,
   localToolProvider = null,
-  // (params) => the OV session id of the host session making this tools/call,
+  // (params) => the VK session id of the host session making this tools/call,
   // or "" when the harness cannot tell; fills `session_history`'s `session`.
   defaultHistorySession = null,
 } = {}) {
@@ -273,7 +273,7 @@ export function createVibeKingMcpProxy({
   }
 
   function headersForRequest(includeSession = true) {
-    const built = buildOvHeaders(proxyConfig, {
+    const built = buildVkHeaders(proxyConfig, {
       actorPeerId: proxyConfig.peerId,
       extraHeaders: {
         "Accept": "application/json, text/event-stream",
@@ -311,7 +311,7 @@ export function createVibeKingMcpProxy({
         return errorResponse(
           id,
           -32001,
-          `VibeKing MCP authentication failed (HTTP ${err.status}). Check ~/.vibeking/ovcli.conf or VIBEKING_API_KEY, and verify the configured account/user for trusted mode.`,
+          `VibeKing MCP authentication failed (HTTP ${err.status}). Check ~/.vibeking/vkcli.conf or VIBEKING_API_KEY, and verify the configured account/user for trusted mode.`,
           {
             status: err.status,
             credentialSource: proxyConfig.credentialSource,

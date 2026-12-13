@@ -3,8 +3,8 @@
 """Conversation-log ingest: replay local agent-harness logs into VibeKing sessions.
 
 Parses each harness's local conversation logs (Claude Code, Cursor) into normalized
-messages and replays them through OV's existing
-``create_session -> batch_add_messages -> commit`` pipeline (commit triggers OV's
+messages and replays them through VK's existing
+``create_session -> batch_add_messages -> commit`` pipeline (commit triggers VK's
 async memory extraction). Supports one-shot backfill of existing logs and
 incremental, cursor-driven polling of new logs.
 

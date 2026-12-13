@@ -149,7 +149,7 @@ def session_privacy_target(session_id: str) -> str:
 
 
 def build_session_placeholder(target_key: str, key: str) -> str:
-    return f"{{{{ov_privacy:session:{target_key}:{key}}}}}"
+    return f"{{{{vk_privacy:session:{target_key}:{key}}}}}"
 
 
 def _build_session_field_reference(owner: str, target_key: str, field: str) -> str:

@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve as resolvePath } from "node:path";
 
-const DEFAULT_OVCLI_CONF_PATH = join(homedir(), ".vibeking", "ovcli.conf");
-const DEFAULT_OV_CONF_PATH = join(homedir(), ".vibeking", "ov.conf");
+const DEFAULT_VKCLI_CONF_PATH = join(homedir(), ".vibeking", "vkcli.conf");
+const DEFAULT_VK_CONF_PATH = join(homedir(), ".vibeking", "vk.conf");
 const DEFAULT_TIMEOUT_MS = 15000;
 const MIN_TIMEOUT_MS = 1000;
 
@@ -50,7 +50,7 @@ export function readManifestVersion(manifest) {
   }
 }
 
-function looksLikeOvcli(obj) {
+function looksLikeVkcli(obj) {
   if (!obj || typeof obj !== "object") return false;
   if (obj.server && typeof obj.server === "object") return false;
   return Boolean(
@@ -79,37 +79,37 @@ function hasCredentialFields(obj) {
 }
 
 export function loadCredentialFiles(env = process.env) {
-  const cliPathCandidate = normalizePath(env.VIBEKING_CLI_CONFIG_FILE) || DEFAULT_OVCLI_CONF_PATH;
-  const ovPathCandidate = normalizePath(env.VIBEKING_CONFIG_FILE) || DEFAULT_OV_CONF_PATH;
+  const cliPathCandidate = normalizePath(env.VIBEKING_CLI_CONFIG_FILE) || DEFAULT_VKCLI_CONF_PATH;
+  const vkPathCandidate = normalizePath(env.VIBEKING_CONFIG_FILE) || DEFAULT_VK_CONF_PATH;
   const cliPathEnv = Boolean(str(env.VIBEKING_CLI_CONFIG_FILE, ""));
-  const ovPathEnv = Boolean(str(env.VIBEKING_CONFIG_FILE, ""));
+  const vkPathEnv = Boolean(str(env.VIBEKING_CONFIG_FILE, ""));
 
   let cliFile = tryLoadJson(cliPathCandidate);
   let cliPath = cliFile ? cliPathCandidate : "";
-  let ovFile = tryLoadJson(ovPathCandidate);
-  let ovPath = ovFile ? ovPathCandidate : "";
+  let vkFile = tryLoadJson(vkPathCandidate);
+  let vkPath = vkFile ? vkPathCandidate : "";
 
   // Backward compat: older plugin installs used VIBEKING_CONFIG_FILE for
-  // both ov.conf and ovcli.conf. Preserve that when the file is ovcli-shaped.
-  if (ovPathEnv && !cliPathEnv && looksLikeOvcli(ovFile)) {
-    cliFile = ovFile;
-    cliPath = ovPath;
-    ovFile = null;
-    ovPath = "";
+  // both vk.conf and vkcli.conf. Preserve that when the file is vkcli-shaped.
+  if (vkPathEnv && !cliPathEnv && looksLikeVkcli(vkFile)) {
+    cliFile = vkFile;
+    cliPath = vkPath;
+    vkFile = null;
+    vkPath = "";
   }
 
   return {
     cliFile: cliFile || {},
     cliPath,
     cliPathCandidate,
-    ovFile: ovFile || {},
-    ovPath,
+    vkFile: vkFile || {},
+    vkPath,
   };
 }
 
 /**
  * The environment variables that name part of the connection. Any one of them
- * set is what takes the chain off ovcli.conf in `auto` mode, so a variable
+ * set is what takes the chain off vkcli.conf in `auto` mode, so a variable
  * that only tunes how the chain runs must not be on this list: an
  * `VIBEKING_AUTH_MODE` exported on its own would otherwise unpin the file.
  */
@@ -139,7 +139,7 @@ function isSection(value) {
 }
 
 /**
- * ov.conf spells its sections snake_case while a host may call itself
+ * vk.conf spells its sections snake_case while a host may call itself
  * `claude-code`, so both spellings land on the same block. The
  * normalization stays inline rather than importing `config-schema.mjs`, which
  * the portable agent-plugins bundle would then have to ship as well.
@@ -148,14 +148,14 @@ function sectionKey(harness) {
   return String(harness || "").trim().toLowerCase().replace(/-/g, "_");
 }
 
-/** The calling harness's own section of ov.conf. */
-function harnessSection(ovFile, harness) {
-  const section = ovFile[sectionKey(harness)];
+/** The calling harness's own section of vk.conf. */
+function harnessSection(vkFile, harness) {
+  const section = vkFile[sectionKey(harness)];
   return isSection(section) ? section : {};
 }
 
 /**
- * ovcli.conf's `plugin` section as this harness sees it: the shared scalars,
+ * vkcli.conf's `plugin` section as this harness sees it: the shared scalars,
  * then `plugin.<harness>` over them in both spellings, the hyphenated one last.
  * `loadPluginSettings` merges the same way for every other knob, and the two
  * must agree or a key would win in the hooks and lose here.
@@ -193,7 +193,7 @@ function sourceMode(env) {
   const raw = str(env.VIBEKING_CREDENTIAL_SOURCE, str(env.VIBEKING_CREDENTIALS_SOURCE, "auto"))
     .toLowerCase();
   if (raw === "env" || raw === "environment") return "env";
-  if (raw === "cli" || raw === "ovcli" || raw === "file" || raw === "config") return "cli";
+  if (raw === "cli" || raw === "vkcli" || raw === "file" || raw === "config") return "cli";
   return "auto";
 }
 
@@ -223,15 +223,15 @@ function firstLayer(layers) {
  * the environment, and the two files under `~/.vibeking`. The working
  * directory never does — an MCP proxy starts wherever its host launches it.
  *
- * ovcli.conf pins the chain when it names a url, key, identity or peer and the
+ * vkcli.conf pins the chain when it names a url, key, identity or peer and the
  * environment names none of those; pinned, the environment's credentials no
  * longer apply. `VIBEKING_CREDENTIAL_SOURCE` forces either side, and forced
  * to `env` no file is read at all — which is what lets a parent process hand a
  * resolved connection, including an empty key, to a child verbatim. Every chain
- * runs host → env (unpinned) → ovcli.conf → its `plugin.<harness>` and
- * `plugin` keys → ov.conf's harness section; the key then ends at
+ * runs host → env (unpinned) → vkcli.conf → its `plugin.<harness>` and
+ * `plugin` keys → vk.conf's harness section; the key then ends at
  * `server.root_api_key`, which a pinned chain reaches only with
- * `rootKeyFallback`, and the identity skips ov.conf's harness section when
+ * `rootKeyFallback`, and the identity skips vk.conf's harness section when
  * pinned. The auth mode reads the environment in either mode, then the
  * `plugin` keys, the harness section and `server.auth_mode`; failing all of
  * them, an identity from any layer means the deployment expects one.
@@ -244,7 +244,7 @@ export function resolveConnection(harness, {
 } = {}) {
   const name = str(harness, "");
   const loaded = files || loadCredentialFiles(env);
-  const { cliFile, ovFile, cliPath, ovPath } = loaded;
+  const { cliFile, vkFile, cliPath, vkPath } = loaded;
   const host = hostInput || {};
   const mode = sourceMode(env);
   const envHasCredentials = hasEnvCredentialFields(env);
@@ -254,33 +254,33 @@ export function resolveConnection(harness, {
   const fromFiles = mode !== "env";
   const filed = (...layers) => (fromFiles ? layers : []);
   const plugin = pluginSection(cliFile, name);
-  const section = harnessSection(ovFile, name);
-  const server = isSection(ovFile.server) ? ovFile.server : {};
+  const section = harnessSection(vkFile, name);
+  const server = isSection(vkFile.server) ? vkFile.server : {};
 
   const key = firstLayer([
     [str(host.apiKey, ""), "host"],
     ...unpinned([str(env.VIBEKING_BEARER_TOKEN, str(env.VIBEKING_API_KEY, "")), "env"]),
     ...filed(
-      [str(cliFile.api_key, ""), "ovcli", cliPath],
-      [scalar(plugin.apiKey), "ovcli", cliPath],
-      [scalar(section.apiKey), "ov", ovPath],
+      [str(cliFile.api_key, ""), "vkcli", cliPath],
+      [scalar(plugin.apiKey), "vkcli", cliPath],
+      [scalar(section.apiKey), "vk", vkPath],
     ),
-    ...((pinned && !rootKeyFallback) ? [] : filed([str(server.root_api_key, ""), "ov", ovPath])),
+    ...((pinned && !rootKeyFallback) ? [] : filed([str(server.root_api_key, ""), "vk", vkPath])),
   ]);
 
   const identity = (hostValue, envName, cliValue, knob) => firstLayer([
     [str(hostValue, ""), "host"],
     ...unpinned([str(env[envName], ""), "env"]),
-    ...filed([cliValue, "ovcli", cliPath], [scalar(plugin[knob]), "ovcli", cliPath]),
-    ...(pinned ? [] : filed([str(section[knob], ""), "ov", ovPath])),
+    ...filed([cliValue, "vkcli", cliPath], [scalar(plugin[knob]), "vkcli", cliPath]),
+    ...(pinned ? [] : filed([str(section[knob], ""), "vk", vkPath])),
   ]).value;
   const account = identity(host.account, "VIBEKING_ACCOUNT", str(cliFile.account, str(cliFile.account_id, "")), "accountId");
   const user = identity(host.user, "VIBEKING_USER", str(cliFile.user, str(cliFile.user_id, "")), "userId");
 
   const peerId = firstLayer([
     ...unpinned([str(env.VIBEKING_PEER_ID, ""), "env"]),
-    ...filed([str(cliFile.actor_peer_id, str(cliFile.peer_id, "")), "ovcli"]),
-    ...(pinned ? [] : filed([str(section.peerId, str(section.peer_id, "")), "ov"])),
+    ...filed([str(cliFile.actor_peer_id, str(cliFile.peer_id, "")), "vkcli"]),
+    ...(pinned ? [] : filed([str(section.peerId, str(section.peer_id, "")), "vk"])),
   ]).value;
 
   const authMode = normalizeAuthMode(host.authMode)
@@ -298,7 +298,7 @@ export function resolveConnection(harness, {
   return {
     ...loaded,
     harness: name,
-    credentialSource: pinned ? "ovcli" : ((mode === "env" || envHasCredentials) ? "env" : "auto"),
+    credentialSource: pinned ? "vkcli" : ((mode === "env" || envHasCredentials) ? "env" : "auto"),
     baseUrl,
     mcpUrl,
     apiKey: key.value,
@@ -342,7 +342,7 @@ function clampTimeout(value) {
  * This is the same connection plus what a proxy adds to it: the User-Agent,
  * the request timeout, and the debug log.
  *
- * The api_key ends at `server.root_api_key` even when ovcli.conf pinned the
+ * The api_key ends at `server.root_api_key` even when vkcli.conf pinned the
  * chain to itself. A portable package has no installer to migrate anyone, so
  * an install that names only a `url` there keeps the key it has always used.
  */
@@ -365,7 +365,7 @@ export function buildProxyConnection(harness, { env = process.env, manifestUrl =
     credentialPath: connection.credentialPath,
     hasApiKey: connection.hasApiKey,
     cliPath: connection.cliPath,
-    ovPath: connection.ovPath,
+    vkPath: connection.vkPath,
     timeoutMs: clampTimeout(env.VIBEKING_TIMEOUT_MS),
     debug: envFlag(env, "VIBEKING_DEBUG"),
     debugLogPath: str(env.VIBEKING_DEBUG_LOG)

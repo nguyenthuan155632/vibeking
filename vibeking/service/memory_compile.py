@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
 # SPDX-License-Identifier: AGPL-3.0
-"""In-process memory consolidation for `ov compile --skill memory`.
+"""In-process memory consolidation for `vk compile --skill memory`.
 
 This runs the memory framework (ExtractLoop + MemoryUpdater) directly inside
 VibeKing core, without an external Compile runtime. It borrows the lightweight

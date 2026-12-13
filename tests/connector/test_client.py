@@ -61,7 +61,7 @@ async def test_submit_doc_add_sends_controlled_payload_and_auth_headers():
             "url": "https://connector/doc/add",
             "json": {
                 "add_type": "tos",
-                "backend": "ov",
+                "backend": "vk",
                 "include_child": False,
                 "tos_path": "bucket/prefix",
                 "to": "vibe://resources/docs/report.pdf",
@@ -111,7 +111,7 @@ async def test_submit_doc_add_carries_non_tos_source_in_param_config():
     payload = _FakeAsyncClient.calls[0]["json"]
     assert payload == {
         "add_type": "git",
-        "backend": "ov",
+        "backend": "vk",
         "include_child": True,
         "to": "vibe://resources/imports/repo",
         "param_config": {
@@ -192,9 +192,9 @@ def test_connector_business_error_is_not_treated_as_success():
 def test_resolve_connector_credential_posts_reference_with_api_key(monkeypatch):
     reference = {
         "account_id": "acct",
-        "resource_id": "ov-resource",
+        "resource_id": "vk-resource",
         "user_id": "alice",
-        "ov_user_id": "ov-user",
+        "vk_user_id": "vk-user",
         "type": "oauth",
         "platform": "dingtalk",
         "binding_version": 3,

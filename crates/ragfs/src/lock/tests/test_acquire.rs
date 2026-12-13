@@ -433,7 +433,7 @@ use super::*;
         mgr.resolver.fs.mkdir("/data/sub", 0o755).await.unwrap();
         mgr.provider
             .try_create_token(
-                "/data/sub/.path.ovlock",
+                "/data/sub/.path.vklock",
                 &LockToken {
                     holders: Vec::new(),
                     owner_id: "legacy-owner".to_string(),

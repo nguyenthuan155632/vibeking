@@ -167,7 +167,7 @@ async def test_revision_ttl_refresh_expiry_and_counter_continuity(coordination_c
 
     async def expires_at():
         if cache:
-            return await cache.pexpiretime(f"{{{namespace}}}:ov:revision:latest:work")
+            return await cache.pexpiretime(f"{{{namespace}}}:vk:revision:latest:work")
         with sqlite3.connect(database) as connection:
             row = connection.execute(
                 "SELECT expires_at FROM coordination_revisions WHERE namespace=? AND key='work'",
@@ -177,7 +177,7 @@ async def test_revision_ttl_refresh_expiry_and_counter_continuity(coordination_c
 
     async def set_expiry(deadline):
         if cache:
-            await cache.pexpireat(f"{{{namespace}}}:ov:revision:latest:work", deadline)
+            await cache.pexpireat(f"{{{namespace}}}:vk:revision:latest:work", deadline)
         else:
             with sqlite3.connect(database) as connection:
                 connection.execute(
@@ -190,7 +190,7 @@ async def test_revision_ttl_refresh_expiry_and_counter_continuity(coordination_c
         assert await client.revision_allocate("other-work") == 2
         assert await expires_at() == -2  # Allocation retains no per-key record.
         if cache:
-            assert await cache.pttl(f"{{{namespace}}}:ov:revision:counter") == -1
+            assert await cache.pttl(f"{{{namespace}}}:vk:revision:counter") == -1
         assert await client.revision_allocate("work") == 3
         before_publish = int(time.time() * 1000)
         assert await client.revision_publish("work", 3) == 3
@@ -269,7 +269,7 @@ async def test_cache_revision_integers_remain_exact_above_lua_precision(redis_ur
     namespace = config["service_name"]
     initial = 2**53
     async with redis.Redis.from_url(redis_url) as cache:
-        await cache.set(f"{{{namespace}}}:ov:revision:counter", str(initial))
+        await cache.set(f"{{{namespace}}}:vk:revision:counter", str(initial))
         older = await client.revision_allocate_async("work")
         newer = await client.revision_allocate_async("work")
         assert (older, newer) == (initial + 1, initial + 2)
@@ -537,7 +537,7 @@ async def test_persisted_enqueue_cancels_and_native_close_finishes_while_redis_i
 async def test_canonical_config_loads_explicit_sqlite_path(tmp_path):
     client_class, _ = get_binding_client()
     database = str(tmp_path / "host-disk" / "coordination.db")
-    config_path = tmp_path / "ov.conf"
+    config_path = tmp_path / "vk.conf"
     config_path.write_text(
         json.dumps(
             {
@@ -586,7 +586,7 @@ async def test_canonical_legacy_watch_cache_and_explicit_provider_priority(
         coordination["provider"] = provider
     if provider == "sqlite":
         coordination["sqlite_path"] = str(tmp_path / "coordination.db")
-    config_path = tmp_path / "ov.conf"
+    config_path = tmp_path / "vk.conf"
     data: dict[str, Any] = {
         "cache": {
             "instances": {"default": {"provider": "redis", "params": {"endpoints": [redis_url]}}}

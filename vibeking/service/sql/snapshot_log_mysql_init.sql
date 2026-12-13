@@ -1,7 +1,7 @@
--- Provision once with a deployment/migration role before starting OV.
+-- Provision once with a deployment/migration role before starting VK.
 -- Runtime needs SELECT, INSERT, UPDATE and DELETE on snapshot_log and snapshot_commit,
 -- and SELECT, INSERT and UPDATE on snapshot_log_generation.
--- service_name isolates OV deployments that share a database.
+-- service_name isolates VK deployments that share a database.
 CREATE TABLE IF NOT EXISTS snapshot_log (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
   service_name VARBINARY(64) NOT NULL,

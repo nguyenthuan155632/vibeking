@@ -1,8 +1,8 @@
 /**
- * Per-harness plugin settings from ovcli.conf.
+ * Per-harness plugin settings from vkcli.conf.
  *
- * ovcli.conf carried connection fields only, so every harness had to keep its
- * tuning knobs in ov.conf's harness section — a server-side file that a
+ * vkcli.conf carried connection fields only, so every harness had to keep its
+ * tuning knobs in vk.conf's harness section — a server-side file that a
  * client-side plugin has no business editing. The `plugin` section fixes that:
  * shared keys apply to every harness that reads them, and a per-harness object
  * overrides them.
@@ -15,12 +15,12 @@
  *     }
  *   }
  *
- * Resolution stays env → ovcli.conf plugin.<harness> → ovcli.conf plugin →
- * ov.conf harness section (legacy) → defaults.
+ * Resolution stays env → vkcli.conf plugin.<harness> → vkcli.conf plugin →
+ * vk.conf harness section (legacy) → defaults.
  *
  * Every harness resolves through `resolveSettings()` below, and assembles its
  * whole configuration through `buildPluginConfig()`, so one `plugin` section
- * configures all of them and `ov config switch` moves behaviour along with
+ * configures all of them and `vk config switch` moves behaviour along with
  * credentials. The knobs themselves are declared once in `config-schema.mjs`;
  * this module decides which files supply them and what is derived from them.
  */
@@ -46,8 +46,8 @@ import { findWorkspaceRoot, resolveWorkspaceIdentity } from "./workspace-identit
 import { resolveEffectivePeerId, resolvePluginPeerId } from "./workspace-peer.mjs";
 import { readEntry } from "./workspace-registry.mjs";
 
-const OVCLI_LAYER = "ovcli.conf";
-const OV_CONF_LAYER = "ov.conf";
+const VKCLI_LAYER = "vkcli.conf";
+const VK_CONF_LAYER = "vk.conf";
 
 export { HARNESS_KEYS, harnessKey };
 
@@ -56,10 +56,10 @@ export { HARNESS_KEYS, harnessKey };
  * Returns a flat settings object; unknown keys pass through untouched so a
  * harness can add its own knobs without touching this module.
  *
- * `cliFile` is ovcli.conf already parsed. Callers that have it hand it over so
+ * `cliFile` is vkcli.conf already parsed. Callers that have it hand it over so
  * the file is read once per build and, more importantly, so the `plugin`
  * section comes out of the same file the credential chain read — an
- * `VIBEKING_CONFIG_FILE` that is ovcli-shaped is ovcli.conf, and only
+ * `VIBEKING_CONFIG_FILE` that is vkcli-shaped is vkcli.conf, and only
  * `loadCredentialFiles` knows that.
  */
 export function loadPluginSettings(harness, env = process.env, options = {}) {
@@ -72,7 +72,7 @@ export function loadPluginSettings(harness, env = process.env, options = {}) {
     shared[key] = value;
   }
   // Both spellings of the harness name find the same override, so copying
-  // the host's `claude-code` spelling into ovcli.conf is not a silent no-op.
+  // the host's `claude-code` spelling into vkcli.conf is not a silent no-op.
   const key = harnessKey(harness);
   const scoped = {};
   for (const candidate of [key, key.replace(/_/g, "-")]) {
@@ -89,13 +89,13 @@ export function loadPluginSettings(harness, env = process.env, options = {}) {
 /**
  * Every knob for one harness, resolved through the whole layer stack.
  *
- * `legacy` is that harness's section in ov.conf, which is where tuning used to
+ * `legacy` is that harness's section in vk.conf, which is where tuning used to
  * live: it stays the lowest configured layer so an existing deployment keeps
  * working, and everything above it comes from files a client may edit.
  *
  * Returns the settings, the names some layer actually supplied (what the
- * `*Configured` flags report), and the raw ovcli.conf merge — a couple of
- * callers still need to know a value came from ovcli.conf rather than ov.conf.
+ * `*Configured` flags report), and the raw vkcli.conf merge — a couple of
+ * callers still need to know a value came from vkcli.conf rather than vk.conf.
  */
 export function resolveSettings(harness, options = {}) {
   const { env = process.env, cwd = "", legacy = {}, clientVersion = "", cliFile = null } = options;
@@ -104,8 +104,8 @@ export function resolveSettings(harness, options = {}) {
   const { settings, configured, sources } = resolveKnobs({
     harness: key,
     layers: [
-      { name: OV_CONF_LAYER, data: legacy },
-      { name: OVCLI_LAYER, data: plugin },
+      { name: VK_CONF_LAYER, data: legacy },
+      { name: VKCLI_LAYER, data: plugin },
     ],
     env,
   });
@@ -157,9 +157,9 @@ function str(value) {
   return typeof value === "string" && value.trim() ? value.trim() : "";
 }
 
-/** The ov.conf block named after this harness, the lowest layer of every chain. */
-function ovConfSection(ovFile, key) {
-  const section = key ? ovFile?.[key] : null;
+/** The vk.conf block named after this harness, the lowest layer of every chain. */
+function vkConfSection(vkFile, key) {
+  const section = key ? vkFile?.[key] : null;
   return section && typeof section === "object" && !Array.isArray(section) ? section : {};
 }
 
@@ -168,7 +168,7 @@ function ovConfSection(ovFile, key) {
  * handful of fields derived from them.
  *
  * Every loader used to write this sequence out by hand and each wrote a
- * slightly different subset, which is how ov.conf's `<harness>.authMode` came
+ * slightly different subset, which is how vk.conf's `<harness>.authMode` came
  * to apply on three harnesses only, and why two of the four knobs the server
  * defaults for itself were reported as configured on two harnesses and nowhere
  * else. What is left in a loader after this call is what only that harness
@@ -176,14 +176,14 @@ function ovConfSection(ovFile, key) {
  *
  * The connection — server, key, identity, auth mode — is not a knob: it comes
  * from `resolveConnection`, the same call an MCP proxy's connection comes
- * from, and the `plugin` keys and ov.conf block that name it are read there.
+ * from, and the `plugin` keys and vk.conf block that name it are read there.
  *
- * `legacy` replaces the ov.conf block this harness would otherwise get for its
+ * `legacy` replaces the vk.conf block this harness would otherwise get for its
  * knobs; `hostInput` is what an embedding
  * host named for this process, which is the more specific answer and outranks
  * every file; `logFile` is the log basename this harness has always used, and
  * a harness that never had a default log path does not get one invented for
- * it; `rootKeyFallback` is for the harnesses whose chain predates the ovcli.conf
+ * it; `rootKeyFallback` is for the harnesses whose chain predates the vkcli.conf
  * pinning and has always ended at `server.root_api_key`.
  */
 export function buildPluginConfig(harness, {
@@ -207,7 +207,7 @@ export function buildPluginConfig(harness, {
   const { settings, configured, sources } = resolveSettings(key, {
     env,
     cwd: workspaceCwd,
-    legacy: legacy || ovConfSection(files.ovFile, key),
+    legacy: legacy || vkConfSection(files.vkFile, key),
     cliFile: files.cliFile,
     clientVersion,
   });
@@ -247,11 +247,11 @@ export function buildPluginConfig(harness, {
     apiKeySource: connection.apiKeySource,
     credentialPath: connection.credentialPath,
     hasApiKey: connection.hasApiKey,
-    configPath: connection.cliPath || connection.ovPath || null,
+    configPath: connection.cliPath || connection.vkPath || null,
     cliConfigPath: connection.cliPath,
-    ovConfigPath: connection.ovPath,
+    vkConfigPath: connection.vkPath,
     cliPath: connection.cliPath,
-    ovPath: connection.ovPath,
+    vkPath: connection.vkPath,
 
     peerId,
     explicitPeerId: peerId,

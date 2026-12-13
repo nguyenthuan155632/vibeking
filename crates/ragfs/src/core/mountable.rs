@@ -1856,14 +1856,14 @@ mod tests {
                 .unwrap()
                 .file_name()
                 .to_string_lossy()
-                .starts_with(".exact.ovlock.accountzhanghe.")
+                .starts_with(".exact.vklock.accountzhanghe.")
         });
         let backup_has_sidecar = std::fs::read_dir(backup.path()).unwrap().any(|entry| {
             entry
                 .unwrap()
                 .file_name()
                 .to_string_lossy()
-                .starts_with(".exact.ovlock.accountzhanghe.")
+                .starts_with(".exact.vklock.accountzhanghe.")
         });
         assert!(primary_has_sidecar);
         assert!(!backup_has_sidecar);
@@ -2285,7 +2285,7 @@ mod tests {
                 make_tree_entry("/A.txt", "A.txt", "A.txt", false),
                 make_tree_entry("/c", "c", "c", true),
                 make_tree_entry("/B", "B", "B", true),
-                make_tree_entry("/.path.ovlock", ".path.ovlock", ".path.ovlock", false),
+                make_tree_entry("/.path.vklock", ".path.vklock", ".path.vklock", false),
                 make_tree_entry("/.sync_log.json", ".sync_log.json", ".sync_log.json", false),
                 make_tree_entry("/.redirect.json", ".redirect.json", ".redirect.json", false),
             ],

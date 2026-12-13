@@ -5,7 +5,7 @@
 import uuid
 
 import pytest
-from conftest import ov, ov_add_skill
+from conftest import vk, vk_add_skill
 
 pytestmark = pytest.mark.cli_remote
 
@@ -18,17 +18,17 @@ class TestSkillAdd:
         source = tmp_path / "local-instructions.md"
         source.write_text(f"---\nname: {name}\ndescription: {description}\n---\n\n{content}\n")
 
-        imported = ov_add_skill(str(source))
+        imported = vk_add_skill(str(source))
         assert imported["exit_code"] == 0, imported["stderr"]
         assert imported["json"]["ok"] is True, imported["stdout"]
         assert imported["json"]["result"]["root_uri"].endswith(f"/skills/{name}")
 
-        listed = ov(["skills", "list", "-o", "json"])
+        listed = vk(["skills", "list", "-o", "json"])
         assert listed["exit_code"] == 0, listed["stderr"]
         assert listed["json"]["ok"] is True, listed["stdout"]
         assert any(skill["name"] == name for skill in listed["json"]["result"]["skills"])
 
-        shown = ov(["skills", "show", name, "--level", "2", "-o", "json"])
+        shown = vk(["skills", "show", name, "--level", "2", "-o", "json"])
         assert shown["exit_code"] == 0, shown["stderr"]
         assert shown["json"]["ok"] is True, shown["stdout"]
         assert shown["json"]["result"]["name"] == name

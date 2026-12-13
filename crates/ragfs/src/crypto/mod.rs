@@ -23,7 +23,7 @@ pub const HKDF_SALT: &[u8] = b"vibeking-kek-salt-v1";
 pub const HKDF_INFO_PREFIX: &[u8] = b"vibeking:kek:v1:";
 
 /// Envelope magic: "VibeKing Encryption v1". Mirrors `encryptor.py::MAGIC`.
-pub const MAGIC: &[u8; 4] = b"OVE1";
+pub const MAGIC: &[u8; 4] = b"VKE1";
 /// Envelope format version. Mirrors `encryptor.py::VERSION`.
 pub const VERSION: u8 = 0x01;
 
@@ -237,12 +237,12 @@ mod tests {
     fn is_encrypted_detects_plaintext() {
         assert!(!is_encrypted(b"{\"plain\": true}"));
         assert!(!is_encrypted(b""));
-        assert!(is_encrypted(b"OVE1rest"));
+        assert!(is_encrypted(b"VKE1rest"));
     }
 
     #[test]
     fn parse_rejects_short_and_bad_magic() {
-        assert!(parse_envelope(b"OVE").is_err());
+        assert!(parse_envelope(b"VKE").is_err());
         assert!(parse_envelope(b"XXXX\x01\x01\x00\x00\x00\x00\x00\x00").is_err());
     }
 
@@ -283,7 +283,7 @@ mod tests {
             *b = i as u8;
         }
         let envelope = hex_to_vec(
-            "4f56453101010030000c000c68d57f691d5b4326f00e7924cd7f6b2f8b5a801550183bd509d5a6c1cec8\
+            "564b453101010030000c000c68d57f691d5b4326f00e7924cd7f6b2f8b5a801550183bd509d5a6c1cec8\
              fc7530a9782db32f49df22c019713107f6f2222222222222222222222222111111111111111111111111\
              c42d408a1d21e8707cbd617acc62cb9b75dffea1ef5e7889163d970d13a8622cd4d31cddc163f4736556\
              c0180cbfb5",

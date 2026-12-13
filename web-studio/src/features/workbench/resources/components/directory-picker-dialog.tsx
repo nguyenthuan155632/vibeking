@@ -8,9 +8,9 @@ import { normalizeDirUri, normalizeFsEntries } from '#/shared/lib/vibe-fs'
 import type { VibeFsEntry } from '#/shared/types/vibe-fs'
 import {
   getFsLs,
-  getOvResult,
-  isOvClientError,
-} from '#/shared/api/ov-client/index'
+  getVkResult,
+  isVkClientError,
+} from '#/shared/api/vk-client/index'
 import { Button } from '#/shared/ui/button'
 import {
   Dialog,
@@ -21,10 +21,10 @@ import {
 } from '#/shared/ui/dialog'
 import { ScrollArea } from '#/shared/ui/scroll-area'
 import { Spinner } from '#/shared/ui/spinner'
-import type { FSListResult } from '@ov-server/api/v1/fs'
+import type { FSListResult } from '@vk-server/api/v1/fs'
 
 function getErrorMessage(error: unknown): string {
-  if (isOvClientError(error)) {
+  if (isVkClientError(error)) {
     return `${error.code}: ${error.message}`
   }
   if (error instanceof Error) {
@@ -83,7 +83,7 @@ export function DirectoryPickerDialog({
   const dirQuery = useQuery({
     queryKey: ['dir-picker', identityScopeKey, normalizedUri],
     queryFn: async () => {
-      const result = await getOvResult<FSListResult>(
+      const result = await getVkResult<FSListResult>(
         getFsLs({
           query: {
             uri: normalizedUri,

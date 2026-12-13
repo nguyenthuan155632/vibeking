@@ -275,7 +275,7 @@ class RequestContext:
     # Request-level view filter for the current user's peers collection. This does
     # not change tenant/user identity or session ownership.
     actor_peer_id: Optional[str] = None
-    # Raw API key from the request — used by Connector to call back into OV
+    # Raw API key from the request — used by Connector to call back into VK
     # on behalf of the original user
     api_key: Optional[str] = field(default=None, repr=False)
     # Trusted background workers may maintain derived content without replaying

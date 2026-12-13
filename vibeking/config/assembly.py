@@ -3,7 +3,7 @@
 """Startup assembly for the runtime config system.
 
 Service startup calls the binding layer, which constructs a source through this
-module and injects it into the manager. Source selection is read from ``ov.conf``
+module and injects it into the manager. Source selection is read from ``vk.conf``
 and cannot be changed through the runtime PATCH API::
 
     {
@@ -30,7 +30,7 @@ def build_config_source(
     """Construct an external configured :class:`ConfigSource`.
 
     ``settings`` may be a :class:`RuntimeConfigSettings`, a plain dict from
-    ``ov.conf``, or ``None`` (which resolves to the kernel-owned ``file``
+    ``vk.conf``, or ``None`` (which resolves to the kernel-owned ``file``
     source). External providers receive only ``params``.
     """
     resolved = resolve_config_source_settings(settings)

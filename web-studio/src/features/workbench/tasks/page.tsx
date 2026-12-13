@@ -37,9 +37,9 @@ import {
   getAverageTaskDurationSeconds,
   getTaskDate,
 } from '#/features/workbench/tasks/lib/task-time'
-import { postResources } from '#/gen/ov-client'
+import { postResources } from '#/gen/vk-client'
 import { formatDateTime } from '#/i18n/format'
-import { getOvResult, ovClient } from '#/shared/api/ov-client/index'
+import { getVkResult, vkClient } from '#/shared/api/vk-client/index'
 import { cn } from '#/shared/lib/utils'
 import { Pager } from '#/shared/components/pager'
 import { PageHeader, StatCard, StatusDot } from '#/shared/components/page'
@@ -169,7 +169,7 @@ export function TasksRoute() {
       const resourceUri = task.resource_id || ''
 
       if (resourceUri.startsWith('vibe://')) {
-        const resp = await ovClient.instance.post('/api/v1/content/reindex', {
+        const resp = await vkClient.instance.post('/api/v1/content/reindex', {
           uri: resourceUri,
           wait: false,
         })
@@ -186,7 +186,7 @@ export function TasksRoute() {
         resourceUri.startsWith('http://') ||
         resourceUri.startsWith('https://')
       ) {
-        const res = await getOvResult(
+        const res = await getVkResult(
           postResources({
             body: {
               path: resourceUri,
@@ -197,7 +197,7 @@ export function TasksRoute() {
         return { res, task }
       }
 
-      const resp = await ovClient.instance.post('/api/v1/content/reindex', {
+      const resp = await vkClient.instance.post('/api/v1/content/reindex', {
         uri: resourceUri,
         wait: false,
       })

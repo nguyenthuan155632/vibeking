@@ -71,12 +71,12 @@ it('routes first use to the onboarding before mounting business routes', () => {
   )
   expect(screen.queryByTestId('business-route')).toBeNull()
   expect(screen.getByText('/onboarding')).toBeTruthy()
-  expect(localStorage.getItem('ov_console_connection_profiles')).toBeNull()
+  expect(localStorage.getItem('vk_console_connection_profiles')).toBeNull()
 })
 
 it('keeps existing connections out of first-use onboarding', () => {
   localStorage.clear()
-  sessionStorage.setItem('ov_studio_workspace_selected', 'selected')
+  sessionStorage.setItem('vk_studio_workspace_selected', 'selected')
   bootstrap.pathname = '/onboarding'
   render(<AppShell>{null}</AppShell>)
   expect(screen.getByText('/settings')).toBeTruthy()
@@ -100,7 +100,7 @@ it.each([true, false])(
     localStorage.clear()
     sessionStorage.clear()
     if (!firstUse)
-      sessionStorage.setItem('ov_studio_workspace_selected', 'selected')
+      sessionStorage.setItem('vk_studio_workspace_selected', 'selected')
     bootstrap.pathname = '/config'
     render(<AppShell>{null}</AppShell>)
     expect(

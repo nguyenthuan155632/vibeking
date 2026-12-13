@@ -19,7 +19,7 @@ from vibeking_cli.utils.config.config_utils import (
     DEFAULT_SERVICE_NAME,
     normalize_service_name,
 )
-from vibeking_cli.utils.config.consts import DEFAULT_OV_CONF, VIBEKING_CONFIG_ENV
+from vibeking_cli.utils.config.consts import DEFAULT_VK_CONF, VIBEKING_CONFIG_ENV
 from vibeking_cli.utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -761,7 +761,7 @@ def _build_git_config_dict(git_config: Any, storage_path: Path) -> Dict[str, Any
     The returned dict mirrors the Rust ``GitConfig`` serde struct so the binding
     deserializes it verbatim from the ``config["git"]`` section, without writing
     any TOML file. For ``backend == "local"`` a ``local`` sub-dict is emitted
-    (defaulting ``base_dir`` to ``{storage_path}/.ovgit`` when empty); for
+    (defaulting ``base_dir`` to ``{storage_path}/.vkgit`` when empty); for
     ``backend == "s3"`` an ``s3`` sub-dict is emitted with keys matching the Rust
     ``GitS3ConfigPy`` struct. ``snapshot`` is copied from the Python config
     model, with the default SnapshotLog SQLite path resolved under
@@ -796,7 +796,7 @@ def _build_git_config_dict(git_config: Any, storage_path: Path) -> Dict[str, Any
         s3_dict: Dict[str, Any] = {
             "bucket": getattr(s3_cfg, "bucket", ""),
             "region": getattr(s3_cfg, "region", "us-east-1"),
-            "prefix": getattr(s3_cfg, "prefix", ".ovgit"),
+            "prefix": getattr(s3_cfg, "prefix", ".vkgit"),
             "endpoint": getattr(s3_cfg, "endpoint", ""),
             "cas_mode": getattr(s3_cfg, "cas_mode", "native"),
             "use_path_style": bool(getattr(s3_cfg, "use_path_style", True)),
@@ -816,7 +816,7 @@ def _build_git_config_dict(git_config: Any, storage_path: Path) -> Dict[str, Any
     local_cfg = getattr(git_config, "local", None)
     base_dir = getattr(local_cfg, "base_dir", "") if local_cfg is not None else ""
     if not base_dir:
-        base_dir = str(storage_path / ".ovgit")
+        base_dir = str(storage_path / ".vkgit")
     else:
         base_dir = str(Path(base_dir).expanduser())
 
@@ -865,7 +865,7 @@ def create_agfs_client(config: RagfsBindingConfig, *, git_config: Any = None) ->
         binding_dict["git"] = _build_git_config_dict(git_config, storage_path)
 
     # Construction-time decides whether the stack includes the encryption layer.
-    config_path = resolve_config_path(None, VIBEKING_CONFIG_ENV, DEFAULT_OV_CONF)
+    config_path = resolve_config_path(None, VIBEKING_CONFIG_ENV, DEFAULT_VK_CONF)
     client = RAGFSBindingClient(
         str(config_path) if config_path else None,
         config=binding_dict,

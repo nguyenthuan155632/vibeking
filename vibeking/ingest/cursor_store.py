@@ -33,7 +33,7 @@ _SCHEMA = """
 CREATE TABLE IF NOT EXISTS ingest_cursor (
     harness            TEXT NOT NULL,
     native_session_id  TEXT NOT NULL,
-    ov_session_id      TEXT,
+    vk_session_id      TEXT,
     cursor_kind        TEXT NOT NULL,
     cursor_value       TEXT NOT NULL,
     locator            TEXT,
@@ -62,7 +62,7 @@ _MIGRATION_COLUMNS = {
 class CursorRecord:
     harness: str
     native_session_id: str
-    ov_session_id: Optional[str]
+    vk_session_id: Optional[str]
     cursor: Cursor
     locator: Optional[str]
     title: Optional[str]
@@ -114,7 +114,7 @@ class CursorStore:
         return CursorRecord(
             harness=row["harness"],
             native_session_id=row["native_session_id"],
-            ov_session_id=row["ov_session_id"],
+            vk_session_id=row["vk_session_id"],
             cursor=Cursor.from_json(row["cursor_kind"], row["cursor_value"]),
             locator=row["locator"],
             title=row["title"],
@@ -136,7 +136,7 @@ class CursorStore:
         self,
         harness: str,
         native_session_id: str,
-        ov_session_id: str,
+        vk_session_id: str,
         cursor: Cursor,
         *,
         locator: Optional[str] = None,
@@ -145,13 +145,13 @@ class CursorStore:
         """Insert a zero/initial row if absent (idempotent)."""
         self._conn.execute(
             """INSERT OR IGNORE INTO ingest_cursor
-               (harness, native_session_id, ov_session_id, cursor_kind, cursor_value,
+               (harness, native_session_id, vk_session_id, cursor_kind, cursor_value,
                 locator, title, updated_at)
                VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
             (
                 harness,
                 native_session_id,
-                ov_session_id,
+                vk_session_id,
                 cursor.kind,
                 cursor.to_json(),
                 locator,
@@ -165,13 +165,13 @@ class CursorStore:
         self,
         harness: str,
         native_session_id: str,
-        ov_session_id: str,
+        vk_session_id: str,
         cursor: Cursor,
         *,
         locator: Optional[str] = None,
     ) -> None:
         """Advance the confirmed cursor only (e.g. a read that yielded no messages)."""
-        self.ensure_row(harness, native_session_id, ov_session_id, cursor, locator=locator)
+        self.ensure_row(harness, native_session_id, vk_session_id, cursor, locator=locator)
         self._conn.execute(
             "UPDATE ingest_cursor SET cursor_value = ?, cursor_kind = ?, "
             "locator = COALESCE(?, locator), updated_at = ? "
@@ -184,7 +184,7 @@ class CursorStore:
         self,
         harness: str,
         native_session_id: str,
-        ov_session_id: str,
+        vk_session_id: str,
         from_cursor: Cursor,
         pend_cursor: Cursor,
         pend_count: int,
@@ -195,14 +195,14 @@ class CursorStore:
     ) -> None:
         """Durably record a batch intent BEFORE appending it (crash reconciliation)."""
         self.ensure_row(
-            harness, native_session_id, ov_session_id, from_cursor, locator=locator, title=title
+            harness, native_session_id, vk_session_id, from_cursor, locator=locator, title=title
         )
         self._conn.execute(
-            "UPDATE ingest_cursor SET ov_session_id = ?, pend_cursor = ?, pend_count = ?, "
+            "UPDATE ingest_cursor SET vk_session_id = ?, pend_cursor = ?, pend_count = ?, "
             "pend_baseline = ?, locator = COALESCE(?, locator), title = COALESCE(?, title), "
             "updated_at = ? WHERE harness = ? AND native_session_id = ?",
             (
-                ov_session_id,
+                vk_session_id,
                 pend_cursor.to_json(),
                 pend_count,
                 baseline,

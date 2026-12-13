@@ -46,9 +46,9 @@ def _load_engine_module(
 
     monkeypatch.setattr(platform, "machine", lambda: machine)
     if env_variant is None:
-        monkeypatch.delenv("OV_ENGINE_VARIANT", raising=False)
+        monkeypatch.delenv("VK_ENGINE_VARIANT", raising=False)
     else:
-        monkeypatch.setenv("OV_ENGINE_VARIANT", env_variant)
+        monkeypatch.setenv("VK_ENGINE_VARIANT", env_variant)
 
     original_import_module = importlib.import_module
     original_find_spec = importlib.util.find_spec
@@ -93,7 +93,7 @@ def _load_engine_module(
 def _load_engine_module_with_backend(monkeypatch, *, machine, backend_name, backend_module):
     _install_package_stubs(monkeypatch)
     monkeypatch.setattr(platform, "machine", lambda: machine)
-    monkeypatch.delenv("OV_ENGINE_VARIANT", raising=False)
+    monkeypatch.delenv("VK_ENGINE_VARIANT", raising=False)
     monkeypatch.setitem(
         sys.modules,
         f"vibeking.storage.vectordb.engine._{backend_name}",

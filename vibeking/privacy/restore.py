@@ -13,7 +13,7 @@ from vibeking.privacy.service import UserPrivacyConfigService
 from vibeking.server.identity import RequestContext
 from vibeking_cli.exceptions import InvalidArgumentError, NotFoundError, ResourceExhaustedError
 
-_REFERENCE = re.compile(r"\{\{[ \t]*ov_privacy:[^{}\r\n]+\}\}")
+_REFERENCE = re.compile(r"\{\{[ \t]*vk_privacy:[^{}\r\n]+\}\}")
 MAX_RESTORE_TARGETS = 1024
 
 
@@ -35,7 +35,7 @@ class PrivacyRestorer:
         field = r"(:?[^}:]+)" if category == "skill" else r"([A-Za-z0-9_-]{8})"
         self._placeholder = (
             re.compile(
-                r"\{\{ov_privacy:" + category + ":" + re.escape(target_key) + ":" + field + r"\}\}"
+                r"\{\{vk_privacy:" + category + ":" + re.escape(target_key) + ":" + field + r"\}\}"
             )
             if category
             else None
@@ -94,7 +94,7 @@ class PrivacyRestorer:
             self.values[placeholder] = value
 
     async def restore_content(self, content: str, *, uri: str) -> str:
-        if "ov_privacy:" not in content and "\\" not in content:
+        if "vk_privacy:" not in content and "\\" not in content:
             # Escapes can encode the reference prefix inside JSON or YAML strings.
             return content
         document = PrivacyContent(content, uri)

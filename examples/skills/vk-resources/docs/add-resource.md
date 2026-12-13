@@ -1,0 +1,157 @@
+# Resource Ingestion (`vk add-resource`)
+
+The `vk add-resource` command imports external resources into VibeKing's context database. By default it writes shared account resources under `vibe://resources/`, and it can also target current-user or peer-scoped resource roots.
+
+## Supported Sources
+
+| Type | Examples |
+|---|---|
+| Local file | `./docs/api.md`, `./team_building.jpg`, `/User/volcengine/Documents/profile.pdf` |
+| Local directory | `/User/volcengine/Photo/Travels/2026/` |
+| ZIP archive | `./docs-of-project.zip` (unzipped on server) |
+| URL | `https://example.com/guide.md`, `https://arxiv.org/pdf/2602.09540` |
+| Git repo | `https://github.com/nguyenthuan155632/vibeking`, `git@code.xxxx.org:vibe/vibe.git` |
+
+## Basic Usage
+
+```bash
+# From URL
+vk add-resource https://github.com/nguyenthuan155632/vibeking
+vk add-resource https://arxiv.org/pdf/2602.09540
+
+# From local file
+vk add-resource ./docs/api-spec.md
+vk add-resource ./team_building.jpg
+vk add-resource /User/volcengine/Documents/project.docx
+
+# From local directory
+vk add-resource /User/volcengine/Photo/Travels/2026/ --include "*.jpg,*.jpeg,*.png"
+
+# From ZIP
+vk add-resource ./docs-of-project.zip
+```
+
+## Target Location
+
+By default resources go under shared `vibe://resources/`. Use `--to` or `--parent` to override:
+
+```bash
+# Exact target (must not exist)
+vk add-resource ./docs --to "vibe://resources/2026/2026-01-01/"
+
+# Place under existing parent directory
+vk add-resource ./docs --parent "vibe://resources/docs/"
+
+# Place under the current user's private resource root
+vk add-resource ./docs --parent "vibe://~/resources/docs/"
+
+# Place under a specific peer's private resource root
+vk add-resource ./docs --parent "vibe://user/alice/peers/web-visitor-alice/resources/docs/"
+
+# Auto-create parent if missing
+vk add-resource ./docs --parent-auto-create "vibe://resources/docs/2026/05/07"
+vk add-resource ./docs -p "vibe://resources/docs/{calendar:today}"
+```
+
+`vibe://~/resources/...` is the home alias and expands to `vibe://user/{user_id}/resources/...` for the authenticated caller. The uid-less spelling `vibe://user/resources/...` is no longer accepted and returns an error pointing at the `vibe://~/...` form. `peer_id` path segments must be safe single-segment identifiers such as `web-visitor-alice`; values with `:`, `+`, `.`, `..`, or path separators are rejected.
+
+## Async Processing Control
+
+Semantic processing runs asynchronously. Use `--wait` to block until complete:
+
+```bash
+# Wait for completion
+vk add-resource ./docs --wait
+
+# Fire and forget (default)
+vk add-resource ./docs
+```
+
+When `wait=false`, the CLI returns after upload/parse/finalize (non-Git sources) or after preflight (Git sources). Use the returned `task_id` with `GET /api/v1/tasks/{task_id}` or `vk observer queue` to track progress.
+
+## Scheduled Refresh (`--watch-interval`)
+
+Create a watch task to re-import periodically:
+
+```bash
+# Refresh every 60 minutes, bound to a fixed URI
+vk add-resource https://github.com/nguyenthuan155632/vibeking \
+  --to "vibe://resources/repos/VibeKing" \
+  --watch-interval 60
+
+# Refresh every 30 minutes, bound to imported root_uri
+vk add-resource https://example.com/spec.md --watch-interval 30
+
+# Cancel watch for the same target
+vk add-resource https://github.com/nguyenthuan155632/vibeking \
+  --to "vibe://resources/repos/VibeKing" \
+  --watch-interval 0
+```
+
+`--watch-interval` is in minutes. `> 0` creates/updates; `<= 0` cancels. Prefer `--to` for stable long-term watches.
+
+## Filtering Options
+
+```bash
+# Include only matching files
+vk add-resource ./project --include "*.py,*.md"
+
+# Exclude patterns
+vk add-resource ./project --exclude "*.tmp,*.log"
+
+# Ignore specific directory names
+vk add-resource ./project --ignore-dirs "node_modules,target,.git"
+
+# Preserve directory structure
+vk add-resource ./project --preserve-structure
+```
+
+For local directories, scanning respects `.gitignore` with standard Git semantics; `ignore_dirs`, `include`, and `exclude` further refine ingestion.
+
+## CLI Output
+
+Default table format:
+
+```
+Note: Resource is being processed in the background.
+Use 'vk wait' to wait for completion, or 'vk observer queue' to check status.
+status       success
+root_uri     vibe://resources/01-overview
+task_id      uuid-xxx
+```
+
+JSON format (`-o json`):
+
+```json
+{
+  "status": "success",
+  "root_uri": "vibe://resources/01-overview",
+  "task_id": "uuid-xxx"
+}
+```
+
+With `--wait`, the response includes `queue_status` with `pending`, `processing`, `completed` counts.
+
+## Key Parameters
+
+| Parameter | Description |
+|---|---|
+| `--to` | Exact target URI (mutually exclusive with `--parent`) |
+| `--parent` / `-p` | Parent directory URI |
+| `--parent-auto-create` | Auto-create parent if missing |
+| `--reason` | Reason for adding (experimental) |
+| `--instruction` | Processing instructions (experimental) |
+| `--wait` | Block until semantic processing completes |
+| `--strict` | Use strict mode |
+| `--ignore-dirs` | Directory names to ignore (comma-separated) |
+| `--include` | File patterns to include (glob) |
+| `--exclude` | File patterns to exclude (glob) |
+| `--watch-interval` | Scheduled refresh interval in minutes |
+
+## Important Notes
+
+- `path` and `temp_file_id` are mutually exclusive.
+- `to` and `parent` are mutually exclusive.
+- When `to` points to an existing resource, the call triggers an incremental update.
+- For Git repos with `wait=false`, VibeKing validates the repo, resolves the target URI, reserves `root_uri`, and returns immediately; clone/parse/finalize continues in background.
+- To create or update plain text directly, use `vk write` instead of `add_resource`.

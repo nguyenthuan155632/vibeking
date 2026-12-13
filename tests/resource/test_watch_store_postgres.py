@@ -57,7 +57,7 @@ def test_postgres_metadata_rejects_unknown_columns_and_expressions(monkeypatch, 
         {**POSTGRES_WATCH_INDEX_KEYS, "invalid": ("service_name", key)},
     )
     with pytest.raises(ValueError, match="unknown PostgreSQL Watch index key"):
-        watch_tables("ov_watch_tasks", dialect="postgresql")
+        watch_tables("vk_watch_tasks", dialect="postgresql")
 
 
 def _postgres_table_definition(statement):
@@ -87,9 +87,9 @@ def _postgres_table_definition(statement):
     return table_name, columns, primary_key
 
 
-@pytest.mark.parametrize("table_name", ["ov_watch_tasks", "custom_watch_tasks"])
+@pytest.mark.parametrize("table_name", ["vk_watch_tasks", "custom_watch_tasks"])
 def test_postgres_metadata_and_deployment_ddl_share_column_contract(table_name):
-    ddl = POSTGRES_SCHEMA.read_text().replace("ov_watch_tasks", table_name)
+    ddl = POSTGRES_SCHEMA.read_text().replace("vk_watch_tasks", table_name)
     ddl = "\n".join(line for line in ddl.splitlines() if not line.lstrip().startswith("--"))
     deployed = next(
         statement for statement in ddl.split(";") if statement.strip().startswith("CREATE TABLE")
@@ -99,7 +99,7 @@ def test_postgres_metadata_and_deployment_ddl_share_column_contract(table_name):
     assert _postgres_table_definition(metadata) == _postgres_table_definition(deployed)
 
 
-@pytest.mark.parametrize("table_name", ["ov_watch_tasks", "custom_watch_tasks"])
+@pytest.mark.parametrize("table_name", ["vk_watch_tasks", "custom_watch_tasks"])
 def test_postgres_metadata_and_deployment_ddl_share_index_definitions(table_name):
     def definition(statement):
         normalized = " ".join(str(statement).split()).rstrip(";")
@@ -109,7 +109,7 @@ def test_postgres_metadata_and_deployment_ddl_share_index_definitions(table_name
         # Deployment DDL can omit the implicit varchar-to-text casts.
         return name, (table, "".join(keys.split()).replace("::text", ""))
 
-    ddl = POSTGRES_SCHEMA.read_text().replace("ov_watch_tasks", table_name)
+    ddl = POSTGRES_SCHEMA.read_text().replace("vk_watch_tasks", table_name)
     ddl = "\n".join(line for line in ddl.splitlines() if not line.lstrip().startswith("--"))
     deployed = dict(
         definition(statement)

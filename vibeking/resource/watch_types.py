@@ -228,8 +228,8 @@ class WatchPatch:
                 raise ValueError("credential_state cannot be combined with scheduling changes")
             if (
                 task.auth_state != self.expected_auth_state
-                or task.account_id != state["ov_account_id"]
-                or task.user_id != state["ov_user_id"]
+                or task.account_id != state["vk_account_id"]
+                or task.user_id != state["vk_user_id"]
                 or state["version"] <= task.credential_version
             ):
                 return {}

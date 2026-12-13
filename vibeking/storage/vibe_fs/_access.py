@@ -75,25 +75,25 @@ class _AccessMixin:
             "temp",
             "queue",
             "upload",
-            ".path.ovlock",
+            ".path.vklock",
         }
     )
 
     _DEFAULT_GIT_AUTHOR_NAME = "vibe-bot"
     _DEFAULT_GIT_AUTHOR_EMAIL = "bot@vibe.local"
 
-    _OVGITIGNORE_TREE_PATH = ".ovgitignore"
+    _VKGITIGNORE_TREE_PATH = ".vkgitignore"
 
-    # Must stay in sync with `OVGITIGNORE_MAX_BYTES` in the Rust layer
+    # Must stay in sync with `VKGITIGNORE_MAX_BYTES` in the Rust layer
     # (`crates/ragfs/src/git/ignore.rs`); enforced here at write time so a bad
     # file can never be persisted only to poison every later commit.
-    _OVGITIGNORE_MAX_BYTES = 64 * 1024
+    _VKGITIGNORE_MAX_BYTES = 64 * 1024
 
     _DIR_MARKER_LEVELS = {
         ".abstract.md": ContextLevel.ABSTRACT,
         ".overview.md": ContextLevel.OVERVIEW,
     }
-    _NO_VECTOR_DERIVED = frozenset({".relations.json", ".ovgitignore"})
+    _NO_VECTOR_DERIVED = frozenset({".relations.json", ".vkgitignore"})
 
     def set_deletion_guard(self, guard: Optional[Callable[[str, str], bool]]) -> None:
         self._deletion_guard = guard
@@ -1116,7 +1116,7 @@ class _AccessMixin:
 
     def _gitignore_agfs_path(self, ctx: Optional[RequestContext] = None) -> str:
         real_ctx = self._ctx_or_default(ctx)
-        return f"/local/{real_ctx.account_id}/{self._OVGITIGNORE_TREE_PATH}"
+        return f"/local/{real_ctx.account_id}/{self._VKGITIGNORE_TREE_PATH}"
 
     def _uri_to_tree_path(self, uri: str, ctx: Optional[RequestContext] = None) -> str:
         """Convert a vibe:// URI to an account-relative git tree path.
@@ -1126,7 +1126,7 @@ class _AccessMixin:
         Pure prefix stripping: removes the ``vibe://`` scheme and any
         ``/local/{account}/`` segment. Internal scopes that the Rust git layer
         would prune (`_system`, `tasks`, `temp`, `queue`, `upload`) and the
-        runtime lock name (`.path.ovlock`) are rejected with ``ValueError``
+        runtime lock name (`.path.vklock`) are rejected with ``ValueError``
         — passing them through silently would result in a no-op commit and
         confuse callers.
         """

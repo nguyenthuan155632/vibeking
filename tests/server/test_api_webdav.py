@@ -65,8 +65,8 @@ async def test_webdav_hides_internal_files_and_keeps_user_dotdirs(
         ".abstract.md",
         ".overview.md",
         ".relations.json",
-        ".path.ovlock",
-        ".exact.ovlock.notes.md.0123abcd",
+        ".path.vklock",
+        ".exact.vklock.notes.md.0123abcd",
         ".sync_log.json",
         ".redirect.json",
     )
@@ -77,7 +77,7 @@ async def test_webdav_hides_internal_files_and_keeps_user_dotdirs(
     # Stage real directory entries after the WebDAV writes that acquire content locks.
     physical_dir = service.vibe_fs._uri_to_path(uri, ctx=request_context)
     for name in hidden_names:
-        if name not in {".path.ovlock", ".exact.ovlock.notes.md.0123abcd"}:
+        if name not in {".path.vklock", ".exact.vklock.notes.md.0123abcd"}:
             await service.vibe_fs._async_agfs.write(f"{physical_dir}/{name}", b"internal")
     # The local lock backend uses its own token format and manages the marker.
     lease = await service.vibe_fs._async_agfs.pathlock_acquire_tree(physical_dir)

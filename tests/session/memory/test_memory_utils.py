@@ -180,17 +180,17 @@ class TestUriGeneration:
 
         assert len(set(uris.values())) == len(uris)
         assert uris["Desktop"].endswith("/Desktop/item")
-        assert uris["Desktop "].endswith("/Desktop~ov~02970756851a43cf/item")
-        assert uris["Desktop."].endswith("/Desktop~ov~3c65b627123c925e/item")
+        assert uris["Desktop "].endswith("/Desktop~vk~02970756851a43cf/item")
+        assert uris["Desktop."].endswith("/Desktop~vk~3c65b627123c925e/item")
         assert uris["Desktop~notes"].endswith("/Desktop~notes/item")
         assert uris["_"].endswith("/_/item")
-        assert uris["   "].endswith("/_~ov~0aad7da77d2ed59c/item")
+        assert uris["   "].endswith("/_~vk~0aad7da77d2ed59c/item")
 
     @pytest.mark.parametrize(
         ("name", "expected_filename"),
         [
-            ("CON.md", "_CON~ov~ab20d2f97c036c47.md"),
-            ("bad name:1.md", "bad_name_1~ov~f4b8074ec7c0fc80.md"),
+            ("CON.md", "_CON~vk~ab20d2f97c036c47.md"),
+            ("bad name:1.md", "bad_name_1~vk~f4b8074ec7c0fc80.md"),
         ],
     )
     def test_generate_uri_rewrites_other_windows_invalid_names_and_keeps_extension(
@@ -241,7 +241,7 @@ class TestUriGeneration:
         assert first_uri == second_uri
         assert first_uri == (
             "vibe://user/default/memories/preferences/"
-            "Alice~ov~11f75fc2e111eb7d/_CON~ov~a3dbc4b644a9a2c5"
+            "Alice~vk~11f75fc2e111eb7d/_CON~vk~a3dbc4b644a9a2c5"
         )
         assert fields == {"user": "Alice ", "topic": "CON"}
 

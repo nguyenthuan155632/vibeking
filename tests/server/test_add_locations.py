@@ -13,7 +13,7 @@ from vibeking_cli.utils.config.vibeking_config import VibeKingConfigSingleton
 
 @pytest.fixture(autouse=True)
 def _configure_test_env(monkeypatch, tmp_path):
-    config_path = tmp_path / "ov.conf"
+    config_path = tmp_path / "vk.conf"
     config_path.write_text(
         json.dumps(
             {
@@ -234,7 +234,7 @@ def test_add_targets_rejects_invalid_skill_uris(uri):
 
 
 def test_load_server_config_add_locations(tmp_path):
-    config_path = tmp_path / "ov.conf"
+    config_path = tmp_path / "vk.conf"
     config_path.write_text(
         json.dumps(
             {

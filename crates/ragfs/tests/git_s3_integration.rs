@@ -3,14 +3,14 @@
 //! These tests exercise [`S3ObjectStore`] / [`S3RefStore`] against a *real*
 //! S3-compatible backend (TOS / MinIO / LocalStack). They are gated behind the
 //! `s3` feature **and** the presence of a usable `[git]` + `[git.s3]` section in
-//! the VibeKing config file (`ov.conf`), mirroring the skip strategy used by
+//! the VibeKing config file (`vk.conf`), mirroring the skip strategy used by
 //! the Python `test_fs_binding_s3.py` suite.
 //!
 //! Config resolution (first hit wins):
-//!   1. `OV_GIT_S3_CONF` env var (explicit path to an `ov.conf` JSON file)
+//!   1. `VK_GIT_S3_CONF` env var (explicit path to a `vk.conf` JSON file)
 //!   2. `VIBEKING_CONFIG_FILE` env var
-//!   3. `~/.vibeking/ov.conf`
-//!   4. `/etc/vibeking/ov.conf`
+//!   3. `~/.vibeking/vk.conf`
+//!   4. `/etc/vibeking/vk.conf`
 //!
 //! The relevant section (JSON) looks like:
 //! ```json
@@ -24,7 +24,7 @@
 //!       "endpoint": "https://tos-s3-cn-beijing.volces.com",
 //!       "access_key": "<ak>",
 //!       "secret_key": "<sk>",
-//!       "prefix": ".ovgit",
+//!       "prefix": ".vkgit",
 //!       "use_path_style": false,
 //!       "cas_mode": "native"
 //!     }
@@ -37,7 +37,7 @@
 //!
 //! Run against TOS:
 //! ```bash
-//! OV_GIT_S3_CONF=/path/to/ov.conf \
+//! VK_GIT_S3_CONF=/path/to/vk.conf \
 //!   cargo test -p ragfs --features s3 --test git_s3_integration -- --nocapture
 //! ```
 //! Tests namespace every key under `{prefix}/_it/{uuid}` and use a random
@@ -64,15 +64,15 @@ use ragfs::git::types::{
 use ragfs::git::util::zlib_compress;
 use ragfs::plugins::localfs::LocalFileSystem;
 
-/// Resolve the `ov.conf` path using the same chain documented above.
+/// Resolve the `vk.conf` path using the same chain documented above.
 fn resolve_conf_path() -> Option<PathBuf> {
     let candidates = [
-        std::env::var("OV_GIT_S3_CONF").ok(),
+        std::env::var("VK_GIT_S3_CONF").ok(),
         std::env::var("VIBEKING_CONFIG_FILE").ok(),
         std::env::var("HOME")
             .ok()
-            .map(|h| format!("{h}/.vibeking/ov.conf")),
-        Some("/etc/vibeking/ov.conf".to_string()),
+            .map(|h| format!("{h}/.vibeking/vk.conf")),
+        Some("/etc/vibeking/vk.conf".to_string()),
     ];
     candidates
         .into_iter()
@@ -81,7 +81,7 @@ fn resolve_conf_path() -> Option<PathBuf> {
         .find(|p| p.exists())
 }
 
-/// Load and build an [`S3Config`] from the resolved `ov.conf`, namespacing the
+/// Load and build an [`S3Config`] from the resolved `vk.conf`, namespacing the
 /// `prefix` under a unique `_it/{uuid}` segment for test isolation.
 ///
 /// Returns `None` (treated as "skip") when no config file exists, when git is
@@ -119,7 +119,7 @@ fn load_s3_config() -> Option<S3Config> {
             .map(|s| s.to_string())
     };
 
-    let base_prefix = str_opt("prefix").unwrap_or_else(|| ".ovgit".to_string());
+    let base_prefix = str_opt("prefix").unwrap_or_else(|| ".vkgit".to_string());
     let prefix = format!(
         "{}/_it/{}",
         base_prefix.trim_end_matches('/'),
@@ -179,7 +179,7 @@ macro_rules! cfg_or_skip {
             Some(cfg) => cfg,
             None => {
                 eprintln!(
-                    "[skip] {}: no usable [git.s3] config (set OV_GIT_S3_CONF to an ov.conf \
+                    "[skip] {}: no usable [git.s3] config (set VK_GIT_S3_CONF to a vk.conf \
                      with git.enabled=true, backend=\"s3\")",
                     $test
                 );
@@ -365,7 +365,7 @@ async fn backend_equivalence_local_vs_s3() {
 // §A3 — End-to-end GitService over the S3/TOS backend.
 //
 // These mirror the local-backend service tests in `src/git/service.rs`, but
-// wire `GitService` to `S3ObjectStore` + `S3RefStore` (loaded from `ov.conf`)
+// wire `GitService` to `S3ObjectStore` + `S3RefStore` (loaded from `vk.conf`)
 // and a real `LocalFileSystem` working tree rooted at a temp dir. The working
 // tree layout matches production: each account lives under `/local/{account}`
 // relative to the mount base.

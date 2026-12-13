@@ -4,8 +4,8 @@ export function compileSuggestions(
   directories: string[],
   skills: string[],
 ): string[] {
-  if (/^(?:ov\s+)?\/?comp\w*$/.test(input)) return ['compile --from ']
-  if (!/^(?:ov\s+)?\/?compile\s/.test(input)) return []
+  if (/^(?:vk\s+)?\/?comp\w*$/.test(input)) return ['compile --from ']
+  if (!/^(?:vk\s+)?\/?compile\s/.test(input)) return []
   const argument = input.match(/^(.*\s)(--from|--to|--skill)\s+([^\s]*)$/)
   if (argument) {
     const candidates = argument[2] === '--skill' ? skills : directories

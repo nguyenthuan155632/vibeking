@@ -51,7 +51,7 @@ logger = get_logger(__name__)
 # Values the seal endpoint enrolls automatically live in their own category.
 # Only that endpoint writes into it; saving one under a name removes it.
 AUTO_CATEGORY = "auto"
-AUTO_ENROLL_RULE_LABEL = "ov.rule"
+AUTO_ENROLL_RULE_LABEL = "vk.rule"
 # Categories whose values the seal endpoint replaces; a write to either changes
 # the revision. Earlier categories win when both hold a value.
 SEALED_CATEGORIES = ("credential", AUTO_CATEGORY)

@@ -20,9 +20,9 @@ from .client import AsyncHTTPClient, SyncHTTPClient, VibeURI
 from .errors import FailedPreconditionError, NotFoundError
 from .options import MCPToolMount
 
-_OWNER_TAG_KEY = "ov-cac-owner"
-_KIND_TAG_KEY = "ov-cac-kind"
-_SPEC_TAG_KEY = "ov-cac-spec"
+_OWNER_TAG_KEY = "vk-cac-owner"
+_KIND_TAG_KEY = "vk-cac-kind"
+_SPEC_TAG_KEY = "vk-cac-spec"
 _RESERVED_TAG_KEYS = frozenset({_OWNER_TAG_KEY, _KIND_TAG_KEY, _SPEC_TAG_KEY})
 _OWNER_RE = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
 _USER_ID_RE = re.compile(r"^[a-zA-Z0-9_.@-]+$")

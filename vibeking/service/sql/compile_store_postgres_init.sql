@@ -1,7 +1,7 @@
 -- Provision this schema before selecting storage.compile_store.provider=postgres.
--- For a custom table prefix, replace ov_compile in the tables and index names.
+-- For a custom table prefix, replace vk_compile in the tables and index names.
 -- Quote table names if the prefix contains uppercase letters.
-CREATE TABLE ov_compile_configs (
+CREATE TABLE vk_compile_configs (
     config_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     service_name VARCHAR(255) COLLATE "C" NOT NULL,
     account_id VARCHAR(255) COLLATE "C" NOT NULL CHECK (account_id ~ '^[A-Za-z0-9_.@-]+$'),
@@ -24,11 +24,11 @@ CREATE TABLE ov_compile_configs (
     next_triggered_slot VARCHAR(40) COLLATE "C" NULL,
     progress JSONB NOT NULL,
     execution_context JSONB NOT NULL,
-    CONSTRAINT uq_ov_compile_configs_name
+    CONSTRAINT uq_vk_compile_configs_name
         UNIQUE (service_name, account_id, compile_name, owner_user_id)
 );
 
-CREATE TABLE ov_compile_runs (
+CREATE TABLE vk_compile_runs (
     config_id BIGINT NOT NULL,
     task_id VARCHAR(68) COLLATE "C" NOT NULL,
     actor_user_id VARCHAR(255) COLLATE "C" NOT NULL CHECK (actor_user_id ~ '^[A-Za-z0-9_.@-]+$'),
@@ -47,7 +47,7 @@ CREATE TABLE ov_compile_runs (
     error TEXT NULL,
     PRIMARY KEY (config_id, task_id)
 );
-CREATE INDEX ix_ov_compile_runs_history
-    ON ov_compile_runs (config_id, created_at, task_id);
-CREATE INDEX ix_ov_compile_runs_expiry
-    ON ov_compile_runs (finished_at, config_id, task_id);
+CREATE INDEX ix_vk_compile_runs_history
+    ON vk_compile_runs (config_id, created_at, task_id);
+CREATE INDEX ix_vk_compile_runs_expiry
+    ON vk_compile_runs (finished_at, config_id, task_id);

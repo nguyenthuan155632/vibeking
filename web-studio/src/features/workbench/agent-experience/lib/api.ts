@@ -1,9 +1,9 @@
 import i18n from '#/i18n/core'
 import {
-  getOvResult,
-  isOvClientError,
-  ovClient,
-} from '#/shared/api/ov-client/index'
+  getVkResult,
+  isVkClientError,
+  vkClient,
+} from '#/shared/api/vk-client/index'
 
 import type { SourceTrajectoryLink } from '#/features/workbench/agent-experience/lib/experience'
 import {
@@ -29,8 +29,8 @@ export async function fetchExperiences(options: {
 }): Promise<ExperiencePage> {
   const { experiencesUri, page, pageSize, signal } = options
   try {
-    const result = await getOvResult<unknown>(
-      ovClient.client.get({
+    const result = await getVkResult<unknown>(
+      vkClient.client.get({
         query: {
           limit: pageSize + 1,
           offset: (page - 1) * pageSize,
@@ -52,7 +52,7 @@ export async function fetchExperiences(options: {
       pageSize,
     }
   } catch (error) {
-    if (isOvClientError(error) && error.statusCode === 404) {
+    if (isVkClientError(error) && error.statusCode === 404) {
       return { items: [], hasMore: false, page, pageSize }
     }
     throw error
@@ -66,8 +66,8 @@ export async function searchExperiences(options: {
   signal?: AbortSignal
 }): Promise<ExperiencePage> {
   const { experiencesUri, keyword, signal } = options
-  const result = await getOvResult<unknown>(
-    ovClient.client.post({
+  const result = await getVkResult<unknown>(
+    vkClient.client.post({
       body: {
         query: keyword,
         target_uri: experiencesUri,
@@ -106,8 +106,8 @@ export async function fetchContent(
   uri: string,
   signal?: AbortSignal,
 ): Promise<string> {
-  const result = await getOvResult<unknown>(
-    ovClient.client.get({
+  const result = await getVkResult<unknown>(
+    vkClient.client.get({
       query: { limit: -1, offset: 0, uri },
       signal,
       url: '/api/v1/content/read',
@@ -136,8 +136,8 @@ export async function fetchTrajectories(options: {
     timeRange,
     signal,
   } = options
-  const result = await getOvResult<unknown>(
-    ovClient.client.get({
+  const result = await getVkResult<unknown>(
+    vkClient.client.get({
       query: {
         experience_uri: experienceUri,
         limit,
@@ -167,8 +167,8 @@ export async function fetchOutcomeDistribution(options: {
   signal?: AbortSignal
 }): Promise<OutcomeDistribution> {
   const { experienceUri, timeRange, signal } = options
-  const result = await getOvResult<unknown>(
-    ovClient.client.get({
+  const result = await getVkResult<unknown>(
+    vkClient.client.get({
       query: {
         experience_uri: experienceUri,
         start_date: timeRange?.startDate,
@@ -185,8 +185,8 @@ export async function fetchSourceTrajectories(
   uri: string,
   signal?: AbortSignal,
 ): Promise<SourceTrajectoryLink[]> {
-  const result = await getOvResult<unknown>(
-    ovClient.client.get({
+  const result = await getVkResult<unknown>(
+    vkClient.client.get({
       query: { uri },
       signal,
       url: '/api/v1/fs/attrs',

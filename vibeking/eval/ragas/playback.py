@@ -168,7 +168,7 @@ class IOPlayback:
     Replays recorded operations against a target backend and measures performance.
 
     Usage:
-        playback = IOPlayback(config_file="./ov.conf")
+        playback = IOPlayback(config_file="./vk.conf")
         stats = await playback.play(record_file="./records/io_recorder_20260214.jsonl")
         print(stats.to_dict())
     """
@@ -186,7 +186,7 @@ class IOPlayback:
         Initialize IOPlayback.
 
         Args:
-            config_file: Path to VibeKing config file (ov.conf)
+            config_file: Path to VibeKing config file (vk.conf)
             compare_response: Whether to compare playback response with original
             fail_fast: Stop on first error
             enable_fs: Whether to play FS operations

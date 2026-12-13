@@ -32,7 +32,7 @@ def _adapter_from_dsn(index_type: str, mode: str) -> OpenGaussCollectionAdapter:
         "diskann": {"index_size": 50},
     }[index_type]
     return OpenGaussCollectionAdapter(
-        collection_name=f"ov_validation_{uuid.uuid4().hex[:8]}",
+        collection_name=f"vk_validation_{uuid.uuid4().hex[:8]}",
         config=OpenGaussConfig(
             host=parsed.hostname or "127.0.0.1",
             port=parsed.port or 5432,
@@ -206,7 +206,7 @@ def test_distributed_non_plain_hnsw_is_rejected_without_orphan_table(
     if not raw_dsn:
         pytest.skip("VIBEKING_OPENGAUSS_DISTRIBUTED_DSN is not configured")
     parsed = urlparse(raw_dsn)
-    collection_name = f"ov_validation_{uuid.uuid4().hex[:8]}"
+    collection_name = f"vk_validation_{uuid.uuid4().hex[:8]}"
 
     with pytest.raises(
         ValueError,

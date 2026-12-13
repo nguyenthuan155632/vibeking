@@ -16,7 +16,7 @@ import {
   useDeleteSession,
   useSessionListByRecency,
 } from '#/features/workbench/sessions/lib/use-sessions'
-import { normalizeOvClientError } from '#/shared/api/ov-client/index'
+import { normalizeVkClientError } from '#/shared/api/vk-client/index'
 import { cn } from '#/shared/lib/utils'
 import {
   AlertDialog,
@@ -135,7 +135,7 @@ export function ThreadList({ activeSessionId, className }: ThreadListProps) {
               {t('threadList.loadFailed')}
             </p>
             <p className="wrap-anywhere text-xs text-muted-foreground">
-              {normalizeOvClientError(listError).message}
+              {normalizeVkClientError(listError).message}
             </p>
             <Button
               type="button"

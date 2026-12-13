@@ -44,7 +44,7 @@ use super::*;
             let raw = runtime
                 .execute_script(ScriptRequest {
                     script_id: TEST_HASH_ID.to_string(),
-                    keys: vec![format!("{{{service_name}}}:ov:pathlock:{scope}:tokens")],
+                    keys: vec![format!("{{{service_name}}}:vk:pathlock:{scope}:tokens")],
                     args: vec![
                         RedisPathLockProvider::bytes("get"),
                         RedisPathLockProvider::bytes(path),

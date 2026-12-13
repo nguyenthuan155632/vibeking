@@ -925,7 +925,7 @@ async def test_build_rfv_snapshot_keeps_dotfiles_and_excludes_control_files():
     fs.tree.return_value = [
         {"uri": f"{root}/.env", "rel_path": ".env", "isDir": False},
         {"uri": f"{root}/.source.json", "rel_path": ".source.json", "isDir": False},
-        {"uri": f"{root}/.path.ovlock", "rel_path": ".path.ovlock", "isDir": False},
+        {"uri": f"{root}/.path.vklock", "rel_path": ".path.vklock", "isDir": False},
     ]
     fs.read_file_bytes.side_effect = lambda uri, ctx=None: b"KEY=value"
 

@@ -70,7 +70,7 @@ async def client(app):
 
 @pytest.fixture
 def config_path(monkeypatch, tmp_path):
-    path = tmp_path / "ov.conf"
+    path = tmp_path / "vk.conf"
     path.write_text(
         json.dumps(
             {
@@ -147,7 +147,7 @@ async def test_file_configuration_reports_overrides_and_checks_revision(
     assert saved.status_code == 200, saved.text
     assert saved.json()["result"]["restart_required"]
     assert config_path.read_text() == content
-    assert config_path.with_name("ov.conf.studio.bak").read_bytes() == before
+    assert config_path.with_name("vk.conf.studio.bak").read_bytes() == before
     assert (await client.patch(URL, params=FILE, json=body)).status_code == 400
 
 

@@ -7,14 +7,14 @@ import time
 import uuid
 
 import pytest
-from conftest import ov
+from conftest import vk
 
 pytestmark = pytest.mark.cli_remote
 
 
 def _create_file(uri: str, content: str):
     """Create a file without waiting for unrelated semantic processing."""
-    return ov(
+    return vk(
         ["write", uri, "--content", content, "--mode", "create", "-o", "json"],
         timeout=60,
     )
@@ -32,7 +32,7 @@ def _commit(message: str, paths=None):
 
     r = None
     for _attempt in range(5):
-        r = ov(args, timeout=120)
+        r = vk(args, timeout=120)
         if r["exit_code"] == 0:
             break
         if "busy" in r["stderr"].lower() or "internal" in r["stderr"].lower():
@@ -54,7 +54,7 @@ class TestSnapshotCommit:
 
     def test_commit_human_prints_result_table(self, test_pack_uri):
         msg = f"cli-test human {uuid.uuid4().hex[:6]}"
-        r = ov(["snapshot", "commit", "-m", msg], timeout=120)
+        r = vk(["snapshot", "commit", "-m", msg], timeout=120)
         assert r["exit_code"] == 0, f"snapshot commit failed: {r['stderr'][:300]}"
         out = r["stdout"]
         assert re.search(r"(?m)^result\s+(created|noop)$", out), (
@@ -68,14 +68,14 @@ class TestSnapshotCommit:
 
 class TestSnapshotLog:
     def test_log_lists_commits(self, test_pack_uri):
-        r_before = ov(["snapshot", "log", "--limit", "100"], timeout=60)
+        r_before = vk(["snapshot", "log", "--limit", "100"], timeout=60)
         assert r_before["exit_code"] == 0
         before_lines = [ln for ln in r_before["stdout"].splitlines() if ln.strip()]
 
         commit = _commit(f"log-test setup {uuid.uuid4().hex[:6]}")
         short_oid = commit["commit_oid"][:12]
 
-        r_after = ov(["snapshot", "log", "--limit", "100"], timeout=60)
+        r_after = vk(["snapshot", "log", "--limit", "100"], timeout=60)
         assert r_after["exit_code"] == 0
         after_lines = [ln for ln in r_after["stdout"].splitlines() if ln.strip()]
 
@@ -93,7 +93,7 @@ class TestSnapshotLog:
 
     def test_log_json_returns_array(self, test_pack_uri):
         _commit(f"log-json setup {uuid.uuid4().hex[:6]}")
-        r = ov(["snapshot", "log", "--limit", "5", "-o", "json"], timeout=60)
+        r = vk(["snapshot", "log", "--limit", "5", "-o", "json"], timeout=60)
         assert r["exit_code"] == 0, f"snapshot log -o json failed: {r['stderr'][:300]}"
         # Server returns {"ok": true, "result": [...]}, so r["json"] works
         assert r["json"] is not None, f"expected JSON, got: {r['stdout'][:200]}"
@@ -124,7 +124,7 @@ class TestSnapshotLog:
         assert write["exit_code"] == 0, f"directory child write failed: {write['stderr'][:300]}"
         directory_commit = _commit("cli log paths: add directory child", paths=[child_uri])
 
-        result = ov(
+        result = vk(
             [
                 "snapshot",
                 "log",
@@ -151,7 +151,7 @@ class TestSnapshotShow:
     def test_show_metadata(self, test_pack_uri):
         commit = _commit(f"show-meta setup {uuid.uuid4().hex[:6]}")
         oid = commit["commit_oid"]
-        r = ov(["snapshot", "show", oid, "-o", "json"], timeout=60)
+        r = vk(["snapshot", "show", oid, "-o", "json"], timeout=60)
         assert r["exit_code"] == 0, f"snapshot show failed: {r['stderr'][:300]}"
         assert r["json"] is not None and r["json"].get("ok") is True
         meta = r["json"]["result"]
@@ -165,19 +165,19 @@ class TestSnapshotShow:
         # Capture canonical bytes via `get` (writes the file directly — no shell echo
         # framing).
         canonical_path = tmp_path / "canonical.bin"
-        r_get = ov(
+        r_get = vk(
             ["get", test_file_uri, str(canonical_path), "-o", "json"],
             timeout=60,
         )
         assert r_get["exit_code"] == 0, f"get failed: {r_get['stderr'][:300]}"
         expected_bytes = canonical_path.read_bytes()
 
-        r_show = ov(["snapshot", "show", oid, "--path", test_file_uri], timeout=60)
+        r_show = vk(["snapshot", "show", oid, "--path", test_file_uri], timeout=60)
         assert r_show["exit_code"] == 0, f"snapshot show failed: {r_show['stderr'][:300]}"
 
-        # `ov()` returns stdout as a stripped str; the CLI's `echo_command=True` may
+        # `vk()` returns stdout as a stripped str; the CLI's `echo_command=True` may
         # prepend the command line. Locate the blob body by suffix match: stdout must
-        # end with the file's content (with the encoding `ov()` used to decode bytes).
+        # end with the file's content (with the encoding `vk()` used to decode bytes).
         try:
             expected_text = expected_bytes.decode("utf-8")
         except UnicodeDecodeError:
@@ -193,7 +193,7 @@ class TestSnapshotShow:
         oid = commit["commit_oid"]
 
         canonical_path = tmp_path / "canonical.bin"
-        r_get = ov(
+        r_get = vk(
             ["get", test_file_uri, str(canonical_path), "-o", "json"],
             timeout=60,
         )
@@ -201,7 +201,7 @@ class TestSnapshotShow:
         expected_bytes = canonical_path.read_bytes()
 
         out_path = tmp_path / "blob.bin"
-        r = ov(
+        r = vk(
             [
                 "snapshot",
                 "show",
@@ -235,7 +235,7 @@ class TestSnapshotShow:
     def test_show_blob_stdout_byte_exact_via_subprocess(self, test_file_uri, tmp_path):
         """Run `snapshot show --path X` without --out-file and capture raw
         bytes — must match the file content exactly (no UTF-8 decoding, no
-        trailing-newline tolerance). The `ov()` helper decodes as text and
+        trailing-newline tolerance). The `vk()` helper decodes as text and
         strips, which hides binary-mangling bugs.
         """
         import subprocess
@@ -245,7 +245,7 @@ class TestSnapshotShow:
         oid = commit["commit_oid"]
 
         canonical_path = tmp_path / "canonical.bin"
-        r_get = ov(
+        r_get = vk(
             ["get", test_file_uri, str(canonical_path), "-o", "json"], timeout=60
         )
         assert r_get["exit_code"] == 0, f"get failed: {r_get['stderr'][:300]}"
@@ -288,12 +288,12 @@ class TestSnapshotShow:
 class TestSnapshotRestore:
     def test_restore_dry_run_does_not_mutate(self, test_pack_uri):
         # Capture ls before
-        ls_before = ov(["ls", "vibe://resources", "-r", "-o", "json", "-n", "50"], timeout=60)
+        ls_before = vk(["ls", "vibe://resources", "-r", "-o", "json", "-n", "50"], timeout=60)
         assert ls_before["exit_code"] == 0
 
         commit = _commit(f"restore-dry setup {uuid.uuid4().hex[:6]}")
         oid = commit["commit_oid"]
-        r = ov(
+        r = vk(
             [
                 "snapshot",
                 "restore",
@@ -312,7 +312,7 @@ class TestSnapshotRestore:
         assert "diff" in result, f"expected diff in dry-run result, got keys: {list(result.keys())}"
 
         # ls should be unchanged after dry-run
-        ls_after = ov(["ls", "vibe://resources", "-r", "-o", "json", "-n", "50"], timeout=60)
+        ls_after = vk(["ls", "vibe://resources", "-r", "-o", "json", "-n", "50"], timeout=60)
         assert ls_after["exit_code"] == 0
         # Compare result lists if both present
         if ls_before["json"] and ls_after["json"]:
@@ -323,7 +323,7 @@ class TestSnapshotRestore:
     def test_restore_dry_run_without_project_dir(self, test_pack_uri):
         commit = _commit(f"restore-full-dry setup {uuid.uuid4().hex[:6]}")
         oid = commit["commit_oid"]
-        r = ov(
+        r = vk(
             [
                 "snapshot",
                 "restore",

@@ -74,7 +74,7 @@ def _validate(content: str, server_overrides: dict | None = None) -> VibeKingCon
         if isinstance(server, dict):
             reject_login_settings(server)
         server_config = ServerConfig.model_validate({} if server is None else server)
-        # The CLI reapplies these arguments after loading ov.conf on every restart.
+        # The CLI reapplies these arguments after loading vk.conf on every restart.
         if server_overrides:
             server_config = server_config.model_copy(update=server_overrides)
         validate_server_config(server_config)
@@ -82,7 +82,7 @@ def _validate(content: str, server_overrides: dict | None = None) -> VibeKingCon
     except (Exception, SystemExit) as exc:
         # Startup validators exit on failure; API validation must keep the server alive.
         # Validation errors may contain API keys from rejected input.
-        raise ValueError("Invalid ov.conf configuration; check configuration fields") from exc
+        raise ValueError("Invalid vk.conf configuration; check configuration fields") from exc
 
 
 def _parse(content: str) -> dict:
@@ -92,7 +92,7 @@ def _parse(content: str) -> dict:
             raise ValueError()
         return raw
     except ValueError as exc:
-        raise ValueError("ov.conf must contain a JSON object") from exc
+        raise ValueError("vk.conf must contain a JSON object") from exc
 
 
 def _read(path: Path, server_overrides: dict | None = None):
@@ -100,7 +100,7 @@ def _read(path: Path, server_overrides: dict | None = None):
     try:
         content = data.decode("utf-8")
     except UnicodeError as exc:
-        raise ValueError("ov.conf must contain UTF-8 JSON") from exc
+        raise ValueError("vk.conf must contain UTF-8 JSON") from exc
     config = _validate(content, server_overrides)
     return data, content, config
 
@@ -311,13 +311,13 @@ def save_config_file(content: str, revision: str, server_overrides: dict | None 
     with _config_file_lock(path):
         data, _, _ = _read(path, server_overrides)
         if not revision or revision != _revision(data):
-            raise ValueError("ov.conf changed; reload before saving")
+            raise ValueError("vk.conf changed; reload before saving")
         mode = stat.S_IMODE(path.stat().st_mode)
         if not mode & 0o222 or not os.access(path, os.W_OK):
-            raise ValueError("ov.conf is read-only")
+            raise ValueError("vk.conf is read-only")
         _validate(content, server_overrides)
         if path.read_bytes() != data:
-            raise ValueError("ov.conf changed; reload before saving")
+            raise ValueError("vk.conf changed; reload before saving")
         output = content.encode("utf-8")
         if output != data:
             _atomic_write(path.with_name(f"{path.name}.studio.bak"), data, 0o600)

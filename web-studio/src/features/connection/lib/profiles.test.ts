@@ -102,7 +102,7 @@ it('falls back to the default profile when only removed service types were saved
     'default',
   ])
 })
-it.each(['', 'not-url', 'file:///tmp/ov', 'https://name:secret@example.com'])(
+it.each(['', 'not-url', 'file:///tmp/vk', 'https://name:secret@example.com'])(
   'rejects invalid or credential-bearing address %s',
   (value) => {
     expect(isValidConnectionUrl(value)).toBe(false)
@@ -234,7 +234,7 @@ it('recovers missing or deleted active IDs, guards mutual deletions, and ignores
   const value = readConnectionProfiles(fallback)
   persistConnectionProfiles({ ...value, activeId: 'missing' })
   expect(readConnectionProfiles(fallback).activeId).toBe('default')
-  localStorage.setItem('ov_console_connection_profiles', '{ broken')
+  localStorage.setItem('vk_console_connection_profiles', '{ broken')
   expect(readConnectionProfiles(fallback).profiles[0].connection.apiKey).toBe(
     'legacy-key',
   )

@@ -1,4 +1,4 @@
-import { isOvClientError } from '#/shared/api/ov-client/index'
+import { isVkClientError } from '#/shared/api/vk-client/index'
 
 const errorKeys = {
   INVALID_URI: 'errors.invalidArgument',
@@ -13,7 +13,7 @@ const errorKeys = {
 
 export function compileErrorKey(error: unknown) {
   if (
-    isOvClientError(error) &&
+    isVkClientError(error) &&
     error.details &&
     typeof error.details === 'object' &&
     'reason' in error.details
@@ -38,7 +38,7 @@ export function compileErrorKey(error: unknown) {
 /** These responses confirm that this request was rejected before creation. */
 export function isRejectedCompileSubmission(error: unknown): boolean {
   return (
-    isOvClientError(error) &&
+    isVkClientError(error) &&
     [
       'INVALID_ARGUMENT',
       'INVALID_URI',

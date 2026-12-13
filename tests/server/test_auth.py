@@ -193,7 +193,7 @@ def test_server_refuses_to_listen_beyond_this_machine(host):
     ],
 )
 def test_leftover_login_settings_stop_the_server(tmp_path, server):
-    path = tmp_path / "ov.conf"
+    path = tmp_path / "vk.conf"
     path.write_text(json.dumps({"server": server}))
     with pytest.raises(ValueError, match="has no login") as error:
         load_server_config(str(path))
@@ -201,6 +201,6 @@ def test_leftover_login_settings_stop_the_server(tmp_path, server):
 
 
 def test_explicit_dev_mode_still_loads(tmp_path):
-    path = tmp_path / "ov.conf"
+    path = tmp_path / "vk.conf"
     path.write_text(json.dumps({"server": {"auth_mode": "dev", "port": 1999}}))
     assert load_server_config(str(path)).port == 1999

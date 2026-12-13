@@ -1,5 +1,5 @@
 import { StudioSetupRequestError } from '#/features/connection/lib/onboarding'
-import { OvClientError } from '#/shared/api/ov-client/errors'
+import { VkClientError } from '#/shared/api/vk-client/errors'
 import i18n from '#/i18n/core'
 // @vitest-environment jsdom
 import {
@@ -369,7 +369,7 @@ it('keeps a verified request status and redacted details in the profile editor',
   const expected = selectDirectoryUser()
   const error = new StudioSetupRequestError(
     'health',
-    new OvClientError({
+    new VkClientError({
       code: 'UNAUTHENTICATED',
       statusCode: 401,
       message: 'Invalid bob-key',

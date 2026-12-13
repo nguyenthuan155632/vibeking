@@ -10,10 +10,10 @@ const { get, patch, post } = vi.hoisted(() => ({
   patch: vi.fn(),
   post: vi.fn(),
 }))
-vi.mock('#/shared/api/ov-client/index', () => ({
-  ovClient: { client: { get, patch, post } },
-  getOvResult: (result: unknown) => result,
-  isOvClientError: () => false,
+vi.mock('#/shared/api/vk-client/index', () => ({
+  vkClient: { client: { get, patch, post } },
+  getVkResult: (result: unknown) => result,
+  isVkClientError: () => false,
 }))
 
 const experiencesUri = 'vibe://user/default/memories/experiences'

@@ -13,7 +13,7 @@ from pathlib import Path
 import httpx
 import pytest
 
-from tests.server.ovpack_test_helpers import build_ovpack_bytes
+from tests.server.vkpack_test_helpers import build_vkpack_bytes
 from vibeking.parse.accessors.http_accessor import URLTypeDetector
 from vibeking.server.identity import RequestContext, Role
 from vibeking.server.temp_upload_store import TempUploadStore
@@ -88,7 +88,7 @@ description: uploaded skill with Windows-style zip paths
 async def test_add_skill_rejects_direct_local_path(client: httpx.AsyncClient):
     resp = await client.post(
         "/api/v1/skills",
-        json={"data": "/app/ov.conf"},
+        json={"data": "/app/vk.conf"},
     )
     assert resp.status_code == 403
     body = resp.json()
@@ -153,14 +153,14 @@ def loopback_http_url():
         thread.join(timeout=3)
 
 
-async def test_ovpack_http_round_trip(
+async def test_vkpack_http_round_trip(
     client: httpx.AsyncClient,
     service,
     monkeypatch,
 ):
     uploaded = await client.post(
         "/api/v1/resources/temp_upload",
-        files={"file": ("demo.ovpack", build_ovpack_bytes(), "application/octet-stream")},
+        files={"file": ("demo.vkpack", build_vkpack_bytes(), "application/octet-stream")},
         data={"upload_mode": "shared"},
     )
     assert uploaded.status_code == 200, uploaded.text
@@ -240,7 +240,7 @@ async def test_ovpack_http_round_trip(
     assert backup_file.status_code == 200, backup_file.text
     uploaded_backup = await client.post(
         "/api/v1/resources/temp_upload",
-        files={"file": ("backup.ovpack", backup_file.content, "application/octet-stream")},
+        files={"file": ("backup.vkpack", backup_file.content, "application/octet-stream")},
         data={"upload_mode": "shared"},
     )
     assert uploaded_backup.status_code == 200, uploaded_backup.text
@@ -269,7 +269,7 @@ async def test_ovpack_http_round_trip(
     )
     assert bundle_export["status"] == "completed", bundle_export
     bundle_result = bundle_export["result"]
-    assert bundle_result["kind"] == "vibeking.ovpack.bundle"
+    assert bundle_result["kind"] == "vibeking.vkpack.bundle"
     assert bundle_result["format_version"] == 3
     assert bundle_result["total_parts"] >= 2
 
@@ -326,8 +326,8 @@ async def test_ovpack_http_round_trip(
     tracker = get_task_tracker()
     user = UserIdentifier.the_default_user()
     ctx = RequestContext(user=user, role=Role.ROOT)
-    archive_uri = f"vibe://temp/{user.user_space_name()}/ovpack/{exported['task_id']}"
-    bundle_archive_uri = f"vibe://temp/{user.user_space_name()}/ovpack/{bundle_export['task_id']}"
+    archive_uri = f"vibe://temp/{user.user_space_name()}/vkpack/{exported['task_id']}"
+    bundle_archive_uri = f"vibe://temp/{user.user_space_name()}/vkpack/{bundle_export['task_id']}"
     assert await service.vibe_fs.exists(f"{archive_uri}/0", ctx=ctx)
     assert await service.vibe_fs.exists(f"{bundle_archive_uri}/manifest.json", ctx=ctx)
     monkeypatch.setattr(tracker, "TTL_COMPLETED", 0)
@@ -340,27 +340,27 @@ async def test_ovpack_http_round_trip(
     assert not await service.vibe_fs.exists(bundle_archive_uri, ctx=ctx)
 
 
-async def test_import_ovpack_conflict_returns_structured_conflict(
+async def test_import_vkpack_conflict_returns_structured_conflict(
     client: httpx.AsyncClient,
     upload_temp_dir,
 ):
-    ovpack_file = upload_temp_dir / "demo_conflict.ovpack"
-    ovpack_file.write_bytes(build_ovpack_bytes())
+    vkpack_file = upload_temp_dir / "demo_conflict.vkpack"
+    vkpack_file.write_bytes(build_vkpack_bytes())
 
     first = await client.post(
         "/api/v1/pack/import",
         json={
-            "temp_file_id": ovpack_file.name,
+            "temp_file_id": vkpack_file.name,
             "parent": "vibe://resources/imported",
         },
     )
     assert first.status_code == 200
 
-    ovpack_file.write_bytes(build_ovpack_bytes())
+    vkpack_file.write_bytes(build_vkpack_bytes())
     resp = await client.post(
         "/api/v1/pack/import",
         json={
-            "temp_file_id": ovpack_file.name,
+            "temp_file_id": vkpack_file.name,
             "parent": "vibe://resources/imported",
         },
     )
@@ -373,11 +373,11 @@ async def test_import_ovpack_conflict_returns_structured_conflict(
     assert body["error"]["details"]["resource"] == "vibe://resources/imported/pkg"
 
 
-async def test_import_ovpack_rejects_direct_file_path_field(client: httpx.AsyncClient):
+async def test_import_vkpack_rejects_direct_file_path_field(client: httpx.AsyncClient):
     resp = await client.post(
         "/api/v1/pack/import",
         json={
-            "file_path": "/tmp/demo.ovpack",
+            "file_path": "/tmp/demo.vkpack",
             "parent": "vibe://resources/imported",
         },
     )
@@ -386,11 +386,11 @@ async def test_import_ovpack_rejects_direct_file_path_field(client: httpx.AsyncC
     assert body["error"]["code"] == "INVALID_ARGUMENT"
 
 
-async def test_import_ovpack_rejects_legacy_temp_path_field(client: httpx.AsyncClient):
+async def test_import_vkpack_rejects_legacy_temp_path_field(client: httpx.AsyncClient):
     resp = await client.post(
         "/api/v1/pack/import",
         json={
-            "temp_path": "upload_pack.ovpack",
+            "temp_path": "upload_pack.vkpack",
             "parent": "vibe://resources/imported",
         },
     )
@@ -399,11 +399,11 @@ async def test_import_ovpack_rejects_legacy_temp_path_field(client: httpx.AsyncC
     assert body["error"]["code"] == "INVALID_ARGUMENT"
 
 
-async def test_import_ovpack_rejects_removed_fields(client: httpx.AsyncClient):
+async def test_import_vkpack_rejects_removed_fields(client: httpx.AsyncClient):
     resp = await client.post(
         "/api/v1/pack/import",
         json={
-            "temp_file_id": "demo.ovpack",
+            "temp_file_id": "demo.vkpack",
             "parent": "vibe://resources/imported",
             "vectorize": False,
             "force": True,
@@ -417,17 +417,17 @@ async def test_import_ovpack_rejects_removed_fields(client: httpx.AsyncClient):
     assert any("force" in error["loc"] for error in validation_errors)
 
 
-async def test_import_ovpack_rejects_forged_temp_file_id(
+async def test_import_vkpack_rejects_forged_temp_file_id(
     client: httpx.AsyncClient,
     upload_temp_dir,
 ):
-    outside_file = upload_temp_dir.parent / "outside.ovpack"
-    outside_file.write_bytes(build_ovpack_bytes())
+    outside_file = upload_temp_dir.parent / "outside.vkpack"
+    outside_file.write_bytes(build_vkpack_bytes())
 
     resp = await client.post(
         "/api/v1/pack/import",
         json={
-            "temp_file_id": "../outside.ovpack",
+            "temp_file_id": "../outside.vkpack",
             "parent": "vibe://resources/imported",
         },
     )

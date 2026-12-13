@@ -105,7 +105,7 @@ def _create_ragas_llm_from_config() -> Optional[Any]:
 
     Priority:
         1. Environment variables (RAGAS_LLM_API_KEY, RAGAS_LLM_API_BASE, RAGAS_LLM_MODEL)
-        2. VibeKing VLM configuration (~/.vibeking/ov.conf)
+        2. VibeKing VLM configuration (~/.vibeking/vk.conf)
 
     Returns:
         RAGAS LLM instance or None if VLM is not configured.
@@ -149,7 +149,7 @@ def _create_ragas_llm_from_config() -> Optional[Any]:
     if not vlm_config.is_available():
         logger.warning(
             "VLM is not configured for RAGAS evaluation. "
-            "Please configure VLM in ~/.vibeking/ov.conf or set environment variables "
+            "Please configure VLM in ~/.vibeking/vk.conf or set environment variables "
             "(RAGAS_LLM_API_KEY, RAGAS_LLM_API_BASE, RAGAS_LLM_MODEL)."
         )
         return None
@@ -271,7 +271,7 @@ class RagasEvaluator(BaseEvaluator):
                 "RAGAS evaluation requires an LLM. "
                 "Please configure via one of:\n"
                 "  1. Environment variables: RAGAS_LLM_API_KEY, RAGAS_LLM_API_BASE, RAGAS_LLM_MODEL\n"
-                "  2. VibeKing VLM config in ~/.vibeking/ov.conf\n"
+                "  2. VibeKing VLM config in ~/.vibeking/vk.conf\n"
                 "  3. Pass an llm parameter to RagasEvaluator"
             )
 

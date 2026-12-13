@@ -5,12 +5,12 @@ import { parse as parseYaml } from 'yaml'
 import i18n from '#/i18n/core'
 import {
   getFsStat,
-  getOvClient,
-  getOvResult,
-  isOvClientError,
-  normalizeOvClientError,
+  getVkClient,
+  getVkResult,
+  isVkClientError,
+  normalizeVkClientError,
   postFsMkdir,
-} from '#/shared/api/ov-client'
+} from '#/shared/api/vk-client'
 import { fileNameFromUri, normalizeFsEntries } from '#/shared/lib/vibe-fs'
 import type { VibeFsEntry } from '#/shared/types/vibe-fs'
 
@@ -37,7 +37,7 @@ type Envelope<T> = {
 const SAVE_RETRY_DELAYS_MS = [250, 500, 1_000, 2_000, 4_000]
 
 function isRetryableWriteConflict(error: unknown): boolean {
-  if (!isOvClientError(error) || error.code !== 'CONFLICT') return false
+  if (!isVkClientError(error) || error.code !== 'CONFLICT') return false
   return (
     error.details !== null &&
     typeof error.details === 'object' &&
@@ -51,7 +51,7 @@ function delay(milliseconds: number): Promise<void> {
 }
 
 function apiBaseUrl(): string {
-  return getOvClient().getOptions().baseUrl
+  return getVkClient().getOptions().baseUrl
 }
 
 type ApiResource =
@@ -181,16 +181,16 @@ export function parseMcpTools(
 }
 
 export async function loadMcpCatalog(): Promise<McpCatalog> {
-  const serverResult = await getOvResult<unknown>(
-    getOvClient().instance.get('/api/v1/mcps', {
+  const serverResult = await getVkResult<unknown>(
+    getVkClient().instance.get('/api/v1/mcps', {
       baseURL: apiBaseUrl(),
     }),
   )
   const servers = parseMcpServers(serverResult)
   const settled = await Promise.allSettled(
     servers.map(async ({ name, root_uri }) => {
-      const result = await getOvResult<unknown>(
-        getOvClient().instance.get(`/api/v1/mcps/${encodeURIComponent(name)}`, {
+      const result = await getVkResult<unknown>(
+        getVkClient().instance.get(`/api/v1/mcps/${encodeURIComponent(name)}`, {
           baseURL: apiBaseUrl(),
           params: { target_uri: root_uri },
         }),
@@ -210,7 +210,7 @@ export async function loadMcpCatalog(): Promise<McpCatalog> {
   )
   return {
     complete: !failed,
-    error: failed ? normalizeOvClientError(failed.reason).message : undefined,
+    error: failed ? normalizeVkClientError(failed.reason).message : undefined,
     servers: loaded,
     tools: loaded.flatMap((server) => server.tools),
   }
@@ -218,7 +218,7 @@ export async function loadMcpCatalog(): Promise<McpCatalog> {
 
 export async function statResource(uri: string): Promise<VibeFsEntry> {
   const normalized = normalizeVibeUri(uri)
-  const result = await getOvResult<Record<string, unknown>>(
+  const result = await getVkResult<Record<string, unknown>>(
     getFsStat({ query: { uri: normalized } }),
   )
   if (
@@ -252,7 +252,7 @@ export async function listDirectory(
   recursive = false,
 ): Promise<LoadedDirectory> {
   const normalized = normalizeVibeUri(uri)
-  const response = await getOvClient().instance.get<Envelope<unknown>>(
+  const response = await getVkClient().instance.get<Envelope<unknown>>(
     '/api/v1/fs/ls',
     {
       baseURL: apiBaseUrl(),
@@ -282,7 +282,7 @@ export async function listDirectory(
 }
 
 export async function readTextDocument(uri: string): Promise<TextDocument> {
-  const response = await getOvClient().instance.get<ArrayBuffer>(
+  const response = await getVkClient().instance.get<ArrayBuffer>(
     '/api/v1/content/download',
     {
       baseURL: apiBaseUrl(),
@@ -299,8 +299,8 @@ export async function readTextDocument(uri: string): Promise<TextDocument> {
 }
 
 export async function readLiveContext(uri: string): Promise<unknown> {
-  return getOvResult<unknown>(
-    getOvClient().instance.get('/api/v1/content/read', {
+  return getVkResult<unknown>(
+    getVkClient().instance.get('/api/v1/content/read', {
       baseURL: apiBaseUrl(),
       params: {
         uri: normalizeVibeUri(uri),
@@ -316,8 +316,8 @@ export async function invokeMcpTool(
   uri: string,
   args: Record<string, unknown>,
 ): Promise<unknown> {
-  return getOvResult<unknown>(
-    getOvClient().instance.post(
+  return getVkResult<unknown>(
+    getVkClient().instance.post(
       '/api/v1/mcps/invoke',
       { uri: normalizeVibeUri(uri), arguments: args },
       { baseURL: apiBaseUrl() },
@@ -333,13 +333,13 @@ export async function createDirectory(
   uri: string,
   description?: string,
 ): Promise<void> {
-  await getOvResult(
+  await getVkResult(
     postFsMkdir({ body: { uri: normalizeVibeUri(uri), description } }),
   )
 }
 
 export async function createText(uri: string, content = ''): Promise<void> {
-  await getOvClient().instance.post(
+  await getVkClient().instance.post(
     '/api/v1/content/batch-write',
     {
       root_uri: normalizeVibeUri(uri).split('/').slice(0, -1).join('/'),
@@ -364,7 +364,7 @@ export async function saveText(
 ): Promise<void> {
   for (let attempt = 0; ; attempt += 1) {
     try {
-      await getOvClient().instance.post(
+      await getVkClient().instance.post(
         '/api/v1/content/batch-write',
         {
           root_uri: normalizeVibeUri(uri).split('/').slice(0, -1).join('/'),
@@ -398,7 +398,7 @@ export async function copyResource(
   target: string,
   recursive: boolean,
 ): Promise<void> {
-  await getOvClient().instance.post(
+  await getVkClient().instance.post(
     '/api/v1/fs/cp',
     {
       from_uri: normalizeVibeUri(source),
@@ -413,8 +413,8 @@ export async function moveResource(
   source: string,
   target: string,
 ): Promise<void> {
-  await getOvResult(
-    getOvClient().instance.post(
+  await getVkResult(
+    getVkClient().instance.post(
       '/api/v1/fs/mv',
       {
         from_uri: normalizeVibeUri(source),
@@ -430,8 +430,8 @@ export async function removeResource(
   recursive: boolean,
   wait = false,
 ): Promise<void> {
-  await getOvResult(
-    getOvClient().instance.delete('/api/v1/fs', {
+  await getVkResult(
+    getVkClient().instance.delete('/api/v1/fs', {
       baseURL: apiBaseUrl(),
       params: { uri: normalizeVibeUri(uri), recursive, wait },
     }),
@@ -440,8 +440,8 @@ export async function removeResource(
 
 export async function loadLiveMounts(rootUri: string): Promise<LiveMountIndex> {
   try {
-    const mountResult = await getOvResult<unknown>(
-      getOvClient().instance.get('/api/v1/mcps/mounts', {
+    const mountResult = await getVkResult<unknown>(
+      getVkClient().instance.get('/api/v1/mcps/mounts', {
         baseURL: apiBaseUrl(),
       }),
     )
@@ -458,7 +458,7 @@ export async function loadLiveMounts(rootUri: string): Promise<LiveMountIndex> {
   } catch (error) {
     return {
       complete: false,
-      error: normalizeOvClientError(error).message,
+      error: normalizeVkClientError(error).message,
       mounts: new Map(),
     }
   }
@@ -468,8 +468,8 @@ export async function mountLiveContext(
   input: MountInput,
   wait = false,
 ): Promise<void> {
-  await getOvResult(
-    getOvClient().instance.post(
+  await getVkResult(
+    getVkClient().instance.post(
       '/api/v1/mcps/mount',
       {
         ...input,
@@ -484,7 +484,7 @@ export async function mountLiveContext(
 export async function batchMountLiveContexts(
   mounts: MountInput[],
 ): Promise<BatchLiveContextResult> {
-  const response = await getOvClient().instance.post<
+  const response = await getVkClient().instance.post<
     Envelope<BatchLiveContextResult>
   >(
     '/api/v1/mcps/batch-mount',
@@ -504,8 +504,8 @@ export async function unmountLiveContext(
   nodeUri: string,
   wait = false,
 ): Promise<void> {
-  await getOvResult(
-    getOvClient().instance.delete('/api/v1/mcps/mount', {
+  await getVkResult(
+    getVkClient().instance.delete('/api/v1/mcps/mount', {
       baseURL: apiBaseUrl(),
       params: { node_uri: normalizeVibeUri(nodeUri), wait },
     }),
@@ -515,7 +515,7 @@ export async function unmountLiveContext(
 export async function batchUnmountLiveContexts(
   nodeUris: string[],
 ): Promise<BatchLiveContextResult> {
-  const response = await getOvClient().instance.post<
+  const response = await getVkClient().instance.post<
     Envelope<BatchLiveContextResult>
   >(
     '/api/v1/mcps/batch-unmount',
@@ -632,7 +632,7 @@ export async function preflightOrdinaryMutation(options: {
     } catch (error) {
       throw new Error(
         i18n.t('arranger:errors.preflightFailedWithDetail', {
-          detail: normalizeOvClientError(error).message,
+          detail: normalizeVkClientError(error).message,
         }),
       )
     }

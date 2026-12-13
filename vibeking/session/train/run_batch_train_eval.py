@@ -42,9 +42,9 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="Max seconds to wait for each VibeKing session.commit task. Default waits indefinitely.",
     )
-    parser.add_argument("--config", default=None, help="ov.conf path (optional)")
-    parser.add_argument("--server-url", default=None, help="VibeKing server URL. Defaults to ov.conf/ovcli.conf")
-    parser.add_argument("--api-key", default=None, help="VibeKing API key. Defaults to ov.conf/ovcli.conf")
+    parser.add_argument("--config", default=None, help="vk.conf path (optional)")
+    parser.add_argument("--server-url", default=None, help="VibeKing server URL. Defaults to vk.conf/vkcli.conf")
+    parser.add_argument("--api-key", default=None, help="VibeKing API key. Defaults to vk.conf/vkcli.conf")
     parser.add_argument("--account-id", default="default", help="VibeKing trusted account id. Default: default")
     parser.add_argument("--user-id", default="default", help="VibeKing trusted user id. Default: default")
     parser.add_argument("--output", default=None, help="JSON report output path")

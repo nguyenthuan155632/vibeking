@@ -11,7 +11,7 @@ use std::{
     sync::{Arc, Mutex},
 };
 
-pub const OVERLAY_REF: &str = "refs/ov/history";
+pub const OVERLAY_REF: &str = "refs/vk/history";
 
 #[derive(Default, Serialize, Deserialize, Clone)]
 struct Shard {

@@ -96,7 +96,7 @@ fn live(tx: &mut Transaction<'_>, inner: &Inner) -> Result<()> {
     if inner.stopped.load(Ordering::Acquire)
         || tx
             .query_opt(
-                "SELECT owner FROM public.ov_queuefs_workers
+                "SELECT owner FROM public.vk_queuefs_workers
                  WHERE namespace=$1 AND owner=$2 AND lease_expires_at>clock_timestamp()
                  FOR SHARE",
                 &[&inner.namespace, &inner.owner],
@@ -137,7 +137,7 @@ impl PostgresQueueStorage {
         config.target_session_attrs(postgres::config::TargetSessionAttrs::ReadWrite);
         let namespace = namespace.to_owned();
         let owner = uuid::Uuid::new_v4().to_string();
-        config.application_name(&format!("ov-queuefs-{owner}"));
+        config.application_name(&format!("vk-queuefs-{owner}"));
         let seconds = lease_seconds as f64;
         let (inner, heartbeat_connection) = tokio::task::spawn_blocking(move || {
             let mut client = connect(&config)?;
@@ -145,11 +145,11 @@ impl PostgresQueueStorage {
             let mut tx = client.transaction().map_err(db_error)?;
             tx.batch_execute(TIMEOUTS).map_err(db_error)?;
             let ready = tx.query_one(
-                "SELECT (SELECT count(*)=1 AND min(version)=1 FROM public.ov_queuefs_schema)
+                "SELECT (SELECT count(*)=1 AND min(version)=1 FROM public.vk_queuefs_schema)
                  AND (SELECT count(*)=4 AND bool_and(c.relkind='r' AND c.relpersistence='p' AND NOT c.relrowsecurity)
                       FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace
                       WHERE n.nspname='public' AND c.relname IN
-                      ('ov_queuefs_schema','ov_queuefs_queues','ov_queuefs_workers','ov_queuefs_messages'))",
+                      ('vk_queuefs_schema','vk_queuefs_queues','vk_queuefs_workers','vk_queuefs_messages'))",
                 &[],
             ).map_err(|_| Error::config(
                 "PostgreSQL QueueFS schema is missing or inaccessible; provision postgres_schema.sql with the migration role"
@@ -158,7 +158,7 @@ impl PostgresQueueStorage {
                 return Err(Error::config("PostgreSQL QueueFS requires schema version 1, logged tables and no RLS"));
             }
             tx.execute(
-                "INSERT INTO public.ov_queuefs_workers(namespace,owner,lease_expires_at)
+                "INSERT INTO public.vk_queuefs_workers(namespace,owner,lease_expires_at)
                  VALUES($1,$2,clock_timestamp()+$3*interval '1 second')",
                 &[&namespace, &owner, &seconds],
             ).map_err(db_error)?;
@@ -188,7 +188,7 @@ impl PostgresQueueStorage {
                         tx.batch_execute(TIMEOUTS).map_err(db_error)?;
                         let count = tx
                             .execute(
-                                "UPDATE public.ov_queuefs_workers
+                                "UPDATE public.vk_queuefs_workers
                          SET lease_expires_at=clock_timestamp()+$3*interval '1 second'
                          WHERE namespace=$1 AND owner=$2 AND lease_expires_at>clock_timestamp()",
                                 &[&inner.namespace, &inner.owner, &seconds],
@@ -242,9 +242,9 @@ impl PostgresQueueStorage {
         let name = name.to_owned();
         self.run(move |tx, inner| {
             let sql = if exclusive {
-                "SELECT name FROM public.ov_queuefs_queues WHERE namespace=$1 AND name=$2 FOR UPDATE"
+                "SELECT name FROM public.vk_queuefs_queues WHERE namespace=$1 AND name=$2 FOR UPDATE"
             } else {
-                "SELECT name FROM public.ov_queuefs_queues WHERE namespace=$1 AND name=$2 FOR SHARE"
+                "SELECT name FROM public.vk_queuefs_queues WHERE namespace=$1 AND name=$2 FOR SHARE"
             };
             if tx.query_opt(sql, &[&inner.namespace, &name]).map_err(db_error)?.is_none() {
                 return Err(Error::NotFound(format!("queue '{name}' not found")));
@@ -263,7 +263,7 @@ impl PostgresQueueStorage {
                 let mut tx = client.transaction().map_err(db_error)?;
                 tx.batch_execute(TIMEOUTS).map_err(db_error)?;
                 tx.execute(
-                    "DELETE FROM public.ov_queuefs_workers WHERE namespace=$1 AND owner=$2",
+                    "DELETE FROM public.vk_queuefs_workers WHERE namespace=$1 AND owner=$2",
                     &[&inner.namespace, &inner.owner],
                 )
                 .map_err(db_error)?;
@@ -279,7 +279,7 @@ impl PostgresQueueStorage {
         let name = name.to_owned();
         self.run(move |tx, inner| {
             if tx.execute(
-                "INSERT INTO public.ov_queuefs_queues(namespace,name) VALUES($1,$2) ON CONFLICT DO NOTHING",
+                "INSERT INTO public.vk_queuefs_queues(namespace,name) VALUES($1,$2) ON CONFLICT DO NOTHING",
                 &[&inner.namespace, &name],
             ).map_err(db_error)? == 0 {
                 return Err(Error::AlreadyExists(format!("queue '{name}' already exists")));
@@ -291,7 +291,7 @@ impl PostgresQueueStorage {
     pub async fn remove_queue(&self, name: &str) -> Result<()> {
         self.queue(name, true, |tx, i, n| {
             tx.execute(
-                "DELETE FROM public.ov_queuefs_queues WHERE namespace=$1 AND name=$2",
+                "DELETE FROM public.vk_queuefs_queues WHERE namespace=$1 AND name=$2",
                 &[&i.namespace, &n],
             )
             .map_err(db_error)?;
@@ -306,7 +306,7 @@ impl PostgresQueueStorage {
         self.run(move |tx, i| {
             Ok(tx
                 .query_opt(
-                    "SELECT name FROM public.ov_queuefs_queues WHERE namespace=$1 AND name=$2",
+                    "SELECT name FROM public.vk_queuefs_queues WHERE namespace=$1 AND name=$2",
                     &[&i.namespace, &name],
                 )
                 .map_err(db_error)?
@@ -320,7 +320,7 @@ impl PostgresQueueStorage {
         self.run(move |tx, i| {
             Ok(tx
                 .query(
-                    "SELECT name FROM public.ov_queuefs_queues
+                    "SELECT name FROM public.vk_queuefs_queues
              WHERE namespace=$1 AND starts_with(name,$2) ORDER BY name",
                     &[&i.namespace, &prefix],
                 )
@@ -342,7 +342,7 @@ impl PostgresQueueStorage {
             .map_err(|_| Error::config("PostgreSQL QueueFS message serialization failed"))?;
         self.queue(name, false, move |tx, i, n| {
             tx.execute(
-                "INSERT INTO public.ov_queuefs_messages(namespace,queue_name,message_id,payload,group_key,serial_key)
+                "INSERT INTO public.vk_queuefs_messages(namespace,queue_name,message_id,payload,group_key,serial_key)
                  VALUES($1,$2,$3,$4,$5,$6)",
                 &[&i.namespace, &n, &message.id, &payload, &message.group_key, &message.serial_key],
             )
@@ -366,9 +366,9 @@ impl PostgresQueueStorage {
             // registered owner that was invisible in the first snapshot.
             let stale: Vec<i64> = tx
                 .query(
-                    "SELECT m.sequence FROM public.ov_queuefs_messages m
+                    "SELECT m.sequence FROM public.vk_queuefs_messages m
                  WHERE m.namespace=$1 AND m.queue_name=$2 AND m.owner IS NOT NULL
-                 AND NOT EXISTS (SELECT 1 FROM public.ov_queuefs_workers w
+                 AND NOT EXISTS (SELECT 1 FROM public.vk_queuefs_workers w
                      WHERE w.namespace=m.namespace AND w.owner=m.owner
                      AND w.lease_expires_at>clock_timestamp())
                  FOR UPDATE OF m SKIP LOCKED",
@@ -380,9 +380,9 @@ impl PostgresQueueStorage {
                 .collect();
             if !stale.is_empty() {
                 tx.execute(
-                    "UPDATE public.ov_queuefs_messages m SET owner=NULL
+                    "UPDATE public.vk_queuefs_messages m SET owner=NULL
                      WHERE m.sequence=ANY($1) AND m.owner IS NOT NULL
-                     AND NOT EXISTS (SELECT 1 FROM public.ov_queuefs_workers w
+                     AND NOT EXISTS (SELECT 1 FROM public.vk_queuefs_workers w
                          WHERE w.namespace=m.namespace AND w.owner=m.owner
                          AND w.lease_expires_at>clock_timestamp())",
                     &[&stale],
@@ -392,22 +392,22 @@ impl PostgresQueueStorage {
             let row = tx
                 .query_opt(
                     "WITH candidate AS (
-                    SELECT candidate.sequence FROM public.ov_queuefs_messages candidate
+                    SELECT candidate.sequence FROM public.vk_queuefs_messages candidate
                     WHERE candidate.namespace=$1 AND candidate.queue_name=$2 AND candidate.owner IS NULL
                       AND (candidate.serial_key IS NULL OR NOT EXISTS (
-                          SELECT 1 FROM public.ov_queuefs_messages earlier
+                          SELECT 1 FROM public.vk_queuefs_messages earlier
                           WHERE earlier.namespace=$1 AND earlier.queue_name=$2
                             AND md5(earlier.serial_key)=md5(candidate.serial_key)
                             AND earlier.serial_key=candidate.serial_key
                             AND (earlier.sequence<candidate.sequence OR earlier.owner IS NOT NULL)))
                       AND (candidate.group_key IS NULL OR NOT EXISTS (
-                          SELECT 1 FROM public.ov_queuefs_messages active
+                          SELECT 1 FROM public.vk_queuefs_messages active
                           WHERE active.namespace=$1 AND active.queue_name=$2
                             AND md5(active.group_key)=md5(candidate.group_key)
                             AND active.group_key=candidate.group_key
                             AND active.owner IS NOT NULL AND active.owner<>$3))
                     ORDER BY candidate.schedule_sequence FOR UPDATE OF candidate SKIP LOCKED LIMIT 1)
-                 UPDATE public.ov_queuefs_messages m SET owner=$3
+                 UPDATE public.vk_queuefs_messages m SET owner=$3
                  FROM candidate c WHERE m.sequence=c.sequence RETURNING m.payload",
                     &[&i.namespace, &n, &i.owner],
                 )
@@ -420,7 +420,7 @@ impl PostgresQueueStorage {
     pub async fn peek(&self, name: &str) -> Result<Option<Message>> {
         self.queue(name, false, |tx, i, n| {
             tx.query_opt(
-                "SELECT payload FROM public.ov_queuefs_messages
+                "SELECT payload FROM public.vk_queuefs_messages
                  WHERE namespace=$1 AND queue_name=$2 AND owner IS NULL ORDER BY schedule_sequence LIMIT 1",
                 &[&i.namespace, &n],
             )
@@ -435,7 +435,7 @@ impl PostgresQueueStorage {
         self.queue(name, false, |tx, i, n| {
             let r = tx.query_one(
                 "SELECT count(*) FILTER(WHERE owner IS NULL), count(*) FILTER(WHERE owner IS NOT NULL)
-                 FROM public.ov_queuefs_messages WHERE namespace=$1 AND queue_name=$2",
+                 FROM public.vk_queuefs_messages WHERE namespace=$1 AND queue_name=$2",
                 &[&i.namespace, &n],
             ).map_err(db_error)?;
             Ok(QueueState { pending: r.get::<_, i64>(0) as usize, processing: r.get::<_, i64>(1) as usize })
@@ -449,7 +449,7 @@ impl PostgresQueueStorage {
     pub async fn list_unacked(&self, name: &str) -> Result<Vec<Message>> {
         self.queue(name, false, |tx, i, n| {
             tx.query(
-                "SELECT payload FROM public.ov_queuefs_messages
+                "SELECT payload FROM public.vk_queuefs_messages
                  WHERE namespace=$1 AND queue_name=$2 ORDER BY schedule_sequence",
                 &[&i.namespace, &n],
             )
@@ -464,7 +464,7 @@ impl PostgresQueueStorage {
     pub async fn clear(&self, name: &str) -> Result<()> {
         self.queue(name, true, |tx, i, n| {
             tx.execute(
-                "DELETE FROM public.ov_queuefs_messages WHERE namespace=$1 AND queue_name=$2",
+                "DELETE FROM public.vk_queuefs_messages WHERE namespace=$1 AND queue_name=$2",
                 &[&i.namespace, &n],
             )
             .map_err(db_error)?;
@@ -478,7 +478,7 @@ impl PostgresQueueStorage {
         self.queue(name, false, move |tx, i, n| {
             Ok(tx
                 .execute(
-                    "DELETE FROM public.ov_queuefs_messages
+                    "DELETE FROM public.vk_queuefs_messages
              WHERE namespace=$1 AND queue_name=$2 AND message_id=$3 AND owner=$4",
                     &[&i.namespace, &n, &id, &i.owner],
                 )
@@ -494,8 +494,8 @@ impl PostgresQueueStorage {
         self.queue(name, false, move |tx, i, n| {
             Ok(tx
                 .execute(
-                    "UPDATE public.ov_queuefs_messages
-                 SET owner=NULL,schedule_sequence=nextval('public.ov_queuefs_messages_sequence_seq')
+                    "UPDATE public.vk_queuefs_messages
+                 SET owner=NULL,schedule_sequence=nextval('public.vk_queuefs_messages_sequence_seq')
                  WHERE namespace=$1 AND queue_name=$2 AND message_id=$3 AND owner=$4",
                     &[&i.namespace, &n, &id, &i.owner],
                 )

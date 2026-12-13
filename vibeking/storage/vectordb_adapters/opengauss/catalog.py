@@ -328,8 +328,8 @@ def _create_collection_table(
             has_vector = True
             continue
         field_name = field.get("FieldName") or field.get("field_name") or field.get("name", "")
-        if field_name == "_ov_content_empty":
-            raise ValueError("_ov_content_empty is an internal field")
+        if field_name == "_vk_content_empty":
+            raise ValueError("_vk_content_empty is an internal field")
         if field_name == "content":
             if ftype != "text":
                 raise ValueError("openGauss content must be a text field")
@@ -342,7 +342,7 @@ def _create_collection_table(
         raise ValueError("openGauss FullText requires a declared content text field")
     if has_content:
         # A-compatible databases map empty TEXT to NULL; preserve explicit emptiness.
-        col_ddls.append('"_ov_content_empty" BOOLEAN NOT NULL DEFAULT TRUE')
+        col_ddls.append('"_vk_content_empty" BOOLEAN NOT NULL DEFAULT TRUE')
     if has_vector and dim > 0:
         col_ddls.append(f"vector vector({dim})")
 
@@ -360,7 +360,7 @@ def _create_collection_table(
             "SELECT relname FROM pg_catalog.pg_class c "
             "JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace "
             "WHERE n.nspname = current_schema() AND relname IN (%s, %s)",
-            (_index_meta_table_name(name), _bounded_identifier(f"_ov_sparse_{name}")),
+            (_index_meta_table_name(name), _bounded_identifier(f"_vk_sparse_{name}")),
         )
         if cur.fetchall():
             raise RuntimeError("Refusing to adopt unowned collection index storage")

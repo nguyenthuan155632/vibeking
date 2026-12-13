@@ -676,13 +676,13 @@ VLM_PRESETS: list[VLMPreset] = [
 # intent analyzer based on the configured model name.
 QUERY_PLANNER_PRESETS: list[QueryPlannerPreset] = [
     QueryPlannerPreset(
-        "ov_intent_analysis_sft v7_q8",
+        "vk_intent_analysis_sft v7_q8",
         "guoxuter/ov_intent_analysis_sft:v7_q8",
         "ollama/guoxuter/ov_intent_analysis_sft:v7_q8",
         "~0.8B, recommended",
     ),
     QueryPlannerPreset(
-        "ov_intent_analysis_sft v4_q8",
+        "vk_intent_analysis_sft v4_q8",
         "guoxuter/ov_intent_analysis_sft:v4_q8",
         "ollama/guoxuter/ov_intent_analysis_sft:v4_q8",
         "~0.8B",
@@ -694,7 +694,7 @@ QUERY_PLANNER_PRESETS: list[QueryPlannerPreset] = [
 _QUERY_PLANNER_DOWNLOAD_GB = 0.9
 
 # Recommended defaults indexed by RAM tier. qwen3.5:4b is the smallest VLM we
-# recommend — smaller models fail OV's memory extraction (they copy the prompt's
+# recommend — smaller models fail VK's memory extraction (they copy the prompt's
 # few-shot examples into fabricated memories), so there is no sub-4B tier.
 _RAM_TIERS: list[tuple[int, int, int]] = [
     # (max_ram_gb, embedding_preset_index, vlm_preset_index)
@@ -969,7 +969,7 @@ def _build_ollama_config(
     vlm: VLMPreset,
     workspace: str,
 ) -> dict[str, Any]:
-    """Build ov.conf dict for Ollama-based setup."""
+    """Build vk.conf dict for Ollama-based setup."""
     return {
         "storage": {"workspace": workspace},
         "embedding": {
@@ -994,7 +994,7 @@ def _ollama_vlm_config(vlm: VLMPreset) -> dict[str, Any]:
     """Build the VLM config block for an Ollama-served model.
 
     ``extra_request_body`` raises Ollama's context window past its 4096-token
-    default (OV's memory-extraction prompt alone is ~5k tokens, so the default
+    default (VK's memory-extraction prompt alone is ~5k tokens, so the default
     silently truncates the conversation) and disables thinking, which otherwise
     makes thinking models emit only reasoning and stall.
     """
@@ -1035,15 +1035,15 @@ _PIP_LOCAL_EMBED = 'uv pip install -e ".[local-embed]"'
 
 
 def _config_path() -> Path:
-    """Where init writes ov.conf — honors VIBEKING_CONFIG_FILE."""
+    """Where init writes vk.conf — honors VIBEKING_CONFIG_FILE."""
     override = os.environ.get(VIBEKING_CONFIG_ENV)
     if override:
         return Path(override).expanduser()
-    return DEFAULT_CONFIG_DIR / "ov.conf"
+    return DEFAULT_CONFIG_DIR / "vk.conf"
 
 
 def _workspace_path() -> str:
-    """Workspace lives next to ov.conf so a single mount captures everything."""
+    """Workspace lives next to vk.conf so a single mount captures everything."""
     return str(_config_path().parent / "data")
 
 
@@ -1449,7 +1449,7 @@ def _prompt_cloud_embedding(
     """
     current = current or {}
     provider_options = [(p.label, "") for p in CLOUD_PROVIDERS]
-    provider_options.append(("Custom / manual", "(OpenAI-compatible endpoint, or edit ov.conf)"))
+    provider_options.append(("Custom / manual", "(OpenAI-compatible endpoint, or edit vk.conf)"))
     default_idx = _cloud_provider_index_for(current) if current else 1
 
     provider: CloudProvider | None = None
@@ -1534,14 +1534,14 @@ def _prompt_custom_embedding(current: dict[str, Any]) -> dict[str, Any] | None |
     """Custom embedding: interactive OpenAI-compatible prompts or manual editing.
 
     Returns the dense-embedding config dict, ``None`` on cancel,
-    ``_CUSTOM_SETUP`` when the user chose to edit ov.conf directly, or
+    ``_CUSTOM_SETUP`` when the user chose to edit vk.conf directly, or
     ``_GO_BACK`` to return to the provider menu.
     """
     choice = _prompt_choice(
         "Custom embedding setup:",
         [
             ("Interactive (OpenAI-compatible)", "(enter API base URL, key, model, dimension)"),
-            ("Edit ov.conf manually", "(opens $EDITOR with the example config)"),
+            ("Edit vk.conf manually", "(opens $EDITOR with the example config)"),
         ],
         default=1,
         allow_back=True,
@@ -2113,7 +2113,7 @@ def _wizard_query_planner(config_dict: dict[str, Any], ollama_running: bool | No
 def _wizard_custom() -> dict[str, Any] | None:
     """Custom configuration - point user to example config."""
     config_path = _config_path()
-    example = Path(__file__).parent.parent / "examples" / "ov.conf.example"
+    example = Path(__file__).parent.parent / "examples" / "vk.conf.example"
     if example.exists():
         print(f"\n  Example config: {_cyan(str(example))}")
     print(f"  Config path:    {_cyan(str(config_path))}")
@@ -2135,7 +2135,7 @@ def _wizard_custom() -> dict[str, Any] | None:
 
 
 # ---------------------------------------------------------------------------
-# Partial reconfiguration of an existing ov.conf
+# Partial reconfiguration of an existing vk.conf
 # ---------------------------------------------------------------------------
 
 
@@ -2204,7 +2204,7 @@ def _prompt_embedding_flow(
 
 
 def _update_existing_config(config_path: Path, section: str) -> int:
-    """Update a single section of an existing ov.conf."""
+    """Update a single section of an existing vk.conf."""
     try:
         data = json.loads(config_path.read_text(encoding="utf-8-sig"))
     except (OSError, json.JSONDecodeError, UnicodeDecodeError) as exc:
@@ -2334,7 +2334,7 @@ def _config_section(data: dict[str, Any], *keys: str) -> dict[str, Any]:
 
 
 def _load_config_data(config_path: Path) -> dict[str, Any] | None:
-    """Best-effort read of the existing ov.conf; None when unreadable."""
+    """Best-effort read of the existing vk.conf; None when unreadable."""
     try:
         data = json.loads(config_path.read_text(encoding="utf-8-sig"))
     except (OSError, json.JSONDecodeError, UnicodeDecodeError):
@@ -2357,7 +2357,7 @@ def run_init() -> int:
     workspace = _workspace_path()
 
     _print_banner()
-    print(f"  {_dim(f'Data will be stored under {workspace} unless you edit ov.conf later.')}\n")
+    print(f"  {_dim(f'Data will be stored under {workspace} unless you edit vk.conf later.')}\n")
 
     # Existing config: show what is configured and offer section-level updates
     # instead of forcing a redo.
@@ -2404,7 +2404,7 @@ def run_init() -> int:
                     "(pick embedding & VLM separately — cloud, local, or mixed)",
                 ),
                 ("Recommended local setup", "(all-Ollama, sized to your RAM, one confirm)"),
-                ("Manual", "(edit ov.conf directly)"),
+                ("Manual", "(edit vk.conf directly)"),
                 (
                     "VolcEngine account setup",
                     "(sign in once for VLM & embedding)",

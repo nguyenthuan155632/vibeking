@@ -12,7 +12,7 @@ from vibeking.server.config import (
 
 
 def test_load_server_config_ignores_unknown_fields(tmp_path):
-    config_path = tmp_path / "ov.conf"
+    config_path = tmp_path / "vk.conf"
     config_path.write_text(
         json.dumps(
             {
@@ -38,7 +38,7 @@ def test_load_server_config_ignores_unknown_fields(tmp_path):
 
 
 def test_load_server_config_reports_invalid_value_path(tmp_path):
-    config_path = tmp_path / "ov.conf"
+    config_path = tmp_path / "vk.conf"
     config_path.write_text(json.dumps({"server": {"port": "abc"}}))
 
     with pytest.raises(ValueError, match=r"Invalid value for 'server\.port'"):
@@ -46,7 +46,7 @@ def test_load_server_config_reports_invalid_value_path(tmp_path):
 
 
 def test_load_server_config_preserves_supported_fields(tmp_path):
-    config_path = tmp_path / "ov.conf"
+    config_path = tmp_path / "vk.conf"
     config_path.write_text(
         json.dumps(
             {
@@ -78,7 +78,7 @@ def test_load_server_config_preserves_supported_fields(tmp_path):
 
 
 def test_load_server_config_defaults(tmp_path):
-    config_path = tmp_path / "ov.conf"
+    config_path = tmp_path / "vk.conf"
     config_path.write_text(json.dumps({"server": {"host": "0.0.0.0"}}))
 
     config = load_server_config(str(config_path))
@@ -89,7 +89,7 @@ def test_load_server_config_defaults(tmp_path):
 
 
 def test_load_server_config_rejects_negative_default_executor_size(tmp_path):
-    config_path = tmp_path / "ov.conf"
+    config_path = tmp_path / "vk.conf"
     config_path.write_text(json.dumps({"server": {"executor_threads": -1}}))
 
     with pytest.raises(
@@ -124,7 +124,7 @@ def test_bind_host_maps_to_connectable_loopback(host, expected):
 
 
 def test_load_server_config_preserves_metrics_account_dimension_fields(tmp_path):
-    config_path = tmp_path / "ov.conf"
+    config_path = tmp_path / "vk.conf"
     config_path.write_text(
         json.dumps(
             {
@@ -159,7 +159,7 @@ def test_load_server_config_preserves_metrics_account_dimension_fields(tmp_path)
 
 
 def test_load_server_config_preserves_otlp_headers_fields(tmp_path):
-    config_path = tmp_path / "ov.conf"
+    config_path = tmp_path / "vk.conf"
     config_path.write_text(
         json.dumps(
             {
@@ -208,7 +208,7 @@ def test_load_server_config_preserves_otlp_headers_fields(tmp_path):
 
 
 def test_load_server_config_trace_local_defaults(tmp_path):
-    config_path = tmp_path / "ov.conf"
+    config_path = tmp_path / "vk.conf"
     config_path.write_text(
         json.dumps(
             {

@@ -52,7 +52,7 @@ def seed_uri_for_vector_id(uri: str, level: Any) -> str:
 def vector_record_id(account_id: str, uri: str, level: Any = 2) -> str:
     """Return the deterministic vector DB primary key for (account_id, uri, level).
 
-    This MUST match the ID produced at upsert time so that callers (stat, ovpack,
+    This MUST match the ID produced at upsert time so that callers (stat, vkpack,
     migrations, URI remapping) can compute the same key without a round-trip to
     the database.
     """

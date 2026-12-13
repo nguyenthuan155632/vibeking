@@ -51,7 +51,7 @@ import {
   fetchFileContent,
   fetchFsStat,
 } from '#/features/workbench/resources/lib/api'
-import { isOvClientError } from '#/shared/api/ov-client/index'
+import { isVkClientError } from '#/shared/api/vk-client/index'
 import { createRandomUuid } from '#/shared/lib/browser-crypto'
 import { Button } from '#/shared/ui/button'
 import { Input } from '#/shared/ui/input'
@@ -376,7 +376,7 @@ export function CompileForm({
           await finish(task)
           return
         } catch (cause) {
-          if (!isOvClientError(cause) || cause.code !== 'NOT_FOUND') throw cause
+          if (!isVkClientError(cause) || cause.code !== 'NOT_FOUND') throw cause
         }
         if (!isCurrent()) return
         const submittedAt = Number(restoredKey.split(':')[0])

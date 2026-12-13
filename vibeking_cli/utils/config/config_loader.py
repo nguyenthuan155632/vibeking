@@ -28,7 +28,7 @@ _UNSET_REFERENCE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
 
 
 class UnsetEnvironmentReferenceError(ValueError):
-    """ov.conf refers to ${NAME} environment variables that are not set.
+    """vk.conf refers to ${NAME} environment variables that are not set.
 
     The message lists variable names and config key paths only, never values.
     """
@@ -85,7 +85,7 @@ def expand_config_environment(raw: str) -> str:
     if unresolved:
         details = ", ".join(f"{name} (at {where})" for name, where in unresolved.items())
         raise UnsetEnvironmentReferenceError(
-            "Unset environment variables referenced in ov.conf: "
+            "Unset environment variables referenced in vk.conf: "
             f"{details}. Set them before starting VibeKing, or remove the ${{NAME}} reference."
         )
     return os.path.expandvars("".join(parts))

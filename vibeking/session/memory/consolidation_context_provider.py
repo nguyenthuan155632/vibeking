@@ -75,7 +75,7 @@ class ConsolidationExtractContextProvider(SessionExtractContextProvider):
             schema = self._get_registry().get(memory_type)
             if schema is None or not schema.enabled:
                 raise ValueError(
-                    "use ov compile memory to update all files, rollback with ov snapshot restore, "
+                    "use vk compile memory to update all files, rollback with vk snapshot restore, "
                     "details in docs/en/context-compilation/06-memory-consolidation.md"
                 )
             schemas.append(schema)

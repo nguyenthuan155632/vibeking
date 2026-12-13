@@ -41,7 +41,7 @@ export function resolveStudioManagementCapabilities({
 type ManagementInput = Parameters<typeof resolveStudioManagementCapabilities>[0]
 
 export function canEditStudioConfiguration(input: ManagementInput): boolean {
-  // Dev mode has no keys: its only user is the local root, who owns ov.conf.
+  // Dev mode has no keys: its only user is the local root, who owns vk.conf.
   if (input.serverMode === 'dev')
     return (
       (input.serviceProvider ?? 'opensource') === 'opensource' &&

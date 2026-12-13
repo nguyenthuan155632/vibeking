@@ -5,7 +5,7 @@ Unified parser configuration management for VibeKing.
 
 This module consolidates all parser configuration classes that were previously
 scattered across different modules. All configurations inherit from ParserConfig
-and can be loaded from ov.conf files.
+and can be loaded from vk.conf files.
 """
 
 from dataclasses import dataclass

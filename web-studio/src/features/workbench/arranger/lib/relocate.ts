@@ -1,5 +1,5 @@
 import i18n from '#/i18n/core'
-import { normalizeOvClientError } from '#/shared/api/ov-client'
+import { normalizeVkClientError } from '#/shared/api/vk-client'
 import type { VibeFsEntry } from '#/shared/types/vibe-fs'
 
 import {
@@ -42,7 +42,7 @@ export class RelocationError extends Error {
           source,
           target,
           completed,
-          detail: normalizeOvClientError(detail).message,
+          detail: normalizeVkClientError(detail).message,
         },
       ),
       { cause: detail },
@@ -65,8 +65,8 @@ async function moveLiveContext(
         i18n.t('arranger:errors.liveContextRollbackFailed', {
           source,
           target: mount.node_uri,
-          detail: normalizeOvClientError(error).message,
-          rollbackDetail: normalizeOvClientError(rollbackError).message,
+          detail: normalizeVkClientError(error).message,
+          rollbackDetail: normalizeVkClientError(rollbackError).message,
         }),
         { cause: error },
       )
@@ -75,7 +75,7 @@ async function moveLiveContext(
       i18n.t('arranger:errors.liveContextMoveRolledBack', {
         source,
         target: mount.node_uri,
-        detail: normalizeOvClientError(error).message,
+        detail: normalizeVkClientError(error).message,
       }),
       { cause: error },
     )
@@ -86,7 +86,7 @@ async function assertAbsent(uri: string): Promise<void> {
   try {
     await statResource(uri)
   } catch (error) {
-    if (normalizeOvClientError(error).code === 'NOT_FOUND') return
+    if (normalizeVkClientError(error).code === 'NOT_FOUND') return
     throw error
   }
   throw new Error(i18n.t('arranger:errors.destinationExists', { uri }))

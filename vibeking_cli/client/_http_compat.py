@@ -69,7 +69,7 @@ def _timeout_configured_outside_call() -> bool:
     if config_path:
         path = Path(config_path).expanduser()
     else:
-        path = Path.home() / ".vibeking" / "ovcli.conf"
+        path = Path.home() / ".vibeking" / "vkcli.conf"
     if not path.exists():
         return False
     try:
@@ -119,7 +119,7 @@ class AsyncHTTPClient(import_vibeking_sdk().AsyncHTTPClient):
         # Heavy local benchmark runs can keep VibeKing search requests queued
         # behind embedding/vector work. Use a larger default read timeout than
         # the upstream SDK's 60s while still respecting explicit caller values
-        # and timeouts configured via environment or ovcli.conf.
+        # and timeouts configured via environment or vkcli.conf.
         if "timeout" not in kwargs:
             try:
                 import inspect

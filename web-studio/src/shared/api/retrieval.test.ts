@@ -14,14 +14,14 @@ const { postSearchFindMock, postSearchGlobMock, postSearchGrepMock } =
     postSearchGrepMock: vi.fn(),
   }))
 
-vi.mock('#/shared/api/ov-client/index', () => ({
-  getOvResult: async (request: Promise<unknown>) => {
+vi.mock('#/shared/api/vk-client/index', () => ({
+  getVkResult: async (request: Promise<unknown>) => {
     const rawResponse = (await request) as {
       data: { result: unknown }
     }
     return rawResponse.data.result
   },
-  normalizeOvClientError: (error: unknown) => error,
+  normalizeVkClientError: (error: unknown) => error,
   postSearchFind: postSearchFindMock,
   postSearchGlob: postSearchGlobMock,
   postSearchGrep: postSearchGrepMock,

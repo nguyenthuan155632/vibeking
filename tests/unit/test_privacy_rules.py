@@ -19,7 +19,7 @@ HEX = "0a1b2c3d4e5f60718293a4b5c6d7e8f9"
 
 
 def test_unicode_spans_preserve_markdown_and_existing_references():
-    reference = "{{ ov_privacy:alice:vibe://~/privacy/credential/" + SECRET + "#/values/key }}"
+    reference = "{{ vk_privacy:alice:vibe://~/privacy/credential/" + SECRET + "#/values/key }}"
     content = f"标题🙂 `API_KEY={SECRET}`；{reference}\nAuthorization: Bearer {SECRET}"
     matches = find_privacy_matches(content)
     assert [content[m.start : m.end] for m in matches] == [SECRET, SECRET]
@@ -47,9 +47,9 @@ def test_business_values_code_and_masked_examples_are_not_credentials(content):
 @pytest.mark.parametrize(
     ("detector_id", "value"),
     [
-        ("vibeking_root_key", "ovrk_" + HEX + HEX),
-        ("vibeking_gateway_key", "ovgw_" + BODY + BODY[:11]),
-        ("vibeking_oauth_token", "ovat_" + BODY + BODY[:22]),
+        ("vibeking_root_key", "vkrk_" + HEX + HEX),
+        ("vibeking_gateway_key", "vkgw_" + BODY + BODY[:11]),
+        ("vibeking_oauth_token", "vkat_" + BODY + BODY[:22]),
         ("sk_hex32", "sk-" + HEX),
         ("groq-api-key", "gsk_" + BODY + BODY[:20]),
         ("gitlab-pat", "glpat-" + BODY[:20]),

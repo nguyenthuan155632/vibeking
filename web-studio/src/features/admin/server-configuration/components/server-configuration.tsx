@@ -922,7 +922,7 @@ export function ServerConfigurationEditor() {
                   fallback={<p role="status">{t('models.loading')}</p>}
                 >
                   <LazyCodeEditor
-                    filename="ov.conf"
+                    filename="vk.conf"
                     language="json"
                     ariaLabel={t('models.fileContent')}
                     initialContent={document?.content ?? ''}

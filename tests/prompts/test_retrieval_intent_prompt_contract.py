@@ -10,9 +10,9 @@ from vibeking.prompts.manager import PromptManager
     "prompt_id",
     [
         "retrieval.intent_analysis",
-        "retrieval.ov_intent_analysis_sft_v4",
-        "retrieval.ov_intent_analysis_sft_v7",
-        "retrieval.ov_intent_analysis_rl",
+        "retrieval.vk_intent_analysis_sft_v4",
+        "retrieval.vk_intent_analysis_sft_v7",
+        "retrieval.vk_intent_analysis_rl",
     ],
 )
 def test_intent_prompts_use_compact_queries_contract(prompt_id: str):
@@ -49,7 +49,7 @@ def test_default_intent_prompt_matches_v4_contract():
     }
 
     assert manager.render("retrieval.intent_analysis", variables) == manager.render(
-        "retrieval.ov_intent_analysis_sft_v4", variables
+        "retrieval.vk_intent_analysis_sft_v4", variables
     )
 
 
@@ -63,12 +63,12 @@ def test_rl_intent_prompt_renders_optional_scope_constraints():
         "target_abstract": "",
     }
 
-    unscoped = manager.render("retrieval.ov_intent_analysis_rl", base_vars)
+    unscoped = manager.render("retrieval.vk_intent_analysis_rl", base_vars)
     assert "Restricted Context Type:" not in unscoped
     assert "Target Directory Abstract:" not in unscoped
 
     scoped = manager.render(
-        "retrieval.ov_intent_analysis_rl",
+        "retrieval.vk_intent_analysis_rl",
         {
             **base_vars,
             "context_type": "resource",

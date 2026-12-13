@@ -1,4 +1,4 @@
-"""Shared event-bus adapter. Raw OV identities are mapped only at the exporter."""
+"""Shared event-bus adapter. Raw VK identities are mapped only at the exporter."""
 
 from __future__ import annotations
 
@@ -80,13 +80,13 @@ def make_subscriber(reporter, config):
         payload.update(
             schema_version="1.0",
             event_name=name,
-            log_source="ov",
+            log_source="vk",
             timestamp=int(event.timestamp.timestamp() * 1000),
-            account_id=deployment.get("account_id") or os.getenv("OV_METRICS_ACCOUNT_ID"),
-            resource_id=deployment.get("resource_id") or os.getenv("OV_RESOURCE_ID"),
-            region=deployment.get("region") or os.getenv("OV_REGION"),
-            ov_account_id=event.account_id,
-            ov_user_id=event.user_id,
+            account_id=deployment.get("account_id") or os.getenv("VK_METRICS_ACCOUNT_ID"),
+            resource_id=deployment.get("resource_id") or os.getenv("VK_RESOURCE_ID"),
+            region=deployment.get("region") or os.getenv("VK_REGION"),
+            vk_account_id=event.account_id,
+            vk_user_id=event.user_id,
             request_id=event.request_id,
         )
         if (
@@ -112,7 +112,7 @@ def make_subscriber(reporter, config):
                 for k in (
                     "account_id",
                     "resource_id",
-                    "ov_account_id",
+                    "vk_account_id",
                     "task_id",
                     "status",
                     "updated_at",
@@ -133,7 +133,7 @@ def make_subscriber(reporter, config):
             payload["usage_purpose"] = _usage_purpose(name, payload)
             payload["call_count"] = 1
         if name in {"vlm_call", "embedding_call"} and payload.get("cost_bearer") not in (
-            "ov",
+            "vk",
             "customer",
             "unknown",
         ):

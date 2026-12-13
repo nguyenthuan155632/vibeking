@@ -4,7 +4,7 @@ import {
   useAppConnection,
 } from '#/features/connection/hooks/use-app-connection'
 import { useStudioMode } from '#/features/connection/hooks/use-studio-mode'
-import { ovClient } from '#/shared/api/ov-client/index'
+import { vkClient } from '#/shared/api/vk-client/index'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, cleanup, render, waitFor } from '@testing-library/react'
 import { once } from 'node:events'
@@ -79,7 +79,7 @@ it.each([
     await once(server, 'listening')
     const { port } = server.address() as { port: number }
     localStorage.setItem(
-      'ov_console_connection',
+      'vk_console_connection',
       JSON.stringify({
         baseUrl: `http://127.0.0.1:${port}`,
         serviceSelection: 'opensource',
@@ -116,7 +116,7 @@ it.each([
       routing.pathname = '/home'
       view.rerender(tree())
       await settled('user')
-      await ovClient.client.get({ url: '/api/v1/fs/ls' })
+      await vkClient.client.get({ url: '/api/v1/fs/ls' })
       expect(observed.at(-1)).toEqual({
         path: '/api/v1/fs/ls',
         key: 'trusted-root',
@@ -132,7 +132,7 @@ it.each([
         }),
       )
       await settled('user')
-      await ovClient.client.get({ url: '/api/v1/fs/ls' })
+      await vkClient.client.get({ url: '/api/v1/fs/ls' })
       expect(observed.at(-1)).toEqual({
         path: '/api/v1/fs/ls',
         key: 'trusted-root',
@@ -142,7 +142,7 @@ it.each([
       expect(api.profiles).toHaveLength(1)
       expect(api.connection.apiKey).toBe('')
       await expect(
-        ovClient.client.get({ url: '/api/v1/admin/accounts' }),
+        vkClient.client.get({ url: '/api/v1/admin/accounts' }),
       ).rejects.toMatchObject({ statusCode: 403 })
       routing.pathname = '/admin/users'
       view.rerender(tree())
@@ -151,7 +151,7 @@ it.each([
         accountId: entry.startsWith('/admin') ? 'team' : 'other',
         adminApiKey: 'trusted-root',
       })
-      await ovClient.client.get({ url: '/api/v1/admin/accounts' })
+      await vkClient.client.get({ url: '/api/v1/admin/accounts' })
       expect(observed.at(-1)).toEqual({
         path: '/api/v1/admin/accounts',
         key: 'trusted-root',

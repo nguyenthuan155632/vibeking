@@ -222,7 +222,7 @@ class OpenGaussRetrievalMixin:
     """Mixin for OpenGaussCollection; no constructor or implicit query-time DDL."""
 
     def _sparse_posting_table_name(self) -> str:
-        return _bounded_identifier(f"_ov_sparse_{self._name}")
+        return _bounded_identifier(f"_vk_sparse_{self._name}")
 
     def _retrieval_options(self) -> dict:
         options = self._meta.get("_sparse_index", {})
@@ -455,7 +455,7 @@ class OpenGaussRetrievalMixin:
         """Backend hook for dense recall, kept inside the ranking statement's snapshot."""
         predicate, params = self._dense_filter_clause(op, where, filter_params)
         return (
-            f'SELECT "id" AS _ov_candidate_id FROM {_quote_identifier(self._name)} '
+            f'SELECT "id" AS _vk_candidate_id FROM {_quote_identifier(self._name)} '
             f"WHERE {predicate} "
             f'ORDER BY "vector" {op} %s::vector LIMIT %s',
             [*params, vector_text, budget],
@@ -557,7 +557,7 @@ class OpenGaussRetrievalMixin:
             )
             ctes.extend(dense_ctes)
             params.extend(dense_params)
-            candidate_selects.append("SELECT _ov_candidate_id FROM dense_candidates")
+            candidate_selects.append("SELECT _vk_candidate_id FROM dense_candidates")
         if has_sparse:
             sparse_predicate, sparse_params = (
                 self._dense_filter_clause(op, where, filter_params)
@@ -565,7 +565,7 @@ class OpenGaussRetrievalMixin:
                 else (condition, list(filter_params))
             )
             ctes.append(
-                f"sparse_candidates AS (SELECT p.id AS _ov_candidate_id FROM {postings} p "
+                f"sparse_candidates AS (SELECT p.id AS _vk_candidate_id FROM {postings} p "
                 "JOIN query_sparse q ON p.term = q.term "
                 f'WHERE EXISTS (SELECT 1 FROM {table} WHERE "id" = p.id '
                 f"AND {sparse_predicate}) GROUP BY p.id "
@@ -573,7 +573,7 @@ class OpenGaussRetrievalMixin:
                 "ORDER BY SUM(p.weight * q.weight) DESC, p.id LIMIT %s)"
             )
             params.extend([*sparse_params, budget])
-            candidate_selects.append("SELECT _ov_candidate_id FROM sparse_candidates")
+            candidate_selects.append("SELECT _vk_candidate_id FROM sparse_candidates")
         ctes.append("candidates AS (" + " UNION ".join(candidate_selects) + ")")
         distance_sql = (
             f'{table}."vector" {op} %s::vector' if has_dense else "NULL::double precision"
@@ -596,14 +596,14 @@ class OpenGaussRetrievalMixin:
             )
         )
         # A semi-join keeps the outer projection unambiguous even if a user
-        # column is named _ov_candidate_id; candidates are never fetched first.
+        # column is named _vk_candidate_id; candidates are never fetched first.
         sql = self._candidate_query_sql(
             ctes,
             (
                 f"SELECT {projection}, "
-                f"{distance_sql} AS _ov_dense_distance, {sparse_sql} AS _ov_sparse_score, "
-                f"{time_sql} AS _ov_decay_time FROM {table} "
-                f'WHERE {table}."id" IN (SELECT candidates._ov_candidate_id FROM candidates)'
+                f"{distance_sql} AS _vk_dense_distance, {sparse_sql} AS _vk_sparse_score, "
+                f"{time_sql} AS _vk_decay_time FROM {table} "
+                f'WHERE {table}."id" IN (SELECT candidates._vk_candidate_id FROM candidates)'
             ),
         )
         cursor = self._cursor()

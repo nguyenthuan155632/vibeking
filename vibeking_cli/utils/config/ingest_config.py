@@ -28,7 +28,7 @@ def _env_truthy(value: Optional[str]) -> Optional[bool]:
 
 
 class CommitPolicy(BaseModel):
-    """When a replayed session is committed (which triggers OV memory extraction)."""
+    """When a replayed session is committed (which triggers VK memory extraction)."""
 
     commit_token_threshold: int = Field(
         default=6000,
@@ -72,23 +72,23 @@ class IngestHarnessConfig(BaseModel):
 
 
 class IngestConfig(BaseModel):
-    """Top-level ingest configuration (``ingest`` section of ``ov.conf``)."""
+    """Top-level ingest configuration (``ingest`` section of ``vk.conf``)."""
 
     enabled: bool = Field(default=False, description="Master switch for log ingestion.")
     server_url: str = Field(
         default="",
-        description="OV server URL the ingest client targets. Empty => VIBEKING_URL / localhost.",
+        description="VK server URL the ingest client targets. Empty => VIBEKING_URL / localhost.",
     )
-    api_key: str = Field(default="", description="API key for the target OV server.")
-    account: str = Field(default="default", description="OV account that owns ingested sessions.")
-    user: str = Field(default="default", description="OV user that owns ingested sessions.")
+    api_key: str = Field(default="", description="API key for the target VK server.")
+    account: str = Field(default="default", description="VK account that owns ingested sessions.")
+    user: str = Field(default="default", description="VK user that owns ingested sessions.")
     state_dir: str = Field(
         default="",
         description="Where the read-cursor state DB lives. Empty => ~/.vibeking/ingest.",
     )
     session_id_prefix: str = Field(
         default="import",
-        description="OV session ids are '{prefix}__{harness}__{native_session_id}'.",
+        description="VK session ids are '{prefix}__{harness}__{native_session_id}'.",
     )
     memory_policy: Dict = Field(
         default_factory=dict,

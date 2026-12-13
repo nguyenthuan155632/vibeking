@@ -6,7 +6,7 @@ import {
 import type * as ServerModeModule from '#/features/connection/lib/health'
 import { PROFILES_STORAGE_KEY } from '#/features/connection/lib/profiles'
 import * as adminApi from '#/shared/api/admin'
-import { ovClient } from '#/shared/api/ov-client/index'
+import { vkClient } from '#/shared/api/vk-client/index'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
   act,
@@ -91,7 +91,7 @@ function mount(client: QueryClient) {
   )
 }
 it('saves without activation, switches credentials, clears cache and restores the enabled profile on reload', async () => {
-  localStorage.setItem('ov_console_connection', JSON.stringify(source))
+  localStorage.setItem('vk_console_connection', JSON.stringify(source))
   health.mockImplementation(async (_url, headers) => ({
     auth_mode: 'api_key',
     version: '0.5.1',
@@ -113,7 +113,7 @@ it('saves without activation, switches credentials, clears cache and restores th
   fireEvent.click(screen.getByText('add'))
   client.setQueryData(['old-files'], ['private-file'])
   fireEvent.click(screen.getByText('cloud'))
-  expect(ovClient.getConnection().apiKey).toBe('cloud-key')
+  expect(vkClient.getConnection().apiKey).toBe('cloud-key')
   expect(client.getQueryData(['old-files'])).toBeUndefined()
   await waitFor(() =>
     expect(document.querySelector('output')!.textContent).toContain(
@@ -134,12 +134,12 @@ it('saves without activation, switches credentials, clears cache and restores th
   )
   fireEvent.click(screen.getByText('source'))
   await waitFor(() =>
-    expect(ovClient.getConnection().apiKey).toBe('source-key'),
+    expect(vkClient.getConnection().apiKey).toBe('source-key'),
   )
   client.clear()
 })
 it('ignores an old pending health response after another profile is enabled', async () => {
-  localStorage.setItem('ov_console_connection', JSON.stringify(source))
+  localStorage.setItem('vk_console_connection', JSON.stringify(source))
   let resolveOld!: (value: unknown) => void
   health.mockImplementation((url) =>
     url === source.baseUrl
@@ -176,7 +176,7 @@ it('ignores an old pending health response after another profile is enabled', as
 })
 
 it('a pending identity switch must not overwrite a newly enabled profile', async () => {
-  localStorage.setItem('ov_console_connection', JSON.stringify(source))
+  localStorage.setItem('vk_console_connection', JSON.stringify(source))
   let resolveSwitch!: (value: unknown) => void
   health.mockImplementation((_url, headers) =>
     headers['X-API-Key'] === 'bob-key'
@@ -245,7 +245,7 @@ it('a pending identity switch must not overwrite a newly enabled profile', async
 })
 
 it('rejects an identity switch started by an obsolete profile callback', async () => {
-  localStorage.setItem('ov_console_connection', JSON.stringify(source))
+  localStorage.setItem('vk_console_connection', JSON.stringify(source))
   health.mockImplementation(async (_url, headers) => ({
     auth_mode: 'api_key',
     version: '0.5.1',
@@ -305,7 +305,7 @@ it('keeps the selected connection profile stable while changing Account and User
   routing.pathname = '/admin/settings'
   vi.spyOn(adminApi, 'fetchAdminAccounts').mockResolvedValue([])
   localStorage.setItem(
-    'ov_console_connection',
+    'vk_console_connection',
     JSON.stringify({ ...source, adminApiKey: 'root-key' }),
   )
   health.mockImplementation(async (_url, headers) => ({

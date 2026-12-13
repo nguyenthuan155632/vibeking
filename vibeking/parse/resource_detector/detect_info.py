@@ -18,7 +18,7 @@ class VisitType(Enum):
     FILE_SYS = "FILE_SYS"
     # Resources that require download, e.g., files from network, web pages, remote objects, remote code repositories, etc.
     NEED_DOWNLOAD = "NEED_DOWNLOAD"
-    # Pre-processed context pack conforming to VibeKing's structure, typically with .ovpack extension
+    # Pre-processed context pack conforming to VibeKing's structure, typically with .vkpack extension
     READY_CONTEXT_PACK = "READY_CONTEXT_PACK"
 
 

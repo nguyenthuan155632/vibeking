@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
 # SPDX-License-Identifier: AGPL-3.0
-"""Convert ``NormalizedMessage`` -> OV ``AddMessageRequest`` payload dict.
+"""Convert ``NormalizedMessage`` -> VK ``AddMessageRequest`` payload dict.
 
 Uses text/tool parts and peer_id safe-naming. Conversation memory is driven by user/assistant TEXT; tool I/O is treated
 as low-value and dropped by the adapters, so most messages carry a single text part.

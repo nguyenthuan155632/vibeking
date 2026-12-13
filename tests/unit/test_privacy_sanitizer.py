@@ -79,7 +79,7 @@ def _ctx(user_id="alice"):
 def test_privacy_reference_roundtrip_encodes_individual_segments():
     rendered = build_privacy_field_reference("alice", "custom-config", "prod-key", "api/key")
     assert rendered == (
-        "{{ov_privacy:alice:vibe://~/privacy/custom-config/prod-key#/values/api%2Fkey}}"
+        "{{vk_privacy:alice:vibe://~/privacy/custom-config/prod-key#/values/api%2Fkey}}"
     )
     assert parse_privacy_field_reference(rendered) == PrivacyFieldReference(
         owner_user_id="alice",
@@ -87,7 +87,7 @@ def test_privacy_reference_roundtrip_encodes_individual_segments():
         target_key="prod-key",
         field="api/key",
     )
-    spaced = rendered.replace("{{ov_privacy:", "{{  ov_privacy:").replace("}}", " \t}}")
+    spaced = rendered.replace("{{vk_privacy:", "{{  vk_privacy:").replace("}}", " \t}}")
     parsed_spaced = parse_privacy_field_reference(spaced)
     assert parsed_spaced is not None
     assert parsed_spaced.render() == rendered
@@ -251,7 +251,7 @@ async def test_sanitizer_cache_expires_after_ttl_even_without_local_revision_cha
     refreshed = await sanitizer.sanitize("first1 second2", ctx=_ctx())
     assert refreshed.content.startswith("first1 ")
     assert refreshed.content.endswith(
-        "{{ov_privacy:alice:vibe://~/privacy/credential/service#/values/key}}"
+        "{{vk_privacy:alice:vibe://~/privacy/credential/service#/values/key}}"
     )
     assert catalog.build_reads == 2
 

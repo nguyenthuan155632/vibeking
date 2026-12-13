@@ -23,7 +23,7 @@ vi.mock('@tanstack/react-router', () => ({
 afterEach(() => {
   cleanup()
   health.mockReset()
-  localStorage.removeItem('ov_console_connection')
+  localStorage.removeItem('vk_console_connection')
   window.history.replaceState(null, '', '/')
 })
 
@@ -32,9 +32,9 @@ it('does not show filesystem data cached for the previous user after re-entering
   const key = ['vibe-fs-ls', 'vibe://', {}]
   queryClient.setQueryData(key, 'previous-user-files')
   localStorage.setItem(
-    'ov_console_connection',
+    'vk_console_connection',
     JSON.stringify({
-      baseUrl: 'https://current-ov.example',
+      baseUrl: 'https://current-vk.example',
       accountId: 'default',
       userId: 'new-user',
       apiKey: 'new-user-key',

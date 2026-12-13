@@ -9,7 +9,7 @@
     use crate::git::backends::local::{LocalObjectStore, LocalRefStore};
     use crate::git::error::ObjectStoreError;
     use crate::git::error::RefStoreError;
-    use crate::git::ignore::OVGITIGNORE_PATH;
+    use crate::git::ignore::VKGITIGNORE_PATH;
     use crate::git::tree_builder::{flatten, lookup};
 
     /// In-memory VFS mock that owns a map from absolute path to bytes.

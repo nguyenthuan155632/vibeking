@@ -127,7 +127,7 @@ async def restart_server(
         try:
             config = await asyncio.to_thread(read_config_file, server_overrides)
             if config["revision"] != body.revision:
-                raise ValueError("ov.conf changed; reload before restarting")
+                raise ValueError("vk.conf changed; reload before restarting")
             await asyncio.to_thread(preview_config_file, config["content"], {}, server_overrides)
             if controller.recovery is not None and not controller.requested:
                 await asyncio.to_thread(controller.recovery.prepare, body.revision)
@@ -180,7 +180,7 @@ async def patch_cluster_configuration(
                 raise InvalidArgumentError(str(exc)) from exc
             except OSError as exc:
                 raise FailedPreconditionError(
-                    "Cannot write ov.conf; check file and directory permissions"
+                    "Cannot write vk.conf; check file and directory permissions"
                 ) from exc
             return Response(status="ok", result=result)
     if body.content is not None:

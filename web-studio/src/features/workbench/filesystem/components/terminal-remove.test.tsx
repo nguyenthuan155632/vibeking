@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { TerminalPanel } from '#/features/workbench/filesystem/components/terminal-panel'
-import type * as OvClient from '#/shared/api/ov-client/index'
+import type * as VkClient from '#/shared/api/vk-client/index'
 import {
   cleanup,
   fireEvent,
@@ -32,13 +32,13 @@ vi.mock('#/features/connection/hooks/use-app-connection', () => ({
 vi.mock('#/features/workbench/resources/hooks/vibe-fm', () => ({
   useInvalidateVibeFs: () => ({ invalidateAll: m.refresh }),
 }))
-vi.mock('#/shared/api/ov-client/index', async (importOriginal) => ({
-  ...(await importOriginal<typeof OvClient>()),
+vi.mock('#/shared/api/vk-client/index', async (importOriginal) => ({
+  ...(await importOriginal<typeof VkClient>()),
   deleteFs: m.remove,
   postFsMkdir: m.mkdir,
   postFsMv: m.move,
-  ovClient: { client: { post: m.copy } },
-  getOvResult: async (result: Promise<unknown>) => result,
+  vkClient: { client: { post: m.copy } },
+  getVkResult: async (result: Promise<unknown>) => result,
 }))
 beforeEach(() => {
   m.identity = crypto.randomUUID()

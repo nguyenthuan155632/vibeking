@@ -60,7 +60,7 @@ pub(super) async fn write_commit_with_time(
         // branches. Otherwise a new ref can resurrect a tombstoned ID.
         extra_headers: branch
             .into_iter()
-            .map(|name| ("ov-branch".into(), name.into()))
+            .map(|name| ("vk-branch".into(), name.into()))
             .collect(),
     };
     let mut buf = Vec::with_capacity(256);

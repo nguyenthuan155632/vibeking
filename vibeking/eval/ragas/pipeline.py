@@ -24,7 +24,7 @@ class RAGQueryPipeline:
 
     def __init__(
         self,
-        config_path: str = "./ov.conf",
+        config_path: str = "./vk.conf",
         server_url: str = "http://127.0.0.1:1933",
     ):
         """

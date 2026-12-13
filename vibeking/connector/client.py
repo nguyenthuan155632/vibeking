@@ -111,7 +111,7 @@ class ConnectorClient:
         """
         payload: Dict[str, Any] = {
             "add_type": add_type,
-            "backend": "ov",
+            "backend": "vk",
             "include_child": include_child,
         }
         if tos_path is not None:

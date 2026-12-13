@@ -58,11 +58,11 @@ class TestResolveConfigPath:
     def test_default_path(self, tmp_path, monkeypatch):
         import vibeking_cli.utils.config.config_loader as loader
 
-        conf = tmp_path / "ov.conf"
+        conf = tmp_path / "vk.conf"
         conf.write_text("{}")
         monkeypatch.setattr(loader, "DEFAULT_CONFIG_DIR", tmp_path)
         monkeypatch.delenv("TEST_CONFIG_ENV", raising=False)
-        result = resolve_config_path(None, "TEST_CONFIG_ENV", "ov.conf")
+        result = resolve_config_path(None, "TEST_CONFIG_ENV", "vk.conf")
         assert result == conf
 
     def test_nothing_found(self, monkeypatch):
@@ -111,37 +111,37 @@ class TestLoadJsonConfig:
         assert data == {"api_key": "sk-test-123"}
 
     def test_unset_environment_reference_fails_with_name_and_key(self, tmp_path, monkeypatch):
-        monkeypatch.delenv("OV_TEST_MISSING_KEY", raising=False)
-        conf = tmp_path / "ov.conf"
+        monkeypatch.delenv("VK_TEST_MISSING_KEY", raising=False)
+        conf = tmp_path / "vk.conf"
         conf.write_text(
-            '{"server": {"root_api_key": "${OV_TEST_MISSING_KEY}"},'
-            ' "items": [{"api_key": "${OV_TEST_MISSING_KEY}"}]}'
+            '{"server": {"root_api_key": "${VK_TEST_MISSING_KEY}"},'
+            ' "items": [{"api_key": "${VK_TEST_MISSING_KEY}"}]}'
         )
         with pytest.raises(UnsetEnvironmentReferenceError) as excinfo:
             load_json_config(conf)
         message = str(excinfo.value)
-        assert "OV_TEST_MISSING_KEY (at server.root_api_key)" in message
+        assert "VK_TEST_MISSING_KEY (at server.root_api_key)" in message
 
     def test_unset_reference_in_unquoted_value_names_key(self, tmp_path, monkeypatch):
-        monkeypatch.delenv("OV_TEST_MISSING_NUM", raising=False)
-        conf = tmp_path / "ov.conf"
-        conf.write_text('{"server": {"workers": ${OV_TEST_MISSING_NUM}}}')
-        with pytest.raises(ValueError, match=r"OV_TEST_MISSING_NUM \(at server\.workers\)"):
+        monkeypatch.delenv("VK_TEST_MISSING_NUM", raising=False)
+        conf = tmp_path / "vk.conf"
+        conf.write_text('{"server": {"workers": ${VK_TEST_MISSING_NUM}}}')
+        with pytest.raises(ValueError, match=r"VK_TEST_MISSING_NUM \(at server\.workers\)"):
             load_json_config(conf)
 
     def test_unset_bare_and_defaulted_references_are_not_errors(self, tmp_path, monkeypatch):
-        monkeypatch.delenv("OV_TEST_UNSET_A", raising=False)
-        monkeypatch.delenv("OV_TEST_UNSET_B", raising=False)
-        conf = tmp_path / "ov.conf"
-        conf.write_text('{"a": "$OV_TEST_UNSET_A", "b": "${OV_TEST_UNSET_B:-fallback}"}')
+        monkeypatch.delenv("VK_TEST_UNSET_A", raising=False)
+        monkeypatch.delenv("VK_TEST_UNSET_B", raising=False)
+        conf = tmp_path / "vk.conf"
+        conf.write_text('{"a": "$VK_TEST_UNSET_A", "b": "${VK_TEST_UNSET_B:-fallback}"}')
         data = load_json_config(conf)
-        assert data["a"] == "$OV_TEST_UNSET_A"
-        assert data["b"] == "${OV_TEST_UNSET_B:-fallback}"
+        assert data["a"] == "$VK_TEST_UNSET_A"
+        assert data["b"] == "${VK_TEST_UNSET_B:-fallback}"
 
     def test_unset_reference_in_inline_reporting_stays_literal(self, tmp_path, monkeypatch):
-        monkeypatch.delenv("OV_TEST_MISSING_REPORT", raising=False)
-        reporting = {"kafka": {"password": "${OV_TEST_MISSING_REPORT}"}}
-        conf = tmp_path / "ov.conf"
+        monkeypatch.delenv("VK_TEST_MISSING_REPORT", raising=False)
+        reporting = {"kafka": {"password": "${VK_TEST_MISSING_REPORT}"}}
+        conf = tmp_path / "vk.conf"
         conf.write_text(json.dumps({"server": {"observability": {"reporting": reporting}}}))
         data = load_json_config(conf)
         assert data["server"]["observability"]["reporting"] == reporting
@@ -149,7 +149,7 @@ class TestLoadJsonConfig:
     def test_only_inline_reporting_uses_literal_values(self, tmp_path, monkeypatch):
         monkeypatch.setenv("TEST_API_KEY", "expanded-key")
         reporting = {"kafka": {"password": "${TEST_API_KEY}", "$TEST_API_KEY": "$TEST_API_KEY"}}
-        conf = tmp_path / "ov.conf"
+        conf = tmp_path / "vk.conf"
         conf.write_text(
             json.dumps(
                 {
@@ -175,7 +175,7 @@ class TestLoadJsonConfig:
 
     def test_business_json_escapes_keep_original_expansion_semantics(self, tmp_path, monkeypatch):
         monkeypatch.setenv("TEST_API_KEY", "expanded-key")
-        conf = tmp_path / "ov.conf"
+        conf = tmp_path / "vk.conf"
         conf.write_text(
             '{"server":{"observability":{"reporting":{"kafka":{"password":"$TEST_API_KEY"}}}},'
             '"literal":"\\u0024TEST_API_KEY","expanded":"${TEST_API_KEY}"}'
@@ -191,7 +191,7 @@ class TestLoadJsonConfig:
 
         monkeypatch.setenv("TEST_API_KEY", "expanded-key")
         reporting = {"kafka": {"password": "$TEST_API_KEY-${TEST_API_KEY}-%TEST_API_KEY%"}}
-        conf = tmp_path / "ov.conf"
+        conf = tmp_path / "vk.conf"
         conf.write_text(
             json.dumps(
                 {
@@ -349,7 +349,7 @@ def test_generic_code_hosting_domains_include_supported_platforms():
 
 
 def test_example_config_loads_as_runtime_config():
-    example_path = Path(__file__).resolve().parents[1] / "examples" / "ov.conf.example"
+    example_path = Path(__file__).resolve().parents[1] / "examples" / "vk.conf.example"
 
     config = VibeKingConfig.from_dict(load_json_config(example_path))
 
@@ -357,7 +357,7 @@ def test_example_config_loads_as_runtime_config():
 
 
 def test_example_code_hosting_domains_match_runtime_defaults():
-    example_path = Path(__file__).resolve().parents[1] / "examples" / "ov.conf.example"
+    example_path = Path(__file__).resolve().parents[1] / "examples" / "vk.conf.example"
     example_text = example_path.read_text(encoding="utf-8")
     domains_match = re.search(
         r'"code_hosting_domains"\s*:\s*(\[[^\]]*\])',
@@ -585,7 +585,7 @@ def test_vibeking_config_singleton_preserves_value_error_for_bad_config(tmp_path
 
     from vibeking_cli.utils.config.vibeking_config import VibeKingConfigSingleton
 
-    config_path = tmp_path / "ov.conf"
+    config_path = tmp_path / "vk.conf"
     config_path.write_text('{"retrieval": {"recall_intent_timeout_s": 0}}')
 
     VibeKingConfigSingleton.reset_instance()
@@ -610,7 +610,7 @@ def test_vibeking_config_singleton_loads_utf8_bom_config(tmp_path, monkeypatch):
 
     monkeypatch.setattr(config_module.VibeKingConfig, "from_dict", _from_dict)
 
-    config_path = tmp_path / "ov.conf"
+    config_path = tmp_path / "vk.conf"
     config_path.write_text("\ufeff{}", encoding="utf-8")
 
     config_module.VibeKingConfigSingleton.reset_instance()
@@ -710,7 +710,7 @@ def test_early_logger_initialization_is_reconfigured_to_file_output(tmp_path, mo
     assert early_logger.handlers == []
     assert any(isinstance(h, QueueHandler) for h in vibeking_root.handlers)
 
-    config_path = tmp_path / "ov.conf"
+    config_path = tmp_path / "vk.conf"
     config_path.write_text(
         (
             "{"

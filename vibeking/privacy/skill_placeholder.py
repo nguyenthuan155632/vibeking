@@ -20,7 +20,7 @@ def build_placeholder(skill_name: str, field_name: str) -> str:
     if ":" in field_name or "{" in field_name or "}" in field_name:
         # The extra colon distinguishes encoded names from legacy literal names.
         field_name = ":" + quote(field_name, safe="")
-    return f"{{{{ov_privacy:skill:{skill_name}:{field_name}}}}}"
+    return f"{{{{vk_privacy:skill:{skill_name}:{field_name}}}}}"
 
 
 def find_structured_value_spans(content: str, raw_value: str) -> Iterator[tuple[int, int]]:

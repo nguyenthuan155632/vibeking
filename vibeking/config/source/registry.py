@@ -3,7 +3,7 @@
 """External config source registry.
 
 Plugins register by name through the ``vibeking.config_source`` entry-point
-group or an ``ov.conf`` module path. Kernel-owned sources, such as the AGFS
+group or an ``vk.conf`` module path. Kernel-owned sources, such as the AGFS
 file source, are deliberately not registrable here.
 """
 
@@ -61,7 +61,7 @@ def create_config_source(name: str, ctx: ConfigSourceContext) -> ConfigSource:
 
 
 def load_config_source_module(module_path: str) -> None:
-    """Import an ``ov.conf``-specified module so it can self-register."""
+    """Import an ``vk.conf``-specified module so it can self-register."""
     importlib.import_module(module_path)
 
 

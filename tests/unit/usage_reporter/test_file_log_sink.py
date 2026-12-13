@@ -30,14 +30,14 @@ def recall_event():
 
 @pytest.fixture(autouse=True)
 def _resource_id(monkeypatch):
-    monkeypatch.setenv("OV_RESOURCE_ID", "ov-test")
+    monkeypatch.setenv("VK_RESOURCE_ID", "vk-test")
 
 
 @pytest.mark.asyncio
 async def test_file_log_sink_writes_usage_event_record(tmp_path, monkeypatch, recall_event):
     log_path = tmp_path / "dedicated" / "usage.log"
     other_path = tmp_path / "custom.log"
-    monkeypatch.setenv("CUSTOM_RESOURCE_ID", "ov-other")
+    monkeypatch.setenv("CUSTOM_RESOURCE_ID", "vk-other")
     sink = FileLogUsageSink(path=log_path)
     other_sink = FileLogUsageSink(path=other_path, resource_id_env="CUSTOM_RESOURCE_ID")
     injection = replace(recall_event, event_type="memory.injected", event_id="ue_inject")
@@ -51,7 +51,7 @@ async def test_file_log_sink_writes_usage_event_record(tmp_path, monkeypatch, re
     tenant = f"account_id:default;user_id:default;resource_uri:{recall_event.resource_uri}"
     recall = {
         "event_time": "2026-08-05 11:30:00",
-        "tenant_id": f"resource_id:ov-test;{tenant}",
+        "tenant_id": f"resource_id:vk-test;{tenant}",
         "event_name": "experience.recall.count",
         "object_id": "ue_recall",
         "count": 1,
@@ -62,7 +62,7 @@ async def test_file_log_sink_writes_usage_event_record(tmp_path, monkeypatch, re
         recall | {"event_name": "experience.inject.count", "object_id": "ue_inject"},
     ]
     assert json.loads(other_path.read_text(encoding="utf-8")) == recall | {
-        "tenant_id": f"resource_id:ov-other;{tenant}",
+        "tenant_id": f"resource_id:vk-other;{tenant}",
     }
 
 
@@ -153,7 +153,7 @@ def test_file_log_sink_validates_config(kwargs, message):
 async def test_account_resource_id_source_attributes_each_event_to_its_account(
     tmp_path, monkeypatch, recall_event
 ):
-    monkeypatch.delenv("OV_RESOURCE_ID")
+    monkeypatch.delenv("VK_RESOURCE_ID")
     log_path = tmp_path / "usage.log"
     sink = FileLogUsageSink(path=log_path, resource_id_source="account")
     uri = "vibe://user/default/memories/experiences/report.md"
@@ -197,7 +197,7 @@ async def test_file_log_sink_rejects_invalid_batch(tmp_path, recall_event, chang
 
 
 def test_file_log_sink_requires_resource_id(tmp_path, monkeypatch):
-    monkeypatch.delenv("OV_RESOURCE_ID")
+    monkeypatch.delenv("VK_RESOURCE_ID")
 
-    with pytest.raises(ValueError, match="OV_RESOURCE_ID is required"):
+    with pytest.raises(ValueError, match="VK_RESOURCE_ID is required"):
         FileLogUsageSink(path=tmp_path / "usage.log")

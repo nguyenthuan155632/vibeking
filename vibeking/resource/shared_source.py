@@ -121,7 +121,7 @@ async def materialize_shared_source(
     fails loudly instead of yielding an empty input.
     """
     suffix = shared.file_ext or Path(shared.original_filename).suffix or ".tmp"
-    local_root = Path(tempfile.mkdtemp(prefix="ov_shared_source_"))
+    local_root = Path(tempfile.mkdtemp(prefix="vk_shared_source_"))
     filename = shared.original_filename or f"resource{suffix}"
     local_path = local_root / Path(filename).name
     try:

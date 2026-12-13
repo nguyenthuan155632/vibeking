@@ -21,14 +21,14 @@ import {
 import { parseUploadError } from '#/features/workbench/resources/lib/upload'
 import i18n from '#/i18n'
 import {
-  createOvClient,
-  getOvResult,
+  createVkClient,
+  getVkResult,
   getTasks,
-  isOvClientError,
-  ovClient,
+  isVkClientError,
+  vkClient,
   postResourcesTempUpload,
-} from '#/shared/api/ov-client/index'
-import type { TaskListResult } from '@ov-server/api/v1/tasks'
+} from '#/shared/api/vk-client/index'
+import type { TaskListResult } from '@vk-server/api/v1/tasks'
 
 export type ResourceUploadTaskStatus =
   | 'cancelled'
@@ -122,9 +122,9 @@ const ResourceUploadContext =
   React.createContext<ResourceUploadContextValue | null>(null)
 
 function captureUploadConnection() {
-  const options = ovClient.getOptions()
-  const connection = ovClient.getConnection()
-  const client = createOvClient({
+  const options = vkClient.getOptions()
+  const connection = vkClient.getConnection()
+  const client = createVkClient({
     ...options,
     apiKeyStorageKey: '',
     connection,
@@ -133,8 +133,8 @@ function captureUploadConnection() {
   return {
     client,
     isCurrent() {
-      const currentOptions = ovClient.getOptions()
-      const current = ovClient.getConnection()
+      const currentOptions = vkClient.getOptions()
+      const current = vkClient.getConnection()
       return (
         currentOptions.baseUrl === options.baseUrl &&
         current.accountId === connection.accountId &&
@@ -152,7 +152,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function getErrorMessage(error: unknown): string {
-  if (isOvClientError(error)) {
+  if (isVkClientError(error)) {
     return `${error.code}: ${error.message}`
   }
   if (error instanceof Error) {
@@ -290,7 +290,7 @@ export function ResourceUploadProvider({
       }
 
       try {
-        const result = await getOvResult<TaskListResult>(
+        const result = await getVkResult<TaskListResult>(
           getTasks({
             client: source.client,
             signal: controller.signal,
@@ -342,7 +342,7 @@ export function ResourceUploadProvider({
           progress: 0,
         }))
 
-        const uploadResult = await getOvResult<TempUploadResult>(
+        const uploadResult = await getVkResult<TempUploadResult>(
           postResourcesTempUpload({
             client: source.client,
             signal: controller.signal,
@@ -379,7 +379,7 @@ export function ResourceUploadProvider({
           progress: null,
         }))
 
-        const addResult = await getOvResult<ResourceImportResult>(
+        const addResult = await getVkResult<ResourceImportResult>(
           postResourceImport(
             buildUploadedResourceRequest(
               tempFileId,
@@ -521,7 +521,7 @@ export function ResourceUploadProvider({
 
       void (async () => {
         try {
-          const result = await getOvResult<ResourceImportResult>(
+          const result = await getVkResult<ResourceImportResult>(
             postResourceImport(
               buildRemoteResourceRequest(params.url, params.commonBody),
               { client: source.client, signal: controller.signal },

@@ -1385,7 +1385,7 @@ async def test_add_resource_processor_replay_skips_lock_adopt_when_result_exists
         user_id="user-1",
         role="user",
         telemetry_id=telemetry_id,
-        lock_handoff={"owner_id": "owner-1", "lock_paths": ["/resource/.path.ovlock"]},
+        lock_handoff={"owner_id": "owner-1", "lock_paths": ["/resource/.path.vklock"]},
     )
     data = msg.to_dict()
     data[TASK_WORK_ID_FIELD] = "work-1"

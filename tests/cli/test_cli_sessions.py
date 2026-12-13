@@ -3,16 +3,16 @@
 """CLI session operation tests (new, list, get, get-context, delete, add-message, commit)."""
 
 import pytest
-from conftest import ov, ov_session_delete, ov_session_new
+from conftest import vk, vk_session_delete, vk_session_new
 
 pytestmark = pytest.mark.cli_remote
 
 
 class TestSessionNew:
     def test_session_new(self):
-        r = ov_session_new()
+        r = vk_session_new()
         assert r["exit_code"] == 0, (
-            f"ov session new should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
+            f"vk session new should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
         )
         data = r["json"]
         assert data is not None and data.get("ok") is True, "Expected ok=true"
@@ -22,14 +22,14 @@ class TestSessionNew:
         )
         assert isinstance(result["session_id"], str), "session_id should be a string"
         assert len(result["session_id"]) > 0, "session_id should not be empty"
-        ov_session_delete(result["session_id"])
+        vk_session_delete(result["session_id"])
 
 
 class TestSessionList:
     def test_session_list(self):
-        r = ov(["session", "list", "-o", "json"])
+        r = vk(["session", "list", "-o", "json"])
         assert r["exit_code"] == 0, (
-            f"ov session list should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
+            f"vk session list should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
         )
         data = r["json"]
         assert data is not None and data.get("ok") is True, "Expected ok=true"
@@ -38,9 +38,9 @@ class TestSessionList:
 
 class TestSessionGet:
     def test_session_get(self, test_session_id):
-        r = ov(["session", "get", test_session_id, "-o", "json"])
+        r = vk(["session", "get", test_session_id, "-o", "json"])
         assert r["exit_code"] == 0, (
-            f"ov session get should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
+            f"vk session get should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
         )
         data = r["json"]
         assert data is not None and data.get("ok") is True, "Expected ok=true"
@@ -52,9 +52,9 @@ class TestSessionGet:
 
 class TestSessionGetContext:
     def test_session_get_context(self, test_session_id):
-        r = ov(["session", "get-session-context", test_session_id, "-o", "json"])
+        r = vk(["session", "get-session-context", test_session_id, "-o", "json"])
         assert r["exit_code"] == 0, (
-            f"ov session get-session-context should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
+            f"vk session get-session-context should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
         )
         data = r["json"]
         assert data is not None and data.get("ok") is True, "Expected ok=true"
@@ -63,21 +63,21 @@ class TestSessionGetContext:
 
 class TestSessionDelete:
     def test_session_delete(self):
-        create_r = ov_session_new()
+        create_r = vk_session_new()
         assert create_r["exit_code"] == 0, f"session new failed: {create_r['stderr'][:300]}"
         assert create_r["json"] is not None, (
             f"session new should return JSON, got: {create_r['stdout'][:200]}"
         )
         session_id = create_r["json"]["result"]["session_id"]
-        r = ov_session_delete(session_id)
+        r = vk_session_delete(session_id)
         assert r["exit_code"] == 0, (
-            f"ov session delete should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
+            f"vk session delete should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
         )
 
 
 class TestSessionAddMessage:
     def test_session_add_message(self, test_session_id):
-        r = ov(
+        r = vk(
             [
                 "session",
                 "add-message",
@@ -91,7 +91,7 @@ class TestSessionAddMessage:
             ]
         )
         assert r["exit_code"] == 0, (
-            f"ov session add-message should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
+            f"vk session add-message should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
         )
         data = r["json"]
         assert data is not None and data.get("ok") is True, "Expected ok=true"
@@ -99,7 +99,7 @@ class TestSessionAddMessage:
 
 class TestSessionCommit:
     def test_session_commit(self, test_session_id):
-        ov(
+        vk(
             [
                 "session",
                 "add-message",
@@ -112,9 +112,9 @@ class TestSessionCommit:
                 "json",
             ]
         )
-        r = ov(["session", "commit", test_session_id, "-o", "json"], timeout=120)
+        r = vk(["session", "commit", test_session_id, "-o", "json"], timeout=120)
         assert r["exit_code"] == 0, (
-            f"ov session commit should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
+            f"vk session commit should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
         )
         data = r["json"]
         assert data is not None and data.get("ok") is True, "Expected ok=true"

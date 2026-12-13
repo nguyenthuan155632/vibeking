@@ -8,7 +8,7 @@ export type {
   ConsoleRetrievalCounts as RetrievalCounts,
   ConsoleTokenCounts as TokenCounts,
   ConsoleTokenSeriesItem as TokenSeriesItem,
-} from '@ov-server/api/v1/console'
+} from '@vk-server/api/v1/console'
 
 export type TokenPoint = {
   date: string

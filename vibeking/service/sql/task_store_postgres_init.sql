@@ -1,8 +1,8 @@
 -- PostgreSQL Task/Work store, including service_name partitioning.
--- Run once before starting VibeKing. Replace ov_tasks consistently for a custom prefix.
+-- Run once before starting VibeKing. Replace vk_tasks consistently for a custom prefix.
 BEGIN;
 
-CREATE TABLE ov_tasks (
+CREATE TABLE vk_tasks (
     service_name VARCHAR(255) COLLATE "C" NOT NULL,
     task_id VARCHAR(255) COLLATE "C" NOT NULL,
     task_type VARCHAR(255) COLLATE "C" NOT NULL,
@@ -23,21 +23,21 @@ CREATE TABLE ov_tasks (
     is_internal BOOLEAN NOT NULL DEFAULT FALSE,
     active_business_key VARCHAR(64) COLLATE "C",
     PRIMARY KEY (service_name, task_id),
-    CONSTRAINT uq_ov_tasks_active_business_key UNIQUE (service_name, active_business_key)
+    CONSTRAINT uq_vk_tasks_active_business_key UNIQUE (service_name, active_business_key)
 );
 
-CREATE INDEX ix_ov_tasks_account_created ON ov_tasks (service_name, account_id, created_at, task_id);
-CREATE INDEX ix_ov_tasks_acct_internal_created ON ov_tasks (service_name, account_id, is_internal, created_at);
-CREATE INDEX ix_ov_tasks_acct_resource_created ON ov_tasks (service_name, account_id, resource_id_hash, created_at);
-CREATE INDEX ix_ov_tasks_acct_status_created ON ov_tasks (service_name, account_id, status, created_at);
-CREATE INDEX ix_ov_tasks_acct_type_created ON ov_tasks (service_name, account_id, task_type, created_at);
-CREATE INDEX ix_ov_tasks_created ON ov_tasks (service_name, created_at, task_id);
-CREATE INDEX ix_ov_tasks_expiry ON ov_tasks (service_name, status, updated_at, task_id);
-CREATE INDEX ix_ov_tasks_owner ON ov_tasks (service_name, account_id, user_id);
-CREATE INDEX ix_ov_tasks_owner_created ON ov_tasks (service_name, account_id, user_id, created_at);
-CREATE INDEX ix_ov_tasks_owner_internal_created ON ov_tasks (service_name, account_id, user_id, is_internal, created_at);
+CREATE INDEX ix_vk_tasks_account_created ON vk_tasks (service_name, account_id, created_at, task_id);
+CREATE INDEX ix_vk_tasks_acct_internal_created ON vk_tasks (service_name, account_id, is_internal, created_at);
+CREATE INDEX ix_vk_tasks_acct_resource_created ON vk_tasks (service_name, account_id, resource_id_hash, created_at);
+CREATE INDEX ix_vk_tasks_acct_status_created ON vk_tasks (service_name, account_id, status, created_at);
+CREATE INDEX ix_vk_tasks_acct_type_created ON vk_tasks (service_name, account_id, task_type, created_at);
+CREATE INDEX ix_vk_tasks_created ON vk_tasks (service_name, created_at, task_id);
+CREATE INDEX ix_vk_tasks_expiry ON vk_tasks (service_name, status, updated_at, task_id);
+CREATE INDEX ix_vk_tasks_owner ON vk_tasks (service_name, account_id, user_id);
+CREATE INDEX ix_vk_tasks_owner_created ON vk_tasks (service_name, account_id, user_id, created_at);
+CREATE INDEX ix_vk_tasks_owner_internal_created ON vk_tasks (service_name, account_id, user_id, is_internal, created_at);
 
-CREATE TABLE ov_tasks_works (
+CREATE TABLE vk_tasks_works (
     service_name VARCHAR(255) COLLATE "C" NOT NULL,
     task_id VARCHAR(255) COLLATE "C" NOT NULL,
     work_id VARCHAR(255) COLLATE "C" NOT NULL,
@@ -56,11 +56,11 @@ CREATE TABLE ov_tasks_works (
     PRIMARY KEY (service_name, task_id, work_id)
 );
 
-CREATE INDEX ix_ov_tasks_works_owner ON ov_tasks_works (service_name, account_id, user_id);
-CREATE INDEX ix_ov_tasks_works_queue ON ov_tasks_works (service_name, task_id, queue_name);
-CREATE INDEX ix_ov_tasks_works_state ON ov_tasks_works (service_name, task_id, state);
+CREATE INDEX ix_vk_tasks_works_owner ON vk_tasks_works (service_name, account_id, user_id);
+CREATE INDEX ix_vk_tasks_works_queue ON vk_tasks_works (service_name, task_id, queue_name);
+CREATE INDEX ix_vk_tasks_works_state ON vk_tasks_works (service_name, task_id, state);
 
-CREATE TABLE ov_tasks_execution_events (
+CREATE TABLE vk_tasks_execution_events (
     service_name VARCHAR(255) COLLATE "C" NOT NULL,
     task_id VARCHAR(255) COLLATE "C" NOT NULL,
     seq INTEGER NOT NULL,

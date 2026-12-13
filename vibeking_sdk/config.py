@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Optional
 
 VIBEKING_CLI_CONFIG_ENV = "VIBEKING_CLI_CONFIG_FILE"
-DEFAULT_OVCLI_CONF = Path.home() / ".vibeking" / "ovcli.conf"
+DEFAULT_VKCLI_CONF = Path.home() / ".vibeking" / "vkcli.conf"
 
 
 @dataclass(frozen=True)
@@ -35,7 +35,7 @@ class ClientConfig:
 
 
 @dataclass(frozen=True)
-class OVCLIConfig:
+class VKCLIConfig:
     url: Optional[str]
     api_key: Optional[str]
     account: Optional[str]
@@ -55,12 +55,12 @@ class OVCLIConfig:
     oidc_token: Optional[str]
 
 
-def _resolve_ovcli_config_path() -> Optional[Path]:
+def _resolve_vkcli_config_path() -> Optional[Path]:
     config_path = os.getenv(VIBEKING_CLI_CONFIG_ENV)
     if config_path:
         return Path(config_path).expanduser()
-    if DEFAULT_OVCLI_CONF.exists():
-        return DEFAULT_OVCLI_CONF
+    if DEFAULT_VKCLI_CONF.exists():
+        return DEFAULT_VKCLI_CONF
     return None
 
 
@@ -118,8 +118,8 @@ def _unknown_field_error(path: str, key: str, allowed_keys: set[str]) -> ValueEr
     return ValueError(message)
 
 
-def load_ovcli_config(config_path: Optional[str] = None) -> Optional[OVCLIConfig]:
-    path = Path(config_path).expanduser() if config_path else _resolve_ovcli_config_path()
+def load_vkcli_config(config_path: Optional[str] = None) -> Optional[VKCLIConfig]:
+    path = Path(config_path).expanduser() if config_path else _resolve_vkcli_config_path()
     if path is None or not path.exists():
         return None
 
@@ -129,9 +129,9 @@ def load_ovcli_config(config_path: Optional[str] = None) -> Optional[OVCLIConfig
         raise ValueError(f"Invalid CLI config in {path}: {exc.msg}") from exc
 
     try:
-        data = _require_mapping(raw, path="ovcli")
+        data = _require_mapping(raw, path="vkcli")
 
-        # ovcli.conf is written by the Rust CLI (crates/ov_cli/src/config.rs).
+        # vkcli.conf is written by the Rust CLI (crates/vk_cli/src/config.rs).
         # Accept every field it can write, including the ones the SDK does not
         # read, plus the `plugin` section the harness memory plugins own.
         allowed_keys = {
@@ -164,7 +164,7 @@ def load_ovcli_config(config_path: Optional[str] = None) -> Optional[OVCLIConfig
         }
         unknown_keys = sorted(set(data) - allowed_keys)
         if unknown_keys:
-            raise _unknown_field_error("ovcli", unknown_keys[0], allowed_keys)
+            raise _unknown_field_error("vkcli", unknown_keys[0], allowed_keys)
 
         extra_header_alias = data.get("extra_header")
         extra_headers_value = data.get("extra_headers", extra_header_alias)
@@ -172,47 +172,47 @@ def load_ovcli_config(config_path: Optional[str] = None) -> Optional[OVCLIConfig
         upload_data = data.get("upload")
         upload_mode = None
         if upload_data is not None:
-            upload = _require_mapping(upload_data, path="ovcli.upload")
+            upload = _require_mapping(upload_data, path="vkcli.upload")
             allowed_upload_keys = {"mode", "ignore_dirs", "include", "exclude"}
             unknown_upload_keys = sorted(set(upload) - allowed_upload_keys)
             if unknown_upload_keys:
                 raise _unknown_field_error(
-                    "ovcli.upload", unknown_upload_keys[0], allowed_upload_keys
+                    "vkcli.upload", unknown_upload_keys[0], allowed_upload_keys
                 )
-            upload_mode = _optional_string(upload.get("mode"), path="ovcli.upload.mode")
+            upload_mode = _optional_string(upload.get("mode"), path="vkcli.upload.mode")
 
-        actor_peer_id = _optional_string(data.get("actor_peer_id"), path="ovcli.actor_peer_id")
-        agent_id = _optional_string(data.get("agent_id"), path="ovcli.agent_id")
+        actor_peer_id = _optional_string(data.get("actor_peer_id"), path="vkcli.actor_peer_id")
+        agent_id = _optional_string(data.get("agent_id"), path="vkcli.agent_id")
         if actor_peer_id is not None and agent_id is not None:
             raise ValueError("actor_peer_id cannot be used with agent_id")
 
-        timeout = _optional_float(data.get("timeout"), path="ovcli.timeout")
-        profile = _optional_bool(data.get("profile"), path="ovcli.profile")
+        timeout = _optional_float(data.get("timeout"), path="vkcli.timeout")
+        profile = _optional_bool(data.get("profile"), path="vkcli.profile")
 
         # Parse LDAP config
-        auth_mode = _optional_string(data.get("auth_mode"), path="ovcli.auth_mode")
+        auth_mode = _optional_string(data.get("auth_mode"), path="vkcli.auth_mode")
         ldap_username = _optional_string(
-            data.get("ldap_username"), path="ovcli.ldap_username"
+            data.get("ldap_username"), path="vkcli.ldap_username"
         )
         ldap_password = _optional_string(
-            data.get("ldap_password"), path="ovcli.ldap_password"
+            data.get("ldap_password"), path="vkcli.ldap_password"
         )
         oidc_token = _optional_string(
-            data.get("oidc_token"), path="ovcli.oidc_token"
+            data.get("oidc_token"), path="vkcli.oidc_token"
         )
 
-        return OVCLIConfig(
-            url=_optional_string(data.get("url"), path="ovcli.url"),
-            api_key=_optional_string(data.get("api_key"), path="ovcli.api_key"),
-            account=_optional_string(data.get("account"), path="ovcli.account"),
-            user=_optional_string(data.get("user"), path="ovcli.user"),
+        return VKCLIConfig(
+            url=_optional_string(data.get("url"), path="vkcli.url"),
+            api_key=_optional_string(data.get("api_key"), path="vkcli.api_key"),
+            account=_optional_string(data.get("account"), path="vkcli.account"),
+            user=_optional_string(data.get("user"), path="vkcli.user"),
             actor_peer_id=actor_peer_id,
             agent_id=agent_id,
             timeout=60.0 if timeout is None else timeout,
             profile=False if profile is None else profile,
-            extra_headers=_parse_extra_headers(extra_headers_value, path="ovcli.extra_headers"),
+            extra_headers=_parse_extra_headers(extra_headers_value, path="vkcli.extra_headers"),
             upload_mode=upload_mode,
-            output=_optional_string(data.get("output"), path="ovcli.output"),
+            output=_optional_string(data.get("output"), path="vkcli.output"),
             auth_mode=auth_mode,
             ldap_username=ldap_username,
             ldap_password=ldap_password,
@@ -250,7 +250,7 @@ def resolve_client_config(
     # OIDC parameters
     oidc_token: Optional[str] = None,
 ) -> ClientConfig:
-    cli_config = load_ovcli_config()
+    cli_config = load_vkcli_config()
 
     # Resolve LDAP config (explicit arg > env var > config file)
     resolved_auth_mode = _resolve_env_or_config(
@@ -316,7 +316,7 @@ def resolve_client_config(
 
     if not resolved_url:
         raise ValueError(
-            "url is required. Pass it explicitly, set VIBEKING_URL, or configure ovcli.conf."
+            "url is required. Pass it explicitly, set VIBEKING_URL, or configure vkcli.conf."
         )
 
     return ClientConfig(

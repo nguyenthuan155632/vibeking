@@ -20,14 +20,14 @@ pub enum CommitResponse {
     Created {
         commit_oid: ObjectId,
         changed: usize,
-        /// Number of candidate paths skipped by user `.ovgitignore` rules.
+        /// Number of candidate paths skipped by user `.vkgitignore` rules.
         /// Existing hardcoded system pruning is not included.
         ignored: usize,
     },
     /// No path changed on an existing branch; ref untouched. `commit_oid` is HEAD.
     Noop {
         commit_oid: ObjectId,
-        /// Number of candidate paths skipped by user `.ovgitignore` rules.
+        /// Number of candidate paths skipped by user `.vkgitignore` rules.
         ignored: usize,
     },
 }

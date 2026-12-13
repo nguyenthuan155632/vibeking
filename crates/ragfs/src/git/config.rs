@@ -214,7 +214,7 @@ fn default_author_email() -> String {
     "bot@vibeking.local".to_string()
 }
 fn default_s3_prefix() -> String {
-    ".ovgit".to_string()
+    ".vkgit".to_string()
 }
 fn default_cas_mode() -> String {
     "native".to_string()
@@ -243,7 +243,7 @@ mod tests {
             backend = "local"
 
             [local]
-            base_dir = "/tmp/ov-git"
+            base_dir = "/tmp/vk-git"
         "#;
         let cfg: GitConfig = toml::from_str(toml_src).unwrap();
         assert!(cfg.enabled);
@@ -251,7 +251,7 @@ mod tests {
         assert_eq!(cfg.default_branch, "main");
         assert_eq!(cfg.author_name, "vibeking-bot");
         assert_eq!(cfg.author_email, "bot@vibeking.local");
-        assert_eq!(cfg.local.as_ref().unwrap().base_dir, "/tmp/ov-git");
+        assert_eq!(cfg.local.as_ref().unwrap().base_dir, "/tmp/vk-git");
         assert!(cfg.s3.is_none());
         assert!(cfg.tuning.commit_index_enabled);
         assert!(cfg.tuning.blob_exists_precheck_enabled);
@@ -269,7 +269,7 @@ mod tests {
             author_email = "alice@example.com"
 
             [s3]
-            bucket = "ov-bucket"
+            bucket = "vk-bucket"
             region = "us-west-2"
             endpoint = "https://s3.example.com"
             access_key = "AKxxx"
@@ -280,8 +280,8 @@ mod tests {
         assert_eq!(cfg.backend, "s3");
         assert_eq!(cfg.default_branch, "trunk");
         let s3 = cfg.s3.as_ref().unwrap();
-        assert_eq!(s3.bucket, "ov-bucket");
-        assert_eq!(s3.prefix, ".ovgit");
+        assert_eq!(s3.bucket, "vk-bucket");
+        assert_eq!(s3.prefix, ".vkgit");
         assert_eq!(s3.region, "us-west-2");
         assert_eq!(s3.cas_mode, "native");
         assert!(cfg.tuning.commit_index_enabled);

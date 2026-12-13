@@ -27,8 +27,8 @@ from vibeking_cli.session.user_id import UserIdentifier
 @pytest.fixture(params=["filesystem", "memory", "sqlite", "postgres"])
 def snapshot_binding_config(tmp_path, request):
     provider = request.param
-    if provider == "postgres" and not os.environ.get("OV_TEST_PG_DSN"):
-        pytest.skip("set OV_TEST_PG_DSN to a disposable PostgreSQL database")
+    if provider == "postgres" and not os.environ.get("VK_TEST_PG_DSN"):
+        pytest.skip("set VK_TEST_PG_DSN to a disposable PostgreSQL database")
     fs_root = tmp_path / "fs"
     fs_root.mkdir()
     config = tmp_path / "ragfs.toml"
@@ -40,7 +40,7 @@ def snapshot_binding_config(tmp_path, request):
     if provider == "sqlite":
         pathlock["sqlite_path"] = str(tmp_path / "pathlock.db")
     elif provider == "postgres":
-        pathlock["postgres_dsn_env"] = "OV_TEST_PG_DSN"
+        pathlock["postgres_dsn_env"] = "VK_TEST_PG_DSN"
     return {
         "git_config_path": str(config),
         "config": {"service_name": f"snapshot-{uuid.uuid4().hex}", "pathlock": pathlock},

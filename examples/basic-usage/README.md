@@ -206,7 +206,7 @@ memories = client.find(
 
 ## Configuration
 
-Create `~/.vibeking/ov.conf` with storage, embedding, and VLM settings. A minimal local setup looks like this:
+Create `~/.vibeking/vk.conf` with storage, embedding, and VLM settings. A minimal local setup looks like this:
 
 ```json
 {

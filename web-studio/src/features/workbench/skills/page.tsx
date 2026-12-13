@@ -15,10 +15,10 @@ import { useTranslation } from 'react-i18next'
 
 import { useAppConnection } from '#/features/connection/hooks/use-app-connection'
 import {
-  getOvResult,
-  isOvClientError,
-  ovClient,
-} from '#/shared/api/ov-client/index'
+  getVkResult,
+  isVkClientError,
+  vkClient,
+} from '#/shared/api/vk-client/index'
 import { Badge } from '#/shared/ui/badge'
 import { PageHeader } from '#/shared/components/page'
 import { Button } from '#/shared/ui/button'
@@ -147,7 +147,7 @@ function normalizeSkillDetail(
 }
 
 function getErrorMessage(error: unknown): string {
-  if (isOvClientError(error) || error instanceof Error) {
+  if (isVkClientError(error) || error instanceof Error) {
     return error.message
   }
   const record = asRecord(error)
@@ -158,8 +158,8 @@ function getErrorMessage(error: unknown): string {
 }
 
 async function fetchSkills(): Promise<SkillItem[]> {
-  const result = await getOvResult<SkillListResult>(
-    ovClient.client.get({
+  const result = await getVkResult<SkillListResult>(
+    vkClient.client.get({
       query: {
         node_limit: 1000,
       },
@@ -171,8 +171,8 @@ async function fetchSkills(): Promise<SkillItem[]> {
 
 async function fetchSkillDetail(skill: SkillItem): Promise<SkillDetail> {
   const targetUri = skill.uri.slice(0, skill.uri.lastIndexOf('/'))
-  const result = await getOvResult<unknown>(
-    ovClient.client.get({
+  const result = await getVkResult<unknown>(
+    vkClient.client.get({
       query: {
         include_content: true,
         include_files: true,
@@ -210,7 +210,7 @@ export function SkillsRoute() {
     [activeScope, skills],
   )
   const connectionUnavailable =
-    isOvClientError(skillsQuery.error) &&
+    isVkClientError(skillsQuery.error) &&
     skillsQuery.error.code === 'NETWORK_ERROR'
   const detailQuery = useQuery({
     enabled: Boolean(selectedSkill),

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0
 """vibeking-server doctor - validate VibeKing subsystems and report actionable diagnostics.
 
-Unlike ``ov health`` (which pings a running server), ``vibeking-server doctor`` checks
+Unlike ``vk health`` (which pings a running server), ``vibeking-server doctor`` checks
 local prerequisites without requiring a server: config file, Python version,
 native vector engine, AGFS, embedding provider, VLM provider, and disk space.
 """
@@ -51,11 +51,11 @@ def _dim(text: str) -> str:
 
 
 def _find_config() -> Optional[Path]:
-    return resolve_config_path(None, VIBEKING_CONFIG_ENV, "ov.conf")
+    return resolve_config_path(None, VIBEKING_CONFIG_ENV, "vk.conf")
 
 
 def _load_config_json(config_path: Path) -> Optional[dict]:
-    """Parse ov.conf as JSON. Returns None if the file is unreadable or not valid JSON."""
+    """Parse vk.conf as JSON. Returns None if the file is unreadable or not valid JSON."""
     try:
         raw = config_path.read_text(encoding="utf-8-sig")
         raw = expand_config_environment(raw)
@@ -78,13 +78,13 @@ def _normalize_check_result(result: CheckResult) -> tuple[CheckStatus, str, Opti
 
 
 def check_config() -> tuple[bool, str, Optional[str]]:
-    """Validate ov.conf exists and is valid JSON with required sections."""
+    """Validate vk.conf exists and is valid JSON with required sections."""
     config_path = _find_config()
     if config_path is None:
         return (
             False,
             "Configuration file not found",
-            f"Create ~/.vibeking/ov.conf or set {VIBEKING_CONFIG_ENV}",
+            f"Create ~/.vibeking/vk.conf or set {VIBEKING_CONFIG_ENV}",
         )
 
     try:
@@ -225,7 +225,7 @@ def _probe_embedding_provider(
         return (
             False,
             f"{label} (invalid embedding config: {exc})",
-            "Fix embedding.dense provider/model/api_base/dimension in ov.conf",
+            "Fix embedding.dense provider/model/api_base/dimension in vk.conf",
         )
 
     async def _run_probe():
@@ -333,7 +333,7 @@ def check_embedding() -> tuple[bool, str, Optional[str]]:
         return (
             False,
             f"{provider}/{model} (no API key)",
-            "Set embedding.dense.api_key in ov.conf",
+            "Set embedding.dense.api_key in vk.conf",
         )
 
     return _probe_embedding_provider(embedding, dense)
@@ -359,12 +359,12 @@ def check_vlm() -> tuple[bool, str, Optional[str]]:
             context={"skip_codex_auth_availability": True},
         )
     except Exception as exc:
-        return False, f"Invalid VLM config: {exc}", "Fix vlm section in ov.conf"
+        return False, f"Invalid VLM config: {exc}", "Fix vlm section in vk.conf"
     _, provider = vlm.get_provider_config()
     model = vlm.model or ""
 
     if not provider:
-        return False, "No VLM provider configured", "Add vlm section to ov.conf"
+        return False, "No VLM provider configured", "Add vlm section to vk.conf"
 
     if provider == "openai-codex":
         api_key = vlm._get_effective_api_key()
@@ -385,7 +385,7 @@ def check_vlm() -> tuple[bool, str, Optional[str]]:
             return (
                 False,
                 f"openai-codex/{model} ({exc})",
-                "Run `vibeking-server init` and choose `OpenAI Codex` to create OV-owned auth state\n"
+                "Run `vibeking-server init` and choose `OpenAI Codex` to create VK-owned auth state\n"
                 f"Or bootstrap once from {bootstrap_path} into {store_path}",
             )
 
@@ -398,7 +398,7 @@ def check_vlm() -> tuple[bool, str, Optional[str]]:
         return (
             False,
             f"{provider}/{model} (no API key)",
-            "Set vlm.api_key in ov.conf",
+            "Set vlm.api_key in vk.conf",
         )
 
     return True, f"{provider}/{model}", None

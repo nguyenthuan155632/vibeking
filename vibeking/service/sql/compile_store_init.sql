@@ -1,8 +1,8 @@
 -- Provision both tables before selecting storage.compile_store.provider=mysql.
 -- MySQL 5.7.44: use InnoDB DYNAMIC and large prefixes (16 KiB pages).
--- For storage.compile_store.params.table, replace the ov_compile prefix on both tables.
+-- For storage.compile_store.params.table, replace the vk_compile prefix on both tables.
 -- The prefix must be an ASCII SQL identifier of at most 51 characters.
-CREATE TABLE `ov_compile_configs` (
+CREATE TABLE `vk_compile_configs` (
     config_id BIGINT NOT NULL AUTO_INCREMENT,
     service_name VARCHAR(255) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     account_id VARCHAR(255) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
@@ -29,7 +29,7 @@ CREATE TABLE `ov_compile_configs` (
     UNIQUE KEY uq_compile_configs_name (service_name, account_id, compile_name, owner_user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin ROW_FORMAT=DYNAMIC;
 
-CREATE TABLE `ov_compile_runs` (
+CREATE TABLE `vk_compile_runs` (
     config_id BIGINT NOT NULL,
     task_id VARCHAR(68) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     actor_user_id VARCHAR(255) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,

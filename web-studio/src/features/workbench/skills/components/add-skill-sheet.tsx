@@ -2,7 +2,7 @@ import { LoaderCircleIcon, UploadIcon, XIcon } from 'lucide-react'
 import * as React from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { ovClient } from '#/shared/api/ov-client/index'
+import { vkClient } from '#/shared/api/vk-client/index'
 import { Button } from '#/shared/ui/button'
 import {
   Sheet,
@@ -32,8 +32,8 @@ type Phase =
 const SCOPES: SkillScope[] = ['user', 'agent']
 
 function currentConnectionIdentity(): string {
-  const options = ovClient.getOptions()
-  const connection = ovClient.getConnection()
+  const options = vkClient.getOptions()
+  const connection = vkClient.getConnection()
   return JSON.stringify([
     options.baseUrl,
     connection.accountId,

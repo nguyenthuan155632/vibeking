@@ -111,7 +111,7 @@ def test_csv_synopsis_counts_quoted_multiline_rows_and_ignores_blank_rows():
 
 
 def test_yaml_synopsis_reports_shape():
-    content = "services:\n  api:\n    image: ov:latest\n    replicas: 2\n"
+    content = "services:\n  api:\n    image: vk:latest\n    replicas: 2\n"
     synopsis = generate_tool_result_synopsis(content, preview_chars=200)
 
     assert synopsis.kind == "yaml"

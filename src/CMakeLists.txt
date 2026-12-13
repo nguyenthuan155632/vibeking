@@ -5,23 +5,23 @@ project(vibeking_cpp)
 include(CheckCXXCompilerFlag)
 include(CMakeParseArguments)
 
-set(OV_X86_BUILD_VARIANTS "sse3;avx2;avx512" CACHE STRING "x86 engine variants to build")
-set(OV_PY_OUTPUT_DIR "" CACHE PATH "Output directory for Python extension modules")
-set(OV_PY_EXT_SUFFIX ".so" CACHE STRING "Python extension suffix, including ABI tag if needed")
-set(OV_PYTHON_SABI_LIBRARY "" CACHE FILEPATH "Stable-ABI Python import library or DLL for Windows abi3 modules")
+set(VK_X86_BUILD_VARIANTS "sse3;avx2;avx512" CACHE STRING "x86 engine variants to build")
+set(VK_PY_OUTPUT_DIR "" CACHE PATH "Output directory for Python extension modules")
+set(VK_PY_EXT_SUFFIX ".so" CACHE STRING "Python extension suffix, including ABI tag if needed")
+set(VK_PYTHON_SABI_LIBRARY "" CACHE FILEPATH "Stable-ABI Python import library or DLL for Windows abi3 modules")
 
-if(NOT OV_PY_OUTPUT_DIR)
-    set(OV_PY_OUTPUT_DIR "${CMAKE_CURRENT_BINARY_DIR}/python_engine")
+if(NOT VK_PY_OUTPUT_DIR)
+    set(VK_PY_OUTPUT_DIR "${CMAKE_CURRENT_BINARY_DIR}/python_engine")
 endif()
 
-set(OV_PLATFORM_X86 OFF)
+set(VK_PLATFORM_X86 OFF)
 if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|amd64|AMD64|i[3-6]86")
-    set(OV_PLATFORM_X86 ON)
+    set(VK_PLATFORM_X86 ON)
 endif()
 
-set(OV_PLATFORM_ARM OFF)
+set(VK_PLATFORM_ARM OFF)
 if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|ARM64|arm64")
-    set(OV_PLATFORM_ARM ON)
+    set(VK_PLATFORM_ARM ON)
 endif()
 
 set(CMAKE_CXX_STANDARD 17)
@@ -79,7 +79,7 @@ endif()
 
 add_subdirectory(../third_party/spdlog-1.14.1 ${CMAKE_BINARY_DIR}/spdlog_build)
 
-if(OV_PLATFORM_ARM)
+if(VK_PLATFORM_ARM)
     message(STATUS "Building for ARM platform with KRL support")
     add_subdirectory(../third_party/krl ${CMAKE_BINARY_DIR}/krl_build)
 endif()
@@ -89,7 +89,7 @@ include_directories(../third_party/)
 include_directories(../third_party/leveldb-1.23/include/)
 include_directories(../third_party/spdlog-1.14.1/include/)
 
-if(OV_PLATFORM_ARM)
+if(VK_PLATFORM_ARM)
     include_directories(../third_party/krl/include/)
 endif()
 
@@ -100,14 +100,14 @@ if(NOT DEFINED Python3_INCLUDE_DIRS)
     )
 endif()
 
-set(OV_COMMON_SOURCES
+set(VK_COMMON_SOURCES
     common/log_utils.cpp
     store/bytes_row.cpp
     store/persist_store.cpp
     store/volatile_store.cpp
 )
 
-set(OV_INDEX_SOURCES
+set(VK_INDEX_SOURCES
     index/detail/index_manager_impl.cpp
     index/detail/meta/scalar_index_meta.cpp
     index/detail/meta/vector_index_meta.cpp
@@ -124,11 +124,11 @@ set(OV_INDEX_SOURCES
     index/index_engine.cpp
 )
 
-add_library(engine_common STATIC ${OV_COMMON_SOURCES})
+add_library(engine_common STATIC ${VK_COMMON_SOURCES})
 target_compile_options(engine_common PRIVATE -fPIC)
 target_link_libraries(engine_common PUBLIC Threads::Threads leveldb)
 
-function(ov_link_filesystem_libs target_name)
+function(vk_link_filesystem_libs target_name)
     if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
         if(CMAKE_CXX_COMPILER_VERSION VERSION_LESS "9.0")
             target_link_libraries(${target_name} PRIVATE stdc++fs)
@@ -144,69 +144,69 @@ function(ov_link_filesystem_libs target_name)
     endif()
 endfunction()
 
-function(ov_get_x86_variant_flags variant out_flags out_defs out_supported)
-    string(TOLOWER "${variant}" OV_VARIANT)
-    set(OV_FLAGS)
-    set(OV_DEFS)
-    set(OV_SUPPORTED TRUE)
+function(vk_get_x86_variant_flags variant out_flags out_defs out_supported)
+    string(TOLOWER "${variant}" VK_VARIANT)
+    set(VK_FLAGS)
+    set(VK_DEFS)
+    set(VK_SUPPORTED TRUE)
 
-    if(OV_VARIANT STREQUAL "sse3")
-        check_cxx_compiler_flag("-msse3" HAVE_OV_SSE3)
-        if(HAVE_OV_SSE3)
-            list(APPEND OV_FLAGS -msse3)
-            list(APPEND OV_DEFS OV_DISABLE_AVX512=1)
-            list(APPEND OV_DEFS CROARING_COMPILER_SUPPORTS_AVX512=0)
-            list(APPEND OV_DEFS CROARING_DISABLE_X64=1)
+    if(VK_VARIANT STREQUAL "sse3")
+        check_cxx_compiler_flag("-msse3" HAVE_VK_SSE3)
+        if(HAVE_VK_SSE3)
+            list(APPEND VK_FLAGS -msse3)
+            list(APPEND VK_DEFS VK_DISABLE_AVX512=1)
+            list(APPEND VK_DEFS CROARING_COMPILER_SUPPORTS_AVX512=0)
+            list(APPEND VK_DEFS CROARING_DISABLE_X64=1)
         else()
-            set(OV_SUPPORTED FALSE)
+            set(VK_SUPPORTED FALSE)
         endif()
-    elseif(OV_VARIANT STREQUAL "avx2")
-        check_cxx_compiler_flag("-mavx2" HAVE_OV_AVX2)
-        if(HAVE_OV_AVX2)
-            list(APPEND OV_FLAGS -mavx2)
-            list(APPEND OV_DEFS OV_DISABLE_AVX512=1)
-            list(APPEND OV_DEFS CROARING_COMPILER_SUPPORTS_AVX512=0)
+    elseif(VK_VARIANT STREQUAL "avx2")
+        check_cxx_compiler_flag("-mavx2" HAVE_VK_AVX2)
+        if(HAVE_VK_AVX2)
+            list(APPEND VK_FLAGS -mavx2)
+            list(APPEND VK_DEFS VK_DISABLE_AVX512=1)
+            list(APPEND VK_DEFS CROARING_COMPILER_SUPPORTS_AVX512=0)
             foreach(FLAG -mno-avx512f -mno-avx512bw -mno-avx512dq -mno-avx512vl)
                 string(REPLACE "-" "_" FLAG_VAR_SUFFIX "${FLAG}")
                 set(FLAG_VAR "HAVE_${FLAG_VAR_SUFFIX}")
                 check_cxx_compiler_flag("${FLAG}" ${FLAG_VAR})
                 if(${FLAG_VAR})
-                    list(APPEND OV_FLAGS ${FLAG})
+                    list(APPEND VK_FLAGS ${FLAG})
                 endif()
             endforeach()
         else()
-            set(OV_SUPPORTED FALSE)
+            set(VK_SUPPORTED FALSE)
         endif()
-    elseif(OV_VARIANT STREQUAL "avx512")
+    elseif(VK_VARIANT STREQUAL "avx512")
         foreach(FLAG -mavx512f -mavx512bw -mavx512dq -mavx512vl)
             string(REPLACE "-" "_" FLAG_VAR_SUFFIX "${FLAG}")
             set(FLAG_VAR "HAVE_${FLAG_VAR_SUFFIX}")
             check_cxx_compiler_flag("${FLAG}" ${FLAG_VAR})
             if(NOT ${FLAG_VAR})
-                set(OV_SUPPORTED FALSE)
+                set(VK_SUPPORTED FALSE)
             else()
-                list(APPEND OV_FLAGS ${FLAG})
+                list(APPEND VK_FLAGS ${FLAG})
             endif()
         endforeach()
     else()
-        set(OV_SUPPORTED FALSE)
+        set(VK_SUPPORTED FALSE)
     endif()
 
-    set(${out_flags} "${OV_FLAGS}" PARENT_SCOPE)
-    set(${out_defs} "${OV_DEFS}" PARENT_SCOPE)
-    set(${out_supported} ${OV_SUPPORTED} PARENT_SCOPE)
+    set(${out_flags} "${VK_FLAGS}" PARENT_SCOPE)
+    set(${out_defs} "${VK_DEFS}" PARENT_SCOPE)
+    set(${out_supported} ${VK_SUPPORTED} PARENT_SCOPE)
 endfunction()
 
-function(ov_link_python_abi target_name)
+function(vk_link_python_abi target_name)
     if(WIN32)
-        if(OV_PYTHON_SABI_LIBRARY)
-            target_link_libraries(${target_name} PRIVATE "${OV_PYTHON_SABI_LIBRARY}")
+        if(VK_PYTHON_SABI_LIBRARY)
+            target_link_libraries(${target_name} PRIVATE "${VK_PYTHON_SABI_LIBRARY}")
         elseif(TARGET Python3::SABIModule)
             target_link_libraries(${target_name} PRIVATE Python3::SABIModule)
         else()
             message(
                 FATAL_ERROR
-                "Windows abi3 modules require OV_PYTHON_SABI_LIBRARY or Python3::SABIModule"
+                "Windows abi3 modules require VK_PYTHON_SABI_LIBRARY or Python3::SABIModule"
             )
         endif()
     endif()
@@ -216,32 +216,32 @@ function(ov_link_python_abi target_name)
     endif()
 endfunction()
 
-function(ov_add_python_backend backend_suffix module_name)
+function(vk_add_python_backend backend_suffix module_name)
     set(oneValueArgs INDEX_LIBRARY)
     set(multiValueArgs COMPILE_OPTIONS COMPILE_DEFINITIONS)
-    cmake_parse_arguments(OV_BACKEND "" "${oneValueArgs}" "${multiValueArgs}" ${ARGN})
+    cmake_parse_arguments(VK_BACKEND "" "${oneValueArgs}" "${multiValueArgs}" ${ARGN})
 
     set(MODULE_TARGET "engine_module_${backend_suffix}")
     add_library(${MODULE_TARGET} MODULE abi3_engine_backend.cpp)
 
     target_include_directories(${MODULE_TARGET} PRIVATE ${Python3_INCLUDE_DIRS})
-    target_compile_options(${MODULE_TARGET} PRIVATE -fPIC ${OV_BACKEND_COMPILE_OPTIONS})
+    target_compile_options(${MODULE_TARGET} PRIVATE -fPIC ${VK_BACKEND_COMPILE_OPTIONS})
     target_compile_definitions(
         ${MODULE_TARGET}
         PRIVATE
             Py_LIMITED_API=0x030A0000
-            OV_PY_MODULE_NAME=${module_name}
-            ${OV_BACKEND_COMPILE_DEFINITIONS}
+            VK_PY_MODULE_NAME=${module_name}
+            ${VK_BACKEND_COMPILE_DEFINITIONS}
     )
     target_link_libraries(
         ${MODULE_TARGET}
         PRIVATE
             engine_common
-            ${OV_BACKEND_INDEX_LIBRARY}
+            ${VK_BACKEND_INDEX_LIBRARY}
             Threads::Threads
     )
-    ov_link_python_abi(${MODULE_TARGET})
-    ov_link_filesystem_libs(${MODULE_TARGET})
+    vk_link_python_abi(${MODULE_TARGET})
+    vk_link_filesystem_libs(${MODULE_TARGET})
 
     if(MINGW)
         target_link_libraries(${MODULE_TARGET} PRIVATE
@@ -257,55 +257,55 @@ function(ov_add_python_backend backend_suffix module_name)
     set_target_properties(
         ${MODULE_TARGET}
         PROPERTIES
-            LIBRARY_OUTPUT_DIRECTORY "${OV_PY_OUTPUT_DIR}"
-            RUNTIME_OUTPUT_DIRECTORY "${OV_PY_OUTPUT_DIR}"
+            LIBRARY_OUTPUT_DIRECTORY "${VK_PY_OUTPUT_DIR}"
+            RUNTIME_OUTPUT_DIRECTORY "${VK_PY_OUTPUT_DIR}"
             PREFIX ""
             OUTPUT_NAME "${module_name}"
-            SUFFIX "${OV_PY_EXT_SUFFIX}"
+            SUFFIX "${VK_PY_EXT_SUFFIX}"
     )
 endfunction()
 
-set(OV_ENGINE_IMPL_TARGET "")
+set(VK_ENGINE_IMPL_TARGET "")
 
-if(OV_PLATFORM_X86)
-    set(OV_BUILT_X86_VARIANTS)
+if(VK_PLATFORM_X86)
+    set(VK_BUILT_X86_VARIANTS)
 
-    foreach(OV_VARIANT IN LISTS OV_X86_BUILD_VARIANTS)
-        ov_get_x86_variant_flags("${OV_VARIANT}" OV_VARIANT_FLAGS OV_VARIANT_DEFS OV_VARIANT_SUPPORTED)
-        if(NOT OV_VARIANT_SUPPORTED)
-            message(STATUS "Skipping unsupported x86 engine variant: ${OV_VARIANT}")
+    foreach(VK_VARIANT IN LISTS VK_X86_BUILD_VARIANTS)
+        vk_get_x86_variant_flags("${VK_VARIANT}" VK_VARIANT_FLAGS VK_VARIANT_DEFS VK_VARIANT_SUPPORTED)
+        if(NOT VK_VARIANT_SUPPORTED)
+            message(STATUS "Skipping unsupported x86 engine variant: ${VK_VARIANT}")
             continue()
         endif()
 
-        set(INDEX_TARGET "engine_index_${OV_VARIANT}")
-        add_library(${INDEX_TARGET} STATIC ${OV_INDEX_SOURCES})
-        target_compile_options(${INDEX_TARGET} PRIVATE -fPIC ${OV_VARIANT_FLAGS})
-        target_compile_definitions(${INDEX_TARGET} PRIVATE ${OV_VARIANT_DEFS})
+        set(INDEX_TARGET "engine_index_${VK_VARIANT}")
+        add_library(${INDEX_TARGET} STATIC ${VK_INDEX_SOURCES})
+        target_compile_options(${INDEX_TARGET} PRIVATE -fPIC ${VK_VARIANT_FLAGS})
+        target_compile_definitions(${INDEX_TARGET} PRIVATE ${VK_VARIANT_DEFS})
         target_link_libraries(${INDEX_TARGET} PUBLIC Threads::Threads)
 
-        ov_add_python_backend(
-            "${OV_VARIANT}"
-            "_x86_${OV_VARIANT}"
+        vk_add_python_backend(
+            "${VK_VARIANT}"
+            "_x86_${VK_VARIANT}"
             INDEX_LIBRARY ${INDEX_TARGET}
-            COMPILE_OPTIONS ${OV_VARIANT_FLAGS}
-            COMPILE_DEFINITIONS ${OV_VARIANT_DEFS}
+            COMPILE_OPTIONS ${VK_VARIANT_FLAGS}
+            COMPILE_DEFINITIONS ${VK_VARIANT_DEFS}
         )
 
-        list(APPEND OV_BUILT_X86_VARIANTS "${OV_VARIANT}")
+        list(APPEND VK_BUILT_X86_VARIANTS "${VK_VARIANT}")
     endforeach()
 
     add_library(engine_module_x86_caps MODULE abi3_x86_caps.cpp)
     target_include_directories(engine_module_x86_caps PRIVATE ${Python3_INCLUDE_DIRS})
     target_compile_definitions(engine_module_x86_caps PRIVATE Py_LIMITED_API=0x030A0000)
-    ov_link_python_abi(engine_module_x86_caps)
+    vk_link_python_abi(engine_module_x86_caps)
     set_target_properties(
         engine_module_x86_caps
         PROPERTIES
-            LIBRARY_OUTPUT_DIRECTORY "${OV_PY_OUTPUT_DIR}"
-            RUNTIME_OUTPUT_DIRECTORY "${OV_PY_OUTPUT_DIR}"
+            LIBRARY_OUTPUT_DIRECTORY "${VK_PY_OUTPUT_DIR}"
+            RUNTIME_OUTPUT_DIRECTORY "${VK_PY_OUTPUT_DIR}"
             PREFIX ""
             OUTPUT_NAME "_x86_caps"
-            SUFFIX "${OV_PY_EXT_SUFFIX}"
+            SUFFIX "${VK_PY_EXT_SUFFIX}"
     )
 
     if(TARGET engine_index_sse3)
@@ -324,19 +324,19 @@ if(OV_PLATFORM_X86)
                 target_link_libraries(engine_impl INTERFACE c++fs)
             endif()
         endif()
-        set(OV_ENGINE_IMPL_TARGET "engine_impl")
+        set(VK_ENGINE_IMPL_TARGET "engine_impl")
     endif()
 
-    message(STATUS "VibeKing x86 engine variants: ${OV_BUILT_X86_VARIANTS}")
+    message(STATUS "VibeKing x86 engine variants: ${VK_BUILT_X86_VARIANTS}")
 else()
-    add_library(engine_index_native STATIC ${OV_INDEX_SOURCES})
+    add_library(engine_index_native STATIC ${VK_INDEX_SOURCES})
     target_compile_options(engine_index_native PRIVATE -fPIC)
     target_link_libraries(engine_index_native PUBLIC Threads::Threads)
-    if(OV_PLATFORM_ARM)
+    if(VK_PLATFORM_ARM)
         target_link_libraries(engine_index_native PUBLIC krl)
     endif()
 
-    ov_add_python_backend("native" "_native" INDEX_LIBRARY engine_index_native)
+    vk_add_python_backend("native" "_native" INDEX_LIBRARY engine_index_native)
 
     add_library(engine_impl INTERFACE)
     target_link_libraries(engine_impl INTERFACE engine_common engine_index_native Threads::Threads)
@@ -353,7 +353,7 @@ else()
             target_link_libraries(engine_impl INTERFACE c++fs)
         endif()
     endif()
-    set(OV_ENGINE_IMPL_TARGET "engine_impl")
+    set(VK_ENGINE_IMPL_TARGET "engine_impl")
 
     message(STATUS "VibeKing native engine backend: _native")
 endif()

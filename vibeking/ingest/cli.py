@@ -37,7 +37,7 @@ app = typer.Typer(
 
 
 def _load_ingest_config() -> IngestConfig:
-    """Read the ``ingest`` section of ov.conf if present; else a default (env-driven).
+    """Read the ``ingest`` section of vk.conf if present; else a default (env-driven).
 
     Only a *missing* config falls back to defaults; a malformed config surfaces its
     validation/JSON error instead of silently looking like "ingest not configured".
@@ -155,7 +155,7 @@ def backfill(
     ),
     dry_run: bool = typer.Option(False, "--dry-run", help="Count sessions/messages; write nothing"),
     reset: bool = typer.Option(
-        False, "--reset", help="Delete + recreate each OV session before replaying"
+        False, "--reset", help="Delete + recreate each VK session before replaying"
     ),
 ) -> None:
     """One-shot backfill of existing logs."""

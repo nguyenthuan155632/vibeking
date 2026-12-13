@@ -1444,14 +1444,14 @@ async def test_external_feishu_auth_survives_queue_and_multiple_watches(
     request_context.api_key = "external-api-key"
     if encrypted:
         resource_service._vibe_fs._encryptor = SimpleNamespace(
-            encrypt=AsyncMock(side_effect=lambda _account, data: b"OVE1" + data[::-1]),
+            encrypt=AsyncMock(side_effect=lambda _account, data: b"VKE1" + data[::-1]),
             decrypt=AsyncMock(side_effect=lambda _account, data: data[4:][::-1]),
         )
     worker_context = RequestContext(user=request_context.user, role=request_context.role)
     reference = {
         "account_id": "cloud-account",
         "user_id": "cloud-user",
-        "ov_user_id": request_context.user.user_id,
+        "vk_user_id": request_context.user.user_id,
         "platform": "feishu_doc",
         "type": "oauth",
     }
@@ -1545,7 +1545,7 @@ async def test_external_feishu_requires_endpoint(monkeypatch, resource_service, 
     reference = {
         "account_id": "account",
         "user_id": "user",
-        "ov_user_id": request_context.user.user_id,
+        "vk_user_id": request_context.user.user_id,
         "platform": "feishu_doc",
         "type": "oauth",
     }

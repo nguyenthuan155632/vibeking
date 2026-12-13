@@ -318,16 +318,16 @@ class WatchManager:
         reference = extract_credential_reference(auth_config)
         return (
             reference is not None
-            and task.account_id == state["ov_account_id"]
-            and task.user_id == state["ov_user_id"]
+            and task.account_id == state["vk_account_id"]
+            and task.user_id == state["vk_user_id"]
             and all(
-                reference.get(key, "default" if key == "ov_account_id" else None) == state[key]
+                reference.get(key, "default" if key == "vk_account_id" else None) == state[key]
                 for key in (
                     "account_id",
                     "resource_id",
                     "user_id",
-                    "ov_user_id",
-                    "ov_account_id",
+                    "vk_user_id",
+                    "vk_account_id",
                     "type",
                     "platform",
                 )

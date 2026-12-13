@@ -70,13 +70,13 @@ async def make_store(request, tmp_path):
         if not MYSQL_PARAMS:
             pytest.skip("VIBEKING_WATCH_MYSQL_PARAMS is not configured")
         base = json.loads(MYSQL_PARAMS)
-        table = "ov_test_watch_" + uuid.uuid4().hex[:12]
+        table = "vk_test_watch_" + uuid.uuid4().hex[:12]
         params = {**base, "table": table, "credential_encryption_key": ENCRYPTION_KEY}
 
         def provision():
             connection = _mysql_connection(base)
             sql = SCHEMA.read_text()
-            sql = sql[sql.index("CREATE TABLE") :].replace("ov_watch_tasks", table)
+            sql = sql[sql.index("CREATE TABLE") :].replace("vk_watch_tasks", table)
             with connection.cursor() as cursor:
                 for statement in sql.split(";"):
                     if statement.strip():
@@ -99,7 +99,7 @@ async def make_store(request, tmp_path):
         from psycopg import sql
 
         base = json.loads(POSTGRES_PARAMS)
-        table = "ov_test_watch_" + uuid.uuid4().hex[:12]
+        table = "vk_test_watch_" + uuid.uuid4().hex[:12]
         params = {**base, "table": table, "credential_encryption_key": ENCRYPTION_KEY}
         connect = {key: value for key, value in base.items() if key != "maxsize"}
         connect["dbname"] = connect.pop("database")
@@ -107,7 +107,7 @@ async def make_store(request, tmp_path):
         def provision():
             connection = psycopg.connect(**connect, autocommit=True)
             try:
-                ddl = POSTGRES_SCHEMA.read_text().replace("ov_watch_tasks", table)
+                ddl = POSTGRES_SCHEMA.read_text().replace("vk_watch_tasks", table)
                 ddl = "\n".join(
                     line for line in ddl.splitlines() if not line.lstrip().startswith("--")
                 )

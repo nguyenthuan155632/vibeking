@@ -85,7 +85,7 @@ class QueryEmbeddingCache(dict[Any, _SharedQueryEmbedding]):
 # Request handlers install one cache around the fan-out that issues sibling
 # finds. Context copying gives every child task the same cache instance.
 query_embed_cache_var: contextvars.ContextVar[Optional[QueryEmbeddingCache]] = (
-    contextvars.ContextVar("ov_query_embed_cache", default=None)
+    contextvars.ContextVar("vk_query_embed_cache", default=None)
 )
 
 

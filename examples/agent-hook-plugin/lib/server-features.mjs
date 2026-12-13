@@ -21,7 +21,7 @@
  *     version as given, or null.
  *   healthVersion(fetchJSON) -> Promise<string | null>
  *     The version from `GET /health` through a plugin's `fetchJSON`
- *     (`ov-http.mjs`: resolves `{ ok, result }`, never throws); null when the
+ *     (`vk-http.mjs`: resolves `{ ok, result }`, never throws); null when the
  *     health check fails or reports no version.
  */
 import { readFileSync } from "node:fs";

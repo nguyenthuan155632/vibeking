@@ -1383,12 +1383,12 @@ async def test_resource_mv_watch_write_failure_preserves_existing_target_files(
 @pytest.mark.parametrize(
     "name,suffix",
     [
-        pytest.param(".path.ovlock", "/", id="/-.path.ovlock"),
-        pytest.param(".path.ovlock", "/child/notes.md", id="/child/notes.md-.path.ovlock"),
-        pytest.param(".exact.ovlock.", "", id="-.exact.ovlock."),
-        pytest.param(".exact.ovlock.probe.md", "", id="-.exact.ovlock.probe.md"),
+        pytest.param(".path.vklock", "/", id="/-.path.vklock"),
+        pytest.param(".path.vklock", "/child/notes.md", id="/child/notes.md-.path.vklock"),
+        pytest.param(".exact.vklock.", "", id="-.exact.vklock."),
+        pytest.param(".exact.vklock.probe.md", "", id="-.exact.vklock.probe.md"),
         pytest.param(
-            ".exact.ovlock.notes.md.0123abcd", "/child", id="/child-.exact.ovlock.notes.md.0123abcd"
+            ".exact.vklock.notes.md.0123abcd", "/child", id="/child-.exact.vklock.notes.md.0123abcd"
         ),
         pytest.param(".redirect.json", "", id="-.redirect.json"),
         pytest.param(".sync_log.json", "/child", id="/child-.sync_log.json"),

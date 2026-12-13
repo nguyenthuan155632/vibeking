@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { MemoryImpact } from '#/features/workbench/sessions/components/memory-impact'
 import type { SessionMemoryDiff } from '#/features/workbench/sessions/lib/memory-diff'
-import type { SessionMeta } from '@ov-server/api/v1/sessions'
+import type { SessionMeta } from '@vk-server/api/v1/sessions'
 
 const { useSessionMemoryDiffsMock } = vi.hoisted(() => ({
   useSessionMemoryDiffsMock: vi.fn(),

@@ -169,14 +169,14 @@ class TestReadFormalTreeSnapshot:
                     "uri": "vibe://resources/x/.abstract.md",
                 },
                 {
-                    "rel_path": ".path.ovlock",
+                    "rel_path": ".path.vklock",
                     "isDir": False,
-                    "uri": "vibe://resources/x/.path.ovlock",
+                    "uri": "vibe://resources/x/.path.vklock",
                 },
                 {
-                    "rel_path": "tasks/.exact.ovlock.t.md.0123abcd",
+                    "rel_path": "tasks/.exact.vklock.t.md.0123abcd",
                     "isDir": False,
-                    "uri": "vibe://resources/x/tasks/.exact.ovlock.t.md.0123abcd",
+                    "uri": "vibe://resources/x/tasks/.exact.vklock.t.md.0123abcd",
                 },
                 # A user directory named tasks or _system is ordinary business content.
                 {

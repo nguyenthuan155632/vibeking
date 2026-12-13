@@ -44,7 +44,7 @@ describe('automatic credential encryption', () => {
     await first.initialize()
     for (const value of f.disk.data.values()) {
       expect(value).not.toContain('secret')
-      expect(JSON.parse(value).format).toBe('ov-credentials-aes-gcm-v1')
+      expect(JSON.parse(value).format).toBe('vk-credentials-aes-gcm-v1')
     }
     const second = f.open()
     await second.initialize()

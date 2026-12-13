@@ -3,14 +3,14 @@
 """Exercise the observer commands in the shipped CLI against an VibeKing server."""
 
 import pytest
-from conftest import ov
+from conftest import vk
 
 pytestmark = pytest.mark.cli_remote
 
 
 @pytest.mark.parametrize("component", ["queue", "models", "system"])
 def test_observer_json_keeps_component_payload(component):
-    response = ov(["observer", component, "-o", "json"])
+    response = vk(["observer", component, "-o", "json"])
     assert response["exit_code"] == 0, response["stderr"]
     envelope = response["json"]
     assert envelope["ok"] is True

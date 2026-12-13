@@ -74,7 +74,7 @@ def load_feishu_app_credentials(
     if not resolved_app_id or not resolved_app_secret:
         raise ValueError(
             "Feishu credentials not configured. Set FEISHU_APP_ID and "
-            "FEISHU_APP_SECRET environment variables, or configure in ov.conf."
+            "FEISHU_APP_SECRET environment variables, or configure in vk.conf."
         )
     return FeishuAppCredentials(
         app_id=resolved_app_id,

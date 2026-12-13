@@ -67,7 +67,7 @@ _QUANTIZATION_OPTION_NAMES = frozenset(
 )
 
 
-_META_TABLE = "_ov_collection_meta"
+_META_TABLE = "_vk_collection_meta"
 
 
 _FIELD_TYPE_MAP: Dict[str, str] = {
@@ -158,7 +158,7 @@ def _bounded_identifier(identifier: str, *, kind: str = "SQL identifier") -> str
 
 def _index_meta_table_name(collection_name: str) -> str:
     return _bounded_identifier(
-        f"_ov_index_{collection_name}",
+        f"_vk_index_{collection_name}",
         kind="openGauss index metadata table",
     )
 

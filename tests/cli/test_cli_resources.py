@@ -3,7 +3,7 @@
 """CLI resource import contract."""
 
 import pytest
-from conftest import ov, ov_add_resource
+from conftest import vk, vk_add_resource
 
 pytestmark = pytest.mark.cli_remote
 
@@ -14,12 +14,12 @@ class TestAddResource:
         source = tmp_path / "import.txt"
         source.write_text(content)
         target = f"{test_dir_uri}/imported"
-        imported = ov_add_resource(str(source), target, "--reason", "CLI test reason")
+        imported = vk_add_resource(str(source), target, "--reason", "CLI test reason")
         assert imported["exit_code"] == 0, imported["stderr"]
         assert imported["json"]["ok"] is True, imported["stdout"]
         assert imported["json"]["result"]["root_uri"] == target
 
-        read = ov(["read", f"{target}/import.md", "-o", "json"])
+        read = vk(["read", f"{target}/import.md", "-o", "json"])
         assert read["exit_code"] == 0, read["stderr"]
         assert read["json"]["ok"] is True, read["stdout"]
         assert read["json"]["result"].strip() == content

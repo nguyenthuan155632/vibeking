@@ -14,7 +14,7 @@ class GitLocalConfig(BaseModel):
     base_dir: str = Field(
         default="",
         description="Filesystem directory holding git objects/refs. "
-        "When empty, defaults to '{storage.path}/.ovgit'.",
+        "When empty, defaults to '{storage.path}/.vkgit'.",
     )
 
 
@@ -34,7 +34,7 @@ class GitS3Config(BaseModel):
         description="AWS region where the bucket is located (e.g., us-east-1, cn-beijing).",
     )
     prefix: str = Field(
-        default=".ovgit",
+        default=".vkgit",
         description="Key prefix for git storage. All keys are stored under '{prefix}/{account}/...'.",
     )
     endpoint: str = Field(

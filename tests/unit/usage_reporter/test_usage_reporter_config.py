@@ -78,7 +78,7 @@ class CustomUsageSink:
 
 
 def test_builtin_file_log_sink_is_built_from_config(tmp_path, monkeypatch):
-    monkeypatch.setenv("OV_RESOURCE_ID", "ov-test")
+    monkeypatch.setenv("VK_RESOURCE_ID", "vk-test")
     log_path = tmp_path / "usage" / "usage.log"
 
     reporter = build_usage_reporter(

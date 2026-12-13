@@ -7,15 +7,15 @@ use crate::core::errors::{Error, Result};
 use crate::multibackend::constants::{MAX_CHECKPOINT_NODES, MAX_SEGMENT_RECORDS};
 use crate::multibackend::model::{CheckpointNode, DecodedSegment, SegmentEventType, SegmentRecord};
 
-const SEGMENT_MAGIC: &[u8; 4] = b"OVSG";
-const CHECKPOINT_MAGIC: &[u8; 4] = b"OVCP";
+const SEGMENT_MAGIC: &[u8; 4] = b"VKSG";
+const CHECKPOINT_MAGIC: &[u8; 4] = b"VKCP";
 const FORMAT_VERSION: u16 = 1;
 const MAX_STRING_LEN: usize = 1024 * 1024;
 const MIN_RECORD_LEN: usize = 14;
 const MAX_RECORD_LEN: usize = 2 * 1024 * 1024;
 const MAX_CHECKPOINT_DEPTH: usize = 256;
 
-/// Encode segment records in the stable OVSG binary format.
+/// Encode segment records in the stable VKSG binary format.
 pub fn encode_segment(records: &[SegmentRecord]) -> Result<Vec<u8>> {
     if records.len() > MAX_SEGMENT_RECORDS {
         return Err(serialization("segment has too many records"));
@@ -81,7 +81,7 @@ pub fn decode_segment(bytes: &[u8]) -> Result<DecodedSegment> {
     })
 }
 
-/// Encode one checkpoint tree in the stable OVCP binary format.
+/// Encode one checkpoint tree in the stable VKCP binary format.
 pub fn encode_checkpoint_chunk(root: &CheckpointNode) -> Result<Vec<u8>> {
     let node_count = validate_checkpoint_shape(root)?;
     root.validate()?;
@@ -94,7 +94,7 @@ pub fn encode_checkpoint_chunk(root: &CheckpointNode) -> Result<Vec<u8>> {
     Ok(bytes)
 }
 
-/// Decode one complete OVCP checkpoint tree.
+/// Decode one complete VKCP checkpoint tree.
 pub fn decode_checkpoint_chunk(bytes: &[u8]) -> Result<CheckpointNode> {
     let mut reader = Reader::new(bytes);
     read_header(&mut reader, CHECKPOINT_MAGIC)?;

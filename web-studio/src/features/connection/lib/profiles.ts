@@ -11,7 +11,7 @@ import {
   resolveConfiguredServiceProvider,
 } from '#/shared/lib/studio-service'
 
-export const PROFILES_STORAGE_KEY = 'ov_console_connection_profiles'
+export const PROFILES_STORAGE_KEY = 'vk_console_connection_profiles'
 
 export type SavedDataIdentity = Pick<
   ConnectionDraft,

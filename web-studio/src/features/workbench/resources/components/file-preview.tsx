@@ -23,15 +23,15 @@ import remarkBreaks from 'remark-breaks'
 import remarkGfm from 'remark-gfm'
 import { toast } from 'sonner'
 
-import { client } from '#/gen/ov-client/client.gen'
-import type { GetContentDownloadData } from '#/gen/ov-client/types.gen'
-import { getContentDownload, ovClient } from '#/shared/api/ov-client/index'
+import { client } from '#/gen/vk-client/client.gen'
+import type { GetContentDownloadData } from '#/gen/vk-client/types.gen'
+import { getContentDownload, vkClient } from '#/shared/api/vk-client/index'
 import { splitMarkdownFrontmatter } from '#/shared/lib/markdown-frontmatter'
 import { parseOkfSidecarMarkdown } from '#/shared/lib/okf-markdown'
 import { fileNameFromUri } from '#/shared/lib/vibe-uri'
 import { Button } from '#/shared/ui/button'
 import { ScrollArea } from '#/shared/ui/scroll-area'
-import type { ContentDownloadQuery } from '@ov-server/api/v1/content'
+import type { ContentDownloadQuery } from '@vk-server/api/v1/content'
 
 import {
   DirectoryListing,
@@ -219,7 +219,7 @@ type JsonlMessage = {
 function toDownloadUrl(vibeUri: string): string {
   const query: ContentDownloadQuery = { uri: vibeUri }
   return client.buildUrl({
-    baseURL: ovClient.getOptions().baseUrl,
+    baseURL: vkClient.getOptions().baseUrl,
     query,
     url: contentDownloadUrl,
   })

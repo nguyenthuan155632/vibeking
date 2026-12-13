@@ -35,7 +35,7 @@ from vibeking_cli.utils.config.config_utils import (
 )
 from vibeking_cli.utils.config.consts import (
     DEFAULT_CONFIG_DIR,
-    DEFAULT_OV_CONF,
+    DEFAULT_VK_CONF,
     SYSTEM_CONFIG_DIR,
     VIBEKING_CONFIG_ENV,
 )
@@ -440,7 +440,7 @@ class TempUploadConfig(BaseModel):
 
 
 class PackConfig(BaseModel):
-    """OVPack export/backup sizing configuration."""
+    """VKPack export/backup sizing configuration."""
 
     max_single_file_bytes: int = Field(256 * 1024 * 1024, gt=0)
     default_part_size_bytes: int = Field(256 * 1024 * 1024, gt=0)
@@ -604,19 +604,19 @@ def reject_login_settings(server_data: dict) -> None:
 
 
 def load_server_config(config_path: Optional[str] = None) -> ServerConfig:
-    """Load server configuration from ov.conf.
+    """Load server configuration from vk.conf.
 
-    Reads the ``server`` section of ov.conf and also ensures the full
-    ov.conf is loaded into the VibeKingConfigSingleton so that model
+    Reads the ``server`` section of vk.conf and also ensures the full
+    vk.conf is loaded into the VibeKingConfigSingleton so that model
     and storage settings are available.
 
     Resolution chain:
       1. Explicit ``config_path`` (from --config)
       2. VIBEKING_CONFIG_FILE environment variable
-      3. ~/.vibeking/ov.conf
+      3. ~/.vibeking/vk.conf
 
     Args:
-        config_path: Explicit path to ov.conf.
+        config_path: Explicit path to vk.conf.
 
     Returns:
         ServerConfig instance with defaults for missing fields.
@@ -624,10 +624,10 @@ def load_server_config(config_path: Optional[str] = None) -> ServerConfig:
     Raises:
         FileNotFoundError: If no config file is found.
     """
-    path = resolve_config_path(config_path, VIBEKING_CONFIG_ENV, DEFAULT_OV_CONF)
+    path = resolve_config_path(config_path, VIBEKING_CONFIG_ENV, DEFAULT_VK_CONF)
     if path is None:
-        default_path_user = DEFAULT_CONFIG_DIR / DEFAULT_OV_CONF
-        default_path_system = SYSTEM_CONFIG_DIR / DEFAULT_OV_CONF
+        default_path_user = DEFAULT_CONFIG_DIR / DEFAULT_VK_CONF
+        default_path_system = SYSTEM_CONFIG_DIR / DEFAULT_VK_CONF
         raise FileNotFoundError(
             f"VibeKing configuration file not found.\n"
             f"Please create {default_path_user} or {default_path_system}, or set {VIBEKING_CONFIG_ENV}.\n"
@@ -696,7 +696,7 @@ def validate_server_config(config: ServerConfig) -> None:
     print(
         "SECURITY: server.host must be a localhost address. VibeKing has no login, so it "
         "must not be reachable from the network.\n"
-        'Set server.host = "127.0.0.1" in ov.conf, or start with --host 127.0.0.1.',
+        'Set server.host = "127.0.0.1" in vk.conf, or start with --host 127.0.0.1.',
         file=sys.stderr,
         flush=True,
     )

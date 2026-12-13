@@ -181,7 +181,7 @@ class SQLCompileStore:
     def __init__(self, params: dict[str, object], service_name: str) -> None:
         options = dict(params)
         self._configs, self._runs = make_compile_tables(
-            options.pop("table", "ov_compile"), self.dialect
+            options.pop("table", "vk_compile"), self.dialect
         )
         self._service_name = normalize_service_name(service_name)
         if len(self._service_name) > 255:

@@ -12,11 +12,11 @@ import { serverOf } from "./seal-prompt.mjs";
 const HELPER = join(dirname(fileURLToPath(import.meta.url)), "seal-prompt.mjs");
 
 test("serverOf: the URL and the headers every other hook sends", () => {
-  assert.deepEqual(serverOf({ baseUrl: "http://ov:1933/", apiKey: "sk-test" }, {}), {
-    baseUrl: "http://ov:1933",
+  assert.deepEqual(serverOf({ baseUrl: "http://vk:1933/", apiKey: "sk-test" }, {}), {
+    baseUrl: "http://vk:1933",
     headers: { "Content-Type": "application/json", Authorization: "Bearer sk-test" },
   });
-  const extra = serverOf({ baseUrl: "http://ov" }, { VIBEKING_EXTRA_HEADERS: '{"CF-Access-Client-Id":"id"}' });
+  const extra = serverOf({ baseUrl: "http://vk" }, { VIBEKING_EXTRA_HEADERS: '{"CF-Access-Client-Id":"id"}' });
   assert.equal(extra.headers["CF-Access-Client-Id"], "id");
   assert.equal(extra.headers.Authorization, undefined);
 });
@@ -36,8 +36,8 @@ function runHelper(env) {
 
 function isolatedEnv(dir, extra) {
   const env = { PATH: process.env.PATH, HOME: dir, VIBEKING_HOME: join(dir, "home") };
-  env.VIBEKING_CONFIG_FILE = join(dir, "ov.conf");
-  env.VIBEKING_CLI_CONFIG_FILE = join(dir, "ovcli.conf");
+  env.VIBEKING_CONFIG_FILE = join(dir, "vk.conf");
+  env.VIBEKING_CLI_CONFIG_FILE = join(dir, "vkcli.conf");
   return { ...env, ...extra };
 }
 
@@ -47,7 +47,7 @@ const readSetting = async (env) => {
   return JSON.parse(res.stdout);
 };
 
-test("the setting is off by default and follows ovcli.conf and the environment", async (t) => {
+test("the setting is off by default and follows vkcli.conf and the environment", async (t) => {
   const dir = mkdtempSync(join(tmpdir(), "cc-seal-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   assert.deepEqual(await readSetting(isolatedEnv(dir, {})), { sealing: "off" });
@@ -56,7 +56,7 @@ test("the setting is off by default and follows ovcli.conf and the environment",
   assert.equal(forced.server.baseUrl, "http://127.0.0.1:9");
 
   writeFileSync(
-    join(dir, "ovcli.conf"),
+    join(dir, "vkcli.conf"),
     JSON.stringify({ url: "http://x:1933", api_key: "sk-test", plugin: { claude_code: { sealSecrets: true } } }),
   );
   const on = await readSetting(isolatedEnv(dir, {}));
@@ -68,7 +68,7 @@ test("the setting is off by default and follows ovcli.conf and the environment",
   assert.deepEqual(await readSetting(isolatedEnv(dir, { VIBEKING_SEAL_SECRETS: "0" })), { sealing: "off" });
 
   writeFileSync(
-    join(dir, "ovcli.conf"),
+    join(dir, "vkcli.conf"),
     JSON.stringify({ url: "http://x:1933", plugin: { claude_code: { sealSecrets: true, enrollToolSecrets: true } } }),
   );
   assert.equal((await readSetting(isolatedEnv(dir, {}))).enrollToolSecrets, true);

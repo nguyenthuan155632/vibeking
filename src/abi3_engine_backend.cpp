@@ -2084,7 +2084,7 @@ PyMethodDef kModuleMethods[] = {
 
 PyModuleDef kModuleDef = {
     PyModuleDef_HEAD_INIT,
-    "_ov_engine_backend",
+    "_vk_engine_backend",
     "VibeKing abi3 vectordb backend.",
     -1,
     kModuleMethods,
@@ -2092,14 +2092,14 @@ PyModuleDef kModuleDef = {
 
 }  // namespace
 
-#ifndef OV_PY_MODULE_NAME
-#define OV_PY_MODULE_NAME _native
+#ifndef VK_PY_MODULE_NAME
+#define VK_PY_MODULE_NAME _native
 #endif
 
-#define OV_CONCAT_IMPL(a, b) a##b
-#define OV_CONCAT(a, b) OV_CONCAT_IMPL(a, b)
+#define VK_CONCAT_IMPL(a, b) a##b
+#define VK_CONCAT(a, b) VK_CONCAT_IMPL(a, b)
 
-PyMODINIT_FUNC OV_CONCAT(PyInit_, OV_PY_MODULE_NAME)(void) {
+PyMODINIT_FUNC VK_CONCAT(PyInit_, VK_PY_MODULE_NAME)(void) {
   PyObject* module = PyModule_Create(&kModuleDef);
   if (module == nullptr) {
     return nullptr;

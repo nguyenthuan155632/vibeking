@@ -87,8 +87,8 @@ impl CacheBackend {
     }
 
     pub async fn revision(&self, key: &str, operation: &str, value: i64) -> CacheResult<i64> {
-        let counter = format!("{{{}}}:ov:revision:counter", self.service_name);
-        let latest = format!("{{{}}}:ov:revision:latest:{key}", self.service_name);
+        let counter = format!("{{{}}}:vk:revision:counter", self.service_name);
+        let latest = format!("{{{}}}:vk:revision:latest:{key}", self.service_name);
         let keys = match operation {
             ALLOCATE => vec![counter],
             PUBLISH => vec![counter, latest],
@@ -132,7 +132,7 @@ impl CacheBackend {
         validate_component("holder_id", holder_id)?;
         ttl_millis(ttl)?;
         let token = Uuid::new_v4().to_string();
-        let redis_key = format!("{{{}}}:ov:leader:{key}", self.service_name);
+        let redis_key = format!("{{{}}}:vk:leader:{key}", self.service_name);
         let result = self
             .run(
                 "leader.acquire",

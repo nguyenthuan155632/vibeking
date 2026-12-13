@@ -103,8 +103,8 @@ source and exact `to` for refresh.
 
 ## Beyond the MCP tools
 
-If the `ov` CLI is installed, it does what the tools can't, such as export and
-backup (`ov export`). Check `ov <command> --help` before using a command.
+If the `vk` CLI is installed, it does what the tools can't, such as export and
+backup (`vk export`). Check `vk <command> --help` before using a command.
 
 ## Example
 

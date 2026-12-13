@@ -16,18 +16,18 @@ import {
   useResourceUpload,
 } from '#/features/workbench/resources/hooks/use-resource-upload'
 import '#/i18n'
-import type * as OvClientModule from '#/shared/api/ov-client/index'
+import type * as VkClientModule from '#/shared/api/vk-client/index'
 
 const apiMocks = vi.hoisted(() => ({
   getTasks: vi.fn(),
   postResources: vi.fn(),
 }))
 
-vi.mock('#/shared/api/ov-client/index', async (importOriginal) => ({
-  ...(await importOriginal<typeof OvClientModule>()),
-  getOvResult: async (value: unknown) => value,
+vi.mock('#/shared/api/vk-client/index', async (importOriginal) => ({
+  ...(await importOriginal<typeof VkClientModule>()),
+  getVkResult: async (value: unknown) => value,
   getTasks: apiMocks.getTasks,
-  isOvClientError: () => false,
+  isVkClientError: () => false,
   postResources: apiMocks.postResources,
   postResourcesTempUpload: vi.fn(),
 }))

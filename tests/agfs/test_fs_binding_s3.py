@@ -19,7 +19,7 @@ from vibeking_cli.utils.config.agfs_config import AGFSConfig
 
 CONFIG_FILE = os.getenv(VIBEKING_CONFIG_ENV)
 if not CONFIG_FILE:
-    default_conf = Path(__file__).parent / "ov.conf"
+    default_conf = Path(__file__).parent / "vk.conf"
     if default_conf.exists():
         CONFIG_FILE = str(default_conf)
 

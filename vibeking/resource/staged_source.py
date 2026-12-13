@@ -115,7 +115,7 @@ async def materialize_source(
     ctx: RequestContext,
 ) -> LocalResource:
     """Restore a staged source into worker-local temporary storage."""
-    local_root = Path(tempfile.mkdtemp(prefix="ov_staged_source_"))
+    local_root = Path(tempfile.mkdtemp(prefix="vk_staged_source_"))
     bundle_uri = f"{staged.temp_uri}/source"
     source_relpath = staged.source_uri.removeprefix(f"{bundle_uri}/")
     try:

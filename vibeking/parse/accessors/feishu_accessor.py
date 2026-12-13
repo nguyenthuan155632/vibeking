@@ -337,7 +337,7 @@ class FeishuAccessor(DataAccessor):
     Requires:
     - lark-oapi package
     - FEISHU_APP_ID and FEISHU_APP_SECRET environment variables, or
-      configuration in ov.conf, for app-token imports. One-time user-token
+      configuration in vk.conf, for app-token imports. One-time user-token
       imports can pass feishu_access_token instead.
     """
 
@@ -567,7 +567,7 @@ class FeishuAccessor(DataAccessor):
 
             if doc_type == "folder":
                 temp_dir = Path(
-                    tempfile.mkdtemp(prefix="ov_feishu_folder_", dir=get_parser_download_temp_dir())
+                    tempfile.mkdtemp(prefix="vk_feishu_folder_", dir=get_parser_download_temp_dir())
                 )
                 plan = self._new_import_plan(temp_dir, kwargs)
                 plan.source_url = source_str
@@ -610,7 +610,7 @@ class FeishuAccessor(DataAccessor):
 
             if doc_type == "wiki" and recursive_wiki(kwargs):
                 temp_dir = Path(
-                    tempfile.mkdtemp(prefix="ov_feishu_wiki_", dir=get_parser_download_temp_dir())
+                    tempfile.mkdtemp(prefix="vk_feishu_wiki_", dir=get_parser_download_temp_dir())
                 )
                 plan = self._new_import_plan(temp_dir, kwargs)
                 plan.source_url = source_str
@@ -697,7 +697,7 @@ class FeishuAccessor(DataAccessor):
 
             if downloaded_images:
                 temp_dir = Path(
-                    tempfile.mkdtemp(prefix="ov_feishu_", dir=get_parser_download_temp_dir())
+                    tempfile.mkdtemp(prefix="vk_feishu_", dir=get_parser_download_temp_dir())
                 )
                 markdown_path = temp_dir / "document.md"
                 markdown_path.write_text(markdown_content, encoding="utf-8")
@@ -712,7 +712,7 @@ class FeishuAccessor(DataAccessor):
                 temp_file = tempfile.NamedTemporaryFile(
                     mode="w",
                     suffix=".md",
-                    prefix="ov_feishu_",
+                    prefix="vk_feishu_",
                     delete=False,
                     dir=get_parser_download_temp_dir(),
                     encoding="utf-8",
@@ -1740,7 +1740,7 @@ class FeishuAccessor(DataAccessor):
             filename_hint=filename_hint,
         )
         temp_dir = Path(
-            tempfile.mkdtemp(prefix="ov_feishu_file_", dir=get_parser_download_temp_dir())
+            tempfile.mkdtemp(prefix="vk_feishu_file_", dir=get_parser_download_temp_dir())
         )
         path = temp_dir / filename
         try:

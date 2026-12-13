@@ -4,7 +4,7 @@
 
 - assistant turns -> ``{harness}__{model}`` (or ``{harness}__{provider}__{model}``)
 - user turns -> git identity of the session cwd repo, falling back to the configured
-  OV user.
+  VK user.
 
 peer_id must match VibeKing's identifier rules (``[a-zA-Z0-9_.@-]+``). Safe ASCII
 values stay human-readable except for the reserved ``ext-`` namespace; non-ASCII and
@@ -20,7 +20,7 @@ from typing import Dict, Optional
 
 from vibeking.core.peer_id import safe_peer_id
 
-# Join harness/provider/model with the same separator as the OV session id scheme.
+# Join harness/provider/model with the same separator as the VK session id scheme.
 SEP = "__"
 
 _ALLOWED = re.compile(r"[^a-zA-Z0-9_.@-]+")

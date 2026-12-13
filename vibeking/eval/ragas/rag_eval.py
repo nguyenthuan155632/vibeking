@@ -64,7 +64,7 @@ class RAGEvaluator:
         self,
         docs_dirs: List[str],
         code_dirs: List[str],
-        config_path: str = "./ov.conf",
+        config_path: str = "./vk.conf",
         server_url: str = "http://127.0.0.1:1933",
     ):
         """
@@ -413,8 +413,8 @@ Examples:
 
     parser.add_argument(
         "--config",
-        default="./ov.conf",
-        help="Path to VibeKing config file (default: ./ov.conf)",
+        default="./vk.conf",
+        help="Path to VibeKing config file (default: ./vk.conf)",
     )
 
     parser.add_argument(

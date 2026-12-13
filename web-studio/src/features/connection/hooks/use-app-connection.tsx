@@ -56,7 +56,7 @@ import type {
   ConnectionRole,
 } from '#/features/connection/lib/types'
 import i18n from '#/i18n'
-import { normalizeOvClientError, ovClient } from '#/shared/api/ov-client/index'
+import { normalizeVkClientError, vkClient } from '#/shared/api/vk-client/index'
 import { identifyServiceProvider } from '#/shared/lib/studio-service'
 import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useRouterState } from '@tanstack/react-router'
@@ -338,7 +338,7 @@ export function AppConnectionProvider({
       } catch (error) {
         if (!isCancelled()) {
           setServerMode('offline')
-          if (shouldRedirectToLoginOnApiError(normalizeOvClientError(error))) {
+          if (shouldRedirectToLoginOnApiError(normalizeVkClientError(error))) {
             onBootstrapAuthError()
           }
         }
@@ -530,7 +530,7 @@ export function AppConnectionProvider({
   ])
 
   React.useEffect(() => {
-    const interceptorId = ovClient.instance.interceptors.response.use(
+    const interceptorId = vkClient.instance.interceptors.response.use(
       (response) => response,
       (error) => {
         if (
@@ -544,7 +544,7 @@ export function AppConnectionProvider({
     )
 
     return () => {
-      ovClient.instance.interceptors.response.eject(interceptorId)
+      vkClient.instance.interceptors.response.eject(interceptorId)
     }
   }, [openConnectionSettings])
 

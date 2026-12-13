@@ -100,7 +100,7 @@ def _validate_requests(requests: Any, account_id: str | None) -> Requests:
             or "\x00" in path
             or kind not in {"exact", "tree"}
             or any(
-                part == MULTIWRITE_PATH_LOCK_FILE or part.startswith(".exact.ovlock.")
+                part == MULTIWRITE_PATH_LOCK_FILE or part.startswith(".exact.vklock.")
                 for part in path.split("/")
             )
         ):

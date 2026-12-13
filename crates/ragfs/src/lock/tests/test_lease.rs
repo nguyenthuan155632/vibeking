@@ -163,7 +163,7 @@ impl Drop for RedisResponseDelayProxy {
             .acquire_tree("/data/delete-me", Duration::ZERO, None)
             .await
             .unwrap();
-        assert!(lease.lease.lock_paths[0].starts_with("/data/.exact.ovlock.delete-me."));
+        assert!(lease.lease.lock_paths[0].starts_with("/data/.exact.vklock.delete-me."));
 
         fs.remove_all("/data/delete-me").await.unwrap();
 

@@ -160,7 +160,7 @@ def _estimate_summary_template_tokens(
     if is_update:
         variables["wm_section_reminders"] = wm.build_wm_section_reminders(latest_archive_overview)
     prompt = render_prompt(
-        "compression.ov_wm_v2_update" if is_update else "compression.ov_wm_v2",
+        "compression.vk_wm_v2_update" if is_update else "compression.vk_wm_v2",
         variables,
     )
     return max(0, estimate_text_tokens(prompt) - estimate_text_tokens(latest_archive_overview))
@@ -2683,7 +2683,7 @@ class Session:
             register_telemetry(telemetry)
             try:
                 with bind_telemetry(telemetry):
-                    ov_config = get_vibeking_config()
+                    vk_config = get_vibeking_config()
                     effective_policy = MemoryPolicy.from_dict(memory_policy)
                     extraction_batch_limits = resolve_extraction_batch_limits(auto_commit_policy)
                     enable_working_memory = effective_policy.enable_working_memory
@@ -2872,7 +2872,7 @@ class Session:
                         self._runtime_config_manager, self.ctx.account_id
                     )
                     config_session_skill_extraction_enabled = (
-                        ov_config.memory.session_skill_extraction_enabled
+                        vk_config.memory.session_skill_extraction_enabled
                     )
                     extraction_scope = _resolve_memory_extraction_scope(
                         self.ctx,
@@ -3786,9 +3786,9 @@ class Session:
 
         Two paths:
 
-        * No prior WM -> call ``compression.ov_wm_v2`` with a plain completion
+        * No prior WM -> call ``compression.vk_wm_v2`` with a plain completion
           and return the full 7-section markdown.
-        * Has prior WM -> call ``compression.ov_wm_v2_update`` with the
+        * Has prior WM -> call ``compression.vk_wm_v2_update`` with the
           ``update_working_memory`` tool forced on; parse per-section
           decisions and merge them against the previous WM. Invalid response
           content may fall back to the creation prompt. Model-call failures
@@ -4007,7 +4007,7 @@ class Session:
                 f"{len(latest_archive_overview or '')}B)"
             )
             prompt = render_prompt(
-                "compression.ov_wm_v2",
+                "compression.vk_wm_v2",
                 {
                     "messages": formatted,
                     "latest_archive_overview": latest_archive_overview or "",
@@ -4064,7 +4064,7 @@ class Session:
         if reminders:
             wm.wm_debug(f"section_reminders injected ({len(reminders)}B)")
         update_prompt = render_prompt(
-            "compression.ov_wm_v2_update",
+            "compression.vk_wm_v2_update",
             {
                 "messages": formatted,
                 "latest_archive_overview": latest_archive_overview,
@@ -4119,7 +4119,7 @@ class Session:
             if not isinstance(args, dict):
                 raise ValueError(f"tool_call arguments is not a dict: {type(args).__name__}")
 
-            # OV's VLM backend wraps unparseable JSON strings as {"raw": "..."}.
+            # VK's VLM backend wraps unparseable JSON strings as {"raw": "..."}.
             # Try a best-effort recovery: json.loads the raw string; if that
             # still fails, attempt a tolerant parse (add a closing brace if the
             # string looks truncated, extract up to the last valid JSON object).
@@ -4170,7 +4170,7 @@ class Session:
                 f"args parse failed: {type(e).__name__}: {e}; attempting regex recovery from raw"
             )
             # Regex salvage: when the LLM emits slightly-broken JSON (curly
-            # quote, unescaped newline, truncated string), OV's VLM backend
+            # quote, unescaped newline, truncated string), VK's VLM backend
             # wraps it as {"raw": "..."} and all structural parsing fails. We
             # still try to pull each section's op directly via regex before
             # falling back to the creation prompt. Missing sections default
@@ -4258,7 +4258,7 @@ class Session:
         from vibeking.prompts import render_prompt
 
         prompt = render_prompt(
-            "compression.ov_wm_v2",
+            "compression.vk_wm_v2",
             {
                 "messages": formatted_messages,
                 "latest_archive_overview": prior_overview,

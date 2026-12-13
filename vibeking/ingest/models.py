@@ -21,7 +21,7 @@ ROWID_TIME = "rowid_time"  # SQLite: (time_created, id) of last consumed row
 
 @dataclass
 class NormalizedMessage:
-    """A single conversation turn, harness-agnostic, ready for OV replay.
+    """A single conversation turn, harness-agnostic, ready for VK replay.
 
     ``peer_id`` is resolved by the adapter (see ``peer.py``): assistant turns ->
     ``{harness}/{model}``; user turns -> a human identifier (git identity of the

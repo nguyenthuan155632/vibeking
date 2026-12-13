@@ -16,7 +16,7 @@ export function isSource(uri: string): boolean {
   return parts.length >= 2 && !DIRS.has(parts.at(-1) ?? "");
 }
 
-// The source URIs a tool's output names, in order. The `ov` CLI wraps a long URI
+// The source URIs a tool's output names, in order. The `vk` CLI wraps a long URI
 // onto the next line at the same indent; that continuation is joined back.
 export function urisIn(text: string): string[] {
   const lines = text.split("\n");
@@ -73,12 +73,12 @@ export function redact(text: string): string {
 const MCP_TOOL = /^mcp__.*vibeking.*__(\w+)$/;
 const MCP_SEARCH = new Set(["search", "find", "grep", "glob", "list", "tree"]);
 
-// `ov` CLI subcommands that open the files they name, and those that list matches.
+// `vk` CLI subcommands that open the files they name, and those that list matches.
 const CLI_READ = new Set(["read", "cat", "abstract", "overview"]);
 const CLI_SEARCH = new Set(["find", "search", "grep", "glob", "ls", "tree"]);
 
-// One `ov` / `vibeking` invocation at the start of a command or after ; & | (
-const CLI_CALL = /(?:^|[;&|(]\s*)(?:\S+=\S+\s+)*(?:ov|vibeking)\s+([a-z][\w-]*)([^;&|\n]*)/g;
+// One `vk` / `vibeking` invocation at the start of a command or after ; & | (
+const CLI_CALL = /(?:^|[;&|(]\s*)(?:\S+=\S+\s+)*(?:vk|vibeking)\s+([a-z][\w-]*)([^;&|\n]*)/g;
 
 // How one tool call reads VibeKing: the URIs it opens in full, and what it
 // searched for. Null when the call is not an VibeKing lookup (writes and
@@ -186,13 +186,13 @@ export function consulted(turn: Turn) {
   return { rows: list, byGroup, readInFull: list.filter((r) => r.isOpened).length };
 }
 
-// The collapsed card: "OV · 8 sources · 4 past events · 3 work memories · 1 read in full".
+// The collapsed card: "VK · 8 sources · 4 past events · 3 work memories · 1 read in full".
 export function summaryLine(c: ReturnType<typeof consulted>): string {
   const groups = (Object.keys(NOUN) as Group[])
     .filter((g) => c.byGroup[g] > 0)
     .map((g) => plural(c.byGroup[g], NOUN[g]));
   return [
-    "OV",
+    "VK",
     plural(c.rows.length, ["source", "sources"]),
     ...groups,
     c.readInFull ? `${c.readInFull} read in full` : "",

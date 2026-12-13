@@ -98,7 +98,7 @@ async def test_privacy_tools_describe_placeholder_resolution_and_permissions():
     assert tools["privacy_upsert"].annotations.destructiveHint is True
     resolve_tool = tools["privacy_resolve"]
     assert (
-        "{{ov_privacy:alice:vibe://~/privacy/credential/github#/values/pat}}"
+        "{{vk_privacy:alice:vibe://~/privacy/credential/github#/values/pat}}"
         in resolve_tool.description
     )
     assert "SKILL.md" in resolve_tool.description
@@ -226,7 +226,7 @@ async def test_privacy_tools_return_structured_errors_without_values():
         ("privacy_tree", {"category": "../credential"}, "INVALID_ARGUMENT"),
         (
             "privacy_resolve",
-            {"reference": "Authorization: Bearer {{ov_privacy:...}}"},
+            {"reference": "Authorization: Bearer {{vk_privacy:...}}"},
             "INVALID_ARGUMENT",
         ),
         (
@@ -970,7 +970,7 @@ async def test_mcp_middleware_sets_actor_peer_context():
     app.routes.append(Route("/mcp", endpoint=_IdentityASGIMiddleware(downstream), methods=["POST"]))
 
     transport = httpx.ASGITransport(app=app)
-    async with httpx.AsyncClient(transport=transport, base_url="http://ov.test") as client:
+    async with httpx.AsyncClient(transport=transport, base_url="http://vk.test") as client:
         response = await client.post(
             "/mcp",
             json={"jsonrpc": "2.0", "id": 1, "method": "ping"},
@@ -1005,7 +1005,7 @@ async def test_mcp_middleware_propagates_request_api_key(headers, expected_api_k
     app.routes.append(Route("/mcp", endpoint=_IdentityASGIMiddleware(downstream), methods=["POST"]))
 
     transport = httpx.ASGITransport(app=app)
-    async with httpx.AsyncClient(transport=transport, base_url="http://ov.test") as client:
+    async with httpx.AsyncClient(transport=transport, base_url="http://vk.test") as client:
         response = await client.post(
             "/mcp",
             json={"jsonrpc": "2.0", "id": 1, "method": "ping"},
@@ -1023,7 +1023,7 @@ async def test_mcp_middleware_rejects_invalid_actor_peer_header():
     app.routes.append(Route("/mcp", endpoint=_IdentityASGIMiddleware(downstream), methods=["POST"]))
 
     transport = httpx.ASGITransport(app=app)
-    async with httpx.AsyncClient(transport=transport, base_url="http://ov.test") as client:
+    async with httpx.AsyncClient(transport=transport, base_url="http://vk.test") as client:
         response = await client.post(
             "/mcp",
             json={"jsonrpc": "2.0", "id": 1, "method": "ping"},
@@ -1079,7 +1079,7 @@ async def test_read_batch(service):
         msg = blocked.content[0].text
         assert msg.startswith(f"INVALID_ARGUMENT: Binary file is not readable as text: {pdf_uri}.")
         assert f'Call the download tool with uri="{pdf_uri}"' in msg
-        assert f'ov get "{pdf_uri}" "./report.pdf"' in msg
+        assert f'vk get "{pdf_uri}" "./report.pdf"' in msg
     mixed = await mcp_endpoint.mcp.call_tool("read", {"uris": [visible, pdf_uri]})
     assert isinstance(mixed, list) and f"=== {visible} ===\nVisible batch content" in mixed[0].text
     assert (
@@ -1263,7 +1263,7 @@ async def test_read_video_returns_unsupported_hint(monkeypatch):
 
     video = await read("vibe://resources/demo.mp4")
     assert "no standard VideoContent" in video
-    assert 'ov get "vibe://resources/demo.mp4" "./demo.mp4"' in video
+    assert 'vk get "vibe://resources/demo.mp4" "./demo.mp4"' in video
     missing = await read("vibe://resources/missing.mp4")
     assert "not found" in missing.lower() and "VideoContent" not in missing
     directory = await read("vibe://resources/archive.mp4")
@@ -1309,7 +1309,7 @@ async def test_read_rejects_images_too_large_for_common_clients(monkeypatch):
     result = await read("vibe://resources/huge.png")
 
     assert "too large to inline" in result
-    assert 'ov get "vibe://resources/huge.png" "./huge.png"' in result
+    assert 'vk get "vibe://resources/huge.png" "./huge.png"' in result
     assert 'Call the download tool with uri="vibe://resources/huge.png"' in result
     read_file_bytes.assert_not_awaited()
 
@@ -1336,7 +1336,7 @@ async def test_read_rejects_media_batch_over_aggregate_limit_before_read(monkeyp
 
     assert isinstance(result, list)
     assert "combined media size" in result[3].text
-    assert f'ov get "{second_uri}" "./second.png"' in result[3].text
+    assert f'vk get "{second_uri}" "./second.png"' in result[3].text
     read_file_bytes.assert_awaited_once_with(first_uri, ctx=DEFAULT_CTX)
 
 
@@ -1815,13 +1815,13 @@ async def test_add_resource_local_path_uses_env_var_when_set(service, monkeypatc
     from vibeking.server.upload_token_store import upload_token_store
 
     upload_token_store.clear()
-    monkeypatch.setenv("VIBEKING_PUBLIC_BASE_URL", "https://my-ov.example.com")
+    monkeypatch.setenv("VIBEKING_PUBLIC_BASE_URL", "https://my-vk.example.com")
     monkeypatch.setattr(
         "vibeking.server.dependencies._server_config",
         ServerConfig(public_base_url="https://configured.example.com"),
     )
     result = await add_resource(path="/tmp/x.pdf")
-    assert "https://my-ov.example.com/api/v1/resources/temp_upload?token=" in result
+    assert "https://my-vk.example.com/api/v1/resources/temp_upload?token=" in result
     # Explicit source → no troubleshooting hint
     assert "VIBEKING_PUBLIC_BASE_URL is not set" not in result
     upload_token_store.clear()
@@ -1854,7 +1854,7 @@ async def test_add_resource_local_path_infers_from_x_forwarded_headers(service, 
     token = _request_url_ctx.set(
         {
             "x_forwarded_proto": "https",
-            "x_forwarded_host": "ov.public.example.com",
+            "x_forwarded_host": "vk.public.example.com",
             "host": "internal:1933",
         }
     )
@@ -1863,7 +1863,7 @@ async def test_add_resource_local_path_infers_from_x_forwarded_headers(service, 
     finally:
         _request_url_ctx.reset(token)
 
-    assert "https://ov.public.example.com/api/v1/resources/temp_upload?token=" in result
+    assert "https://vk.public.example.com/api/v1/resources/temp_upload?token=" in result
     # Inferred → hint must appear
     assert "VIBEKING_PUBLIC_BASE_URL" in result
     upload_token_store.clear()
@@ -1905,7 +1905,7 @@ async def test_download_mints_token_bound_to_identity_and_uri(monkeypatch, _clea
     ctx = RequestContext(
         UserIdentifier("acct", "alice"), Role.USER, actor_peer_id="bot-a"
     )
-    monkeypatch.setenv("VIBEKING_PUBLIC_BASE_URL", "https://ov.example.com/")
+    monkeypatch.setenv("VIBEKING_PUBLIC_BASE_URL", "https://vk.example.com/")
     token_ctx = _mcp_ctx.set(ctx)
     try:
         result = await download("vibe://~/specs/design.pdf")
@@ -1915,7 +1915,7 @@ async def test_download_mints_token_bound_to_identity_and_uri(monkeypatch, _clea
     stat.assert_awaited_once_with("vibe://user/alice/specs/design.pdf", ctx=ctx, skip_count=True)
     assert "vibe://user/alice/specs/design.pdf (design.pdf, 2.4 MB)" in result
     match = re.search(
-        r"curl -fL -o \./design\.pdf 'https://ov\.example\.com/api/v1/content/download"
+        r"curl -fL -o \./design\.pdf 'https://vk\.example\.com/api/v1/content/download"
         r"\?token=([A-Za-z0-9]+)'",
         result,
     )
@@ -1976,7 +1976,7 @@ async def test_download_checks_with_user_role_outside_api_key_mode(
             upload_signed_ttl_seconds=600,
         ),
     )
-    monkeypatch.setenv("VIBEKING_PUBLIC_BASE_URL", "https://ov.example.com")
+    monkeypatch.setenv("VIBEKING_PUBLIC_BASE_URL", "https://vk.example.com")
     ctx = RequestContext(UserIdentifier("default", "default"), Role.ROOT)
     token_ctx = _mcp_ctx.set(ctx)
     try:
@@ -1994,13 +1994,13 @@ async def test_download_inferred_base_url_adds_operator_note(monkeypatch, _clear
         monkeypatch, AsyncMock(return_value={"name": "a.bin", "size": 10, "isDir": False})
     )
     monkeypatch.delenv("VIBEKING_PUBLIC_BASE_URL", raising=False)
-    token = _request_url_ctx.set({"x_forwarded_host": "ov.public.example.com"})
+    token = _request_url_ctx.set({"x_forwarded_host": "vk.public.example.com"})
     try:
         result = await download("vibe://resources/a.bin")
     finally:
         _request_url_ctx.reset(token)
 
-    assert "https://ov.public.example.com/api/v1/content/download?token=" in result
+    assert "https://vk.public.example.com/api/v1/content/download?token=" in result
     assert "(a.bin, 10 B)" in result
     assert "VIBEKING_PUBLIC_BASE_URL is not set" in result
 
@@ -2043,7 +2043,7 @@ async def test_add_resource_remote_async_result_exposes_task_id(service, monkeyp
         captured.update(kwargs)
         return {
             "status": "accepted",
-            "task_id": "ov-task-123",
+            "task_id": "vk-task-123",
             "connector_task_key": "connector-task-456",
         }
 
@@ -2051,7 +2051,7 @@ async def test_add_resource_remote_async_result_exposes_task_id(service, monkeyp
 
     result = await add_resource(path="tos://bucket/docs", parent="vibe://resources/imports")
 
-    assert "task_id: ov-task-123" in result
+    assert "task_id: vk-task-123" in result
     assert "processing in background" in result
     assert captured["parent"] == "vibe://resources/imports"
     assert captured["create_parent"] is True
@@ -2064,7 +2064,7 @@ async def test_add_resource_declared_add_type_is_forwarded(service, monkeypatch)
     async def fake_add_resource(*, path, ctx, **kwargs):
         captured["path"] = path
         captured.update(kwargs)
-        return {"task_id": "ov-task-123"}
+        return {"task_id": "vk-task-123"}
 
     monkeypatch.setattr(service.resources, "add_resource", fake_add_resource)
 
@@ -2076,7 +2076,7 @@ async def test_add_resource_declared_add_type_is_forwarded(service, monkeypatch)
         to="vibe://resources/feishu",
     )
 
-    assert "task_id: ov-task-123" in result
+    assert "task_id: vk-task-123" in result
     assert captured["path"] == "space:home"
     assert captured["add_type"] == "feishu"
     assert captured["to"] == "vibe://resources/feishu"
@@ -2729,7 +2729,7 @@ async def test_mcp_middleware_stamps_and_uses_root_identity_for_home_alias():
         await app(scope, receive, send)
 
     transport = httpx.ASGITransport(app=seed_root_span)
-    async with httpx.AsyncClient(transport=transport, base_url="http://ov.test") as client:
+    async with httpx.AsyncClient(transport=transport, base_url="http://vk.test") as client:
         response = await client.post(
             "/mcp",
             json={"jsonrpc": "2.0", "id": 1, "method": "ping"},

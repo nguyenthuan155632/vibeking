@@ -376,7 +376,7 @@ class FilteredKnnOptions(BaseModel):
 class PgvectorConfig(BaseModel):
     """PostgreSQL + pgvector. Credentials are resolved from a DSN environment variable."""
 
-    dsn_env: str = Field(default="OV_POSTGRES_DSN", min_length=1)
+    dsn_env: str = Field(default="VK_POSTGRES_DSN", min_length=1)
     index_type: Literal["flat", "hnsw"] = "flat"
     connection_pool_min_size: int = Field(default=1, ge=1)
     connection_pool_max_size: int = Field(default=10, ge=1)

@@ -6,7 +6,7 @@ import { resolve as resolvePath } from "node:path";
 
 import { loadAgentHookConfig, resolveNativeSessionId } from "../lib/agent-hook-runtime.mjs";
 import { createLogger } from "../lib/debug-log.mjs";
-import { ovSessionId } from "../lib/flow/tool.mjs";
+import { vkSessionId } from "../lib/flow/tool.mjs";
 import { toMcpProxyConfig } from "../lib/mcp-proxy-config.mjs";
 import { createVibeKingMcpProxy } from "../lib/mcp-proxy-core.mjs";
 import { loadHost } from "../hosts/index.mjs";
@@ -23,14 +23,14 @@ export function readProxyConfig(env = process.env, client = env.VIBEKING_HOOK_SO
 
 /**
  * How a host that names the calling session in each tool call's `_meta` fills
- * `session_history`'s `session`: the OV id its hooks capture that session
+ * `session_history`'s `session`: the VK id its hooks capture that session
  * into. Null for a host whose calls do not say.
  */
 export function historySessionFor(host) {
   if (!host?.mcpSession) return null;
   return (params) => {
     const id = host.mcpSession(params?._meta || {});
-    return id ? ovSessionId(host, resolveNativeSessionId({ session_id: id })) : "";
+    return id ? vkSessionId(host, resolveNativeSessionId({ session_id: id })) : "";
   };
 }
 

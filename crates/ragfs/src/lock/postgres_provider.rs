@@ -63,7 +63,7 @@ BEGIN
         $function$;
     END IF;
 END $prefix$;
-CREATE TABLE IF NOT EXISTS public.ov_pathlock_tokens (
+CREATE TABLE IF NOT EXISTS public.vk_pathlock_tokens (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     namespace TEXT COLLATE "C" NOT NULL,
     path TEXT COLLATE "C" NOT NULL,
@@ -81,24 +81,24 @@ BEGIN
       FROM pg_constraint c
       CROSS JOIN LATERAL unnest(c.conkey) WITH ORDINALITY k(attnum, ordinality)
       JOIN pg_attribute a ON a.attrelid=c.conrelid AND a.attnum=k.attnum
-      WHERE c.conrelid='public.ov_pathlock_tokens'::regclass AND c.contype='p'
+      WHERE c.conrelid='public.vk_pathlock_tokens'::regclass AND c.contype='p'
       GROUP BY c.conname;
     IF key_columns = ARRAY['namespace','path'] THEN
-        ALTER TABLE public.ov_pathlock_tokens
+        ALTER TABLE public.vk_pathlock_tokens
             ADD COLUMN id UUID NOT NULL DEFAULT gen_random_uuid();
-        EXECUTE format('ALTER TABLE public.ov_pathlock_tokens DROP CONSTRAINT %I', key_name);
-        ALTER TABLE public.ov_pathlock_tokens ADD PRIMARY KEY(id);
-        DROP INDEX IF EXISTS public.ov_pathlock_expiry;
+        EXECUTE format('ALTER TABLE public.vk_pathlock_tokens DROP CONSTRAINT %I', key_name);
+        ALTER TABLE public.vk_pathlock_tokens ADD PRIMARY KEY(id);
+        DROP INDEX IF EXISTS public.vk_pathlock_expiry;
     ELSIF key_columns IS DISTINCT FROM ARRAY['id'] THEN
         RAISE EXCEPTION 'Unsupported PostgreSQL PathLock schema';
     END IF;
 END $migration$;
-CREATE INDEX IF NOT EXISTS ov_pathlock_lookup
-    ON public.ov_pathlock_tokens(md5(namespace),md5(path));
-CREATE INDEX IF NOT EXISTS ov_pathlock_expiry
-    ON public.ov_pathlock_tokens(md5(namespace),time_ns);
-CREATE INDEX IF NOT EXISTS ov_pathlock_subtree_prefix_2048
-    ON public.ov_pathlock_tokens(md5(namespace),public.path_prefix_2048(path));
+CREATE INDEX IF NOT EXISTS vk_pathlock_lookup
+    ON public.vk_pathlock_tokens(md5(namespace),md5(path));
+CREATE INDEX IF NOT EXISTS vk_pathlock_expiry
+    ON public.vk_pathlock_tokens(md5(namespace),time_ns);
+CREATE INDEX IF NOT EXISTS vk_pathlock_subtree_prefix_2048
+    ON public.vk_pathlock_tokens(md5(namespace),public.path_prefix_2048(path));
 "#;
 
 #[derive(Debug, PartialEq, Eq)]
@@ -130,7 +130,7 @@ fn inspect_schema(tx: &mut Transaction<'_>) -> PathLockResult<SchemaState> {
         .query_opt(
             "SELECT c.oid, c.relkind::text FROM pg_catalog.pg_class c
              JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace
-             WHERE n.nspname='public' AND c.relname='ov_pathlock_tokens'",
+             WHERE n.nspname='public' AND c.relname='vk_pathlock_tokens'",
             &[],
         )
         .map_err(db_error)?;
@@ -228,9 +228,9 @@ fn inspect_schema(tx: &mut Transaction<'_>) -> PathLockResult<SchemaState> {
     }
 
     for (name, second_key) in [
-        ("ov_pathlock_lookup", "md5(path)"),
-        ("ov_pathlock_expiry", "time_ns"),
-        ("ov_pathlock_subtree_prefix_2048", "path_prefix_2048(path)"),
+        ("vk_pathlock_lookup", "md5(path)"),
+        ("vk_pathlock_expiry", "time_ns"),
+        ("vk_pathlock_subtree_prefix_2048", "path_prefix_2048(path)"),
     ] {
         let index = tx
             .query_opt(
@@ -249,7 +249,7 @@ fn inspect_schema(tx: &mut Transaction<'_>) -> PathLockResult<SchemaState> {
             .map_err(db_error)?;
         if let Some(index) = index {
             // The legacy expiry index is deliberately replaced during migration.
-            if legacy && name == "ov_pathlock_expiry" {
+            if legacy && name == "vk_pathlock_expiry" {
                 continue;
             }
             if index.get::<_, Option<bool>>(0) != Some(true)
@@ -394,7 +394,7 @@ impl TxStore<'_, '_> {
         let count = self
             .tx
             .execute(
-                "DELETE FROM public.ov_pathlock_tokens
+                "DELETE FROM public.vk_pathlock_tokens
                  WHERE md5(namespace)=md5($1) AND namespace=$1
                  AND md5(path)=md5($2) AND path=$2",
                 &[&self.namespace, &path],
@@ -413,7 +413,7 @@ impl HolderStore for TxStore<'_, '_> {
         let value = self
             .tx
             .query_opt(
-                "SELECT token FROM public.ov_pathlock_tokens
+                "SELECT token FROM public.vk_pathlock_tokens
                  WHERE md5(namespace)=md5($1) AND namespace=$1
                  AND md5(path)=md5($2) AND path=$2",
                 &[&self.namespace, &path],
@@ -436,7 +436,7 @@ impl HolderStore for TxStore<'_, '_> {
         let updated = self
             .tx
             .execute(
-                "UPDATE public.ov_pathlock_tokens SET owner=$3,time_ns=$4,token=$5
+                "UPDATE public.vk_pathlock_tokens SET owner=$3,time_ns=$4,token=$5
                  WHERE md5(namespace)=md5($1) AND namespace=$1
                  AND md5(path)=md5($2) AND path=$2",
                 &[
@@ -451,7 +451,7 @@ impl HolderStore for TxStore<'_, '_> {
         if updated == 0 {
             self.tx
                 .execute(
-                    "INSERT INTO public.ov_pathlock_tokens(namespace,path,owner,time_ns,token)
+                    "INSERT INTO public.vk_pathlock_tokens(namespace,path,owner,time_ns,token)
                  VALUES ($1,$2,$3,$4,$5)",
                     &[
                         &self.namespace,
@@ -478,7 +478,7 @@ impl HolderStore for TxStore<'_, '_> {
             let count = self
                 .tx
                 .execute(
-                    "DELETE FROM public.ov_pathlock_tokens
+                    "DELETE FROM public.vk_pathlock_tokens
                      WHERE md5(namespace)=md5($1) AND namespace=$1
                      AND md5(path)=md5($2) AND path=$2 AND owner<>$3 AND time_ns<$4",
                     &[&self.namespace, &path, &owner, &timestamp(stale)],
@@ -493,7 +493,7 @@ impl HolderStore for TxStore<'_, '_> {
         let count = self
             .tx
             .execute(
-                "DELETE FROM public.ov_pathlock_tokens
+                "DELETE FROM public.vk_pathlock_tokens
              WHERE md5(namespace)=md5($1) AND namespace=$1 AND owner<>$2
              AND time_ns<$3 AND (
                  (md5(path)=md5($4) AND path=$4) OR
@@ -534,7 +534,7 @@ impl HolderStore for TxStore<'_, '_> {
         // comparison must be inclusive; full C-collated paths resolve ties.
         self.tx
             .query_opt(
-                "SELECT path,token FROM public.ov_pathlock_tokens
+                "SELECT path,token FROM public.vk_pathlock_tokens
              WHERE md5(namespace)=md5($1) AND namespace=$1
              AND public.path_prefix_2048(path)>=public.path_prefix_2048($2)
              AND public.path_prefix_2048(path)<=public.path_prefix_2048($3)
@@ -584,7 +584,7 @@ impl PostgresPathLockProvider {
             PathLockError::InvalidRequest("invalid PostgreSQL connection configuration".into())
         })?;
         config.connect_timeout(CONNECT_TIMEOUT);
-        config.application_name(&format!("ov-pathlock:{namespace}"));
+        config.application_name(&format!("vk-pathlock:{namespace}"));
         let mut client = connect(&config)?;
         // Read catalogs after the initialization gate using a fresh snapshot,
         // even if the connection defaults to Repeatable Read.
@@ -780,8 +780,8 @@ impl PathLockProvider for PostgresPathLockProvider {
             let cleaned = store
                 .tx
                 .execute(
-                    "DELETE FROM public.ov_pathlock_tokens WHERE id IN (
-                 SELECT id FROM public.ov_pathlock_tokens
+                    "DELETE FROM public.vk_pathlock_tokens WHERE id IN (
+                 SELECT id FROM public.vk_pathlock_tokens
                  WHERE md5(namespace)=md5($1) AND namespace=$1
                  AND time_ns<$2 AND owner<>$3 LIMIT 256)",
                     &[&store.namespace, &timestamp(stale), &owner],
@@ -964,7 +964,7 @@ impl PathLockProvider for PostgresPathLockProvider {
             store
                 .tx
                 .query(
-                    "SELECT path FROM public.ov_pathlock_tokens
+                    "SELECT path FROM public.vk_pathlock_tokens
                  WHERE md5(namespace)=md5($1) AND namespace=$1
                  AND public.path_prefix_2048(path)>=public.path_prefix_2048($2)
                  AND public.path_prefix_2048(path)<=public.path_prefix_2048($3)
@@ -1025,7 +1025,7 @@ mod cache_tests {
     async fn provider(namespace: &str) -> PostgresPathLockProvider {
         let namespace = namespace.to_owned();
         tokio::task::spawn_blocking(move || {
-            PostgresPathLockProvider::from_env("OV_TEST_PG_DSN", &namespace, 30.0).unwrap()
+            PostgresPathLockProvider::from_env("VK_TEST_PG_DSN", &namespace, 30.0).unwrap()
         })
         .await
         .unwrap()
@@ -1036,7 +1036,7 @@ mod cache_tests {
     }
 
     #[tokio::test]
-    #[ignore = "requires OV_TEST_PG_DSN"]
+    #[ignore = "requires VK_TEST_PG_DSN"]
     async fn cached_reads_observe_insert_update_delete_and_return_independent_snapshots() {
         let p = provider(&format!("cache-test-{}", uuid::Uuid::new_v4())).await;
         p.run(|store| {
@@ -1054,7 +1054,7 @@ mod cache_tests {
             let persisted = store
                 .tx
                 .query_one(
-                    "SELECT token FROM public.ov_pathlock_tokens WHERE namespace=$1 AND path='/a'",
+                    "SELECT token FROM public.vk_pathlock_tokens WHERE namespace=$1 AND path='/a'",
                     &[&store.namespace],
                 )
                 .map_err(db_error)?;
@@ -1071,7 +1071,7 @@ mod cache_tests {
     }
 
     #[tokio::test]
-    #[ignore = "requires OV_TEST_PG_DSN"]
+    #[ignore = "requires VK_TEST_PG_DSN"]
     async fn stale_cleanup_invalidates_only_affected_paths_and_preserves_survivors() {
         let p = provider(&format!("cache-test-{}", uuid::Uuid::new_v4())).await;
         p.run(|store| {
@@ -1120,7 +1120,7 @@ mod cache_tests {
     }
 
     #[tokio::test]
-    #[ignore = "requires OV_TEST_PG_DSN"]
+    #[ignore = "requires VK_TEST_PG_DSN"]
     async fn cache_does_not_cross_transactions_or_hide_other_provider_updates() {
         let ns = format!("cache-test-{}", uuid::Uuid::new_v4());
         let first = provider(&ns).await;
@@ -1146,7 +1146,7 @@ mod cache_tests {
     }
 
     #[tokio::test]
-    #[ignore = "requires OV_TEST_PG_DSN"]
+    #[ignore = "requires VK_TEST_PG_DSN"]
     async fn rollback_discards_cached_insert_update_and_delete() {
         let p = provider(&format!("cache-test-{}", uuid::Uuid::new_v4())).await;
         p.try_create_token("/existing", &value("owner", 100))
@@ -1191,7 +1191,7 @@ mod cache_tests {
     }
 
     #[tokio::test]
-    #[ignore = "requires OV_TEST_PG_DSN"]
+    #[ignore = "requires VK_TEST_PG_DSN"]
     async fn batch_reads_shared_ancestors_once_and_preserves_holders_on_upgrade() {
         let p = provider(&format!("cache-test-{}", uuid::Uuid::new_v4())).await;
         p.run(|store| {
@@ -1246,7 +1246,7 @@ mod connection_tests {
     async fn provider(namespace: &str) -> PostgresPathLockProvider {
         let namespace = namespace.to_owned();
         tokio::task::spawn_blocking(move || {
-            PostgresPathLockProvider::from_env("OV_TEST_PG_DSN", &namespace, 30.0).unwrap()
+            PostgresPathLockProvider::from_env("VK_TEST_PG_DSN", &namespace, 30.0).unwrap()
         })
         .await
         .unwrap()
@@ -1299,7 +1299,7 @@ mod connection_tests {
     }
 
     #[tokio::test]
-    #[ignore = "requires OV_TEST_PG_DSN"]
+    #[ignore = "requires VK_TEST_PG_DSN"]
     async fn business_conflicts_reuse_connection_after_confirmed_rollback() {
         let namespace = format!("connection-test-{}", uuid::Uuid::new_v4());
         let owner = provider(&namespace).await;
@@ -1371,7 +1371,7 @@ mod connection_tests {
     }
 
     #[tokio::test]
-    #[ignore = "requires OV_TEST_PG_DSN"]
+    #[ignore = "requires VK_TEST_PG_DSN"]
     async fn sql_and_rollback_errors_discard_connection() {
         let namespace = format!("connection-test-{}", uuid::Uuid::new_v4());
         let provider = provider(&namespace).await;
@@ -1391,7 +1391,7 @@ mod connection_tests {
                     .query_one("SELECT pg_backend_pid()", &[])
                     .map_err(db_error)?
                     .get(0);
-                let dsn = std::env::var("OV_TEST_PG_DSN").unwrap();
+                let dsn = std::env::var("VK_TEST_PG_DSN").unwrap();
                 let mut admin = Client::connect(&dsn, postgres::NoTls).unwrap();
                 assert!(admin
                     .query_one("SELECT pg_terminate_backend($1)", &[&pid])
@@ -1412,7 +1412,7 @@ mod connection_tests {
     }
 
     #[tokio::test]
-    #[ignore = "requires OV_TEST_PG_DSN"]
+    #[ignore = "requires VK_TEST_PG_DSN"]
     async fn commit_error_discards_connection_without_replaying_operation() {
         let namespace = format!("connection-test-{}", uuid::Uuid::new_v4());
         let provider = provider(&namespace).await;
@@ -1426,10 +1426,10 @@ mod connection_tests {
                 store
                     .tx
                     .batch_execute(
-                        "CREATE TEMP TABLE ov_pathlock_commit_failure (
+                        "CREATE TEMP TABLE vk_pathlock_commit_failure (
                              id INT PRIMARY KEY DEFERRABLE INITIALLY DEFERRED
                          );
-                         INSERT INTO ov_pathlock_commit_failure VALUES (1),(1)",
+                         INSERT INTO vk_pathlock_commit_failure VALUES (1),(1)",
                     )
                     .map_err(db_error)
             })
@@ -1451,8 +1451,8 @@ mod schema_tests {
     // The runtime user needs CONNECT, public USAGE, table DML and function
     // EXECUTE, but must not own the table or have public CREATE.
     fn provisioned_schema() -> (Client, String) {
-        let admin_dsn = std::env::var("OV_TEST_PG_SCHEMA_ADMIN_DSN").unwrap();
-        let runtime_dsn = std::env::var("OV_TEST_PG_SCHEMA_RUNTIME_DSN").unwrap();
+        let admin_dsn = std::env::var("VK_TEST_PG_SCHEMA_ADMIN_DSN").unwrap();
+        let runtime_dsn = std::env::var("VK_TEST_PG_SCHEMA_RUNTIME_DSN").unwrap();
         let mut admin = Client::connect(&admin_dsn, postgres::NoTls).unwrap();
         let mut tx = admin.transaction().unwrap();
         tx.batch_execute(SET_TIMEOUTS).unwrap();
@@ -1469,7 +1469,7 @@ mod schema_tests {
                         has_table_privilege(c.oid,'SELECT,INSERT,UPDATE,DELETE'),
                         has_function_privilege('public.path_prefix_2048(text)','EXECUTE')
                  FROM pg_catalog.pg_class c
-                 WHERE c.oid='public.ov_pathlock_tokens'::regclass",
+                 WHERE c.oid='public.vk_pathlock_tokens'::regclass",
                 &[],
             )
             .unwrap();
@@ -1494,7 +1494,7 @@ mod schema_tests {
     }
 
     #[tokio::test]
-    #[ignore = "requires separate OV_TEST_PG_SCHEMA_ADMIN_DSN and OV_TEST_PG_SCHEMA_RUNTIME_DSN"]
+    #[ignore = "requires separate VK_TEST_PG_SCHEMA_ADMIN_DSN and VK_TEST_PG_SCHEMA_RUNTIME_DSN"]
     async fn provisioned_schema_runtime_role_can_build_and_use_locks() {
         use crate::core::builder::{build_default_stack, RagfsConfig};
         use crate::lock::PathLockConfig;
@@ -1507,7 +1507,7 @@ mod schema_tests {
             pathlock: PathLockConfig {
                 provider: "postgres".into(),
                 service_name: Some(namespace.clone()),
-                postgres_dsn_env: Some("OV_TEST_PG_SCHEMA_RUNTIME_DSN".into()),
+                postgres_dsn_env: Some("VK_TEST_PG_SCHEMA_RUNTIME_DSN".into()),
                 ..PathLockConfig::default()
             },
             ..RagfsConfig::default()
@@ -1536,13 +1536,13 @@ mod schema_tests {
     }
 
     #[test]
-    #[ignore = "requires separate OV_TEST_PG_SCHEMA_ADMIN_DSN and OV_TEST_PG_SCHEMA_RUNTIME_DSN"]
+    #[ignore = "requires separate VK_TEST_PG_SCHEMA_ADMIN_DSN and VK_TEST_PG_SCHEMA_RUNTIME_DSN"]
     fn provisioned_schema_rejects_missing_and_incompatible_objects() {
         let (mut admin, runtime_role) = provisioned_schema();
         let set_role = format!("SET LOCAL ROLE \"{}\"", runtime_role.replace('"', "\"\""));
         let legacy_sql = r#"
-            DROP TABLE public.ov_pathlock_tokens;
-            CREATE TABLE public.ov_pathlock_tokens (
+            DROP TABLE public.vk_pathlock_tokens;
+            CREATE TABLE public.vk_pathlock_tokens (
                 namespace TEXT COLLATE "C" NOT NULL,
                 path TEXT COLLATE "C" NOT NULL,
                 owner TEXT NOT NULL,
@@ -1550,29 +1550,29 @@ mod schema_tests {
                 token TEXT NOT NULL,
                 PRIMARY KEY(namespace,path)
             );
-            CREATE INDEX ov_pathlock_expiry ON public.ov_pathlock_tokens(namespace,time_ns);
+            CREATE INDEX vk_pathlock_expiry ON public.vk_pathlock_tokens(namespace,time_ns);
         "#;
         for (mutation, expected_error) in [
-            ("DROP INDEX public.ov_pathlock_lookup", "migration"),
+            ("DROP INDEX public.vk_pathlock_lookup", "migration"),
             ("DROP FUNCTION public.path_prefix_2048(text) CASCADE", "migration"),
             (legacy_sql, "migration"),
             (
-                "DROP INDEX public.ov_pathlock_lookup;
-                 CREATE INDEX ov_pathlock_lookup ON public.ov_pathlock_tokens(md5(path),md5(namespace))",
+                "DROP INDEX public.vk_pathlock_lookup;
+                 CREATE INDEX vk_pathlock_lookup ON public.vk_pathlock_tokens(md5(path),md5(namespace))",
                 "Incompatible",
             ),
             (
-                "DROP INDEX public.ov_pathlock_lookup;
-                 CREATE INDEX ov_pathlock_lookup ON public.ov_pathlock_tokens(md5(namespace),md5(path))
+                "DROP INDEX public.vk_pathlock_lookup;
+                 CREATE INDEX vk_pathlock_lookup ON public.vk_pathlock_tokens(md5(namespace),md5(path))
                  WHERE owner='partial'",
                 "Incompatible",
             ),
             (
-                "ALTER TABLE public.ov_pathlock_tokens ALTER COLUMN id DROP DEFAULT",
+                "ALTER TABLE public.vk_pathlock_tokens ALTER COLUMN id DROP DEFAULT",
                 "Incompatible",
             ),
             (
-                "ALTER TABLE public.ov_pathlock_tokens ALTER COLUMN time_ns TYPE TEXT COLLATE \"default\"",
+                "ALTER TABLE public.vk_pathlock_tokens ALTER COLUMN time_ns TYPE TEXT COLLATE \"default\"",
                 "Incompatible",
             ),
             (
@@ -1591,10 +1591,10 @@ mod schema_tests {
             tx.rollback().unwrap();
         }
         for (mutation, preserve_lease) in [
-            ("DROP INDEX public.ov_pathlock_subtree_prefix_2048", true),
+            ("DROP INDEX public.vk_pathlock_subtree_prefix_2048", true),
             (legacy_sql, true),
             (
-                "DROP TABLE public.ov_pathlock_tokens; DROP FUNCTION public.path_prefix_2048(text)",
+                "DROP TABLE public.vk_pathlock_tokens; DROP FUNCTION public.path_prefix_2048(text)",
                 false,
             ),
         ] {
@@ -1603,7 +1603,7 @@ mod schema_tests {
             tx.batch_execute(mutation).unwrap();
             if preserve_lease {
                 tx.batch_execute(
-                    "INSERT INTO public.ov_pathlock_tokens(namespace,path,owner,time_ns,token)
+                    "INSERT INTO public.vk_pathlock_tokens(namespace,path,owner,time_ns,token)
                      VALUES ('schema-test','/held','owner',repeat('0',39),'preserved')",
                 )
                 .unwrap();
@@ -1614,7 +1614,7 @@ mod schema_tests {
             if preserve_lease {
                 assert_eq!(
                     tx.query_one(
-                        "SELECT token FROM public.ov_pathlock_tokens WHERE namespace='schema-test' AND path='/held'",
+                        "SELECT token FROM public.vk_pathlock_tokens WHERE namespace='schema-test' AND path='/held'",
                         &[],
                     ).unwrap().get::<_, String>(0),
                     "preserved"
@@ -1625,9 +1625,9 @@ mod schema_tests {
     }
 
     #[test]
-    #[ignore = "requires OV_TEST_PG_DSN"]
+    #[ignore = "requires VK_TEST_PG_DSN"]
     fn schema_initialization_and_legacy_migration_preserve_records() {
-        let dsn = std::env::var("OV_TEST_PG_DSN").unwrap();
+        let dsn = std::env::var("VK_TEST_PG_DSN").unwrap();
         // Use session-local tables: migration tests must not replace the shared
         // integration-test table or interfere with other running providers.
         let sql = INITIALIZE_SCHEMA.replace("public.", "pg_temp.");
@@ -1637,7 +1637,7 @@ mod schema_tests {
             let mut tx = client.transaction().unwrap();
             if legacy {
                 tx.batch_execute(
-                    r#"CREATE TEMP TABLE ov_pathlock_tokens (
+                    r#"CREATE TEMP TABLE vk_pathlock_tokens (
                         namespace TEXT COLLATE "C" NOT NULL,
                         path TEXT COLLATE "C" NOT NULL,
                         owner TEXT NOT NULL,
@@ -1645,8 +1645,8 @@ mod schema_tests {
                         token TEXT NOT NULL,
                         PRIMARY KEY(namespace,path)
                     );
-                    CREATE INDEX ov_pathlock_expiry ON ov_pathlock_tokens(namespace,time_ns);
-                    INSERT INTO ov_pathlock_tokens VALUES
+                    CREATE INDEX vk_pathlock_expiry ON vk_pathlock_tokens(namespace,time_ns);
+                    INSERT INTO vk_pathlock_tokens VALUES
                         ('old','/held','owner',repeat('0',39),'preserved');"#,
                 )
                 .unwrap();
@@ -1656,7 +1656,7 @@ mod schema_tests {
                     .unwrap();
                 assert_eq!(
                     tx.query_one(
-                        "SELECT token FROM pg_temp.ov_pathlock_tokens
+                        "SELECT token FROM pg_temp.vk_pathlock_tokens
                          WHERE namespace='old' AND path='/held'",
                         &[],
                     )
@@ -1667,7 +1667,7 @@ mod schema_tests {
                 assert_eq!(
                     tx.query_one(
                         "SELECT count(*) FROM pg_attribute
-                         WHERE attrelid='pg_temp.ov_pathlock_tokens'::regclass
+                         WHERE attrelid='pg_temp.vk_pathlock_tokens'::regclass
                          AND attname='id' AND NOT attisdropped",
                         &[],
                     )
@@ -1685,12 +1685,12 @@ mod schema_tests {
             }
             if schema == "uuid" {
                 let old_sql = sql
-                    .split("CREATE INDEX IF NOT EXISTS ov_pathlock_subtree_prefix_2048")
+                    .split("CREATE INDEX IF NOT EXISTS vk_pathlock_subtree_prefix_2048")
                     .next()
                     .unwrap();
                 tx.batch_execute(old_sql).unwrap();
                 tx.batch_execute(
-                    "INSERT INTO pg_temp.ov_pathlock_tokens(namespace,path,owner,time_ns,token)
+                    "INSERT INTO pg_temp.vk_pathlock_tokens(namespace,path,owner,time_ns,token)
                      VALUES ('old','/held','owner',repeat('0',39),'preserved')",
                 )
                 .unwrap();
@@ -1699,7 +1699,7 @@ mod schema_tests {
             if schema != "fresh" {
                 let row = tx
                     .query_one(
-                        "SELECT id::text,token FROM pg_temp.ov_pathlock_tokens
+                        "SELECT id::text,token FROM pg_temp.vk_pathlock_tokens
                      WHERE namespace='old' AND path='/held'",
                         &[],
                     )
@@ -1709,7 +1709,7 @@ mod schema_tests {
                 tx.batch_execute(&sql).unwrap();
                 let row = tx
                     .query_one(
-                        "SELECT id::text,token FROM pg_temp.ov_pathlock_tokens
+                        "SELECT id::text,token FROM pg_temp.vk_pathlock_tokens
                      WHERE namespace='old' AND path='/held'",
                         &[],
                     )
@@ -1723,7 +1723,7 @@ mod schema_tests {
                 .query(
                     "SELECT indexdef FROM pg_indexes
                  WHERE schemaname=(SELECT nspname FROM pg_namespace
-                     WHERE oid=pg_my_temp_schema()) AND tablename='ov_pathlock_tokens'",
+                     WHERE oid=pg_my_temp_schema()) AND tablename='vk_pathlock_tokens'",
                     &[],
                 )
                 .unwrap();

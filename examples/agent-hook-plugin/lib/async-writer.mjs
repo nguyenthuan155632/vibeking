@@ -4,12 +4,12 @@
  * When `cfg.writePathAsync` is true and we're not already the worker, we:
  *   1. Drain the parent's stdin (the hook payload)
  *   2. Emit the harness-specific approve/no-op response on stdout immediately
- *   3. Spawn a detached clone of ourselves with env OV_HOOK_WORKER=1
+ *   3. Spawn a detached clone of ourselves with env VK_HOOK_WORKER=1
  *   4. Feed the drained payload to the worker's stdin, unref, and exit
  *
  * The worker re-enters the same script, maybeDetach returns false (because
- * OV_HOOK_WORKER=1), and the hook's normal synchronous code path reads its
- * own stdin and runs the OV HTTP work with nobody waiting.
+ * VK_HOOK_WORKER=1), and the hook's normal synchronous code path reads its
+ * own stdin and runs the VK HTTP work with nobody waiting.
  *
  * Call this BEFORE the hook reads stdin itself. When it returns true, the
  * caller must `return` out of main() immediately.
@@ -17,7 +17,7 @@
 
 import { spawn } from "node:child_process";
 
-const WORKER_ENV = "OV_HOOK_WORKER";
+const WORKER_ENV = "VK_HOOK_WORKER";
 
 export async function maybeDetach(cfg, { approve }) {
   if (!cfg.writePathAsync) return false;

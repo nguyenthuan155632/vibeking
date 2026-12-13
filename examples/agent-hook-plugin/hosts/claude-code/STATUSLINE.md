@@ -36,11 +36,11 @@ The default composition runs left to right, joined by ` │ `. Segments are cond
 
 | Segment       | Example                | Color  | Shows when                                                                                                            |
 |---------------|------------------------|--------|-----------------------------------------------------------------------------------------------------------------------|
-| Health        | `OV ✓`                 | green  | server reachable in ≤1 s                                                                                              |
-|               | `OV ⚠ slow`            | yellow | probe timed out (>1 s) — server may be alive but lagging                                                              |
-|               | `OV ✗ offline`         | red    | probe errored (refused, DNS fail, network down)                                                                       |
-|               | `OV ⚡ bypass`         | yellow | session matched `VIBEKING_BYPASS_SESSION` or `*_PATTERNS`                                                           |
-| Model · ctx   | `Fable 5 · ctx 42%`    | dim / by usage | always, when CC's statusline payload carries `model` / `context_window`. Registering a custom statusLine replaces CC's native context indicator, so this reproduces it: `<70%` dim, `70–89%` yellow, `≥90%` red (native thresholds). Hide with `VIBEKING_STATUSLINE_CTX=off`. Shows in bypass mode too — it describes the CC conversation, not OV |
+| Health        | `VK ✓`                 | green  | server reachable in ≤1 s                                                                                              |
+|               | `VK ⚠ slow`            | yellow | probe timed out (>1 s) — server may be alive but lagging                                                              |
+|               | `VK ✗ offline`         | red    | probe errored (refused, DNS fail, network down)                                                                       |
+|               | `VK ⚡ bypass`         | yellow | session matched `VIBEKING_BYPASS_SESSION` or `*_PATTERNS`                                                           |
+| Model · ctx   | `Fable 5 · ctx 42%`    | dim / by usage | always, when CC's statusline payload carries `model` / `context_window`. Registering a custom statusLine replaces CC's native context indicator, so this reproduces it: `<70%` dim, `70–89%` yellow, `≥90%` red (native thresholds). Hide with `VIBEKING_STATUSLINE_CTX=off`. Shows in bypass mode too — it describes the CC conversation, not VK |
 | Recall        | `↩ 6 mem · 50ms`        | dim    | last user prompt actually injected memories; latency is the recall round-trip                                                    |
 | Capture       | `✎ 573/20k · 2 arch`   | dim    | tokens pending toward the next archive (sawtooth — resets on commit), `2 arch` = archives produced this session       |
 |               | `✎ committed · 2 arch` | dim    | the turn that just finished produced an archive                                                                       |
@@ -86,12 +86,12 @@ Claude Code runs a single `.statusLine.command`. To run **both** this statusline
 ```bash
 #!/usr/bin/env bash
 INPUT=$(cat)
-ov=$(node "$PLUGIN/scripts/statusline.mjs" <<<"$INPUT")
+vk=$(node "$PLUGIN/scripts/statusline.mjs" <<<"$INPUT")
 mine=$(your_other_statusline <<<"$INPUT")
-printf '%s  %s\n' "$mine" "$ov"
+printf '%s  %s\n' "$mine" "$vk"
 ```
 
-Then point `.statusLine.command` at that wrapper. Keep the OV portion last so it gets truncated (not your line) when the terminal narrows.
+Then point `.statusLine.command` at that wrapper. Keep the VK portion last so it gets truncated (not your line) when the terminal narrows.
 
 ### Tighten or relax the network timeout
 
@@ -142,7 +142,7 @@ For an assistant adding a segment that consumes existing state. All files live u
   "committed": false,                // true on the turn a commit happened
   "commit_count": 2,                 // total archives in this session
   "total_message_count": 412,
-  "ov_session_id": "cc-62e5af67...",
+  "vk_session_id": "cc-62e5af67...",
   "cc_session_id": "ff875009-...",   // statusline filters by exact match
   "ts": 1778139288759
 }
@@ -152,9 +152,9 @@ For an assistant adding a segment that consumes existing state. All files live u
 ```jsonc
 {
   "source": "resume" | "compact",
-  "had_context": true,               // false when OV had no archive to inject
+  "had_context": true,               // false when VK had no archive to inject
   "cc_session_id": "...",
-  "ov_session_id": "cc-...",
+  "vk_session_id": "cc-...",
   "ts": 1778139288759
 }
 ```

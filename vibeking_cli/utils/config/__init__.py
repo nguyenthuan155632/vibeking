@@ -11,8 +11,8 @@ from .config_loader import (
 )
 from .consts import (
     DEFAULT_CONFIG_DIR,
-    DEFAULT_OV_CONF,
-    DEFAULT_OVCLI_CONF,
+    DEFAULT_VK_CONF,
+    DEFAULT_VKCLI_CONF,
     VIBEKING_ACCOUNT_ENV,
     VIBEKING_ALLOW_BREAK_SYSTEM_PACKAGES_ENV,
     VIBEKING_API_KEY_ENV,
@@ -67,7 +67,7 @@ from .vibeking_config import (
     is_valid_vibeking_config,
     set_vibeking_config,
 )
-from .ovcli_config import OVCLIConfig, load_ovcli_config
+from .vkcli_config import VKCLIConfig, load_vkcli_config
 from .parser_config import (
     PARSER_CONFIG_REGISTRY,
     AnydocConfig,
@@ -97,8 +97,8 @@ __all__ = [
     "AgentEvolutionConfig",
     "CacheConfig",
     "SYSTEM_CONFIG_DIR",
-    "DEFAULT_OV_CONF",
-    "DEFAULT_OVCLI_CONF",
+    "DEFAULT_VK_CONF",
+    "DEFAULT_VKCLI_CONF",
     "EmbeddingConfig",
     "LogConfig",
     "VIBEKING_CLI_CONFIG_ENV",
@@ -140,7 +140,7 @@ __all__ = [
     "CompileApiConfig",
     "VibeKingConfig",
     "VibeKingConfigSingleton",
-    "OVCLIConfig",
+    "VKCLIConfig",
     "GlobConfig",
     "GlobEngine",
     "GrepConfig",
@@ -173,7 +173,7 @@ __all__ = [
     "get_vibeking_config",
     "initialize_vibeking_config",
     "load_json_config",
-    "load_ovcli_config",
+    "load_vkcli_config",
     "require_config",
     "resolve_config_path",
     "set_vibeking_config",

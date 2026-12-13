@@ -134,7 +134,7 @@ async def test_async_client_types_native_invalid_pathlock_handoff() -> None:
             raise ValueError(
                 "invalid lock request: handoff coverage '/local/default/resources/"
                 "信贷风险管理_1.md' does not map to lock path "
-                "'/local/default/resources/.exact.ovlock.1.md.deadbeef'"
+                "'/local/default/resources/.exact.vklock.1.md.deadbeef'"
             )
 
     agfs = AsyncAGFSClient(_InvalidHandoffClient())

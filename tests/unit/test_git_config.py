@@ -47,7 +47,7 @@ class TestGitConfigValidation:
                 "log": {
                     "provider": "postgres",
                     "postgres": {
-                        "dsn_env": "OV_SNAPSHOT_PG",
+                        "dsn_env": "VK_SNAPSHOT_PG",
                         "max_connections": 7,
                         "connect_timeout_ms": 1234,
                         "operation_timeout_ms": 5678,
@@ -58,7 +58,7 @@ class TestGitConfigValidation:
         out = _build_git_config_dict(cfg, Path("/tmp/storage"))
         assert out["snapshot"]["log"]["provider"] == "postgres"
         assert out["snapshot"]["log"]["postgres"] == {
-            "dsn_env": "OV_SNAPSHOT_PG",
+            "dsn_env": "VK_SNAPSHOT_PG",
             "max_connections": 7,
             "connect_timeout_ms": 1234,
             "operation_timeout_ms": 5678,
@@ -114,7 +114,7 @@ class TestGitConfigOnVibeKingConfig:
         assert cfg.git.local.base_dir == "/tmp/g"
 
     def test_vibeking_config_accepts_nested_snapshot_log_section(self):
-        """Verify ov.conf JSON accepts git.snapshot.log as the SnapshotLog config path."""
+        """Verify vk.conf JSON accepts git.snapshot.log as the SnapshotLog config path."""
         cfg = VibeKingConfig(
             storage={"workspace": "/tmp/x"},
             git={
@@ -122,7 +122,7 @@ class TestGitConfigOnVibeKingConfig:
                     "log": {
                         "provider": "mysql",
                         "mysql": {
-                            "dsn_env": "OV_TEST_DSN",
+                            "dsn_env": "VK_TEST_DSN",
                             "max_connections": 7,
                             "connect_timeout_ms": 1234,
                         },
@@ -132,7 +132,7 @@ class TestGitConfigOnVibeKingConfig:
         )
 
         assert cfg.git.snapshot.log.provider == "mysql"
-        assert cfg.git.snapshot.log.mysql.dsn_env == "OV_TEST_DSN"
+        assert cfg.git.snapshot.log.mysql.dsn_env == "VK_TEST_DSN"
         assert cfg.git.snapshot.log.mysql.max_connections == 7
         assert cfg.git.snapshot.log.mysql.connect_timeout_ms == 1234
 
@@ -153,7 +153,7 @@ class TestGitConfigOnVibeKingConfig:
                 "local": {"base_dir": str(tmp_path / "git")},
             },
         }
-        cfg_path = tmp_path / "ov.conf"
+        cfg_path = tmp_path / "vk.conf"
         cfg_path.write_text(json.dumps(cfg_dict))
 
         cfg = VibeKingConfigSingleton._load_from_file(str(cfg_path))
@@ -230,7 +230,7 @@ class TestGitS3ConfigParsing:
         s3 = GitS3Config()
         assert s3.bucket == ""
         assert s3.region == "us-east-1"
-        assert s3.prefix == ".ovgit"
+        assert s3.prefix == ".vkgit"
         assert s3.endpoint == ""
         assert s3.access_key is None
         assert s3.secret_key is None
@@ -334,7 +334,7 @@ class TestBuildGitConfigDictS3:
                     provider="mysql",
                     sqlite=GitSnapshotLogSqliteConfig(path="/tmp/snapshot-log.db"),
                     mysql=GitSnapshotLogMySqlConfig(
-                        dsn_env="OV_TEST_DSN",
+                        dsn_env="VK_TEST_DSN",
                         max_connections=7,
                         connect_timeout_ms=1234,
                     ),
@@ -344,7 +344,7 @@ class TestBuildGitConfigDictS3:
         out = _build_git_config_dict(cfg, Path("/tmp/storage"))
         assert out["snapshot"]["log"]["provider"] == "mysql"
         assert out["snapshot"]["log"]["sqlite"]["path"] == "/tmp/snapshot-log.db"
-        assert out["snapshot"]["log"]["mysql"]["dsn_env"] == "OV_TEST_DSN"
+        assert out["snapshot"]["log"]["mysql"]["dsn_env"] == "VK_TEST_DSN"
         assert out["snapshot"]["log"]["mysql"]["max_connections"] == 7
         assert out["snapshot"]["log"]["mysql"]["connect_timeout_ms"] == 1234
 
@@ -370,7 +370,7 @@ class TestBuildGitConfigDictLocal:
     def test_local_base_dir_defaults_to_storage_git(self):
         cfg = GitConfig(enabled=True, backend="local")
         out = _build_git_config_dict(cfg, Path("/tmp/storage"))
-        assert out["local"]["base_dir"] == str(Path("/tmp/storage") / ".ovgit")
+        assert out["local"]["base_dir"] == str(Path("/tmp/storage") / ".vkgit")
 
     def test_snapshot_log_config_is_passed_through(self):
         """Local git config passes the SnapshotLog provider switch to binding."""

@@ -1,0 +1,3002 @@
+use std::ffi::OsString;
+
+use clap::{Arg, ArgAction, Command, CommandFactory};
+use colored::Colorize;
+
+use crate::{
+    cli::Cli,
+    cli_arg_scan::ValueOptions,
+    terminal_ui::{
+        display_width, fit_to_display_width, pad_to_display_width, truncate_to_display_width,
+    },
+    theme,
+};
+
+const BOX_WIDTH: usize = 74;
+const COMMAND_WIDTH: usize = 16;
+const COMMAND_HELP_LEFT_WIDTH: usize = 34;
+
+#[derive(Debug, Clone, Copy)]
+struct HelpCommand {
+    name: &'static str,
+}
+
+macro_rules! help_commands {
+    ($($name:literal),+ $(,)?) => {
+        &[$(HelpCommand { name: $name }),+]
+    };
+}
+
+#[derive(Debug, Clone, Copy)]
+struct HelpSection {
+    title: &'static str,
+    commands: &'static [HelpCommand],
+}
+
+#[derive(Debug, Clone, Copy)]
+struct HelpItem {
+    label: &'static str,
+    description: &'static str,
+}
+
+#[derive(Debug, Clone)]
+struct RenderedHelpItem {
+    label: String,
+    description: String,
+}
+
+#[derive(Debug, Clone)]
+struct RenderedHelpSection {
+    title: String,
+    items: Vec<RenderedHelpItem>,
+}
+
+#[derive(Debug, Clone, Copy)]
+struct CommandHelpSpec {
+    path: &'static [&'static str],
+    purpose: &'static str,
+    examples: &'static [HelpItem],
+    next_steps: &'static [HelpItem],
+}
+
+const CORE_WORKFLOW: &[HelpCommand] = help_commands![
+    "add-resource",
+    "add-skill",
+    "skills",
+    "mcps",
+    "find",
+    "read",
+    "write",
+    "add-memory",
+    "set-tags",
+];
+
+const FILESYSTEM: &[HelpCommand] = help_commands![
+    "ls", "tree", "mkdir", "rm", "cp", "mv", "stat", "attrs", "acl", "get"
+];
+
+const SEARCH_CONTEXT: &[HelpCommand] = help_commands![
+    "find", "search", "grep", "glob", "abstract", "overview", "read"
+];
+
+const CONFIG_STATUS: &[HelpCommand] = help_commands![
+    "config", "health", "status", "observer", "wait", "task", "version",
+];
+
+/// Handled by the Python launcher (`vibeking_cli/server_control.py`), not by this binary.
+const SERVER_COMMANDS: [(&str, &str); 5] = [
+    ("vk start", "Start the server in the background"),
+    ("vk stop", "Stop the server"),
+    ("vk restart", "Restart the server"),
+    ("vk run", "Start the server in this terminal"),
+    ("vk logs", "Follow the server log"),
+];
+
+const IMPORT_EXPORT_SESSIONS: &[HelpCommand] = help_commands![
+    "import", "export", "backup", "restore", "snapshot", "session", "privacy"
+];
+
+const INTERACTIVE_ADMIN: &[HelpCommand] = help_commands![
+    "tui",
+    "compile",
+    "admin",
+    "system",
+    "reindex",
+];
+
+const HELP_SECTIONS: &[HelpSection] = &[
+    HelpSection {
+        title: "Core Workflow",
+        commands: CORE_WORKFLOW,
+    },
+    HelpSection {
+        title: "Filesystem",
+        commands: FILESYSTEM,
+    },
+    HelpSection {
+        title: "Search & Context",
+        commands: SEARCH_CONTEXT,
+    },
+    HelpSection {
+        title: "Config & Status",
+        commands: CONFIG_STATUS,
+    },
+    HelpSection {
+        title: "Import, Export & Sessions",
+        commands: IMPORT_EXPORT_SESSIONS,
+    },
+    HelpSection {
+        title: "Interactive & Admin",
+        commands: INTERACTIVE_ADMIN,
+    },
+];
+
+const COMMAND_HELP_SPECS: &[CommandHelpSpec] = &[
+    CommandHelpSpec {
+        path: &["add-resource"],
+        purpose: "Import a local file, folder, URL, repository, or whole website (sitemap/RSS) into VibeKing.",
+        examples: &[
+            HelpItem {
+                label: "vk add-resource ./docs --parent vibe://projects/acme --wait",
+                description: "Import a folder and wait for processing.",
+            },
+            HelpItem {
+                label: "vk add-resource https://example.com/spec.md --to vibe://specs/api.md",
+                description: "Import a URL to an exact target URI.",
+            },
+            HelpItem {
+                label: "vk add-resource https://example.com/sitemap.xml --watch-interval 1440",
+                description: "Import a whole site via sitemap/RSS and refresh it daily.",
+            },
+            HelpItem {
+                label: "vk add-resource tos://bucket/docs/ --add-type tos --to vibe://resources/docs",
+                description: "Declare the Connector source type explicitly (Connector integration must be enabled).",
+            },
+        ],
+        next_steps: &[
+            HelpItem {
+                label: "vk task list",
+                description: "Inspect async processing tasks.",
+            },
+            HelpItem {
+                label: "vk find \"query\"",
+                description: "Retrieve the imported context.",
+            },
+            HelpItem {
+                label: "vk tree <uri>",
+                description: "Browse where the resource landed.",
+            },
+        ],
+    },
+    CommandHelpSpec {
+        path: &["add-skill"],
+        purpose: "Import a skill directory, SKILL.md file, or raw skill content.",
+        examples: &[
+            HelpItem {
+                label: "vk add-skill ./skills/my-skill --wait",
+                description: "Import a local skill folder.",
+            },
+            HelpItem {
+                label: "vk add-skill ./skills/my-skill/SKILL.md",
+                description: "Import a single skill definition.",
+            },
+        ],
+        next_steps: &[
+            HelpItem {
+                label: "vk find \"skill topic\"",
+                description: "Search imported skill context.",
+            },
+            HelpItem {
+                label: "vk task list",
+                description: "Check processing status.",
+            },
+        ],
+    },
+    CommandHelpSpec {
+        path: &["skills"],
+        purpose: "Manage installed agent skills.",
+        examples: &[
+            HelpItem {
+                label: "vk skills list",
+                description: "List installed skills.",
+            },
+            HelpItem {
+                label: "vk skills find \"code review\"",
+                description: "Search installed skills semantically.",
+            },
+        ],
+        next_steps: &[
+            HelpItem {
+                label: "vk skills <subcommand> --help",
+                description: "Show exact arguments for a skill operation.",
+            },
+            HelpItem {
+                label: "vk add-skill ./skills/my-skill",
+                description: "Import a new skill.",
+            },
+        ],
+    },
+    CommandHelpSpec {
+        path: &["mcps"],
+        purpose: "Manage remote MCP servers, tools, and live context mounts.",
+        examples: &[
+            HelpItem {
+                label: r#"vk mcps add '{
+  "mcpServers": {
+    "mcp_server_weather": {
+      "url": "https://example.com/mcp"
+    }
+  }
+}'"#,
+                description: "Register servers from standard MCP configuration JSON.",
+            },
+            HelpItem {
+                label: r#"vk mcps mount \
+  vibe://agent/tools/mcp_server_weather/current.json \
+  vibe://resources/demo/weather.md \
+  --title "Beijing Weather" \
+  --description "Current weather in Beijing" \
+  --timeout-seconds 120 \
+  --args '{"city":"Beijing"}'"#,
+                description: "Mount a tool as a live context node.",
+            },
+        ],
+        next_steps: &[HelpItem {
+            label: "vk mcps <subcommand> --help",
+            description: "Show exact arguments for an MCP operation.",
+        }],
+    },
+    CommandHelpSpec {
+        path: &["ls"],
+        purpose: "List resources under a Vibe URI.",
+        examples: &[
+            HelpItem {
+                label: "vk ls",
+                description: "List the root scope.",
+            },
+            HelpItem {
+                label: "vk ls vibe://projects/acme --recursive",
+                description: "List a subtree recursively.",
+            },
+        ],
+        next_steps: &[
+            HelpItem {
+                label: "vk tree <uri>",
+                description: "See a hierarchy view.",
+            },
+            HelpItem {
+                label: "vk read <uri>",
+                description: "Read a file resource.",
+            },
+        ],
+    },
+    CommandHelpSpec {
+        path: &["tree"],
+        purpose: "Show a hierarchical view of resources under a URI.",
+        examples: &[HelpItem {
+            label: "vk tree vibe://projects/acme -L 4",
+            description: "Show a project tree up to depth 4.",
+        }],
+        next_steps: &[
+            HelpItem {
+                label: "vk read <uri>",
+                description: "Open an exact resource.",
+            },
+            HelpItem {
+                label: "vk find \"query\" -u <uri>",
+                description: "Search inside this subtree.",
+            },
+        ],
+    },
+    CommandHelpSpec {
+        path: &["mkdir"],
+        purpose: "Create a directory in VibeKing.",
+        examples: &[HelpItem {
+            label: "vk mkdir vibe://projects/acme --description \"ACME project context\"",
+            description: "Create a project folder with a description.",
+        }],
+        next_steps: &[HelpItem {
+            label: "vk add-resource ./docs --parent <uri>",
+            description: "Import content into the new directory.",
+        }],
+    },
+    CommandHelpSpec {
+        path: &["rm"],
+        purpose: "Remove a resource from VibeKing.",
+        examples: &[
+            HelpItem {
+                label: "vk rm vibe://scratch/old-note.md",
+                description: "Remove one file resource.",
+            },
+            HelpItem {
+                label: "vk rm vibe://scratch --recursive",
+                description: "Remove a directory subtree.",
+            },
+            HelpItem {
+                label: "vk rm vibe://resources/images/foo --recursive --wait",
+                description: "Remove a subtree and wait for generated overviews to refresh.",
+            },
+        ],
+        next_steps: &[
+            HelpItem {
+                label: "vk ls <parent-uri>",
+                description: "Confirm the resource is gone.",
+            },
+            HelpItem {
+                label: "vk tree <parent-uri>",
+                description: "Review remaining resources.",
+            },
+        ],
+    },
+    CommandHelpSpec {
+        path: &["cp"],
+        purpose: "Copy a file or directory without reparsing or regenerating vectors.",
+        examples: &[
+            HelpItem {
+                label: "vk cp vibe://resources/notes/draft.md vibe://resources/notes/draft-copy.md",
+                description: "Copy one file and its vector records.",
+            },
+            HelpItem {
+                label: "vk cp -r vibe://resources/projects/source vibe://resources/projects/backup",
+                description: "Recursively copy a directory and all vector records.",
+            },
+        ],
+        next_steps: &[
+            HelpItem {
+                label: "vk stat <target-uri>",
+                description: "Confirm the copied resource metadata.",
+            },
+            HelpItem {
+                label: "vk read <target-uri>",
+                description: "Read the copied resource.",
+            },
+        ],
+    },
+    CommandHelpSpec {
+        path: &["mv"],
+        purpose: "Move or rename a resource.",
+        examples: &[HelpItem {
+            label: "vk mv vibe://notes/draft.md vibe://notes/final.md",
+            description: "Rename a file resource.",
+        }],
+        next_steps: &[
+            HelpItem {
+                label: "vk stat <to-uri>",
+                description: "Confirm the resource metadata.",
+            },
+            HelpItem {
+                label: "vk read <to-uri>",
+                description: "Read the moved resource.",
+            },
+        ],
+    },
+    CommandHelpSpec {
+        path: &["stat"],
+        purpose: "Show metadata for one resource.",
+        examples: &[HelpItem {
+            label: "vk stat vibe://projects/acme/spec.md",
+            description: "Inspect resource metadata.",
+        }],
+        next_steps: &[
+            HelpItem {
+                label: "vk read <uri>",
+                description: "Read the resource content.",
+            },
+        ],
+    },
+    CommandHelpSpec {
+        path: &["attrs"],
+        purpose: "Get or update logical extended attributes for a resource.",
+        examples: &[
+            HelpItem {
+                label: "vk attrs get vibe://projects/acme/spec.md",
+                description: "Show all logical attributes for a resource.",
+            },
+            HelpItem {
+                label: "vk attrs set-tags vibe://projects/acme/spec.md --tags team=search",
+                description: "Set retrieval tags on a resource.",
+            },
+        ],
+        next_steps: &[
+            HelpItem {
+                label: "vk stat <uri>",
+                description: "Inspect resource metadata.",
+            },
+            HelpItem {
+                label: "vk find \"query\" -u <uri>",
+                description: "Search with updated context.",
+            },
+        ],
+    },
+    CommandHelpSpec {
+        path: &["acl"],
+        purpose: "Get or update access permissions for a resource.",
+        examples: &[
+            HelpItem {
+                label: "vk acl get vibe://resources/project-a",
+                description: "Show direct and effective permissions.",
+            },
+            HelpItem {
+                label: "vk acl grant vibe://resources/project-a --principal user:bob --level read",
+                description: "Grant read access to a user.",
+            },
+            HelpItem {
+                label: "vk acl set vibe://resources/project-a --acl-mode restricted",
+                description: "Ignore inherited permissions without deleting them.",
+            },
+        ],
+        next_steps: &[HelpItem {
+            label: "vk find \"query\" -u <uri>",
+            description: "Search within the permitted resource tree.",
+        }],
+    },
+    CommandHelpSpec {
+        path: &["read"],
+        purpose: "Read exact Level 2 file content from a Vibe URI.",
+        examples: &[
+            HelpItem {
+                label: "vk read vibe://projects/acme/spec.md",
+                description: "Print exact file content.",
+            },
+            HelpItem {
+                label: "vk read vibe://projects/acme/spec.md --offset 10 --limit 5",
+                description: "Read lines 11 through 15 (offset is zero-based).",
+            },
+        ],
+        next_steps: &[
+            HelpItem {
+                label: "vk write <uri> --content \"...\"",
+                description: "Update this resource.",
+            },
+            HelpItem {
+                label: "vk find \"query\" -u <parent-uri>",
+                description: "Find related context nearby.",
+            },
+        ],
+    },
+    CommandHelpSpec {
+        path: &["abstract"],
+        purpose: "Read Level 0 abstract content for a directory.",
+        examples: &[HelpItem {
+            label: "vk abstract vibe://projects/acme",
+            description: "Read the compact directory abstract.",
+        }],
+        next_steps: &[HelpItem {
+            label: "vk overview <directory-uri>",
+            description: "Read a richer Level 1 overview.",
+        }],
+    },
+    CommandHelpSpec {
+        path: &["overview"],
+        purpose: "Read Level 1 overview content for a directory.",
+        examples: &[HelpItem {
+            label: "vk overview vibe://projects/acme",
+            description: "Read the directory overview.",
+        }],
+        next_steps: &[HelpItem {
+            label: "vk read <file-uri>",
+            description: "Open exact Level 2 content.",
+        }],
+    },
+    CommandHelpSpec {
+        path: &["write"],
+        purpose: "Update text content in an existing resource.",
+        examples: &[
+            HelpItem {
+                label: "vk write vibe://notes/todo.md --content \"Ship config UX\"",
+                description: "Replace a file with inline text.",
+            },
+            HelpItem {
+                label: "vk write vibe://notes/todo.md --from-file ./todo.md --wait",
+                description: "Write from disk and wait for processing.",
+            },
+        ],
+        next_steps: &[
+            HelpItem {
+                label: "vk read <uri>",
+                description: "Confirm the updated content.",
+            },
+            HelpItem {
+                label: "vk task list",
+                description: "Inspect processing if not using --wait.",
+            },
+        ],
+    },
+    CommandHelpSpec {
+        path: &["set-tags"],
+        purpose: "Update explicit retrieval tags for a file or directory.",
+        examples: &[
+            HelpItem {
+                label: "vk set-tags vibe://resources/proj --tags env=prod,team=search",
+                description: "Replace tags on a directory.",
+            },
+            HelpItem {
+                label: "vk set-tags vibe://resources/proj --tags env=staging --mode append",
+                description: "Append (merge) tags without dropping existing keys.",
+            },
+        ],
+        next_steps: &[HelpItem {
+            label: "vk find \"query\" -u <uri>",
+            description: "Verify the tags influence retrieval.",
+        }],
+    },
+    CommandHelpSpec {
+        path: &["get"],
+        purpose: "Download a file resource to a local path.",
+        examples: &[HelpItem {
+            label: "vk get vibe://assets/logo.png ./logo.png",
+            description: "Download a binary or text file.",
+        }],
+        next_steps: &[HelpItem {
+            label: "vk stat <uri>",
+            description: "Inspect source metadata.",
+        }],
+    },
+    CommandHelpSpec {
+        path: &["find"],
+        purpose: "Retrieve relevant VibeKing context semantically.",
+        examples: &[
+            HelpItem {
+                label: "vk find \"deployment rollback steps\"",
+                description: "Search all accessible context.",
+            },
+            HelpItem {
+                label: "vk find \"auth flow\" -u vibe://projects/acme -L 1,2",
+                description: "Search a subtree and include overview/file results.",
+            },
+            HelpItem {
+                label: "vk find --image ./query.png -u vibe://resources/images",
+                description: "Search by image with a local file or image URI.",
+            },
+        ],
+        next_steps: &[
+            HelpItem {
+                label: "vk read <uri>",
+                description: "Open an exact result.",
+            },
+            HelpItem {
+                label: "vk tree <uri>",
+                description: "Explore the result's neighborhood.",
+            },
+        ],
+    },
+    CommandHelpSpec {
+        path: &["search"],
+        purpose: "Run experimental context-aware retrieval, optionally scoped to a session.",
+        examples: &[
+            HelpItem {
+                label: "vk search \"what changed last time?\" --session-id abc123",
+                description: "Search with session context.",
+            },
+            HelpItem {
+                label: "vk search \"recent decisions\" --mode context",
+                description: "Assemble context ready to inject into a model.",
+            },
+        ],
+        next_steps: &[HelpItem {
+            label: "vk session get-session-context <id>",
+            description: "Inspect the session context directly.",
+        }],
+    },
+    CommandHelpSpec {
+        path: &["grep"],
+        purpose: "Search resource content with a text pattern.",
+        examples: &[HelpItem {
+            label: "vk grep \"TODO\" -u vibe://projects/acme -i",
+            description: "Find case-insensitive matches in a subtree.",
+        }],
+        next_steps: &[HelpItem {
+            label: "vk read <uri>",
+            description: "Open a matching resource.",
+        }],
+    },
+    CommandHelpSpec {
+        path: &["glob"],
+        purpose: "Find resources by glob pattern.",
+        examples: &[HelpItem {
+            label: "vk glob \"**/*.md\" -u vibe://projects/acme",
+            description: "Find Markdown files in a project.",
+        }],
+        next_steps: &[HelpItem {
+            label: "vk read <uri>",
+            description: "Read one matched file.",
+        }],
+    },
+    CommandHelpSpec {
+        path: &["session"],
+        purpose: "Manage sessions, messages, archives, and committed session context.",
+        examples: &[
+            HelpItem {
+                label: "vk session new",
+                description: "Create a new session.",
+            },
+            HelpItem {
+                label: "vk session add-message <id> --role user --content \"...\"",
+                description: "Append a message.",
+            },
+        ],
+        next_steps: &[HelpItem {
+            label: "vk session <subcommand> --help",
+            description: "Show exact arguments for a session operation.",
+        }],
+    },
+    CommandHelpSpec {
+        path: &["snapshot"],
+        purpose: "Manage workspace snapshots: commit, restore, show, compare files or directories, and walk history.",
+        examples: &[
+            HelpItem {
+                label: "vk snapshot commit -m \"checkpoint before refactor\" --paths vibe://resources/my_project",
+                description: "Commit a project directory for which you have write access.",
+            },
+            HelpItem {
+                label: "vk snapshot log --branch main",
+                description: "Walk commit history, newest first.",
+            },
+            HelpItem {
+                label: "vk snapshot diff vibe://docs/spec.md --from <old> --to <new>",
+                description: "Compare one file between two snapshots.",
+            },
+            HelpItem {
+                label: "vk snapshot restore <commit> vibe://projects/acme --dry-run",
+                description: "Preview restoring a directory to a past snapshot.",
+            },
+        ],
+        next_steps: &[HelpItem {
+            label: "vk snapshot <subcommand> --help",
+            description: "Show exact arguments for a snapshot operation.",
+        }],
+    },
+    CommandHelpSpec {
+        path: &["snapshot", "commit"],
+        purpose: "Commit the current workspace state as a new snapshot.",
+        examples: &[
+            HelpItem {
+                label: "vk snapshot commit -m \"checkpoint before refactor\" --paths vibe://resources/my_project",
+                description: "Commit a writable project directory on the main branch. Omit --paths only in local ROOT mode.",
+            },
+            HelpItem {
+                label: "vk snapshot commit -m \"docs only\" --paths vibe://resources/docs",
+                description: "Commit only the given vibe:// URIs. Directories are expanded recursively (with snapshot pruning rules applied).",
+            },
+        ],
+        next_steps: &[
+            HelpItem {
+                label: "vk snapshot log --branch main",
+                description: "Confirm the new commit in history.",
+            },
+            HelpItem {
+                label: "vk snapshot show <commit>",
+                description: "Inspect the commit metadata.",
+            },
+        ],
+    },
+    CommandHelpSpec {
+        path: &["snapshot", "restore"],
+        purpose: "Restore a file or directory to a past snapshot via a forward commit.",
+        examples: &[
+            HelpItem {
+                label: "vk snapshot restore <commit> vibe://projects/acme --dry-run",
+                description: "Preview which files would change.",
+            },
+            HelpItem {
+                label: "vk snapshot restore <commit> vibe://projects/acme -m \"rollback\"",
+                description: "Apply the restore as a new commit.",
+            },
+            HelpItem {
+                label: "vk snapshot restore <commit> --file vibe://resources/docs/spec.md",
+                description: "Restore only this file. Add --current-commit-id to require a matching file version.",
+            },
+        ],
+        next_steps: &[HelpItem {
+            label: "vk snapshot log --branch main",
+            description: "Verify the restore commit landed.",
+        }],
+    },
+    CommandHelpSpec {
+        path: &["snapshot", "show"],
+        purpose: "Show a commit's metadata, or a single blob at a path.",
+        examples: &[
+            HelpItem {
+                label: "vk snapshot show <commit>",
+                description: "Print commit metadata.",
+            },
+            HelpItem {
+                label: "vk snapshot show <commit> --path vibe://docs/spec.md --out-file spec.md",
+                description: "Write a file blob from the snapshot to disk.",
+            },
+        ],
+        next_steps: &[HelpItem {
+            label: "vk snapshot log --branch main",
+            description: "Find another commit to inspect.",
+        }],
+    },
+    CommandHelpSpec {
+        path: &["snapshot", "log"],
+        purpose: "Walk commit history for a branch, newest first.",
+        examples: &[
+            HelpItem {
+                label: "vk snapshot log --branch main",
+                description: "Show the latest commits on main.",
+            },
+            HelpItem {
+                label: "vk snapshot log --branch main --limit 50",
+                description: "Show more history entries.",
+            },
+        ],
+        next_steps: &[HelpItem {
+            label: "vk snapshot show <commit>",
+            description: "Inspect a commit from the log.",
+        }],
+    },
+    CommandHelpSpec {
+        path: &["snapshot", "diff"],
+        purpose: "Compare one file between two snapshots as a unified diff.",
+        examples: &[
+            HelpItem {
+                label: "vk snapshot diff vibe://docs/spec.md --from <old> --to <new>",
+                description: "Compare the file contents at two commits.",
+            },
+            HelpItem {
+                label: "vk snapshot diff vibe://docs/spec.md --to <commit>",
+                description: "Compare an empty file with the file at a commit.",
+            },
+        ],
+        next_steps: &[HelpItem {
+            label: "vk snapshot log --paths vibe://docs/spec.md",
+            description: "Find commits that changed this file.",
+        }],
+    },
+    CommandHelpSpec {
+        path: &["snapshot", "diff-paths"],
+        purpose: "List changed source files under directories between two snapshots, one page at a time.",
+        examples: &[
+            HelpItem {
+                label: "vk snapshot diff-paths --paths vibe://resources/docs --from <old> --to <new> -o json",
+                description: "List added, modified, and deleted source files.",
+            },
+            HelpItem {
+                label: "vk snapshot diff-paths --paths vibe://resources/docs --to <commit> --offset 100 --limit 100 -o json",
+                description: "List the next page against an empty tree; use next_offset until has_more is false.",
+            },
+        ],
+        next_steps: &[HelpItem {
+            label: "vk snapshot diff <file-uri> --from <old> --to <new>",
+            description: "Read a changed file's text diff.",
+        }],
+    },
+    CommandHelpSpec {
+        path: &["snapshot", "ignore-get"],
+        purpose: "Show the account-level .vkgitignore content.",
+        examples: &[
+            HelpItem {
+                label: "vk snapshot ignore-get",
+                description: "Print the .vkgitignore content to stdout.",
+            },
+            HelpItem {
+                label: "vk snapshot ignore-get -o json",
+                description: "Return the content wrapped in the standard JSON envelope.",
+            },
+        ],
+        next_steps: &[HelpItem {
+            label: "vk snapshot ignore-set --content \"*.log\"",
+            description: "Update the ignore rules.",
+        }],
+    },
+    CommandHelpSpec {
+        path: &["snapshot", "ignore-set"],
+        purpose: "Set the account-level .vkgitignore content (overwrites).",
+        examples: &[
+            HelpItem {
+                label: "vk snapshot ignore-set --content \"*.log\"",
+                description: "Ignore all .log files from future commits.",
+            },
+            HelpItem {
+                label: "vk snapshot ignore-set --file ./my-rules",
+                description: "Read the content from a file (--file takes precedence over --content).",
+            },
+        ],
+        next_steps: &[HelpItem {
+            label: "vk snapshot commit -m \"with ignore\" --paths vibe://resources/my_project",
+            description: "Commit; matching files are excluded (see the `ignored` count).",
+        }],
+    },
+    CommandHelpSpec {
+        path: &["snapshot", "ignore-delete"],
+        purpose: "Delete the account-level .vkgitignore file (idempotent).",
+        examples: &[HelpItem {
+            label: "vk snapshot ignore-delete",
+            description: "Remove the ignore rules; missing is success.",
+        }],
+        next_steps: &[HelpItem {
+            label: "vk snapshot ignore-get",
+            description: "Confirm the rules are gone (returns an empty string).",
+        }],
+    },
+    CommandHelpSpec {
+        path: &["add-memory"],
+        purpose: "Add a memory directly from text or JSON messages.",
+        examples: &[
+            HelpItem {
+                label: "vk add-memory \"The deployment owner is Alice\"",
+                description: "Add one plain user memory.",
+            },
+            HelpItem {
+                label: "vk add-memory '{\"role\":\"user\",\"content\":\"remember this\"}'",
+                description: "Add one structured message.",
+            },
+        ],
+        next_steps: &[HelpItem {
+            label: "vk find \"memory topic\"",
+            description: "Verify the memory is retrievable.",
+        }],
+    },
+    CommandHelpSpec {
+        path: &["privacy"],
+        purpose: "Manage privacy targets, field references, values, versions, and cleanup.",
+        examples: &[
+            HelpItem {
+                label: "vk privacy tree [--category <category>] [--references]",
+                description: "List current targets and fields without revealing values.",
+            },
+            HelpItem {
+                label: "vk privacy categories",
+                description: "List privacy categories.",
+            },
+            HelpItem {
+                label: "vk privacy get <category> <target>",
+                description: "Show active values for one target.",
+            },
+            HelpItem {
+                label: "vk privacy reference <category> <target> [field]",
+                description: "Show a reference; infer the field only when exactly one exists.",
+            },
+            HelpItem {
+                label: "vk privacy run --env NAME='{{vk_privacy:...}}' -- <program> [args...]",
+                description: "Run a local program with resolved {{vk_privacy:...}} references (env, --env-file, or args) and mask sensitive values in stdout/stderr.",
+            },
+            HelpItem {
+                label: "vk privacy resolve <category> <target> [field]",
+                description: "Reveal a field; infer it only when exactly one exists.",
+            },
+            HelpItem {
+                label: "vk privacy upsert <category> <target> --field-<name> <value>",
+                description: "Update one field; --key and --key-<name> remain compatible.",
+            },
+            HelpItem {
+                label: "vk privacy scan --uri <vibe-uri>",
+                description: "Dry-run one explicit URI under strict server resource limits.",
+            },
+        ],
+        next_steps: &[HelpItem {
+            label: "vk privacy <subcommand> --help",
+            description: "Show exact arguments for a privacy operation.",
+        }],
+    },
+    CommandHelpSpec {
+        path: &["export"],
+        purpose: "Export context from a URI as a .vkpack file.",
+        examples: &[HelpItem {
+            label: "vk export vibe://projects/acme ./acme.vkpack",
+            description: "Export a project subtree.",
+        }],
+        next_steps: &[HelpItem {
+            label: "vk import ./file.vkpack <target-uri>",
+            description: "Import the exported pack elsewhere.",
+        }],
+    },
+    CommandHelpSpec {
+        path: &["backup"],
+        purpose: "Create a restore-only backup .vkpack for public VibeKing scopes.",
+        examples: &[HelpItem {
+            label: "vk backup ./vibeking-backup.vkpack --include-vectors",
+            description: "Create a backup with vectors when compatible.",
+        }],
+        next_steps: &[HelpItem {
+            label: "vk restore ./vibeking-backup.vkpack",
+            description: "Restore this backup later.",
+        }],
+    },
+    CommandHelpSpec {
+        path: &["import"],
+        purpose: "Import a .vkpack into a target URI.",
+        examples: &[HelpItem {
+            label: "vk import ./acme.vkpack vibe://imports/acme --on-conflict skip",
+            description: "Import while keeping existing resources.",
+        }],
+        next_steps: &[
+            HelpItem {
+                label: "vk tree <target-uri>",
+                description: "Inspect imported resources.",
+            },
+            HelpItem {
+                label: "vk find \"query\" -u <target-uri>",
+                description: "Search imported content.",
+            },
+        ],
+    },
+    CommandHelpSpec {
+        path: &["restore"],
+        purpose: "Restore a backup .vkpack to its original public scope roots.",
+        examples: &[HelpItem {
+            label: "vk restore ./vibeking-backup.vkpack --on-conflict fail",
+            description: "Restore only if there are no conflicts.",
+        }],
+        next_steps: &[
+            HelpItem {
+                label: "vk status",
+                description: "Check service health after restore.",
+            },
+            HelpItem {
+                label: "vk tree vibe://",
+                description: "Inspect restored resources.",
+            },
+        ],
+    },
+    CommandHelpSpec {
+        path: &["tui"],
+        purpose: "Open the interactive file explorer.",
+        examples: &[HelpItem {
+            label: "vk tui vibe://projects/acme",
+            description: "Browse a project subtree interactively.",
+        }],
+        next_steps: &[HelpItem {
+            label: "vk tree <uri>",
+            description: "Use a non-interactive tree view instead.",
+        }],
+    },
+    CommandHelpSpec {
+        path: &["compile"],
+        purpose: "Use a Skill to transform materials into reports, JSON, Wiki pages or other Skill-defined files, or `vk compile memory` to consolidate existing memories in place.",
+        examples: &[
+            HelpItem {
+                label: "vk compile create --compile-name weekly-wiki --from vibe://resources/weekly --to vibe://resources/wiki --skill vibe://agent/skills/monthly_wiki",
+                description: "Save the inputs for the weekly Wiki.",
+            },
+            HelpItem {
+                label: "vk compile --compile-name weekly-wiki",
+                description: "Run the saved Wiki configuration.",
+            },
+            HelpItem {
+                label: "vk compile memory",
+                description: "Consolidate memories in place under vibe://~/memories; takes no --from.",
+            },
+        ],
+        next_steps: &[
+            HelpItem {
+                label: "vk task status <cmp-task-id>",
+                description: "Inspect the Compile task.",
+            },
+            HelpItem {
+                label: "vk task cancel <cmp-task-id>",
+                description: "Cancel the Compile task.",
+            },
+            HelpItem {
+                label: "vk tree <target-uri>",
+                description: "Inspect the generated output.",
+            },
+        ],
+    },
+    CommandHelpSpec {
+        path: &["wait"],
+        purpose: "Wait for queued async processing to complete.",
+        examples: &[HelpItem {
+            label: "vk wait",
+            description: "Wait for queued processing to complete.",
+        }],
+        next_steps: &[
+            HelpItem {
+                label: "vk task list",
+                description: "Inspect remaining work.",
+            },
+            HelpItem {
+                label: "vk status",
+                description: "Check backend health.",
+            },
+        ],
+    },
+    CommandHelpSpec {
+        path: &["task"],
+        purpose: "Inspect and manage async processing tasks.",
+        examples: &[
+            HelpItem {
+                label: "vk task list --status failed",
+                description: "List failed tasks.",
+            },
+            HelpItem {
+                label: "vk task status <task-id>",
+                description: "Inspect one task.",
+            },
+            HelpItem {
+                label: "vk task cancel <task-id>",
+                description: "Cancel one task, including a cmp_ Compile task.",
+            },
+        ],
+        next_steps: &[HelpItem {
+            label: "vk wait",
+            description: "Wait for queued work.",
+        }],
+    },
+    CommandHelpSpec {
+        path: &["task", "watch"],
+        purpose: "Inspect and manage automatic resource refresh subscriptions.",
+        examples: &[
+            HelpItem {
+                label: "vk task watch ls",
+                description: "List watch subscriptions.",
+            },
+            HelpItem {
+                label: "vk task watch update <task-or-uri> --interval 30",
+                description: "Change a watch refresh interval.",
+            },
+        ],
+        next_steps: &[
+            HelpItem {
+                label: "vk task watch <subcommand> --help",
+                description: "Show exact arguments for a watch operation.",
+            },
+            HelpItem {
+                label: "vk task list",
+                description: "Inspect async processing tasks.",
+            },
+        ],
+    },
+    CommandHelpSpec {
+        path: &["status"],
+        purpose: "Show VibeKing server readiness and component status.",
+        examples: &[
+            HelpItem {
+                label: "vk status",
+                description: "Check config, connection, models, queue, and component health.",
+            },
+            HelpItem {
+                label: "vk status --verbose",
+                description: "Show full component tables.",
+            },
+        ],
+        next_steps: &[
+            HelpItem {
+                label: "vk health",
+                description: "Run a lightweight connectivity check.",
+            },
+            HelpItem {
+                label: "vk config validate",
+                description: "Validate active CLI config.",
+            },
+        ],
+    },
+    CommandHelpSpec {
+        path: &["observer"],
+        purpose: "Inspect specific VibeKing server subsystems.",
+        examples: &[
+            HelpItem {
+                label: "vk observer models",
+                description: "Inspect VLM, embedding, and rerank model status.",
+            },
+            HelpItem {
+                label: "vk observer queue",
+                description: "Inspect queue status.",
+            },
+        ],
+        next_steps: &[HelpItem {
+            label: "vk status",
+            description: "Return to the full status view.",
+        }],
+    },
+    CommandHelpSpec {
+        path: &["health"],
+        purpose: "Run a quick server reachability check.",
+        examples: &[HelpItem {
+            label: "vk health",
+            description: "Check whether the active server is reachable.",
+        }],
+        next_steps: &[
+            HelpItem {
+                label: "vk config validate",
+                description: "Probe the active config if health fails.",
+            },
+            HelpItem {
+                label: "vk status",
+                description: "Inspect detailed backend status.",
+            },
+        ],
+    },
+    CommandHelpSpec {
+        path: &["config"],
+        purpose: "Add, edit, delete, show, validate, or switch VibeKing CLI configs.",
+        examples: &[
+            HelpItem {
+                label: "vk config",
+                description: "Open the interactive config manager.",
+            },
+            HelpItem {
+                label: "vk config add custom --url http://127.0.0.1:1933 --activate",
+                description: "Create and activate a config for a local server.",
+            },
+            HelpItem {
+                label: "vk config list -o json",
+                description: "List saved configs for automation.",
+            },
+            HelpItem {
+                label: "vk config validate",
+                description: "Probe the active config.",
+            },
+        ],
+        next_steps: &[
+            HelpItem {
+                label: "vk config validate",
+                description: "Confirm the active config works.",
+            },
+            HelpItem {
+                label: "vk --help",
+                description: "See all commands.",
+            },
+        ],
+    },
+    CommandHelpSpec {
+        path: &["config", "show"],
+        purpose: "Print the active CLI config with secrets redacted.",
+        examples: &[HelpItem {
+            label: "vk config show",
+            description: "Show the active server URL, config name, and safe fields.",
+        }],
+        next_steps: &[
+            HelpItem {
+                label: "vk config",
+                description: "Edit saved configs.",
+            },
+            HelpItem {
+                label: "vk config validate",
+                description: "Probe the active config.",
+            },
+        ],
+    },
+    CommandHelpSpec {
+        path: &["config", "validate"],
+        purpose: "Parse the active config and probe the configured VibeKing server.",
+        examples: &[HelpItem {
+            label: "vk config validate",
+            description: "Check active URL, auth, and server reachability.",
+        }],
+        next_steps: &[
+            HelpItem {
+                label: "vk config",
+                description: "Fix or replace a failing config.",
+            },
+            HelpItem {
+                label: "vk health",
+                description: "Run a quick health check.",
+            },
+        ],
+    },
+    CommandHelpSpec {
+        path: &["config", "switch"],
+        purpose: "Switch the active CLI config to a saved config.",
+        examples: &[
+            HelpItem {
+                label: "vk config switch",
+                description: "Choose a saved config interactively.",
+            },
+            HelpItem {
+                label: "vk config switch prod",
+                description: "Activate a saved config without prompts.",
+            },
+        ],
+        next_steps: &[
+            HelpItem {
+                label: "vk config show",
+                description: "Confirm the new active config.",
+            },
+            HelpItem {
+                label: "vk config validate",
+                description: "Probe the switched config.",
+            },
+        ],
+    },
+    CommandHelpSpec {
+        path: &["config", "list"],
+        purpose: "List saved CLI configs and mark which one is active.",
+        examples: &[
+            HelpItem {
+                label: "vk config list",
+                description: "Show saved configs in a readable table.",
+            },
+            HelpItem {
+                label: "vk config list -o json",
+                description: "Return saved configs as JSON for automation.",
+            },
+        ],
+        next_steps: &[
+            HelpItem {
+                label: "vk config switch <name>",
+                description: "Activate a saved config.",
+            },
+            HelpItem {
+                label: "vk config add --help",
+                description: "Create a new saved config.",
+            },
+        ],
+    },
+    CommandHelpSpec {
+        path: &["config", "add"],
+        purpose: "Create a saved CLI config without opening the interactive wizard.",
+        examples: &[
+            HelpItem {
+                label: "vk config add custom --name local --url http://127.0.0.1:1933 --activate",
+                description: "Create and activate a local custom config.",
+            },
+        ],
+        next_steps: &[
+            HelpItem {
+                label: "vk config add custom --help",
+                description: "See custom flags.",
+            },
+        ],
+    },
+    CommandHelpSpec {
+        path: &["config", "add", "custom"],
+        purpose: "Create a custom config without prompts.",
+        examples: &[
+            HelpItem {
+                label: "vk config add custom --name local --url http://127.0.0.1:1933 --activate",
+                description: "Create a local no-key config.",
+            },
+            HelpItem {
+                label: "vk config add custom --url https://vk.example.com --api-key-env VK_KEY --activate",
+                description: "Create a remote custom config with an API key.",
+            },
+        ],
+        next_steps: &[
+            HelpItem {
+                label: "vk config validate",
+                description: "Validate the active config.",
+            },
+            HelpItem {
+                label: "vk config list",
+                description: "Inspect saved configs.",
+            },
+        ],
+    },
+    CommandHelpSpec {
+        path: &["config", "edit"],
+        purpose: "Edit a saved CLI config without prompts.",
+        examples: &[
+            HelpItem {
+                label: "vk config edit prod --new-name production --activate",
+                description: "Rename a saved config and make it active.",
+            },
+            HelpItem {
+                label: "printf '%s' \"$VK_KEY\" | vk config edit prod --api-key-stdin --activate",
+                description: "Replace the API key, validate, then activate.",
+            },
+            HelpItem {
+                label: "vk config edit local --clear-api-key --activate",
+                description: "Remove a normal API key from a saved config.",
+            },
+        ],
+        next_steps: &[
+            HelpItem {
+                label: "vk config validate",
+                description: "Validate the active config.",
+            },
+            HelpItem {
+                label: "vk config list",
+                description: "Inspect saved configs.",
+            },
+        ],
+    },
+    CommandHelpSpec {
+        path: &["config", "delete"],
+        purpose: "Delete a saved CLI config without prompts.",
+        examples: &[
+            HelpItem {
+                label: "vk config delete old-local",
+                description: "Delete a non-active saved config.",
+            },
+            HelpItem {
+                label: "vk config delete missing -o json",
+                description: "Return a JSON no-op if the config is already absent.",
+            },
+        ],
+        next_steps: &[
+            HelpItem {
+                label: "vk config list",
+                description: "Inspect remaining configs.",
+            },
+            HelpItem {
+                label: "vk config switch <name>",
+                description: "Switch away from an active config before deleting it.",
+            },
+        ],
+    },
+    CommandHelpSpec {
+        path: &["version"],
+        purpose: "Print the VibeKing CLI version.",
+        examples: &[HelpItem {
+            label: "vk version",
+            description: "Show the installed CLI version.",
+        }],
+        next_steps: &[HelpItem {
+            label: "vk --help",
+            description: "See all commands.",
+        }],
+    },
+    CommandHelpSpec {
+        path: &["admin"],
+        purpose: "Manage accounts, users, roles, and API keys. Admin/root access required.",
+        examples: &[
+            HelpItem {
+                label: "vk admin list-accounts --sudo",
+                description: "List accounts with the root API key.",
+            },
+            HelpItem {
+                label: "vk admin register-user <account> <user>",
+                description: "Register a user in an account.",
+            },
+            HelpItem {
+                label: "vk admin regenerate-key <account> <user> --seed <seed>",
+                description: "Regenerate a predictable API key from a seed.",
+            },
+        ],
+        next_steps: &[
+            HelpItem {
+                label: "vk config show",
+                description: "Check whether root_api_key is configured.",
+            },
+            HelpItem {
+                label: "vk admin <subcommand> --help",
+                description: "Show exact arguments for an admin operation.",
+            },
+        ],
+    },
+    CommandHelpSpec {
+        path: &["system"],
+        purpose: "Run server utility, health, consistency, and crypto commands.",
+        examples: &[
+            HelpItem {
+                label: "vk system health",
+                description: "Run server health through the system namespace.",
+            },
+            HelpItem {
+                label: "vk system consistency vibe://projects/acme",
+                description: "Check filesystem/vector consistency.",
+            },
+        ],
+        next_steps: &[HelpItem {
+            label: "vk status",
+            description: "Use the standard status view.",
+        }],
+    },
+    CommandHelpSpec {
+        path: &["reindex"],
+        purpose: "Reindex semantic/vector artifacts for a URI.",
+        examples: &[
+            HelpItem {
+                label: "vk reindex vibe://projects/acme --mode vectors_only --wait true",
+                description: "Rebuild vector artifacts and wait.",
+            },
+            HelpItem {
+                label: "vk reindex vibe://projects/acme --mode semantic_and_vectors --wait true",
+                description: "Regenerate semantic artifacts, then vectors.",
+            },
+            HelpItem {
+                label: "vk reindex vibe://projects/acme --mode semantic_and_vectors --recursive=false",
+                description: "Refresh only the target directory semantics and vectors, without sub-directory.",
+            },
+        ],
+        next_steps: &[
+            HelpItem {
+                label: "vk task list",
+                description: "Inspect reindex work.",
+            },
+            HelpItem {
+                label: "vk find \"query\" -u <uri>",
+                description: "Verify retrieval after reindexing.",
+            },
+        ],
+    },
+];
+
+pub(crate) fn is_top_level_help_request(args: &[OsString]) -> bool {
+    if args.len() != 2 {
+        return false;
+    }
+
+    matches!(
+        args[1].to_string_lossy().as_ref(),
+        "--help" | "-h" | "-help"
+    )
+}
+
+pub(crate) fn render_command_help_request(args: &[OsString]) -> Option<String> {
+    let path = command_help_path(args)?;
+    let spec = command_spec(&path)?;
+    Some(render_command_help(spec))
+}
+
+pub(crate) fn render_top_level_help() -> String {
+    render_top_level_help_with_width(help_output_width())
+}
+
+fn render_top_level_help_with_width(width: usize) -> String {
+    let mut lines = Vec::new();
+    let mut root = Cli::command();
+    root.build();
+
+    let title = format!("VibeKing {}", version());
+    if width >= BOX_WIDTH || display_width(&title) <= width {
+        lines.push(format!(
+            "{} {}",
+            theme::brand_title("VibeKing").bold(),
+            theme::version(version())
+        ));
+    } else {
+        lines.push(
+            theme::brand_title(truncate_to_display_width(&title, width))
+                .bold()
+                .to_string(),
+        );
+    }
+    let motto = "Context Database for AI Agents";
+    let motto = if width >= BOX_WIDTH {
+        motto.to_string()
+    } else {
+        truncate_to_display_width(motto, width)
+    };
+    lines.push(theme::heading(motto).bold().to_string());
+    lines.push(String::new());
+    lines.push(warning_line("Usage:", width));
+    let usage = if width >= BOX_WIDTH {
+        "vk <command> [options]".to_string()
+    } else {
+        truncate_to_display_width("vk <command> [options]", width.saturating_sub(2))
+    };
+    lines.push(format!("  {}", theme::strong(usage)));
+    lines.push(String::new());
+    lines.push(strong_line("Start here:", width));
+    for command in ["config", "health", "status", "tui"] {
+        if let Some(line) = top_level_start_here_line(&root, command, width) {
+            lines.push(line);
+        }
+    }
+    lines.push(String::new());
+    lines.push(strong_line("Local server:", width));
+    for (command, description) in SERVER_COMMANDS {
+        lines.push(start_here_line(command, description, width));
+    }
+    lines.push(String::new());
+
+    for section in HELP_SECTIONS {
+        lines.extend(section_lines(section, &root, width));
+        lines.push(String::new());
+    }
+
+    lines.push(strong_line("Global options:", width));
+    for item in top_level_global_options(&root) {
+        lines.push(option_line(&item.label, &item.description, width));
+    }
+    lines.push(String::new());
+    lines.push(strong_line("More:", width));
+    lines.push(start_here_line(
+        "vk <command> --help",
+        "Show command details",
+        width,
+    ));
+    lines.push(start_here_line("vk config", "Configure the CLI", width));
+
+    format!("{}\n", lines.join("\n"))
+}
+
+fn render_command_help(spec: &CommandHelpSpec) -> String {
+    render_command_help_with_width(spec, help_output_width())
+}
+
+fn render_command_help_with_width(spec: &CommandHelpSpec, width: usize) -> String {
+    let mut lines = Vec::new();
+    let command = command_display(spec.path);
+    let clap_command = clap_command_for_path(spec.path)
+        .unwrap_or_else(|| panic!("curated help path missing from clap: {command}"));
+
+    let plain_title_line = format!("VibeKing {} · {command}", version());
+    if width >= BOX_WIDTH || display_width(&plain_title_line) <= width {
+        lines.push(format!(
+            "{} {} {}",
+            theme::brand_title("VibeKing").bold(),
+            theme::version(version()),
+            theme::muted(format!("· {command}"))
+        ));
+    } else {
+        lines.push(
+            theme::brand_title(truncate_to_display_width(&plain_title_line, width))
+                .bold()
+                .to_string(),
+        );
+    }
+    let purpose = spec.purpose;
+    let purpose = if width >= BOX_WIDTH {
+        purpose.to_string()
+    } else {
+        truncate_to_display_width(purpose, width)
+    };
+    lines.push(theme::body(purpose).to_string());
+    lines.push(String::new());
+    lines.push(warning_line("Usage:", width));
+    let usage = usage_for_command(clap_command.clone(), spec.path);
+    let usage = if width >= BOX_WIDTH {
+        usage
+    } else {
+        truncate_to_display_width(&usage, width.saturating_sub(2))
+    };
+    lines.push(format!("  {}", theme::strong(usage)));
+    if spec.path == ["mcps"] {
+        push_example_blocks(&mut lines, "Examples", spec.examples, width);
+    } else {
+        push_section(&mut lines, "Examples", spec.examples, width);
+    }
+    let argument_items = arguments_from_command(&clap_command);
+    push_dynamic_section(&mut lines, "Arguments", &argument_items, width);
+    let subcommand_items = subcommands_from_command(&clap_command);
+    push_dynamic_section(&mut lines, "Subcommands", &subcommand_items, width);
+    for section in option_sections_from_command(&clap_command) {
+        push_dynamic_section(&mut lines, &section.title, &section.items, width);
+    }
+    let global_items = global_options_for(spec);
+    push_dynamic_section(&mut lines, "Global options", &global_items, width);
+    push_section(&mut lines, "Next", spec.next_steps, width);
+
+    format!("{}\n", lines.join("\n"))
+}
+
+fn clap_command_for_path(path: &[&str]) -> Option<Command> {
+    let mut root = Cli::command();
+    root.build();
+
+    let mut current = &root;
+    for token in path {
+        current = current.find_subcommand(token)?;
+    }
+    Some(current.clone())
+}
+
+fn usage_for_command(mut command: Command, path: &[&str]) -> String {
+    let usage = command.render_usage().to_string();
+    let usage = usage
+        .trim()
+        .strip_prefix("Usage:")
+        .unwrap_or(usage.trim())
+        .trim();
+
+    if let Some(rest) = usage.strip_prefix("vibeking") {
+        return format!("vk{rest}");
+    }
+
+    let command_name = command.get_name();
+    if let Some(rest) = usage.strip_prefix(command_name) {
+        return format!("{}{}", command_display(path), rest);
+    }
+
+    usage.to_string()
+}
+
+fn arguments_from_command(command: &Command) -> Vec<RenderedHelpItem> {
+    command
+        .get_positionals()
+        .filter(|arg| is_visible_help_arg(arg))
+        .map(|arg| RenderedHelpItem {
+            label: positional_label(arg),
+            description: arg_help(arg),
+        })
+        .collect()
+}
+
+fn subcommands_from_command(command: &Command) -> Vec<RenderedHelpItem> {
+    command
+        .get_subcommands()
+        .filter(|subcommand| !subcommand.is_hide_set() && subcommand.get_name() != "help")
+        .map(|subcommand| RenderedHelpItem {
+            label: subcommand_label(subcommand),
+            description: command_about(subcommand),
+        })
+        .collect()
+}
+
+fn option_sections_from_command(command: &Command) -> Vec<RenderedHelpSection> {
+    let mut sections = Vec::<RenderedHelpSection>::new();
+
+    for arg in command
+        .get_arguments()
+        .filter(|arg| is_visible_help_arg(arg) && !arg.is_positional() && !arg.is_global_set())
+    {
+        let title = arg.get_help_heading().unwrap_or("Options").to_string();
+        let item = RenderedHelpItem {
+            label: option_label(arg),
+            description: arg_help(arg),
+        };
+
+        if let Some(section) = sections.iter_mut().find(|section| section.title == title) {
+            section.items.push(item);
+        } else {
+            sections.push(RenderedHelpSection {
+                title,
+                items: vec![item],
+            });
+        }
+    }
+
+    sections
+}
+
+fn global_options_for(spec: &CommandHelpSpec) -> Vec<RenderedHelpItem> {
+    let include_identity = !matches!(
+        spec.path,
+        ["config", "add", "custom"] | ["config", "edit"]
+    );
+    let include_sudo = matches!(
+        spec.path,
+        ["admin"] | ["system"] | ["system", "backend"] | ["reindex"]
+    );
+
+    let mut root = Cli::command();
+    root.build();
+
+    let mut ids = vec!["output", "compact"];
+    if include_identity {
+        ids.extend(["account", "user"]);
+    }
+    if include_sudo {
+        ids.push("sudo");
+    }
+
+    rendered_global_options(&root, &ids)
+}
+
+fn is_visible_help_arg(arg: &Arg) -> bool {
+    !arg.is_hide_set()
+        && !matches!(
+            arg.get_action(),
+            ArgAction::Help | ArgAction::HelpShort | ArgAction::HelpLong | ArgAction::Version
+        )
+}
+
+fn positional_label(arg: &Arg) -> String {
+    let value = value_label(arg);
+    let mut label = if arg.is_required_set() {
+        format!("<{value}>")
+    } else {
+        format!("[{value}]")
+    };
+    if accepts_multiple_values(arg) {
+        label.push_str("...");
+    }
+    label
+}
+
+fn subcommand_label(command: &Command) -> String {
+    let mut names = vec![command.get_name().to_string()];
+    names.extend(command.get_visible_aliases().map(ToString::to_string));
+    let mut label = names.join(" / ");
+
+    let mut arguments: Vec<String> = command
+        .get_positionals()
+        .filter(|arg| is_visible_help_arg(arg))
+        .map(positional_label)
+        .collect();
+
+    if arguments.is_empty()
+        && command
+            .get_subcommands()
+            .any(|subcommand| !subcommand.is_hide_set() && subcommand.get_name() != "help")
+    {
+        arguments.push("<COMMAND>".to_string());
+    }
+
+    if !arguments.is_empty() {
+        label.push(' ');
+        label.push_str(&arguments.join(" "));
+    }
+
+    label
+}
+
+fn option_label(arg: &Arg) -> String {
+    let takes_value = takes_value(arg);
+    let value = if takes_value {
+        Some(value_label(arg))
+    } else {
+        None
+    };
+
+    let mut parts = Vec::new();
+    if let Some(short) = arg.get_short() {
+        parts.push(format!("-{short}"));
+    }
+
+    if let Some(long) = arg.get_long() {
+        parts.push(format!("--{long}{}", option_value_suffix(value.as_deref())));
+    }
+
+    let mut label = if parts.is_empty() {
+        arg.get_id().to_string()
+    } else {
+        parts.join(", ")
+    };
+
+    if let Some(aliases) = arg.get_all_aliases() {
+        for alias in aliases {
+            label.push_str(" / ");
+            label.push_str(&format!(
+                "--{alias}{}",
+                option_value_suffix(value.as_deref())
+            ));
+        }
+    }
+
+    label
+}
+
+fn option_value_suffix(value: Option<&str>) -> String {
+    value.map(|value| format!(" <{value}>")).unwrap_or_default()
+}
+
+fn value_label(arg: &Arg) -> String {
+    if let Some(possible_values) = possible_value_label(arg) {
+        return possible_values;
+    }
+
+    if let Some(value_names) = arg.get_value_names()
+        && let Some(value_name) = value_names.first()
+    {
+        return normalize_value_name(value_name.as_str());
+    }
+
+    normalize_value_name(arg.get_id().as_str())
+}
+
+fn possible_value_label(arg: &Arg) -> Option<String> {
+    let values: Vec<_> = arg
+        .get_possible_values()
+        .into_iter()
+        .filter(|value| !value.is_hide_set())
+        .map(|value| value.get_name().to_string())
+        .collect();
+
+    if values.is_empty() || values.len() > 6 {
+        None
+    } else {
+        Some(values.join("|"))
+    }
+}
+
+fn normalize_value_name(value: &str) -> String {
+    value.to_ascii_lowercase().replace('_', "-")
+}
+
+fn takes_value(arg: &Arg) -> bool {
+    arg.get_num_args().unwrap_or_default().takes_values()
+        && !matches!(arg.get_action(), ArgAction::SetTrue | ArgAction::SetFalse)
+}
+
+fn accepts_multiple_values(arg: &Arg) -> bool {
+    arg.get_num_args()
+        .map(|range| range.max_values() > 1)
+        .unwrap_or(false)
+}
+
+fn arg_help(arg: &Arg) -> String {
+    arg.get_help()
+        .or_else(|| arg.get_long_help())
+        .map(ToString::to_string)
+        .unwrap_or_default()
+}
+
+fn command_about(command: &Command) -> String {
+    command
+        .get_about()
+        .or_else(|| command.get_long_about())
+        .map(ToString::to_string)
+        .unwrap_or_default()
+}
+
+fn push_example_blocks(lines: &mut Vec<String>, title: &str, items: &[HelpItem], width: usize) {
+    if items.is_empty() {
+        return;
+    }
+
+    lines.push(String::new());
+    lines.push(heading_line(title, width));
+    for (index, item) in items.iter().enumerate() {
+        if index > 0 {
+            lines.push(String::new());
+        }
+        let description = item.description;
+        lines.push(format!("  {}", theme::body(description)));
+        for line in item.label.lines() {
+            lines.push(format!("    {}", theme::command(line)));
+        }
+    }
+}
+
+fn push_section(lines: &mut Vec<String>, title: &str, items: &[HelpItem], width: usize) {
+    if items.is_empty() {
+        return;
+    }
+
+    lines.push(String::new());
+    lines.push(heading_line(title, width));
+    for item in items {
+        lines.push(help_item_line(item, width));
+    }
+}
+
+fn push_dynamic_section(
+    lines: &mut Vec<String>,
+    title: &str,
+    items: &[RenderedHelpItem],
+    width: usize,
+) {
+    if items.is_empty() {
+        return;
+    }
+
+    lines.push(String::new());
+    lines.push(heading_line(title, width));
+    for item in items {
+        lines.push(help_item_line_parts(&item.label, &item.description, width));
+    }
+}
+
+fn help_item_line(item: &HelpItem, width: usize) -> String {
+    help_item_line_parts(item.label, item.description, width)
+}
+
+fn help_item_line_parts(label: &str, description: &str, width: usize) -> String {
+    if width >= BOX_WIDTH {
+        if display_width(label) > COMMAND_HELP_LEFT_WIDTH {
+            return format!(
+                "  {}\n      {}",
+                theme::command(label),
+                theme::body(description)
+            );
+        }
+
+        return format!(
+            "  {} {}",
+            theme::command(pad_to_display_width(label, COMMAND_HELP_LEFT_WIDTH)),
+            theme::body(description)
+        );
+    }
+
+    two_column_line(label, description, COMMAND_HELP_LEFT_WIDTH, width)
+}
+
+fn start_here_line(command: &str, description: &str, width: usize) -> String {
+    two_column_line_with_bold_label(command, description, 22, width)
+}
+
+fn option_line(option: &str, description: &str, width: usize) -> String {
+    two_column_line(option, description, 26, width)
+}
+
+fn top_level_start_here_line(root: &Command, command_name: &str, width: usize) -> Option<String> {
+    let command = root.find_subcommand(command_name)?;
+    Some(start_here_line(
+        &format!("vk {command_name}"),
+        &top_level_command_description(command),
+        width,
+    ))
+}
+
+fn top_level_global_options(root: &Command) -> Vec<RenderedHelpItem> {
+    let mut items =
+        rendered_global_options(root, &["output", "compact", "account", "user", "sudo"]);
+
+    items.push(RenderedHelpItem {
+        label: "-h, --help".to_string(),
+        description: "Show help".to_string(),
+    });
+    items.push(RenderedHelpItem {
+        label: "-V, --version".to_string(),
+        description: "Show version".to_string(),
+    });
+
+    items
+}
+
+fn rendered_global_options(root: &Command, ids: &[&str]) -> Vec<RenderedHelpItem> {
+    ids.iter()
+        .filter_map(|id| {
+            let id = *id;
+            root.get_arguments()
+                .find(|arg| arg.get_id().as_str() == id)
+                .map(|arg| RenderedHelpItem {
+                    label: option_label(arg),
+                    description: arg_help(arg),
+                })
+        })
+        .collect()
+}
+
+fn section_lines(section: &HelpSection, root: &Command, width: usize) -> Vec<String> {
+    let mut lines = Vec::new();
+    let title_text = section.title;
+    let title = format!("─ {title_text} ");
+    let title = truncate_to_display_width(&title, width.saturating_sub(2));
+    let fill = width.saturating_sub(2 + display_width(&title));
+    lines.push(format!(
+        "{}{}{}{}",
+        theme::border("╭"),
+        theme::border(title).bold(),
+        theme::border("─".repeat(fill)),
+        theme::border("╮")
+    ));
+
+    for command in section.commands {
+        if let Some(clap_command) = root.find_subcommand(command.name) {
+            lines.push(command_line(command.name, clap_command, width));
+        }
+    }
+
+    lines.push(format!(
+        "{}{}{}",
+        theme::border("╰"),
+        theme::border("─".repeat(width.saturating_sub(2))),
+        theme::border("╯")
+    ));
+    lines
+}
+
+fn command_line(command_name: &str, command: &Command, width: usize) -> String {
+    let command_description = top_level_command_description(command);
+    let badge = top_level_command_badge(command);
+    let command_width = boxed_command_width(width);
+    let description_width = boxed_description_width(width, command_width);
+    let description = match badge.as_deref() {
+        Some(badge) => {
+            let badge = truncate_to_display_width(badge, description_width);
+            let badge_width = display_width(&badge);
+            let description_text_width = description_width.saturating_sub(badge_width + 1);
+            let command_description =
+                truncate_to_display_width(&command_description, description_text_width);
+            let used = display_width(&command_description) + badge_width;
+            let spacer = description_width.saturating_sub(used);
+            format!(
+                "{}{}{}",
+                command_description,
+                " ".repeat(spacer),
+                theme::muted(&badge)
+            )
+        }
+        None => {
+            let command_description =
+                truncate_to_display_width(&command_description, description_width);
+            format!(
+                "{}{}",
+                command_description,
+                " ".repeat(description_width.saturating_sub(display_width(&command_description)))
+            )
+        }
+    };
+
+    format!(
+        "{} {} {} {}",
+        theme::border("│"),
+        theme::command(fit_to_display_width(command_name, command_width)).bold(),
+        theme::body(description),
+        theme::border("│")
+    )
+}
+
+fn top_level_command_description(command: &Command) -> String {
+    let mut description = command_about_without_tags(command);
+    let aliases: Vec<_> = command.get_all_aliases().collect();
+
+    if !aliases.is_empty() {
+        description.push_str(&format!(" (alias: {})", aliases.join(", ")));
+    }
+
+    description
+}
+
+fn top_level_command_badge(command: &Command) -> Option<String> {
+    let about = command_about(command);
+    if command_about_tags(&about)
+        .iter()
+        .any(|tag| tag.eq_ignore_ascii_case("Experimental"))
+    {
+        Some("experimental".to_string())
+    } else {
+        None
+    }
+}
+
+fn command_about_without_tags(command: &Command) -> String {
+    let about = command_about(command);
+    strip_command_tags(&about).to_string()
+}
+
+fn command_about_tags(about: &str) -> Vec<&str> {
+    let mut tags = Vec::new();
+    let mut rest = about.trim_start();
+
+    while let Some(after_open) = rest.strip_prefix('[') {
+        let Some((tag, after_close)) = after_open.split_once(']') else {
+            break;
+        };
+        tags.push(tag);
+        rest = after_close.trim_start();
+    }
+
+    tags
+}
+
+fn strip_command_tags(about: &str) -> &str {
+    let mut rest = about.trim_start();
+
+    while let Some(after_open) = rest.strip_prefix('[') {
+        let Some((_, after_close)) = after_open.split_once(']') else {
+            break;
+        };
+        rest = after_close.trim_start();
+    }
+
+    rest
+}
+
+#[cfg(not(test))]
+fn help_output_width() -> usize {
+    crossterm::terminal::size()
+        .map(|(columns, _)| crate::terminal_ui::terminal_width(columns as usize, BOX_WIDTH))
+        .unwrap_or(BOX_WIDTH)
+}
+
+#[cfg(test)]
+fn help_output_width() -> usize {
+    BOX_WIDTH
+}
+
+fn boxed_command_width(width: usize) -> usize {
+    let content_width = width.saturating_sub(5);
+    COMMAND_WIDTH.min(content_width / 2).max(1)
+}
+
+fn boxed_description_width(width: usize, command_width: usize) -> usize {
+    width.saturating_sub(command_width + 5)
+}
+
+fn two_column_line(
+    label: &str,
+    description: &str,
+    preferred_label_width: usize,
+    width: usize,
+) -> String {
+    two_column_line_with_style(label, description, preferred_label_width, width, false)
+}
+
+fn two_column_line_with_bold_label(
+    label: &str,
+    description: &str,
+    preferred_label_width: usize,
+    width: usize,
+) -> String {
+    two_column_line_with_style(label, description, preferred_label_width, width, true)
+}
+
+fn strong_line(text: &str, width: usize) -> String {
+    let text = if width >= BOX_WIDTH {
+        text.to_string()
+    } else {
+        truncate_to_display_width(text, width)
+    };
+    theme::strong(text).to_string()
+}
+
+fn warning_line(text: &str, width: usize) -> String {
+    let text = if width >= BOX_WIDTH {
+        text.to_string()
+    } else {
+        truncate_to_display_width(text, width)
+    };
+    theme::warning(text).bold().to_string()
+}
+
+fn heading_line(text: &str, width: usize) -> String {
+    let text = if width >= BOX_WIDTH {
+        text.to_string()
+    } else {
+        truncate_to_display_width(text, width)
+    };
+    theme::heading(text).bold().to_string()
+}
+
+fn two_column_line_with_style(
+    label: &str,
+    description: &str,
+    preferred_label_width: usize,
+    width: usize,
+    bold_label: bool,
+) -> String {
+    if width >= BOX_WIDTH {
+        let label = pad_to_display_width(label, preferred_label_width);
+        let label = if bold_label {
+            theme::command(label).bold().to_string()
+        } else {
+            theme::command(label).to_string()
+        };
+
+        return format!("  {} {}", label, theme::body(description));
+    }
+
+    if width <= 3 {
+        return truncate_to_display_width(label, width);
+    }
+
+    let content_width = width.saturating_sub(3);
+    let label_width = preferred_label_width.min(content_width / 2).max(1);
+    let description_width = width.saturating_sub(label_width + 3);
+    let label = fit_to_display_width(label, label_width);
+    let label = if bold_label {
+        theme::command(label).bold().to_string()
+    } else {
+        theme::command(label).to_string()
+    };
+    let description = truncate_to_display_width(description, description_width);
+
+    format!("  {} {}", label, theme::body(description))
+}
+
+fn command_help_path(args: &[OsString]) -> Option<Vec<String>> {
+    let tokens: Vec<String> = args
+        .iter()
+        .map(|arg| arg.to_string_lossy().to_string())
+        .collect();
+    if tokens.len() < 2 {
+        return None;
+    }
+
+    let value_options = cli_value_options();
+    let has_help_flag = tokens.iter().skip(1).any(|token| is_help_flag(token));
+    if has_help_flag {
+        if has_invalid_config_add_provider(&tokens, &value_options) {
+            return None;
+        }
+        if let Some(path) = config_help_path(&tokens, &value_options) {
+            return Some(path);
+        }
+    }
+
+    let mut path = Vec::new();
+    let mut i = 1;
+    while i < tokens.len() {
+        let token = &tokens[i];
+        if is_help_flag(token) {
+            break;
+        }
+        if let Some(width) = option_token_width(&tokens, i, &value_options) {
+            i += width;
+            continue;
+        }
+
+        path.push(canonical_command_token(token));
+        if let Some(next) = tokens.get(i + 1) {
+            if is_help_flag(next) {
+                // Explicit help for this top-level command.
+            } else if !next.starts_with('-') {
+                if has_help_flag && path.len() == 1 && is_bare_group_help_command(&path[0]) {
+                    let nested_path =
+                        command_path_until_help_flag(&tokens, i + 1, path, &value_options);
+                    return if command_spec(&nested_path).is_some() {
+                        Some(nested_path)
+                    } else {
+                        None
+                    };
+                }
+                return if has_help_flag { Some(path) } else { None };
+            } else {
+                return None;
+            }
+        }
+        break;
+    }
+
+    if path.is_empty() {
+        return None;
+    }
+
+    if has_help_flag || (path.len() == 1 && is_bare_group_help_command(&path[0])) {
+        Some(path)
+    } else {
+        None
+    }
+}
+
+fn command_path_until_help_flag(
+    tokens: &[String],
+    mut i: usize,
+    mut path: Vec<String>,
+    value_options: &ValueOptions,
+) -> Vec<String> {
+    while i < tokens.len() {
+        let token = &tokens[i];
+        if is_help_flag(token) {
+            break;
+        }
+        if let Some(width) = option_token_width(tokens, i, value_options) {
+            i += width;
+            continue;
+        }
+
+        path.push(canonical_command_token(token));
+        i += 1;
+    }
+    path
+}
+
+fn config_help_path(tokens: &[String], value_options: &ValueOptions) -> Option<Vec<String>> {
+    let mut i = 1;
+    while i < tokens.len() {
+        let token = &tokens[i];
+        if is_help_flag(token) {
+            return None;
+        }
+        if let Some(width) = option_token_width(tokens, i, value_options) {
+            i += width;
+            continue;
+        }
+
+        if canonical_command_token(token) != "config" {
+            return None;
+        }
+
+        let mut path = vec!["config".to_string()];
+        i += 1;
+        while i < tokens.len() {
+            let token = &tokens[i];
+            if is_help_flag(token) {
+                return Some(path);
+            }
+            if let Some(width) = option_token_width(tokens, i, value_options) {
+                i += width;
+                continue;
+            }
+
+            match path.as_slice() {
+                [base] if base == "config" => match token.as_str() {
+                    "show" | "validate" | "switch" | "list" | "delete" | "edit" | "add" => {
+                        path.push(token.clone());
+                    }
+                    _ => return Some(path),
+                },
+                [base, add] if base == "config" && add == "add" => match token.as_str() {
+                    "custom" => path.push(token.clone()),
+                    _ => return None,
+                },
+                _ => return Some(path),
+            }
+            i += 1;
+        }
+        return Some(path);
+    }
+
+    None
+}
+
+fn has_invalid_config_add_provider(tokens: &[String], value_options: &ValueOptions) -> bool {
+    let mut i = 1;
+    let mut saw_config = false;
+    let mut saw_add = false;
+
+    while i < tokens.len() {
+        let token = &tokens[i];
+        if is_help_flag(token) {
+            return false;
+        }
+        if let Some(width) = option_token_width(tokens, i, value_options) {
+            i += width;
+            continue;
+        }
+
+        if !saw_config {
+            saw_config = canonical_command_token(token) == "config";
+            if !saw_config {
+                return false;
+            }
+        } else if !saw_add {
+            saw_add = token == "add";
+            if !saw_add {
+                return false;
+            }
+        } else {
+            return token != "custom";
+        }
+
+        i += 1;
+    }
+
+    false
+}
+
+fn command_spec(path: &[String]) -> Option<&'static CommandHelpSpec> {
+    COMMAND_HELP_SPECS.iter().find(|spec| {
+        spec.path.len() == path.len()
+            && spec
+                .path
+                .iter()
+                .zip(path.iter())
+                .all(|(left, right)| left == right)
+    })
+}
+
+fn canonical_command_token(token: &str) -> String {
+    match token {
+        "list" => "ls",
+        "del" | "delete" => "rm",
+        "rename" => "mv",
+        other => other,
+    }
+    .to_string()
+}
+
+fn command_display(path: &[&str]) -> String {
+    format!("vk {}", path.join(" "))
+}
+
+fn version() -> String {
+    format!("v{}", env!("VIBEKING_CLI_VERSION"))
+}
+
+fn is_bare_group_help_command(command: &str) -> bool {
+    matches!(
+        command,
+        "task"
+            | "compile"
+            | "skills"
+            | "mcps"
+            | "session"
+            | "snapshot"
+            | "privacy"
+            | "acl"
+            | "admin"
+            | "system"
+            | "observer"
+    )
+}
+
+fn is_help_flag(token: &str) -> bool {
+    matches!(token, "--help" | "-h" | "-help")
+}
+
+fn option_token_width(
+    tokens: &[String],
+    index: usize,
+    value_options: &ValueOptions,
+) -> Option<usize> {
+    let token = &tokens[index];
+    if matches!(
+        token.as_str(),
+        "--sudo" | "--progress" | "--no-progress" | "--verbose" | "-v"
+    ) {
+        return Some(1);
+    }
+    if token == "--compact" || token == "-c" {
+        return Some(compact_option_width(tokens, index));
+    }
+    if value_options.consumes_value(token) {
+        return Some(if token.contains('=') { 1 } else { 2 });
+    }
+    token.starts_with('-').then_some(1)
+}
+
+fn compact_option_width(tokens: &[String], index: usize) -> usize {
+    if tokens
+        .get(index + 1)
+        .is_some_and(|value| is_bool_arg(value))
+    {
+        2
+    } else {
+        1
+    }
+}
+
+fn is_bool_arg(value: &str) -> bool {
+    matches!(
+        value,
+        "true" | "false" | "True" | "False" | "TRUE" | "FALSE"
+    )
+}
+
+fn cli_value_options() -> ValueOptions {
+    let mut root = Cli::command();
+    root.build();
+    ValueOptions::from_command(&root)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{
+        COMMAND_HELP_SPECS, HELP_SECTIONS, command_help_path, display_width,
+        render_command_help_request, render_command_help_with_width, render_top_level_help,
+        render_top_level_help_with_width,
+    };
+    use super::{command_spec, is_top_level_help_request};
+    use crate::cli::Cli;
+    use clap::CommandFactory;
+    use std::ffi::OsString;
+
+    fn os_args(args: &[&str]) -> Vec<OsString> {
+        args.iter().map(OsString::from).collect()
+    }
+
+    fn strip_ansi(input: &str) -> String {
+        let mut output = String::new();
+        let mut chars = input.chars().peekable();
+
+        while let Some(ch) = chars.next() {
+            if ch == '\u{1b}' && chars.peek() == Some(&'[') {
+                chars.next();
+                for next in chars.by_ref() {
+                    if next.is_ascii_alphabetic() {
+                        break;
+                    }
+                }
+            } else {
+                output.push(ch);
+            }
+        }
+
+        output
+    }
+
+    #[test]
+    fn detects_only_top_level_help_requests() {
+        assert!(is_top_level_help_request(&os_args(&["vk", "--help"])));
+        assert!(is_top_level_help_request(&os_args(&["vk", "-h"])));
+        assert!(is_top_level_help_request(&os_args(&["vk", "-help"])));
+        assert!(!is_top_level_help_request(&os_args(&["vk", "help"])));
+
+        assert!(!is_top_level_help_request(&os_args(&[
+            "vk", "config", "--help"
+        ])));
+        assert!(!is_top_level_help_request(&os_args(&[
+            "vk", "help", "config"
+        ])));
+        assert!(!is_top_level_help_request(&os_args(&["vk", "--version"])));
+    }
+
+    #[test]
+    fn top_level_help_is_grouped_and_promotes_start_here() {
+        let rendered = strip_ansi(&render_top_level_help());
+
+        assert!(rendered.contains("VibeKing v"));
+        assert!(rendered.contains("Context Database for AI Agents"));
+        assert!(rendered.contains("Usage:"));
+        assert!(rendered.contains("vk <command> [options]"));
+        assert!(rendered.contains("Start here:"));
+        assert!(rendered.contains("vk config"));
+        assert!(rendered.contains("vk health"));
+        assert!(rendered.contains("vk status"));
+        assert!(rendered.contains("vk start"));
+        assert!(rendered.contains("vk tui"));
+        assert!(rendered.contains("-c, --compact <true|false>"));
+        assert!(
+            rendered.contains("Use root API key for admin, system, reindex, and task status/list")
+        );
+    }
+
+    #[test]
+    fn top_level_help_contains_command_groups_without_flat_commands_heading() {
+        let rendered = strip_ansi(&render_top_level_help());
+
+        for section in [
+            "Core Workflow",
+            "Filesystem",
+            "Search & Context",
+            "Config & Status",
+            "Import, Export & Sessions",
+            "Interactive & Admin",
+        ] {
+            assert!(rendered.contains(section), "missing section: {section}");
+        }
+
+        assert!(rendered.contains("search"));
+        assert!(rendered.contains("skills"));
+        assert!(rendered.contains("experimental"));
+        assert!(rendered.contains("vk <command> --help"));
+        assert!(!rendered.contains("Commands:\n  add-resource"));
+        assert!(rendered.contains("cp"));
+        let cp = command_spec(&["cp".to_string()]).expect("cp command help");
+        assert!(
+            cp.examples
+                .iter()
+                .any(|item| item.label.contains("vk cp -r"))
+        );
+    }
+
+    #[test]
+    fn top_level_help_lists_only_top_level_commands() {
+        for command in HELP_SECTIONS
+            .iter()
+            .flat_map(|section| section.commands.iter().map(|command| command.name))
+        {
+            assert!(
+                !command.contains(' '),
+                "top-level help must not list nested command {command}"
+            );
+        }
+
+        let rendered = strip_ansi(&render_top_level_help());
+        for nested in [
+            "config show",
+            "config validate",
+            "config switch",
+            "config add",
+            "config list",
+            "config delete",
+        ] {
+            assert!(
+                !rendered.contains(nested),
+                "top-level help leaked nested command {nested}"
+            );
+        }
+    }
+
+    #[test]
+    fn boxed_sections_have_stable_width_after_ansi_is_removed() {
+        let rendered = strip_ansi(&render_top_level_help());
+        for line in rendered
+            .lines()
+            .filter(|line| line.starts_with(['╭', '│', '╰']))
+        {
+            assert_eq!(display_width(line), 74, "bad line width: {line}");
+        }
+    }
+
+    #[test]
+    fn top_level_help_respects_narrow_terminal_width() {
+        let width = 24;
+        let rendered = strip_ansi(&render_top_level_help_with_width(width));
+
+        for line in rendered.lines() {
+            assert!(
+                display_width(line) <= width,
+                "line exceeded narrow width: {line:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn command_help_respects_narrow_terminal_width() {
+        let width = 24;
+        let path = vec!["config".to_string()];
+        let spec = command_spec(&path).expect("config command spec");
+        let rendered = strip_ansi(&render_command_help_with_width(spec, width));
+
+        for line in rendered.lines() {
+            assert!(
+                display_width(line) <= width,
+                "line exceeded narrow width: {line:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn every_curated_top_level_command_in_help_map_has_command_help() {
+        for command in HELP_SECTIONS
+            .iter()
+            .flat_map(|section| section.commands.iter().map(|command| command.name))
+        {
+            assert!(
+                command_spec(&[command.to_string()]).is_some(),
+                "missing command help for {command}"
+            );
+        }
+    }
+
+    #[test]
+    fn top_level_help_exposes_all_curated_top_level_commands() {
+        let top_level_names: Vec<&str> = HELP_SECTIONS
+            .iter()
+            .flat_map(|section| section.commands.iter().map(|command| command.name))
+            .collect();
+
+        for spec in COMMAND_HELP_SPECS
+            .iter()
+            .filter(|spec| spec.path.len() == 1)
+        {
+            let command = spec.path[0];
+            assert!(
+                top_level_names.contains(&command),
+                "top-level help is missing curated command {command}"
+            );
+        }
+
+        let rendered = strip_ansi(&render_top_level_help());
+        for expected in ["add-skill", "skills", "observer", "version", "alias: list"] {
+            assert!(rendered.contains(expected), "missing {expected}");
+        }
+    }
+
+    #[test]
+    fn top_level_help_exposes_all_visible_clap_commands() {
+        let rendered = strip_ansi(&render_top_level_help());
+        let mut command = Cli::command();
+        command.build();
+
+        for subcommand in command
+            .get_subcommands()
+            .filter(|subcommand| !subcommand.is_hide_set() && subcommand.get_name() != "help")
+        {
+            let name = subcommand.get_name();
+            assert!(rendered.contains(name), "missing clap command {name}");
+        }
+    }
+
+    #[test]
+    fn renders_curated_find_help() {
+        let rendered = strip_ansi(
+            &render_command_help_request(&os_args(&["vk", "find", "--help"]))
+                .expect("find help should render"),
+        );
+
+        assert!(rendered.contains("VibeKing v"));
+        assert!(rendered.contains("vk find [OPTIONS] [query]"));
+        assert!(rendered.contains("Examples"));
+        assert!(rendered.contains("Common options"));
+        assert!(rendered.contains("Next"));
+        assert!(rendered.contains("vk read <uri>"));
+    }
+
+    #[test]
+    fn curated_help_preserves_common_and_advanced_option_sections() {
+        for args in [
+            &["vk", "add-resource", "--help"][..],
+            &["vk", "find", "--help"][..],
+            &["vk", "config", "add", "custom", "--help"][..],
+        ] {
+            let rendered = strip_ansi(
+                &render_command_help_request(&os_args(args)).expect("help should render"),
+            );
+            assert!(
+                rendered.contains("Common options"),
+                "missing Common options in:\n{rendered}"
+            );
+            assert!(
+                rendered.contains("Advanced options"),
+                "missing Advanced options in:\n{rendered}"
+            );
+        }
+    }
+
+    #[test]
+    fn find_and_search_help_explain_node_limit_semantics() {
+        let find_help = strip_ansi(
+            &render_command_help_request(&os_args(&["vk", "find", "--help"]))
+                .expect("find help should render"),
+        );
+        let search_help = strip_ansi(
+            &render_command_help_request(&os_args(&["vk", "search", "--help"]))
+                .expect("search help should render"),
+        );
+
+        assert!(find_help.contains("Maximum final results returned"));
+        assert!(search_help.contains("Maximum results per search pass."));
+        assert!(search_help.contains("Search may merge multiple passes"));
+        assert!(search_help.contains("--mode <list|context>"));
+        assert!(search_help.contains("ignored in context mode"));
+    }
+
+    #[test]
+    fn reindex_help_lists_supported_modes() {
+        let rendered = strip_ansi(
+            &render_command_help_request(&os_args(&["vk", "reindex", "--help"]))
+                .expect("reindex help should render"),
+        );
+
+        assert!(rendered.contains("--mode <vectors_only|semantic_and_vectors>"));
+        assert!(rendered.contains("--force"));
+        assert!(rendered.contains("--recursive <true|false>"));
+        assert!(rendered.contains("Regenerate semantic artifacts, then vectors."));
+    }
+
+    #[test]
+    fn renders_curated_command_help_for_single_dash_help_alias() {
+        let rendered = strip_ansi(
+            &render_command_help_request(&os_args(&["vk", "find", "-help"]))
+                .expect("find -help should render"),
+        );
+
+        assert!(rendered.contains("VibeKing v"));
+        assert!(rendered.contains("vk find [OPTIONS] [query]"));
+        assert!(rendered.contains("Usage:"));
+    }
+
+    #[test]
+    fn renders_curated_status_help_with_verbose_option() {
+        let rendered = strip_ansi(
+            &render_command_help_request(&os_args(&["vk", "status", "--help"]))
+                .expect("status help should render"),
+        );
+
+        assert!(rendered.contains("vk status [OPTIONS]"));
+        assert!(rendered.contains("vk status --verbose"));
+        assert!(rendered.contains("Show full component tables"));
+    }
+
+    #[test]
+    fn curated_help_lists_upload_filters_and_limit_aliases() {
+        let add_resource = strip_ansi(
+            &render_command_help_request(&os_args(&["vk", "add-resource", "--help"]))
+                .expect("add-resource help should render"),
+        );
+        for needle in [
+            "--strict",
+            "--ignore-dirs <dirs>",
+            "--include <pattern>",
+            "--exclude <pattern>",
+            "--no-gitignore",
+            "--no-directly-upload-media",
+            "--progress",
+            "--no-progress",
+            "-v, --verbose",
+        ] {
+            assert!(
+                add_resource.contains(needle),
+                "missing {needle} in:\n{add_resource}"
+            );
+        }
+
+        for command in ["ls", "tree", "find", "search", "grep", "glob"] {
+            let rendered = strip_ansi(
+                &render_command_help_request(&os_args(&["vk", command, "--help"]))
+                    .expect("help should render"),
+            );
+            assert!(
+                rendered.contains("--limit <n>"),
+                "missing --limit alias for {command} in:\n{rendered}"
+            );
+        }
+        for command in ["find", "search"] {
+            let rendered = strip_ansi(
+                &render_command_help_request(&os_args(&["vk", command, "--help"]))
+                    .expect("help should render"),
+            );
+            assert!(
+                rendered.contains("--context-type <type>"),
+                "missing --context-type for {command} in:\n{rendered}"
+            );
+        }
+    }
+
+    #[test]
+    fn renders_curated_config_switch_help_from_both_help_forms() {
+        for args in [
+            os_args(&["vk", "config", "switch", "--help"]),
+            os_args(&["vk", "config", "switch", "-h"]),
+            os_args(&["vk", "config", "switch", "-help"]),
+            os_args(&["vk", "config", "switch", "prod", "--help"]),
+        ] {
+            let rendered = strip_ansi(
+                &render_command_help_request(&args).expect("config switch help should render"),
+            );
+            assert!(rendered.contains("vk config switch [name]"));
+            assert!(rendered.contains("Switch the active CLI config"));
+            assert!(!rendered.contains("profile"));
+        }
+    }
+
+    #[test]
+    fn renders_curated_config_agent_command_help() {
+        let config = strip_ansi(
+            &render_command_help_request(&os_args(&["vk", "config", "add", "--help"]))
+                .expect("config add help should render"),
+        );
+        assert!(config.contains("vk config add"));
+        assert!(config.contains("custom"));
+        assert!(!config.contains("vk-service"));
+
+        let custom = strip_ansi(
+            &render_command_help_request(&os_args(&["vk", "config", "add", "custom", "--help"]))
+                .expect("config add custom help should render"),
+        );
+        assert!(custom.contains("vk config add custom"));
+        assert!(custom.contains("--root-api-key-stdin"));
+        assert!(!custom.contains("--use-root-key-for-normal-commands"));
+        assert!(custom.contains("--account <account>"));
+        assert!(!custom.contains("Override X-VibeKing-Account"));
+        assert!(custom.contains("-o, --output <table|json>"));
+        assert!(
+            render_command_help_request(&os_args(&["vk", "config", "add", "cloud", "--help"]))
+                .is_none()
+        );
+        assert!(
+            render_command_help_request(&os_args(&[
+                "vk",
+                "config",
+                "add",
+                "vk-service",
+                "--help",
+            ]))
+            .is_none()
+        );
+        assert!(
+            render_command_help_request(&os_args(&[
+                "vk",
+                "config",
+                "add",
+                "self-managed",
+                "--help",
+            ]))
+            .is_none()
+        );
+
+        let edit = strip_ansi(
+            &render_command_help_request(&os_args(&["vk", "config", "edit", "prod", "--help"]))
+                .expect("config edit help should render"),
+        );
+        assert!(edit.contains("vk config edit [OPTIONS] <name>"));
+        assert!(edit.contains("--clear-api-key"));
+        assert!(!edit.contains("--use-root-key-for-normal-commands"));
+
+        let delete = strip_ansi(
+            &render_command_help_request(&os_args(&["vk", "config", "delete", "prod", "--help"]))
+                .expect("config delete help should render"),
+        );
+        assert!(delete.contains("vk config delete [OPTIONS] <name>"));
+        assert!(delete.contains("Delete even when the saved config file cannot be parsed"));
+    }
+
+    #[test]
+    fn renders_curated_group_help_for_config_and_task() {
+        let config = strip_ansi(
+            &render_command_help_request(&os_args(&["vk", "config", "--help"]))
+                .expect("config help should render"),
+        );
+        assert!(config.contains("Subcommands"));
+        assert!(config.contains("show"));
+        assert!(config.contains("validate"));
+        assert!(config.contains("switch"));
+        assert!(config.contains("add"));
+        assert!(config.contains("list"));
+        assert!(config.contains("delete"));
+
+        let task = strip_ansi(
+            &render_command_help_request(&os_args(&["vk", "task", "--help"]))
+                .expect("task help should render"),
+        );
+        assert!(task.contains("status <task-id>"));
+        assert!(task.contains("cancel <task-id>"));
+        assert!(task.contains("list"));
+    }
+
+    #[test]
+    fn command_group_help_shows_subcommand_positional_shapes() {
+        let session = strip_ansi(
+            &render_command_help_request(&os_args(&["vk", "session", "--help"]))
+                .expect("session help should render"),
+        );
+
+        assert!(session.contains("get <session-id>"));
+        assert!(session.contains("get-session-context <session-id>"));
+        assert!(session.contains("get-session-archive <session-id> <archive-id>"));
+        assert!(session.contains("add-message <session-id>"));
+        assert!(session.contains("add-messages <session-id> <messages-json>"));
+
+        let watch = strip_ansi(
+            &render_command_help_request(&os_args(&["vk", "task", "watch", "--help"]))
+                .expect("watch help should render"),
+        );
+
+        assert!(watch.contains("show <task-or-uri>"));
+        assert!(watch.contains("update <task-or-uri>"));
+        assert!(watch.contains("trigger <task-or-uri>"));
+    }
+
+    #[test]
+    fn command_help_detection_allows_global_flags_before_command() {
+        let path = command_help_path(&os_args(&[
+            "vk",
+            "--account",
+            "acme",
+            "--user",
+            "u1",
+            "find",
+            "--help",
+        ]))
+        .expect("path should be detected");
+
+        assert_eq!(path, vec!["find"]);
+    }
+
+    #[test]
+    fn bare_command_groups_render_curated_help() {
+        for (command, expected) in [
+            ("task", "Inspect and manage async processing tasks."),
+            ("skills", "Manage installed agent skills."),
+            (
+                "session",
+                "Manage sessions, messages, archives, and committed session context.",
+            ),
+            (
+                "privacy",
+                "Manage privacy targets, field references, values, versions, and cleanup.",
+            ),
+            ("admin", "Manage accounts, users, roles, and API keys."),
+            (
+                "system",
+                "Run server utility, health, consistency, and crypto commands.",
+            ),
+            ("observer", "Inspect specific VibeKing server subsystems."),
+        ] {
+            let rendered = strip_ansi(
+                &render_command_help_request(&os_args(&["vk", command]))
+                    .unwrap_or_else(|| panic!("{command} should render curated help")),
+            );
+
+            assert!(rendered.contains(expected), "missing purpose for {command}");
+            assert!(
+                rendered.contains("Subcommands"),
+                "missing subcommands for {command}"
+            );
+        }
+    }
+
+    #[test]
+    fn bare_command_group_detection_allows_global_flags_before_command() {
+        let rendered = strip_ansi(
+            &render_command_help_request(&os_args(&[
+                "vk",
+                "--account",
+                "acme",
+                "--user",
+                "u1",
+                "task",
+            ]))
+            .expect("bare task help should render with global flags before command"),
+        );
+
+        assert!(rendered.contains("vk task"));
+    }
+
+    #[test]
+    fn bare_config_is_not_intercepted_by_group_help() {
+        assert!(render_command_help_request(&os_args(&["vk", "config"])).is_none());
+    }
+
+    #[test]
+    fn unsupported_nested_prefixed_help_falls_back_to_clap() {
+        for args in [
+            ["vk", "compile", "memory", "--help"],
+            ["vk", "task", "list", "--help"],
+            ["vk", "session", "add-message", "--help"],
+            ["vk", "privacy", "upsert", "--help"],
+            ["vk", "admin", "list-users", "--help"],
+            ["vk", "system", "wait", "--help"],
+        ] {
+            assert!(
+                render_command_help_request(&os_args(&args)).is_none(),
+                "{args:?} should fall back to clap help"
+            );
+        }
+        assert!(
+            render_command_help_request(&os_args(&[
+                "vk",
+                "--compact",
+                "privacy",
+                "get",
+                "sample-policy",
+                "--help",
+            ]))
+            .is_none(),
+            "--compact without a value should not hide the privacy command from help detection"
+        );
+    }
+
+    #[test]
+    fn prefixed_help_with_positional_value_renders_curated_command_help() {
+        let rendered = strip_ansi(
+            &render_command_help_request(&os_args(&["vk", "ls", "vibe://projects", "--help"]))
+                .expect("ls help with positional value should render curated ls help"),
+        );
+
+        assert!(rendered.contains("vk ls [OPTIONS] [uri]"));
+        assert!(rendered.contains("List resources under a Vibe URI."));
+    }
+}

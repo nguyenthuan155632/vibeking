@@ -37,7 +37,7 @@ use crate::plugins::{
     KVFSPlugin, LocalFSPlugin, MemFSPlugin, QueueFSPlugin, SQLFSPlugin, ServerInfoFSPlugin,
 };
 
-/// Sectioned binding configuration (mirrors the ov.conf sectioned layout).
+/// Sectioned binding configuration (mirrors the vk.conf sectioned layout).
 ///
 /// New capabilities are added as new optional sections here, without changing
 /// `build_default_stack`'s signature.

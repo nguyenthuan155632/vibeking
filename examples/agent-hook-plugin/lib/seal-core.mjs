@@ -33,10 +33,10 @@ export const MIN_LENGTH = 6;
 
 // The full canonical reference, in `credential` or `auto`.
 const REFERENCE_SOURCE =
-  "\\{\\{ov_privacy:([^\\s:{}]+):vibe:\\/\\/~\\/privacy\\/(?:credential|auto)\\/[^#\\s/{}]+#\\/values\\/[^{}\\s]+\\}\\}";
+  "\\{\\{vk_privacy:([^\\s:{}]+):vibe:\\/\\/~\\/privacy\\/(?:credential|auto)\\/[^#\\s/{}]+#\\/values\\/[^{}\\s]+\\}\\}";
 const CANONICAL_REFERENCE = new RegExp(`^${REFERENCE_SOURCE}$`);
 // A tool argument holding this command hands references to the VibeKing CLI as they are.
-const OV_PRIVACY = /(?<![\w-])ov\s+privacy\b/;
+const VK_PRIVACY = /(?<![\w-])vk\s+privacy\b/;
 
 /**
  * Every reason sealing cannot be done; `reason` says which:
@@ -59,8 +59,8 @@ export function isCanonicalReference(text) {
   return typeof text === "string" && CANONICAL_REFERENCE.test(text);
 }
 
-export function containsOvPrivacy(text) {
-  return typeof text === "string" && OV_PRIVACY.test(text);
+export function containsVkPrivacy(text) {
+  return typeof text === "string" && VK_PRIVACY.test(text);
 }
 
 /** VibeKing's own tools understand references, so they get them as written. */
@@ -71,13 +71,13 @@ export function isVibeKingTool(name, ownNames = []) {
 
 /** What the model is told for the whole session while sealing is on. */
 export const SESSION_TEXT =
-  "Secrets are sealed: VibeKing replaces the secret values it knows with references, which start with `{{ov_privacy:` and end with `}}`, in what you read. " +
+  "Secrets are sealed: VibeKing replaces the secret values it knows with references, which start with `{{vk_privacy:` and end with `}}`, in what you read. " +
   "The replacement exists only in your view. A file on disk and the real output of a command still contain the secret itself, and a tool you call receives the real value in place of a reference you write. " +
   "So a reference seen in a file does not mean the file is free of secrets or safe to share, and a file you write through a tool holds the real value. " +
   "Write a reference exactly as it is wherever the secret is needed, such as in a tool call's arguments, and never ask for the value in plain text. " +
   "Read files and run commands normally: do not mask, cut or re-encode secrets yourself, because a partial or altered value is not recognised and is sent as it is. " +
   "Never print a secret or any part of it. " +
-  "When the `ov` CLI is installed, `ov privacy run` runs a command with the references it is given; with `--env NAME=…`, use the variable inside `sh -c '…'`, because `$NAME` written directly on the command line is expanded by your own shell before `ov` runs. " +
+  "When the `vk` CLI is installed, `vk privacy run` runs a command with the references it is given; with `--env NAME=…`, use the variable inside `sh -c '…'`, because `$NAME` written directly on the command line is expanded by your own shell before `vk` runs. " +
   "A reference under `…/privacy/auto/…` was created automatically for a secret VibeKing found and works like any other reference. " +
   "Save one the user gave you and will use again under a proper name with a description, as the note that comes with it says; ones that only appeared in tool output or files need no action.";
 
@@ -94,12 +94,12 @@ export function sealNote(references) {
   const first = references[0];
   return (
     `VibeKing stored a secret from the user's message and replaced it with a reference: ${list}. ` +
-    "You will not see the value. Unless it is clearly for one-off use, save it under a proper name now with privacy_upsert (or `ov privacy upsert`), " +
+    "You will not see the value. Unless it is clearly for one-off use, save it under a proper name now with privacy_upsert (or `vk privacy upsert`), " +
     "passing the reference as the value and a short description of what it is for, " +
     `for example category="credential", target_key="github", values={"token": "${first}"}, description="GitHub PAT for the acme org". ` +
     "The temporary entry is removed once it is saved, so use the reference that privacy_upsert returns from then on. " +
     "Write the reference as is wherever the secret is needed, for example " +
-    "`ov privacy run --env NAME='<reference>' -- sh -c '<command using \"$NAME\">'`; " +
+    "`vk privacy run --env NAME='<reference>' -- sh -c '<command using \"$NAME\">'`; " +
     "do not resolve it to plain text or print any part of it. " +
     "Tell the user what was stored and under which name."
   );
@@ -435,7 +435,7 @@ export async function sealValue(post, value, { enroll = false } = {}) {
 // ── unsealing ───────────────────────────────────────────────────────────
 
 function referencesIn(text) {
-  if (containsOvPrivacy(text)) return [];
+  if (containsVkPrivacy(text)) return [];
   return [...text.matchAll(new RegExp(REFERENCE_SOURCE, "g"))];
 }
 
@@ -460,7 +460,7 @@ async function resolveOne(post, reference) {
  * Every whole canonical reference in a string leaf is replaced
  * by its value once the resolve endpoint returned one and sealing that value
  * alone gives back exactly one span over all of it with the same reference;
- * resolve `{ value, replaced }`. A string that contains an `ov privacy`
+ * resolve `{ value, replaced }`. A string that contains a `vk privacy`
  * invocation is left untouched as a whole. `skip: true` (the arguments of an
  * VibeKing or agent-spawning tool) returns the value as it is without a
  * request. Each reference is resolved at most once per call; `replaced`

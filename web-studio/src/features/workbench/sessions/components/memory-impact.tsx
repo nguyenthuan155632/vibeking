@@ -23,7 +23,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from '#/shared/ui/sheet'
-import type { SessionMeta } from '@ov-server/api/v1/sessions'
+import type { SessionMeta } from '@vk-server/api/v1/sessions'
 
 interface MemoryImpactProps {
   session?: SessionMeta

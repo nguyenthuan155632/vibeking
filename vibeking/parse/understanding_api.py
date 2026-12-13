@@ -415,7 +415,7 @@ class UnderstandingAPI(BaseParser):
             "Authorization": f"Bearer {self._api_key}",
             "x-kb-env": "snake",
         }
-        resource_id = os.environ.get("OV_RESOURCE_ID", "").strip()
+        resource_id = os.environ.get("VK_RESOURCE_ID", "").strip()
         if not resource_id:
             # Managed deployments also set the knowledge base ID in the TTL adapter.
             ttl = getattr(get_server_config(), "ttl_adapter", None)

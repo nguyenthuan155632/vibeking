@@ -978,7 +978,7 @@ def _create_queued_stream_handler(log_output: str) -> QueueHandler:
 
         listener, real_handler = entry
         handler = QueueHandler(listener.queue)
-        handler._ov_real_handler = real_handler  # type: ignore[attr-defined]
+        handler._vk_real_handler = real_handler  # type: ignore[attr-defined]
         return handler
 
 
@@ -1035,7 +1035,7 @@ def _build_standard_handler(
     # context-local trace data and per-logger format strings are captured before
     # the shared listener-side stream handler writes the prepared message.
     if isinstance(handler, QueueHandler):
-        real = getattr(handler, "_ov_real_handler", None)
+        real = getattr(handler, "_vk_real_handler", None)
         if real is not None:
             real.setFormatter(logging.Formatter("%(message)s"))
 

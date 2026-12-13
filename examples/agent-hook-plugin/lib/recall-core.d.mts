@@ -1,4 +1,4 @@
-import type { OvHttpRequestOptions } from "./ov-http.mjs";
+import type { VkHttpRequestOptions } from "./vk-http.mjs";
 
 export type ContextSearchBody = {
   query: string;
@@ -45,7 +45,7 @@ export function normalizeContextEntry(entry?: unknown): NormalizedContextEntry;
 export type RecallFetchJSON = (
   path: string,
   init?: RequestInit,
-  options?: OvHttpRequestOptions,
+  options?: VkHttpRequestOptions,
 ) => Promise<{ ok: boolean; status?: number; result?: any; error?: any }>;
 
 export type RecallOptions = {

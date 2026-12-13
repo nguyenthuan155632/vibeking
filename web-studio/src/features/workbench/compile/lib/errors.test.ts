@@ -1,5 +1,5 @@
 import { compileErrorKey } from '#/features/workbench/compile/lib/errors'
-import { OvClientError } from '#/shared/api/ov-client/index'
+import { VkClientError } from '#/shared/api/vk-client/index'
 import { expect, it } from 'vitest'
 
 it.each([
@@ -9,7 +9,7 @@ it.each([
 ])('explains why a schedule save failed: %s', (reason, expected) => {
   expect(
     compileErrorKey(
-      new OvClientError({
+      new VkClientError({
         code: 'FAILED_PRECONDITION',
         message: 'Schedule save rejected',
         details: { reason },

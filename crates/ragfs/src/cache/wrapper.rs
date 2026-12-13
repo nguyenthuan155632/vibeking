@@ -643,7 +643,7 @@ impl CachedFileSystem {
     }
 
     fn query_index_key(&self) -> String {
-        format!("{{{}}}:ov:cacheidx:v1", self.service_name)
+        format!("{{{}}}:vk:cacheidx:v1", self.service_name)
     }
 }
 
@@ -1009,7 +1009,7 @@ fn current_time_ms() -> u64 {
 fn query_bucket_key(service_name: &str, path: &str, op: &str) -> String {
     let normalized = normalize_path(path);
     format!(
-        "{{{}}}:ov:cache:v1:{}:{}",
+        "{{{}}}:vk:cache:v1:{}:{}",
         service_name,
         encode_path_key(&normalized),
         op
@@ -1020,10 +1020,10 @@ fn query_bucket_key(service_name: &str, path: &str, op: &str) -> String {
 fn query_descendant_pattern(service_name: &str, path: &str) -> String {
     let normalized = normalize_path(path);
     if normalized == "/" {
-        return format!("{{{}}}:ov:cache:v1:*", service_name);
+        return format!("{{{}}}:vk:cache:v1:*", service_name);
     }
     format!(
-        "{{{}}}:ov:cache:v1:{}/*:*",
+        "{{{}}}:vk:cache:v1:{}/*:*",
         service_name,
         encode_path_key(&normalized)
     )

@@ -40,7 +40,7 @@ C_COMPILER_PATH = os.environ.get("CC") or shutil.which("gcc") or "gcc"
 CXX_COMPILER_PATH = os.environ.get("CXX") or shutil.which("g++") or "g++"
 ENGINE_SOURCE_DIR = "src/"
 ENGINE_BUILD_CONFIG = get_host_engine_build_config(platform.machine())
-SKIP_CPP_BUILD = os.environ.get("OV_SKIP_CPP_BUILD") == "1"
+SKIP_CPP_BUILD = os.environ.get("VK_SKIP_CPP_BUILD") == "1"
 
 
 def _sanitize_native_build_env(env):
@@ -115,12 +115,12 @@ class VibeKingBuildExt(build_ext):
     """Build VibeKing runtime artifacts and Python native extensions."""
 
     def run(self):
-        self.build_ov_cli_artifact()
+        self.build_vk_cli_artifact()
         self.build_ragfs_python_artifact()
         self.cmake_executable = CMAKE_PATH
 
         if SKIP_CPP_BUILD:
-            print("[SKIP] C++ vector engine build disabled by OV_SKIP_CPP_BUILD=1")
+            print("[SKIP] C++ vector engine build disabled by VK_SKIP_CPP_BUILD=1")
         else:
             for ext in self.extensions:
                 self.build_extension(ext)
@@ -184,35 +184,35 @@ class VibeKingBuildExt(build_ext):
 
         return cargo_project_dir.parents[1] / "target"
 
-    def build_ov_cli_artifact(self):
-        """Build or reuse the ov Rust CLI binary."""
-        if os.environ.get("OV_SKIP_OV_BUILD") == "1":
-            print("[SKIP] ov CLI build disabled by OV_SKIP_OV_BUILD=1")
+    def build_vk_cli_artifact(self):
+        """Build or reuse the vk Rust CLI binary."""
+        if os.environ.get("VK_SKIP_VK_BUILD") == "1":
+            print("[SKIP] vk CLI build disabled by VK_SKIP_VK_BUILD=1")
             return
 
-        binary_name = "ov.exe" if sys.platform == "win32" else "ov"
-        ov_cli_dir = Path("crates/ov_cli").resolve()
-        ov_target_binary = Path("vibeking/bin").resolve() / binary_name
+        binary_name = "vk.exe" if sys.platform == "win32" else "vk"
+        vk_cli_dir = Path("crates/vk_cli").resolve()
+        vk_target_binary = Path("vibeking/bin").resolve() / binary_name
 
         self._run_stage_with_artifact_checks(
-            "ov CLI build",
-            lambda: self._build_ov_cli_artifact_impl(ov_cli_dir, binary_name, ov_target_binary),
-            [(ov_target_binary, binary_name)],
-            on_success=lambda: self._copy_artifacts_to_build_lib(ov_target_binary, None),
+            "vk CLI build",
+            lambda: self._build_vk_cli_artifact_impl(vk_cli_dir, binary_name, vk_target_binary),
+            [(vk_target_binary, binary_name)],
+            on_success=lambda: self._copy_artifacts_to_build_lib(vk_target_binary, None),
         )
 
-    def _build_ov_cli_artifact_impl(self, ov_cli_dir, binary_name, ov_target_binary):
-        """Implement ov CLI building without final artifact checks."""
+    def _build_vk_cli_artifact_impl(self, vk_cli_dir, binary_name, vk_target_binary):
+        """Implement vk CLI building without final artifact checks."""
 
-        prebuilt_dir = os.environ.get("OV_PREBUILT_BIN_DIR")
+        prebuilt_dir = os.environ.get("VK_PREBUILT_BIN_DIR")
         if prebuilt_dir:
             src_bin = Path(prebuilt_dir).resolve() / binary_name
             if src_bin.exists():
-                self._copy_artifact(src_bin, ov_target_binary)
+                self._copy_artifact(src_bin, vk_target_binary)
                 return
 
-        if ov_cli_dir.exists() and shutil.which("cargo"):
-            print("Building ov CLI from source...")
+        if vk_cli_dir.exists() and shutil.which("cargo"):
+            print("Building vk CLI from source...")
             try:
                 env = _sanitize_native_build_env(os.environ.copy())
                 env["VIBEKING_VERSION"] = resolve_vibeking_version(
@@ -226,7 +226,7 @@ class VibeKingBuildExt(build_ext):
 
                 result = subprocess.run(
                     build_args,
-                    cwd=str(ov_cli_dir),
+                    cwd=str(vk_cli_dir),
                     env=env,
                     check=True,
                     stdout=subprocess.PIPE,
@@ -237,17 +237,17 @@ class VibeKingBuildExt(build_ext):
                 if result.stderr:
                     print(f"Build stderr: {result.stderr.decode('utf-8', errors='replace')}")
 
-                cargo_target_dir = self._resolve_cargo_target_dir(ov_cli_dir, env)
+                cargo_target_dir = self._resolve_cargo_target_dir(vk_cli_dir, env)
                 if target:
                     built_bin = cargo_target_dir / target / "release" / binary_name
                 else:
                     built_bin = cargo_target_dir / "release" / binary_name
 
-                self._require_artifact(built_bin, binary_name, "ov CLI build")
-                self._copy_artifact(built_bin, ov_target_binary)
-                print("[OK] ov CLI built successfully from source")
+                self._require_artifact(built_bin, binary_name, "vk CLI build")
+                self._copy_artifact(built_bin, vk_target_binary)
+                print("[OK] vk CLI built successfully from source")
             except Exception as exc:
-                error_msg = f"Failed to build ov CLI from source: {exc}"
+                error_msg = f"Failed to build vk CLI from source: {exc}"
                 if isinstance(exc, subprocess.CalledProcessError):
                     if exc.stdout:
                         error_msg += (
@@ -260,12 +260,12 @@ class VibeKingBuildExt(build_ext):
                 print(f"[Error] {error_msg}")
                 raise RuntimeError(error_msg)
         else:
-            if ov_target_binary.exists():
-                print("[Info] ov CLI binary already exists locally. Skipping source build.")
-            elif not ov_cli_dir.exists():
-                print(f"[Warning] ov CLI source directory not found at {ov_cli_dir}")
+            if vk_target_binary.exists():
+                print("[Info] vk CLI binary already exists locally. Skipping source build.")
+            elif not vk_cli_dir.exists():
+                print(f"[Warning] vk CLI source directory not found at {vk_cli_dir}")
             else:
-                print("[Warning] Cargo not found. Cannot build ov CLI from source.")
+                print("[Warning] Cargo not found. Cannot build vk CLI from source.")
 
     def build_ragfs_python_artifact(self):
         """Build ragfs-python (Rust RAGFS binding) and vendor the extension."""
@@ -280,8 +280,8 @@ class VibeKingBuildExt(build_ext):
         native extension into ``vibeking/lib/`` so it ships inside the
         vibeking wheel.
 
-        ``OV_SKIP_RAGFS_BUILD=1`` skips the Rust native artifact;
-        ``OV_REQUIRE_RAGFS_BUILD`` (or any wheel build) makes failures fatal.
+        ``VK_SKIP_RAGFS_BUILD=1`` skips the Rust native artifact;
+        ``VK_REQUIRE_RAGFS_BUILD`` (or any wheel build) makes failures fatal.
         """
         require_artifact = self._should_require_ragfs_artifact()
         lib_dir = Path("vibeking/lib").resolve()
@@ -293,8 +293,8 @@ class VibeKingBuildExt(build_ext):
             print(f"[Info] {message} Skipping.")
             return
 
-        if os.environ.get("OV_SKIP_RAGFS_BUILD") == "1":
-            message = f"Skipping {label} build (OV_SKIP_RAGFS_BUILD=1)"
+        if os.environ.get("VK_SKIP_RAGFS_BUILD") == "1":
+            message = f"Skipping {label} build (VK_SKIP_RAGFS_BUILD=1)"
             if require_artifact:
                 raise RuntimeError(f"{message} is incompatible with required wheel artifacts.")
             print(f"[OK] {message}")
@@ -409,7 +409,7 @@ class VibeKingBuildExt(build_ext):
 
     def _should_require_ragfs_artifact(self) -> bool:
         """Fail wheel builds closed when ragfs-python cannot be bundled."""
-        required = os.environ.get("OV_REQUIRE_RAGFS_BUILD")
+        required = os.environ.get("VK_REQUIRE_RAGFS_BUILD")
         if required is not None:
             return required == "1"
         return "bdist_wheel" in sys.argv
@@ -455,9 +455,9 @@ class VibeKingBuildExt(build_ext):
             f"-S{Path(ENGINE_SOURCE_DIR).resolve()}",
             f"-B{build_dir}",
             "-DCMAKE_BUILD_TYPE=Release",
-            f"-DOV_PY_OUTPUT_DIR={ext_dir}",
-            f"-DOV_PY_EXT_SUFFIX={py_ext_suffix}",
-            f"-DOV_X86_BUILD_VARIANTS={';'.join(ENGINE_BUILD_CONFIG.cmake_variants)}",
+            f"-DVK_PY_OUTPUT_DIR={ext_dir}",
+            f"-DVK_PY_EXT_SUFFIX={py_ext_suffix}",
+            f"-DVK_X86_BUILD_VARIANTS={';'.join(ENGINE_BUILD_CONFIG.cmake_variants)}",
             "-DCMAKE_VERBOSE_MAKEFILE=ON",
             "-DCMAKE_INSTALL_RPATH=$ORIGIN",
             f"-DPython3_EXECUTABLE={sys.executable}",
@@ -479,7 +479,7 @@ class VibeKingBuildExt(build_ext):
                 cmake_args.append(f"-DCMAKE_OSX_ARCHITECTURES={target_arch}")
         elif sys.platform == "win32":
             windows_python_sabi_library = _get_windows_python_sabi_library()
-            cmake_args.append(f"-DOV_PYTHON_SABI_LIBRARY={windows_python_sabi_library}")
+            cmake_args.append(f"-DVK_PYTHON_SABI_LIBRARY={windows_python_sabi_library}")
             cmake_args.extend(["-G", "MinGW Makefiles"])
 
         self.spawn([self.cmake_executable] + cmake_args)
@@ -491,11 +491,11 @@ class VibeKingBuildExt(build_ext):
 def _build_web_studio():
     """Build the web-studio SPA and copy dist into the Python package tree.
 
-    Skipped when OV_SKIP_STUDIO_BUILD=1 or when the bundle already exists.
+    Skipped when VK_SKIP_STUDIO_BUILD=1 or when the bundle already exists.
     Falls back gracefully (warning, not error) when npm is unavailable.
     """
-    if os.environ.get("OV_SKIP_STUDIO_BUILD") == "1":
-        print("  [SKIP] web-studio build disabled by OV_SKIP_STUDIO_BUILD=1")
+    if os.environ.get("VK_SKIP_STUDIO_BUILD") == "1":
+        print("  [SKIP] web-studio build disabled by VK_SKIP_STUDIO_BUILD=1")
         return
 
     dest = SETUP_DIR / "vibeking" / "web_studio" / "dist"
@@ -596,8 +596,8 @@ setup(
         "vibeking": [
             "lib/ragfs_python*.so",
             "lib/ragfs_python*.pyd",
-            "bin/ov",
-            "bin/ov.exe",
+            "bin/vk",
+            "bin/vk.exe",
             "service/sql/*.sql",
             "service/sql/changes/*.sql",
             "server/static/**/*",

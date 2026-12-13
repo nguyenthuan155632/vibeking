@@ -82,8 +82,8 @@ export function defaultCredentialPaths(env = process.env) {
   return [
     normalizeConfigPath(env.VIBEKING_CLI_CONFIG_FILE),
     normalizeConfigPath(env.VIBEKING_CONFIG_FILE),
-    join(homedir(), ".vibeking", "ovcli.conf"),
-    join(homedir(), ".vibeking", "ov.conf"),
+    join(homedir(), ".vibeking", "vkcli.conf"),
+    join(homedir(), ".vibeking", "vk.conf"),
   ].filter(Boolean);
 }
 
@@ -115,7 +115,7 @@ export function resolveMcpActorPeerId({
 
   const message = "VibeKing MCP: actor-scoped recall needs an explicit peer id, which an MCP proxy cannot "
     + "derive from its launch directory. Falling back to broad recall across every peer under this user. "
-    + "Set actor_peer_id in ovcli.conf, or VIBEKING_PEER_ID in the MCP server environment, to scope it.";
+    + "Set actor_peer_id in vkcli.conf, or VIBEKING_PEER_ID in the MCP server environment, to scope it.";
   if (typeof onWarn === "function") onWarn(message);
   else process.stderr.write(`${message}\n`);
   return "";
@@ -270,7 +270,7 @@ export function toMcpProxyConfig(cfg, {
     debugLogPath,
     credentialSource: cfg.credentialSource,
     credentialPath: cfg.credentialPath || "",
-    watchedPaths: [cfg.cliPath, cfg.ovPath],
+    watchedPaths: [cfg.cliPath, cfg.vkPath],
     env,
   });
 }

@@ -115,14 +115,14 @@ async def test_content_write_rejects_watch_task_control_files(user_ctx, uri):
 @pytest.mark.parametrize(
     ("path", "mode"),
     [
-        (".path.ovlock", "replace"),
-        (".exact.ovlock.", "replace"),
-        (".exact.ovlock.probe.md", "replace"),
-        (".exact.ovlock.notes.md.0123abcd", "replace"),
+        (".path.vklock", "replace"),
+        (".exact.vklock.", "replace"),
+        (".exact.vklock.probe.md", "replace"),
+        (".exact.vklock.notes.md.0123abcd", "replace"),
         (".redirect.json", "replace"),
         (".sync_log.json", "replace"),
-        (".path.ovlock/child.md", "create"),
-        (".exact.ovlock.probe.md/nested/child.md", "append"),
+        (".path.vklock/child.md", "create"),
+        (".exact.vklock.probe.md/nested/child.md", "append"),
     ],
 )
 async def test_content_write_rejects_storage_internal_files(user_ctx, path, mode):
@@ -143,7 +143,7 @@ async def test_batch_write_rejects_storage_internal_parent_before_writing(user_c
             root_uri="vibe://resources/project",
             operations=[
                 {
-                    "uri": "vibe://resources/project/.exact.ovlock.probe.md/child.md",
+                    "uri": "vibe://resources/project/.exact.vklock.probe.md/child.md",
                     "content": "x",
                     "mode": "create",
                 }
@@ -152,7 +152,7 @@ async def test_batch_write_rejects_storage_internal_parent_before_writing(user_c
         )
 
 
-@pytest.mark.parametrize("name", ["tasks", "_system", ".exact.ovlock", "x.exact.ovlock.foo"])
+@pytest.mark.parametrize("name", ["tasks", "_system", ".exact.vklock", "x.exact.vklock.foo"])
 def test_storage_name_policy_allows_user_directories(name):
     from vibeking.service.fs_service import FSService
 

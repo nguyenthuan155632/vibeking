@@ -57,7 +57,7 @@ _MAX_SUPPORTED_DUE = MAX_EXACT_INTEGER // 60_000 * 60_000
 
 _SCHEMA = (
     """
-    CREATE TABLE IF NOT EXISTS ov_expiry_namespace (
+    CREATE TABLE IF NOT EXISTS vk_expiry_namespace (
         service_key TEXT PRIMARY KEY,
         shard_count INTEGER NOT NULL,
         hash_name TEXT NOT NULL,
@@ -66,14 +66,14 @@ _SCHEMA = (
     )
     """,
     """
-    CREATE TABLE IF NOT EXISTS ov_expiry_consumer (
+    CREATE TABLE IF NOT EXISTS vk_expiry_consumer (
         service_key TEXT NOT NULL,
         item_type TEXT NOT NULL,
         PRIMARY KEY (service_key, item_type)
     )
     """,
     """
-    CREATE TABLE IF NOT EXISTS ov_expiry_metadata (
+    CREATE TABLE IF NOT EXISTS vk_expiry_metadata (
         service_key TEXT NOT NULL,
         item_id TEXT NOT NULL,
         item_type TEXT NOT NULL,
@@ -85,7 +85,7 @@ _SCHEMA = (
     )
     """,
     """
-    CREATE TABLE IF NOT EXISTS ov_expiry_source (
+    CREATE TABLE IF NOT EXISTS vk_expiry_source (
         service_key TEXT NOT NULL,
         shard_id INTEGER NOT NULL,
         item_id TEXT NOT NULL,
@@ -94,11 +94,11 @@ _SCHEMA = (
     )
     """,
     """
-    CREATE INDEX IF NOT EXISTS ov_expiry_source_page
-    ON ov_expiry_source (service_key, shard_id, due_at_ms, item_id)
+    CREATE INDEX IF NOT EXISTS vk_expiry_source_page
+    ON vk_expiry_source (service_key, shard_id, due_at_ms, item_id)
     """,
     """
-    CREATE TABLE IF NOT EXISTS ov_expiry_snapshot_gc (
+    CREATE TABLE IF NOT EXISTS vk_expiry_snapshot_gc (
         service_key TEXT NOT NULL,
         shard_id INTEGER NOT NULL,
         item_id TEXT NOT NULL,
@@ -109,7 +109,7 @@ _SCHEMA = (
     )
     """,
     """
-    CREATE TABLE IF NOT EXISTS ov_expiry_progress (
+    CREATE TABLE IF NOT EXISTS vk_expiry_progress (
         service_key TEXT NOT NULL,
         shard_id INTEGER NOT NULL,
         progress_ms INTEGER NOT NULL,
@@ -117,7 +117,7 @@ _SCHEMA = (
     )
     """,
     """
-    CREATE TABLE IF NOT EXISTS ov_expiry_registry (
+    CREATE TABLE IF NOT EXISTS vk_expiry_registry (
         service_key TEXT NOT NULL,
         shard_id INTEGER NOT NULL,
         item_type TEXT NOT NULL,
@@ -127,11 +127,11 @@ _SCHEMA = (
     )
     """,
     """
-    CREATE INDEX IF NOT EXISTS ov_expiry_registry_page
-    ON ov_expiry_registry (service_key, shard_id, score_ms, item_type, minute_ms)
+    CREATE INDEX IF NOT EXISTS vk_expiry_registry_page
+    ON vk_expiry_registry (service_key, shard_id, score_ms, item_type, minute_ms)
     """,
     """
-    CREATE TABLE IF NOT EXISTS ov_expiry_bucket (
+    CREATE TABLE IF NOT EXISTS vk_expiry_bucket (
         service_key TEXT NOT NULL,
         item_type TEXT NOT NULL,
         shard_id INTEGER NOT NULL,
@@ -142,11 +142,11 @@ _SCHEMA = (
     )
     """,
     """
-    CREATE INDEX IF NOT EXISTS ov_expiry_bucket_page
-    ON ov_expiry_bucket (service_key, item_type, shard_id, minute_ms, score, item_id)
+    CREATE INDEX IF NOT EXISTS vk_expiry_bucket_page
+    ON vk_expiry_bucket (service_key, item_type, shard_id, minute_ms, score, item_id)
     """,
     """
-    CREATE TABLE IF NOT EXISTS ov_expiry_owner (
+    CREATE TABLE IF NOT EXISTS vk_expiry_owner (
         service_key TEXT NOT NULL,
         role TEXT NOT NULL,
         shard_id INTEGER NOT NULL,
@@ -266,7 +266,7 @@ class SQLiteExpiryStore:
                     text(
                         """
                         SELECT shard_count, hash_name, hash_seed, identity_encoding
-                        FROM ov_expiry_namespace WHERE service_key = :service_key
+                        FROM vk_expiry_namespace WHERE service_key = :service_key
                         """
                     ),
                     {"service_key": self._service_key},
@@ -282,7 +282,7 @@ class SQLiteExpiryStore:
                 await connection.execute(
                     text(
                         """
-                        INSERT INTO ov_expiry_namespace
+                        INSERT INTO vk_expiry_namespace
                             (service_key, shard_count, hash_name, hash_seed, identity_encoding)
                         VALUES
                             (:service_key, :shard_count, :hash_name, :hash_seed, :identity_encoding)
@@ -293,7 +293,7 @@ class SQLiteExpiryStore:
                 await connection.execute(
                     text(
                         """
-                        INSERT INTO ov_expiry_progress (service_key, shard_id, progress_ms)
+                        INSERT INTO vk_expiry_progress (service_key, shard_id, progress_ms)
                         VALUES (:service_key, :shard_id, 0)
                         """
                     ),
@@ -311,7 +311,7 @@ class SQLiteExpiryStore:
                 count = await connection.scalar(
                     text(
                         """
-                        SELECT count(*) FROM ov_expiry_progress
+                        SELECT count(*) FROM vk_expiry_progress
                         WHERE service_key = :service_key
                         """
                     ),
@@ -324,7 +324,7 @@ class SQLiteExpiryStore:
             consumers = await connection.scalars(
                 text(
                     """
-                    SELECT item_type FROM ov_expiry_consumer
+                    SELECT item_type FROM vk_expiry_consumer
                     WHERE service_key = :service_key
                     """
                 ),
@@ -344,7 +344,7 @@ class SQLiteExpiryStore:
             await connection.execute(
                 text(
                     """
-                    INSERT OR IGNORE INTO ov_expiry_consumer (service_key, item_type)
+                    INSERT OR IGNORE INTO vk_expiry_consumer (service_key, item_type)
                     VALUES (:service_key, :item_type)
                     """
                 ),
@@ -376,7 +376,7 @@ class SQLiteExpiryStore:
                     text(
                         """
                         SELECT item_type, account_id, user_id, local_id, expires_at_ms
-                        FROM ov_expiry_metadata
+                        FROM vk_expiry_metadata
                         WHERE service_key = :service_key AND item_id = :item_id
                         """
                     ),
@@ -398,7 +398,7 @@ class SQLiteExpiryStore:
             await connection.execute(
                 text(
                     """
-                    INSERT INTO ov_expiry_metadata
+                    INSERT INTO vk_expiry_metadata
                         (service_key, item_id, item_type, account_id, user_id, local_id, expires_at_ms)
                     VALUES
                         (:service_key, :item_id, :item_type, :account_id, :user_id, :local_id,
@@ -422,7 +422,7 @@ class SQLiteExpiryStore:
                     text(
                         """
                         SELECT item_type, account_id, user_id, local_id
-                        FROM ov_expiry_metadata
+                        FROM vk_expiry_metadata
                         WHERE service_key = :service_key AND item_id = :item_id
                           AND expires_at_ms > :now_ms
                         """
@@ -454,7 +454,7 @@ class SQLiteExpiryStore:
             await connection.execute(
                 text(
                     """
-                    INSERT INTO ov_expiry_source (service_key, shard_id, item_id, due_at_ms)
+                    INSERT INTO vk_expiry_source (service_key, shard_id, item_id, due_at_ms)
                     VALUES (:service_key, :shard_id, :item_id, :due_at_ms)
                     ON CONFLICT (service_key, shard_id, item_id) DO UPDATE
                     SET due_at_ms = excluded.due_at_ms
@@ -506,7 +506,7 @@ class SQLiteExpiryStore:
                     text(
                         """
                         SELECT first_due_ms, last_due_ms, cooldown_until_ms
-                        FROM ov_expiry_snapshot_gc
+                        FROM vk_expiry_snapshot_gc
                         WHERE service_key = :service_key AND shard_id = :shard_id
                           AND item_id = :item_id
                         """
@@ -522,7 +522,7 @@ class SQLiteExpiryStore:
                 await connection.execute(
                     text(
                         """
-                        DELETE FROM ov_expiry_snapshot_gc
+                        DELETE FROM vk_expiry_snapshot_gc
                         WHERE service_key = :service_key AND shard_id = :shard_id
                           AND item_id = :item_id
                         """
@@ -540,7 +540,7 @@ class SQLiteExpiryStore:
                 await connection.execute(
                     text(
                         """
-                        INSERT INTO ov_expiry_source
+                        INSERT INTO vk_expiry_source
                             (service_key, shard_id, item_id, due_at_ms)
                         VALUES (:service_key, :shard_id, :item_id, :due_at_ms)
                         ON CONFLICT (service_key, shard_id, item_id) DO UPDATE
@@ -558,7 +558,7 @@ class SQLiteExpiryStore:
                 await connection.execute(
                     text(
                         """
-                        INSERT INTO ov_expiry_snapshot_gc
+                        INSERT INTO vk_expiry_snapshot_gc
                             (service_key, shard_id, item_id, first_due_ms, last_due_ms,
                              cooldown_until_ms)
                         VALUES
@@ -584,7 +584,7 @@ class SQLiteExpiryStore:
                 current = await connection.scalar(
                     text(
                         """
-                        SELECT due_at_ms FROM ov_expiry_source
+                        SELECT due_at_ms FROM vk_expiry_source
                         WHERE service_key = :service_key AND shard_id = :shard_id
                           AND item_id = :item_id
                         """
@@ -606,7 +606,7 @@ class SQLiteExpiryStore:
             await connection.execute(
                 text(
                     """
-                    UPDATE ov_expiry_snapshot_gc
+                    UPDATE vk_expiry_snapshot_gc
                     SET cooldown_until_ms = :cooldown_until_ms
                     WHERE service_key = :service_key AND shard_id = :shard_id
                       AND item_id = :item_id
@@ -620,7 +620,7 @@ class SQLiteExpiryStore:
                 await connection.execute(
                     text(
                         """
-                        UPDATE ov_expiry_snapshot_gc SET first_due_ms = :first_due_ms
+                        UPDATE vk_expiry_snapshot_gc SET first_due_ms = :first_due_ms
                         WHERE service_key = :service_key AND shard_id = :shard_id
                           AND item_id = :item_id
                         """
@@ -632,7 +632,7 @@ class SQLiteExpiryStore:
             await connection.execute(
                 text(
                     """
-                    UPDATE ov_expiry_snapshot_gc
+                    UPDATE vk_expiry_snapshot_gc
                     SET first_due_ms = NULL, last_due_ms = NULL
                     WHERE service_key = :service_key AND shard_id = :shard_id
                       AND item_id = :item_id
@@ -643,7 +643,7 @@ class SQLiteExpiryStore:
             await connection.execute(
                 text(
                     """
-                    DELETE FROM ov_expiry_source
+                    DELETE FROM vk_expiry_source
                     WHERE service_key = :service_key AND shard_id = :shard_id
                       AND item_id = :item_id
                     """
@@ -669,7 +669,7 @@ class SQLiteExpiryStore:
             await connection.execute(
                 text(
                     """
-                    DELETE FROM ov_expiry_source
+                    DELETE FROM vk_expiry_source
                     WHERE service_key = :service_key AND shard_id = :shard_id
                       AND item_id = :item_id
                     """
@@ -680,7 +680,7 @@ class SQLiteExpiryStore:
                 await connection.execute(
                     text(
                         """
-                        DELETE FROM ov_expiry_metadata
+                        DELETE FROM vk_expiry_metadata
                         WHERE service_key = :service_key AND item_id = :item_id
                         """
                     ),
@@ -730,7 +730,7 @@ class SQLiteExpiryStore:
                 await connection.execute(
                     text(
                         """
-                        SELECT item_id, due_at_ms FROM ov_expiry_source
+                        SELECT item_id, due_at_ms FROM vk_expiry_source
                         WHERE service_key = :service_key AND shard_id = :shard_id
                           AND due_at_ms > :lower AND due_at_ms <= :upper
                           AND (
@@ -771,7 +771,7 @@ class SQLiteExpiryStore:
             await connection.execute(
                 text(
                     """
-                    DELETE FROM ov_expiry_bucket
+                    DELETE FROM vk_expiry_bucket
                     WHERE service_key = :service_key AND shard_id = :shard_id
                       AND minute_ms = :minute_ms AND item_type = :item_type
                     """
@@ -800,7 +800,7 @@ class SQLiteExpiryStore:
             await connection.execute(
                 text(
                     """
-                    INSERT INTO ov_expiry_bucket
+                    INSERT INTO vk_expiry_bucket
                         (service_key, item_type, shard_id, minute_ms, item_id, score)
                     VALUES
                         (:service_key, :item_type, :shard_id, :minute_ms, :item_id, 0)
@@ -841,7 +841,7 @@ class SQLiteExpiryStore:
             await connection.execute(
                 text(
                     """
-                    INSERT INTO ov_expiry_registry
+                    INSERT INTO vk_expiry_registry
                         (service_key, shard_id, item_type, minute_ms, score_ms)
                     VALUES
                         (:service_key, :shard_id, :item_type, :minute_ms, :score_ms)
@@ -863,7 +863,7 @@ class SQLiteExpiryStore:
             await connection.execute(
                 text(
                     """
-                    UPDATE ov_expiry_progress SET progress_ms = :minute_ms
+                    UPDATE vk_expiry_progress SET progress_ms = :minute_ms
                     WHERE service_key = :service_key AND shard_id = :shard_id
                     """
                 ),
@@ -882,9 +882,9 @@ class SQLiteExpiryStore:
             result = await connection.execute(
                 text(
                     """
-                    DELETE FROM ov_expiry_source
+                    DELETE FROM vk_expiry_source
                     WHERE rowid IN (
-                        SELECT rowid FROM ov_expiry_source
+                        SELECT rowid FROM vk_expiry_source
                         WHERE service_key = :service_key AND shard_id = :shard_id
                           AND due_at_ms <= :through_ms
                         ORDER BY due_at_ms, item_id
@@ -921,7 +921,7 @@ class SQLiteExpiryStore:
                         """
                         SELECT item_type, shard_id, minute_ms, score_ms,
                                item_type || ':' || shard_id || ':' || minute_ms AS member
-                        FROM ov_expiry_registry
+                        FROM vk_expiry_registry
                         WHERE service_key = :service_key AND shard_id = :shard_id
                           AND score_ms <= :now_ms
                           AND (
@@ -969,7 +969,7 @@ class SQLiteExpiryStore:
                 await connection.execute(
                     text(
                         """
-                        SELECT item_id, score FROM ov_expiry_bucket
+                        SELECT item_id, score FROM vk_expiry_bucket
                         WHERE service_key = :service_key AND item_type = :item_type
                           AND shard_id = :shard_id AND minute_ms = :minute_ms
                           AND score >= :lower AND score <= :upper
@@ -1008,7 +1008,7 @@ class SQLiteExpiryStore:
             result = await connection.execute(
                 text(
                     """
-                    UPDATE ov_expiry_registry SET score_ms = :next_poll_at_ms
+                    UPDATE vk_expiry_registry SET score_ms = :next_poll_at_ms
                     WHERE service_key = :service_key AND shard_id = :shard_id
                       AND item_type = :item_type AND minute_ms = :minute_ms
                     """
@@ -1055,7 +1055,7 @@ class SQLiteExpiryStore:
             result = await connection.execute(
                 text(
                     """
-                    DELETE FROM ov_expiry_bucket
+                    DELETE FROM vk_expiry_bucket
                     WHERE service_key = :service_key AND item_type = :item_type
                       AND shard_id = :shard_id AND minute_ms = :minute_ms
                       AND item_id = :item_id AND score = :score
@@ -1076,7 +1076,7 @@ class SQLiteExpiryStore:
             count = await connection.scalar(
                 text(
                     """
-                    SELECT count(*) FROM ov_expiry_bucket
+                    SELECT count(*) FROM vk_expiry_bucket
                     WHERE service_key = :service_key AND item_type = :item_type
                       AND shard_id = :shard_id AND minute_ms = :minute_ms
                     """
@@ -1088,7 +1088,7 @@ class SQLiteExpiryStore:
             await connection.execute(
                 text(
                     """
-                    DELETE FROM ov_expiry_registry
+                    DELETE FROM vk_expiry_registry
                     WHERE service_key = :service_key AND item_type = :item_type
                       AND shard_id = :shard_id AND minute_ms = :minute_ms
                     """
@@ -1114,7 +1114,7 @@ class SQLiteExpiryStore:
             await connection.execute(
                 text(
                     """
-                    DELETE FROM ov_expiry_owner
+                    DELETE FROM vk_expiry_owner
                     WHERE service_key = :service_key AND role = :role
                       AND shard_id = :shard_id AND item_type = :item_type
                       AND expires_at_ms <= :now_ms
@@ -1125,7 +1125,7 @@ class SQLiteExpiryStore:
             result = await connection.execute(
                 text(
                     """
-                    INSERT OR IGNORE INTO ov_expiry_owner
+                    INSERT OR IGNORE INTO vk_expiry_owner
                         (service_key, role, shard_id, item_type, token, expires_at_ms)
                     VALUES
                         (:service_key, :role, :shard_id, :item_type, :token, :expires_at_ms)
@@ -1149,7 +1149,7 @@ class SQLiteExpiryStore:
             result = await connection.execute(
                 text(
                     """
-                    UPDATE ov_expiry_owner SET expires_at_ms = :expires_at_ms
+                    UPDATE vk_expiry_owner SET expires_at_ms = :expires_at_ms
                     WHERE service_key = :service_key AND role = :role
                       AND shard_id = :shard_id AND item_type = :item_type
                       AND token = :token AND expires_at_ms > :now_ms
@@ -1183,7 +1183,7 @@ class SQLiteExpiryStore:
             result = await connection.execute(
                 text(
                     """
-                    DELETE FROM ov_expiry_owner
+                    DELETE FROM vk_expiry_owner
                     WHERE service_key = :service_key AND role = :role
                       AND shard_id = :shard_id AND item_type = :item_type
                       AND token = :token AND expires_at_ms > :now_ms
@@ -1208,7 +1208,7 @@ class SQLiteExpiryStore:
             result = await connection.execute(
                 text(
                     """
-                    UPDATE ov_expiry_bucket SET score = :replacement
+                    UPDATE vk_expiry_bucket SET score = :replacement
                     WHERE service_key = :service_key AND item_type = :item_type
                       AND shard_id = :shard_id AND minute_ms = :minute_ms
                       AND item_id = :item_id AND score = :expected
@@ -1227,7 +1227,7 @@ class SQLiteExpiryStore:
         token = await connection.scalar(
             text(
                 """
-                SELECT token FROM ov_expiry_owner
+                SELECT token FROM vk_expiry_owner
                 WHERE service_key = :service_key AND role = :role
                   AND shard_id = :shard_id AND item_type = :item_type
                   AND expires_at_ms > :now_ms
@@ -1245,7 +1245,7 @@ class SQLiteExpiryStore:
         progress = await connection.scalar(
             text(
                 """
-                SELECT progress_ms FROM ov_expiry_progress
+                SELECT progress_ms FROM vk_expiry_progress
                 WHERE service_key = :service_key AND shard_id = :shard_id
                 """
             ),

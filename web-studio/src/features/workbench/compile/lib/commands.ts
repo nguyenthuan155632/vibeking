@@ -62,7 +62,7 @@ export function tokenize(input: string): string[] {
   }
   if (quote || escaped) throw new CompileCommandError('unclosedQuote')
   if (started) tokens.push(value)
-  const result = tokens[0] === 'ov' ? tokens.slice(1) : tokens
+  const result = tokens[0] === 'vk' ? tokens.slice(1) : tokens
   if (result[0]?.startsWith('/')) result[0] = result[0].slice(1)
   return result
 }
@@ -111,7 +111,7 @@ export function parseArgs(value: string): Record<string, unknown> | undefined {
 const quote = (value: string) => `'${value.replaceAll("'", "'\\''")}'`
 export function compileCommand(request: CompileRequest): string {
   return [
-    'ov compile',
+    'vk compile',
     ...request.from.map((uri) => `--from ${quote(uri)}`),
     `--to ${quote(request.to)}`,
     `--skill ${quote(request.skill)}`,
@@ -121,7 +121,7 @@ export function compileCommand(request: CompileRequest): string {
   ].join(' ')
 }
 export const isCompileCommand = (input: string) =>
-  /^(?:ov\s+)?(?:\/?compile|\/?task)(?:\s|$)/.test(input.trim())
+  /^(?:vk\s+)?(?:\/?compile|\/?task)(?:\s|$)/.test(input.trim())
 
 /** Persist only parsed public fields; malformed input must never echo raw args. */
 export function compileHistory(input: string): {

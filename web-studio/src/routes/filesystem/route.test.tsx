@@ -147,7 +147,7 @@ describe('filesystem context tree refresh', () => {
     mocks.dataManagement.mockReset()
   })
 
-  it('offers OVPack for the parent resource directory while a file is selected', async () => {
+  it('offers VKPack for the parent resource directory while a file is selected', async () => {
     mocks.search = {
       file: 'vibe://resources/preferences/response-tone.md',
       uri: 'vibe://resources/preferences/',
@@ -163,7 +163,7 @@ describe('filesystem context tree refresh', () => {
     expect(mocks.dataManagement.mock.lastCall?.[0].isDirectory).toBe(true)
   })
 
-  it('offers OVPack on resource directories of an unconfirmed service too', async () => {
+  it('offers VKPack on resource directories of an unconfirmed service too', async () => {
     mocks.provider = 'unknown'
     mocks.search = {
       file: 'vibe://resources/preferences/response-tone.md',

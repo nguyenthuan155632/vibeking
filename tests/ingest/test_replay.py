@@ -18,7 +18,7 @@ from vibeking_cli.utils.config.ingest_config import IngestConfig, IngestHarnessC
 
 
 class _FakeSDK:
-    """Minimal stand-in for ov.AsyncHTTPClient."""
+    """Minimal stand-in for vk.AsyncHTTPClient."""
 
     def __init__(self, existing=()):
         self.existing = set(existing)

@@ -6,7 +6,7 @@ import {
 import { useStudioMode } from '#/features/connection/hooks/use-studio-mode'
 import { resolveStudioManagementCapabilities } from '#/features/connection/lib/studio-permissions'
 import { createAdminUser, updateAdminUserRole } from '#/shared/api/admin'
-import { ovClient } from '#/shared/api/ov-client/index'
+import { vkClient } from '#/shared/api/vk-client/index'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, render, waitFor } from '@testing-library/react'
 import { once } from 'node:events'
@@ -71,7 +71,7 @@ it.each([
     await once(server, 'listening')
     const address = server.address() as { port: number }
     localStorage.setItem(
-      'ov_console_connection',
+      'vk_console_connection',
       JSON.stringify({
         baseUrl: `http://127.0.0.1:${address.port}`,
         serviceSelection: 'opensource',
@@ -103,11 +103,11 @@ it.each([
       expect(api.connectionRole).toBe(userKey ? 'user' : 'unknown')
       expect(canEnterManagement).toBe(true)
       expect(observed.some((r) => r.key === controlKey)).toBe(false)
-      expect(ovClient.getConnection().adminApiKey).toBe('')
-      await ovClient.client.get({ url: '/api/v1/console/dashboard/summary' })
+      expect(vkClient.getConnection().adminApiKey).toBe('')
+      await vkClient.client.get({ url: '/api/v1/console/dashboard/summary' })
       expect(observed.at(-1)?.key || '').toBe(userKey)
       await expect(
-        ovClient.client.get({ url: '/api/v1/admin/accounts' }),
+        vkClient.client.get({ url: '/api/v1/admin/accounts' }),
       ).rejects.toMatchObject({ statusCode: 403 })
       expect(observed.some((r) => r.url?.startsWith('/api/v1/admin'))).toBe(
         false,
@@ -116,12 +116,12 @@ it.each([
       routing.pathname = '/admin/users'
       view.rerender(tree())
       await waitFor(() => expect(api.connectionRole).toBe(controlRole))
-      expect(ovClient.getConnection().adminApiKey).toBe(controlKey)
+      expect(vkClient.getConnection().adminApiKey).toBe(controlKey)
       const managementPath =
         controlRole === 'root'
           ? '/api/v1/admin/accounts'
           : '/api/v1/admin/accounts/team/users'
-      await ovClient.client.get({ url: managementPath })
+      await vkClient.client.get({ url: managementPath })
       expect(observed).toContainEqual({ url: managementPath, key: controlKey })
       if (controlRole === 'admin')
         expect(observed.some((r) => r.url === '/api/v1/admin/accounts')).toBe(
@@ -135,7 +135,7 @@ it.each([
         expect(api.connectionRole).toBe(userKey ? 'user' : 'unknown'),
       )
       await waitFor(() => expect(api.serverHealth).not.toBeNull())
-      await ovClient.client.get({ url: '/api/v1/console/dashboard/summary' })
+      await vkClient.client.get({ url: '/api/v1/console/dashboard/summary' })
       expect(observed.some((r) => r.key === controlKey)).toBe(false)
       expect(observed.at(-1)?.key || '').toBe(userKey)
       expect(api.connection.adminApiKey).toBe(controlKey)
@@ -187,7 +187,7 @@ it.each(['/home', '/admin/users'])(
     await once(server, 'listening')
     const address = server.address() as { port: number }
     localStorage.setItem(
-      'ov_console_connection',
+      'vk_console_connection',
       JSON.stringify({
         baseUrl: `http://127.0.0.1:${address.port}`,
         serviceSelection: 'opensource',

@@ -295,7 +295,7 @@ const activity = {
         },
         find: {
           title: 'Find related context',
-          command: 'ov find "What is VibeKing useful for?"',
+          command: 'vk find "What is VibeKing useful for?"',
           code: 'Search files, memories and skills from this folder',
         },
         compile: {
@@ -586,7 +586,7 @@ const activity = {
             description: 'Open the add-file form',
           },
           remote: {
-            code: `ov add-resource https://github.com/your-org/your-repo --to vibe://resources/your-repo --args '{"branch":"main"}'`,
+            code: `vk add-resource https://github.com/your-org/your-repo --to vibe://resources/your-repo --args '{"branch":"main"}'`,
             description: 'Import the main branch of a Git repository',
           },
         },

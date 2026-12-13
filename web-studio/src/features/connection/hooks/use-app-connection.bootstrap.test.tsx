@@ -30,7 +30,7 @@ afterEach(() => {
   cleanup()
   navigate.mockReset()
   routing.pathname = '/home'
-  localStorage.removeItem('ov_console_connection_profiles')
+  localStorage.removeItem('vk_console_connection_profiles')
 })
 
 function Identity() {
@@ -87,7 +87,7 @@ it.each(['', 'root-key'])(
       defaultOptions: { queries: { retry: false } },
     })
     localStorage.setItem(
-      'ov_console_connection',
+      'vk_console_connection',
       JSON.stringify({
         baseUrl: `http://127.0.0.1:${address.port}`,
         accountId: 'account-a',
@@ -116,7 +116,7 @@ it.each(['', 'root-key'])(
     } finally {
       cleanup()
       queryClient.clear()
-      localStorage.removeItem('ov_console_connection')
+      localStorage.removeItem('vk_console_connection')
       await new Promise<void>((resolve) => server.close(() => resolve()))
     }
   },
@@ -166,7 +166,7 @@ it.each([
     const address = server.address() as { port: number }
     const client = new QueryClient()
     localStorage.setItem(
-      'ov_console_connection',
+      'vk_console_connection',
       JSON.stringify({
         baseUrl: `http://127.0.0.1:${address.port}`,
         accountId: 'default',
@@ -194,7 +194,7 @@ it.each([
     } finally {
       cleanup()
       client.clear()
-      localStorage.removeItem('ov_console_connection')
+      localStorage.removeItem('vk_console_connection')
       await new Promise<void>((resolve) => server.close(() => resolve()))
     }
   },
@@ -238,7 +238,7 @@ it('keeps a valid data connection and its resolved identity when a separate cont
   const address = server.address() as { port: number }
   const client = new QueryClient()
   localStorage.setItem(
-    'ov_console_connection',
+    'vk_console_connection',
     JSON.stringify({
       baseUrl: `http://127.0.0.1:${address.port}`,
       accountId: 'default',
@@ -270,7 +270,7 @@ it('keeps a valid data connection and its resolved identity when a separate cont
   } finally {
     cleanup()
     client.clear()
-    localStorage.removeItem('ov_console_connection')
+    localStorage.removeItem('vk_console_connection')
     await new Promise<void>((resolve) => server.close(() => resolve()))
   }
 })
@@ -334,7 +334,7 @@ it('reconnects health, auth mode and identity together after a temporary outage 
   await once(server, 'listening')
   const client = new QueryClient()
   localStorage.setItem(
-    'ov_console_connection',
+    'vk_console_connection',
     JSON.stringify({
       baseUrl: `http://127.0.0.1:${(server.address() as { port: number }).port}`,
       accountId: 'default',
@@ -372,7 +372,7 @@ it('reconnects health, auth mode and identity together after a temporary outage 
   } finally {
     cleanup()
     client.clear()
-    localStorage.removeItem('ov_console_connection')
+    localStorage.removeItem('vk_console_connection')
     await new Promise<void>((resolve) => server.close(() => resolve()))
   }
 })
@@ -424,7 +424,7 @@ it('exposes the resolved data user before a slow management probe completes', as
   const address = server.address() as { port: number }
   const client = new QueryClient()
   localStorage.setItem(
-    'ov_console_connection',
+    'vk_console_connection',
     JSON.stringify({
       baseUrl: `http://127.0.0.1:${address.port}`,
       accountId: 'default',
@@ -474,7 +474,7 @@ it('exposes the resolved data user before a slow management probe completes', as
     cleanup()
     for (const release of pendingControl) release()
     client.clear()
-    localStorage.removeItem('ov_console_connection')
+    localStorage.removeItem('vk_console_connection')
     await new Promise<void>((resolve) => server.close(() => resolve()))
   }
 })

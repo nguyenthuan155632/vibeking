@@ -66,7 +66,7 @@ class TestVaultProviderMock:
         kv.create_or_update_secret.side_effect = None
         encryptor = FileEncryptor(provider)
         ciphertext = await encryptor.encrypt("account", b"persisted data")
-        assert ciphertext.startswith(b"OVE1\x01\x02")
+        assert ciphertext.startswith(b"VKE1\x01\x02")
 
         persisted = kv.create_or_update_secret.call_args.kwargs
         assert kv.create_or_update_secret.call_count == 2
@@ -122,7 +122,7 @@ class TestVolcengineKMSProviderMock:
         volcengine_client.encrypt.return_value = b"kms-wrapped-key"
         ciphertext = await encryptor.encrypt("account", b"persisted data")
 
-        assert ciphertext.startswith(b"OVE1\x01\x03")
+        assert ciphertext.startswith(b"VKE1\x01\x03")
         assert key_file.read_bytes() == b"kms-wrapped-key"
         key_id, generated_key = volcengine_client.encrypt.call_args.args
         assert key_id == "test-key-id"

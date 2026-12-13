@@ -7,16 +7,16 @@ import tempfile
 import uuid
 
 import pytest
-from conftest import ov, ov_add_resource, ov_reindex, ov_rm, ov_write
+from conftest import vk, vk_add_resource, vk_reindex, vk_rm, vk_write
 
 pytestmark = pytest.mark.cli_remote
 
 
 class TestContentRead:
     def test_read(self, test_file_uri):
-        r = ov(["read", test_file_uri, "-o", "json"])
+        r = vk(["read", test_file_uri, "-o", "json"])
         assert r["exit_code"] == 0, (
-            f"ov read should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
+            f"vk read should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
         )
         assert len(r["stdout"]) > 0, "read output should not be empty"
         assert "CLI Test" in r["stdout"] or "test" in r["stdout"].lower(), (
@@ -26,18 +26,18 @@ class TestContentRead:
 
 class TestContentAbstract:
     def test_abstract(self, test_pack_uri):
-        r = ov(["abstract", test_pack_uri, "-o", "json"])
+        r = vk(["abstract", test_pack_uri, "-o", "json"])
         assert r["exit_code"] == 0, (
-            f"ov abstract should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
+            f"vk abstract should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
         )
         assert len(r["stdout"]) > 0, "abstract output should not be empty"
 
 
 class TestContentOverview:
     def test_overview(self, test_pack_uri):
-        r = ov(["overview", test_pack_uri, "-o", "json"])
+        r = vk(["overview", test_pack_uri, "-o", "json"])
         assert r["exit_code"] == 0, (
-            f"ov overview should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
+            f"vk overview should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
         )
         assert len(r["stdout"]) > 0, "overview output should not be empty"
 
@@ -45,9 +45,9 @@ class TestContentOverview:
 class TestContentDownload:
     def test_get_download(self, test_file_uri, tmp_path):
         local_path = str(tmp_path / "downloaded.txt")
-        r = ov(["get", test_file_uri, local_path, "-o", "json"])
+        r = vk(["get", test_file_uri, local_path, "-o", "json"])
         assert r["exit_code"] == 0, (
-            f"ov get should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
+            f"vk get should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
         )
         assert os.path.exists(local_path), "downloaded file should exist"
         assert os.path.getsize(local_path) > 0, "downloaded file should not be empty"
@@ -55,17 +55,17 @@ class TestContentDownload:
 
 class TestContentWrite:
     def test_write_replace(self, test_file_uri):
-        r = ov_write(test_file_uri, "Updated via CLI write.", "--mode", "replace")
+        r = vk_write(test_file_uri, "Updated via CLI write.", "--mode", "replace")
         assert r["exit_code"] == 0, (
-            f"ov write replace should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
+            f"vk write replace should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
         )
         data = r["json"]
         assert data is not None and data.get("ok") is True, "Expected ok=true"
 
     def test_write_append(self, test_file_uri):
-        r = ov_write(test_file_uri, "\nAppended via CLI.", "--append")
+        r = vk_write(test_file_uri, "\nAppended via CLI.", "--append")
         assert r["exit_code"] == 0, (
-            f"ov write append should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
+            f"vk write append should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
         )
         data = r["json"]
         assert data is not None and data.get("ok") is True, "Expected ok=true"
@@ -79,16 +79,16 @@ class TestContentReindex:
             temp_path = f.name
         try:
             try:
-                r = ov_add_resource(temp_path, reindex_pack)
+                r = vk_add_resource(temp_path, reindex_pack)
                 assert r["exit_code"] == 0, f"add-resource for reindex failed: {r['stderr'][:300]}"
             finally:
                 os.unlink(temp_path)
 
-            r = ov_reindex(reindex_pack)
+            r = vk_reindex(reindex_pack)
             assert r["exit_code"] == 0, (
-                f"ov reindex should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
+                f"vk reindex should exit 0, got {r['exit_code']}: {r['stderr'][:300]}"
             )
             data = r["json"]
             assert data is not None and data.get("ok") is True, "Expected ok=true"
         finally:
-            ov_rm(reindex_pack)
+            vk_rm(reindex_pack)

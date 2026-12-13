@@ -19,7 +19,7 @@ def git_workspace():
 
     Yields (config_path, localfs_root, git_root) and removes the dir on exit.
     """
-    root = Path(tempfile.mkdtemp(prefix="ov-git-binding-"))
+    root = Path(tempfile.mkdtemp(prefix="vk-git-binding-"))
     localfs_root = root / "fs"
     git_root = root / "git"
     localfs_root.mkdir()
@@ -51,7 +51,7 @@ provider = "none"
 @pytest.fixture
 def git_disabled_workspace():
     """A workspace whose [git] section has enabled = false."""
-    root = Path(tempfile.mkdtemp(prefix="ov-git-disabled-"))
+    root = Path(tempfile.mkdtemp(prefix="vk-git-disabled-"))
     config_path = root / "ragfs.toml"
     config_path.write_text(
         """
@@ -309,9 +309,9 @@ def test_cas_conflict_surface(client):
         assert shown["bytes"] == expected[path]
 
 
-def test_commit_respects_account_ovgitignore(client):
+def test_commit_respects_account_vkgitignore(client):
     account = "acct_ignore_binding"
-    _write(client, account, ".ovgitignore", b"*.log\n")
+    _write(client, account, ".vkgitignore", b"*.log\n")
     _write(client, account, "resources/keep.md", b"keep")
     _write(client, account, "resources/skip.log", b"skip")
 
@@ -333,7 +333,7 @@ def test_commit_respects_account_ovgitignore(client):
     assert client.git_show(
         account=account,
         target_ref="main",
-        path=".ovgitignore",
+        path=".vkgitignore",
     )["bytes"] == b"*.log\n"
 
     from vibeking.pyagfs import AGFSNotFoundError
@@ -345,9 +345,9 @@ def test_commit_respects_account_ovgitignore(client):
         )
 
 
-def test_commit_invalid_ovgitignore_maps_to_invalid_operation(client):
+def test_commit_invalid_vkgitignore_maps_to_invalid_operation(client):
     account = "acct_bad_ignore_binding"
-    _write(client, account, ".ovgitignore", b"!keep.log\n")
+    _write(client, account, ".vkgitignore", b"!keep.log\n")
 
     from vibeking.pyagfs import AGFSInvalidOperationError
     with pytest.raises(AGFSInvalidOperationError) as excinfo:
@@ -363,7 +363,7 @@ def test_commit_invalid_ovgitignore_maps_to_invalid_operation(client):
     assert "negation" in str(excinfo.value).lower()
 
 
-def test_restore_does_not_apply_current_ovgitignore(client):
+def test_restore_does_not_apply_current_vkgitignore(client):
     account = "acct_restore_ignore"
     _write(client, account, "resources/proj/a.log", b"v1")
     v1 = client.git_commit(
@@ -374,7 +374,7 @@ def test_restore_does_not_apply_current_ovgitignore(client):
         author_email="tester@example.com",
     )
 
-    _write(client, account, ".ovgitignore", b"*.log\n")
+    _write(client, account, ".vkgitignore", b"*.log\n")
     client.write(f"/local/{account}/resources/proj/a.log", b"v2")
     v2 = client.git_commit(
         account=account,

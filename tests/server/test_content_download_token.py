@@ -4,7 +4,7 @@
 
 The MCP ``download`` tool mints a single-use ``?token=`` bound to the caller's identity and
 one resolved file URI. A GET carrying that token serves only the bound file;
-a GET without one keeps the normal ``?uri=`` behavior used by ``ov get``.
+a GET without one keeps the normal ``?uri=`` behavior used by ``vk get``.
 """
 
 from __future__ import annotations

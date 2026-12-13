@@ -1223,8 +1223,8 @@ mod tests {
         let fs = Arc::new(MemFileSystem::new());
         fs.mkdir("/data", 0o755).await.unwrap();
         fs.write(
-            "/data/.path.ovlock",
-            b"OVE1legacy-ciphertext",
+            "/data/.path.vklock",
+            b"VKE1legacy-ciphertext",
             0,
             WriteFlag::Create,
         )
@@ -1232,11 +1232,11 @@ mod tests {
         .unwrap();
         let provider = FilesystemPathLockProvider::new(fs.clone(), 30.0);
 
-        let token = provider.read_token("/data/.path.ovlock").await.unwrap();
+        let token = provider.read_token("/data/.path.vklock").await.unwrap();
 
         assert!(token.is_none());
         assert!(matches!(
-            fs.read("/data/.path.ovlock", 0, 0).await,
+            fs.read("/data/.path.vklock", 0, 0).await,
             Err(Error::NotFound(_))
         ));
     }
@@ -1246,16 +1246,16 @@ mod tests {
     async fn read_token_rejects_non_legacy_invalid_lock() {
         let fs = Arc::new(MemFileSystem::new());
         fs.mkdir("/data", 0o755).await.unwrap();
-        fs.write("/data/.path.ovlock", b"not-a-token", 0, WriteFlag::Create)
+        fs.write("/data/.path.vklock", b"not-a-token", 0, WriteFlag::Create)
             .await
             .unwrap();
         let provider = FilesystemPathLockProvider::new(fs.clone(), 30.0);
 
-        let err = provider.read_token("/data/.path.ovlock").await.unwrap_err();
+        let err = provider.read_token("/data/.path.vklock").await.unwrap_err();
 
         assert!(matches!(err, PathLockError::InvalidToken(_)));
         assert_eq!(
-            fs.read("/data/.path.ovlock", 0, 0).await.unwrap(),
+            fs.read("/data/.path.vklock", 0, 0).await.unwrap(),
             b"not-a-token"
         );
     }
@@ -1265,13 +1265,13 @@ mod tests {
     async fn read_token_accepts_plaintext_lock() {
         let fs = Arc::new(MemFileSystem::new());
         fs.mkdir("/data", 0o755).await.unwrap();
-        fs.write("/data/.path.ovlock", b"owner:123:E", 0, WriteFlag::Create)
+        fs.write("/data/.path.vklock", b"owner:123:E", 0, WriteFlag::Create)
             .await
             .unwrap();
         let provider = FilesystemPathLockProvider::new(fs, 30.0);
 
         let token = provider
-            .read_token("/data/.path.ovlock")
+            .read_token("/data/.path.vklock")
             .await
             .unwrap()
             .unwrap();
@@ -1285,7 +1285,7 @@ mod tests {
     fn compare_and_remove_would_block_maps_to_busy() {
         let err = FilesystemPathLockProvider::map_cas_error(
             "remove",
-            "/data/.path.ovlock",
+            "/data/.path.vklock",
             Error::WouldBlock("lock would block".to_string()),
         );
         assert!(matches!(err, PathLockError::Busy { .. }));
@@ -1660,7 +1660,7 @@ impl PathLockProvider for FilesystemPathLockProvider {
 }
 
 impl FilesystemPathLockProvider {
-    /// Recursively scan a directory for `.path.ovlock` and `.exact.ovlock.*` files.
+    /// Recursively scan a directory for `.path.vklock` and `.exact.vklock.*` files.
     fn is_lock_file(name: &str) -> bool {
         is_hidden_runtime_lock_name(name)
     }

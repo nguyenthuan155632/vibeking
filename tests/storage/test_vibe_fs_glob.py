@@ -661,9 +661,9 @@ async def test_glob_delegates_to_agfs_with_paging_and_visibility(monkeypatch, fs
                 },
                 {
                     # Multi-write internal file: hidden at every level.
-                    "path": "/local/test_account/resources/group/.path.ovlock",
-                    "rel_path": "group/.path.ovlock",
-                    "name": ".path.ovlock",
+                    "path": "/local/test_account/resources/group/.path.vklock",
+                    "rel_path": "group/.path.vklock",
+                    "name": ".path.vklock",
                     "is_dir": False,
                 },
                 {

@@ -17,10 +17,10 @@ const clientMocks = vi.hoisted(() => ({
   post: vi.fn(),
 }))
 
-vi.mock('#/shared/api/ov-client/index', () => ({
-  getOvResult: async (value: unknown) => value,
-  OvClientError: class extends Error {},
-  ovClient: { client: clientMocks },
+vi.mock('#/shared/api/vk-client/index', () => ({
+  getVkResult: async (value: unknown) => value,
+  VkClientError: class extends Error {},
+  vkClient: { client: clientMocks },
 }))
 
 const taskWithoutSources = {

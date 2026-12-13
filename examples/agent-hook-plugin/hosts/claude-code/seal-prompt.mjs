@@ -17,7 +17,7 @@ import { pathToFileURL } from "node:url";
 
 import { loadAgentHookConfig } from "../../lib/agent-hook-runtime.mjs";
 import { parseExtraHeaders } from "../../lib/mcp-proxy-config.mjs";
-import { buildOvHeaders } from "../../lib/ov-http.mjs";
+import { buildVkHeaders } from "../../lib/vk-http.mjs";
 import { featureStatus, healthVersion } from "../../lib/server-features.mjs";
 import host from "./host.mjs";
 
@@ -29,7 +29,7 @@ const HEALTH_TIMEOUT_MS = 3000;
 /** How the module reaches the server: the URL and headers of every other hook. */
 export function serverOf(cfg, env = process.env) {
   const extraHeaders = parseExtraHeaders(env.VIBEKING_EXTRA_HEADERS, { onWarn: () => {} });
-  return { baseUrl: String(cfg.baseUrl || "").replace(/\/+$/, ""), headers: buildOvHeaders(cfg, { extraHeaders }) };
+  return { baseUrl: String(cfg.baseUrl || "").replace(/\/+$/, ""), headers: buildVkHeaders(cfg, { extraHeaders }) };
 }
 
 /** `fetchJSON` for `healthVersion`: one GET over Node's fetch, `{ ok, result }`, never throws. */

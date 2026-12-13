@@ -1133,11 +1133,11 @@ fn separate_processes_cannot_acquire_tree_and_descendant_simultaneously() {
                     "--ignored",
                     "--nocapture",
                 ])
-                .env("OV_SQLITE_TEST_DIR", dir.path())
-                .env("OV_SQLITE_TEST_ROUND", &round)
-                .env("OV_SQLITE_TEST_ID", id)
-                .env("OV_SQLITE_TEST_PATH", path)
-                .env("OV_SQLITE_TEST_KIND", kind)
+                .env("VK_SQLITE_TEST_DIR", dir.path())
+                .env("VK_SQLITE_TEST_ROUND", &round)
+                .env("VK_SQLITE_TEST_ID", id)
+                .env("VK_SQLITE_TEST_PATH", path)
+                .env("VK_SQLITE_TEST_KIND", kind)
                 .spawn()
                 .unwrap();
             children.push(Contender(child));
@@ -1186,12 +1186,12 @@ fn crashed_process_token_is_persistent_and_can_be_reclaimed() {
                 "lock::sqlite_provider::tests::subprocess_contender",
                 "--ignored",
             ])
-            .env("OV_SQLITE_TEST_DIR", dir.path())
-            .env("OV_SQLITE_TEST_ROUND", &round)
-            .env("OV_SQLITE_TEST_ID", "crashed")
-            .env("OV_SQLITE_TEST_PATH", "/a/b")
-            .env("OV_SQLITE_TEST_KIND", "E")
-            .env("OV_SQLITE_TEST_CRASH", "1")
+            .env("VK_SQLITE_TEST_DIR", dir.path())
+            .env("VK_SQLITE_TEST_ROUND", &round)
+            .env("VK_SQLITE_TEST_ID", "crashed")
+            .env("VK_SQLITE_TEST_PATH", "/a/b")
+            .env("VK_SQLITE_TEST_KIND", "E")
+            .env("VK_SQLITE_TEST_CRASH", "1")
             .spawn()
             .unwrap(),
     );
@@ -1217,11 +1217,11 @@ fn crashed_process_token_is_persistent_and_can_be_reclaimed() {
 #[test]
 #[ignore = "subprocess helper invoked by separate_processes test"]
 fn subprocess_contender() {
-    let dir = std::path::PathBuf::from(std::env::var("OV_SQLITE_TEST_DIR").unwrap());
-    let round = std::path::PathBuf::from(std::env::var("OV_SQLITE_TEST_ROUND").unwrap());
-    let id = std::env::var("OV_SQLITE_TEST_ID").unwrap();
-    let path = std::env::var("OV_SQLITE_TEST_PATH").unwrap();
-    let kind = if std::env::var("OV_SQLITE_TEST_KIND").unwrap() == "T" {
+    let dir = std::path::PathBuf::from(std::env::var("VK_SQLITE_TEST_DIR").unwrap());
+    let round = std::path::PathBuf::from(std::env::var("VK_SQLITE_TEST_ROUND").unwrap());
+    let id = std::env::var("VK_SQLITE_TEST_ID").unwrap();
+    let path = std::env::var("VK_SQLITE_TEST_PATH").unwrap();
+    let kind = if std::env::var("VK_SQLITE_TEST_KIND").unwrap() == "T" {
         PathLockKind::Tree
     } else {
         PathLockKind::Exact
@@ -1231,7 +1231,7 @@ fn subprocess_contender() {
     let runtime = tokio::runtime::Runtime::new().unwrap();
     std::fs::write(round.join(format!("{id}.ready")), "").unwrap();
     wait_for_file(&round.join("go"));
-    if std::env::var_os("OV_SQLITE_TEST_CRASH").is_some() {
+    if std::env::var_os("VK_SQLITE_TEST_CRASH").is_some() {
         runtime
             .block_on(acquire(&locks, &path, kind, &id, 100, 0))
             .unwrap();

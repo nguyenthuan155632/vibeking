@@ -13,7 +13,7 @@ use std::collections::HashSet;
 use std::sync::{Arc, LazyLock};
 
 static PRIVACY_REFERENCE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"\{\{[ \t]*ov_privacy:[^{}\r\n]+\}\}").expect("fixed reference regex")
+    Regex::new(r"\{\{[ \t]*vk_privacy:[^{}\r\n]+\}\}").expect("fixed reference regex")
 });
 
 /// Replacement emitted for one non-overlapping leftmost-longest match.
@@ -487,14 +487,14 @@ mod tests {
                     )
                 })
                 .collect(),
-            "{{ov_privacy:ambiguous}}",
+            "{{vk_privacy:ambiguous}}",
         )
         .unwrap()
     }
 
     #[test]
     fn registered_values_preserve_references_and_report_unicode_spans() {
-        let reference = "{{ov_privacy:default:vibe://~/privacy/session/demo#/values/key}}";
+        let reference = "{{vk_privacy:default:vibe://~/privacy/session/demo#/values/key}}";
         let matcher = matcher(vec![
             ("pass123", vec!["short"]),
             ("pass123-v2", vec!["long"]),
@@ -522,14 +522,14 @@ mod tests {
             spans,
             vec![
                 (1, 4, "long"),
-                (end - 15, end - 8, "{{ov_privacy:ambiguous}}"),
+                (end - 15, end - 8, "{{vk_privacy:ambiguous}}"),
                 (end - 7, end, "owner-ref"),
             ]
         );
         assert_eq!(found.ambiguous_references, vec![vec!["ref-a", "ref-b"]]);
         assert_eq!(
             matcher.sanitize(&input).content,
-            format!("🙂long {reference} {{{{ov_privacy:ambiguous}}}} owner-ref")
+            format!("🙂long {reference} {{{{vk_privacy:ambiguous}}}} owner-ref")
         );
     }
 
@@ -539,7 +539,7 @@ mod tests {
         let matcher = matcher(vec![("secret", vec!["ref"]), ("shared", vec!["local"])])
             .with_preferred(shared);
         for (input, expected, exceeded) in [
-            ("shared secret", "{{ov_privacy:ambiguous}} ref", false),
+            ("shared secret", "{{vk_privacy:ambiguous}} ref", false),
             ("shared secret secret", "shared secret secret", true),
         ] {
             let (rewritten, rewrite_exceeded) = matcher.sanitize_limited(input, 2);

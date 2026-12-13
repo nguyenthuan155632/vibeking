@@ -107,7 +107,7 @@ async def test_private_state_is_encrypted_and_listable_with_wrong_key(tmp_path):
         )
         with sqlite3.connect(path) as connection:
             auth, states = connection.execute(
-                "SELECT auth_state, connector_states FROM ov_watch_tasks"
+                "SELECT auth_state, connector_states FROM vk_watch_tasks"
             ).fetchone()
             assert auth.startswith("aesgcm:v1:") and "secret-token" not in auth
             assert states.startswith("aesgcm:v1:") and "secret-state" not in states

@@ -78,7 +78,7 @@ class _SnapshotMixin:
         if ctx.role not in {Role.ROOT, Role.ADMIN}:
             raise PermissionDeniedError(
                 "Managing snapshot ignore rules requires an administrator",
-                resource=".ovgitignore",
+                resource=".vkgitignore",
             )
 
     async def _snapshot_scope_uris(
@@ -161,7 +161,7 @@ class _SnapshotMixin:
         return replace(ctx, bypass_acl=True)
 
     async def get_gitignore(self, ctx: Optional[RequestContext] = None) -> str:
-        """Return the account-level .ovgitignore content, or an empty string if absent.
+        """Return the account-level .vkgitignore content, or an empty string if absent.
 
         Raises ``AGFSInvalidOperationError`` if the stored content is not valid
         UTF-8, mirroring the Rust layer's reject-non-UTF-8 behavior at commit
@@ -197,7 +197,7 @@ class _SnapshotMixin:
         content: str,
         ctx: Optional[RequestContext] = None,
     ) -> None:
-        """Write the account-level .ovgitignore control file without semantic indexing.
+        """Write the account-level .vkgitignore control file without semantic indexing.
 
         Validates the size limit up front so a too-large file can never be
         persisted only to make every later ``commit`` fail. Syntax (negation,
@@ -209,16 +209,16 @@ class _SnapshotMixin:
         self._ensure_snapshot_admin(real_ctx)
         path = self._gitignore_agfs_path(real_ctx)
         data = content.encode("utf-8")
-        if len(data) > self._OVGITIGNORE_MAX_BYTES:
+        if len(data) > self._VKGITIGNORE_MAX_BYTES:
             raise AGFSInvalidOperationError(
                 f"ignore file too large: {path} is {len(data)} bytes, "
-                f"limit {self._OVGITIGNORE_MAX_BYTES} bytes"
+                f"limit {self._VKGITIGNORE_MAX_BYTES} bytes"
             )
         await self._ensure_parent_dirs(path, ctx=ctx)
         await self._async_agfs.write(path, data)
 
     async def delete_gitignore(self, ctx: Optional[RequestContext] = None) -> None:
-        """Delete the account-level .ovgitignore control file. Missing is success."""
+        """Delete the account-level .vkgitignore control file. Missing is success."""
         real_ctx = self._ctx_or_default(ctx)
         self._ensure_snapshot_admin(real_ctx)
         path = self._gitignore_agfs_path(real_ctx)
@@ -263,7 +263,7 @@ class _SnapshotMixin:
             Dict with ``result`` (``"created"`` / ``"noop"``) and ``commit_oid``.
             When ``result == "created"`` it also includes ``changed`` (paths
             added/updated/removed). Both variants include ``ignored``: the
-            number of candidate paths skipped by the account ``.ovgitignore``
+            number of candidate paths skipped by the account ``.vkgitignore``
             rules (system pruning is not counted). Noop omits ``changed``.
             The first commit creates a valid snapshot even with no file changes.
         """
@@ -294,7 +294,7 @@ class _SnapshotMixin:
 
         # Lock by current state: Tree for a directory, Exact for a file. With
         # the filesystem PathLock provider a missing target gets no lock: a
-        # Tree token there is stored as `{target}/.path.ovlock`, which creates
+        # Tree token there is stored as `{target}/.path.vklock`, which creates
         # the target as a directory, and an Exact sidecar creates a missing
         # parent chain (#4966). Nothing is read under a missing name; the
         # commit only records its deletion. If another writer recreates the

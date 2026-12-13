@@ -3,7 +3,7 @@ import { cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, expect, it } from 'vitest'
 import i18n from '#/i18n'
 import { StudioSetupRequestError } from '#/features/connection/lib/onboarding'
-import { OvClientError } from '#/shared/api/ov-client/errors'
+import { VkClientError } from '#/shared/api/vk-client/errors'
 import { ErrorMessage } from './error-message'
 
 afterEach(() => {
@@ -13,7 +13,7 @@ afterEach(() => {
 it('translates the main error and keeps redacted details collapsed', () => {
   const error = new StudioSetupRequestError(
     'data',
-    new OvClientError({
+    new VkClientError({
       message: 'Invalid secret-user-key secret-root-key',
       statusCode: 401,
       code: 'UNAUTHENTICATED',

@@ -68,7 +68,7 @@ path = "{tmp_root / "snapshot-log.db"}"
 
 @pytest.fixture
 def workspace():
-    root = Path(tempfile.mkdtemp(prefix="ov-vfs-git-"))
+    root = Path(tempfile.mkdtemp(prefix="vk-vfs-git-"))
     try:
         yield root
     finally:
@@ -545,9 +545,9 @@ def test_classify_restore_path(vfs):
     # Directory marker at the account root -> None (no parent dir to scope)
     assert vfs._classify_restore_path(".abstract.md", deleted=False) is None
 
-    # Account-root .ovgitignore is versioned but has no vector side-effect.
-    assert vfs._classify_restore_path(".ovgitignore", deleted=False) is None
-    assert vfs._classify_restore_path(".ovgitignore", deleted=True) is None
+    # Account-root .vkgitignore is versioned but has no vector side-effect.
+    assert vfs._classify_restore_path(".vkgitignore", deleted=False) is None
+    assert vfs._classify_restore_path(".vkgitignore", deleted=True) is None
 
 
 class _SpyExecutor:
@@ -993,7 +993,7 @@ async def test_vibefs_commit_respects_account_gitignore(vfs):
         assert result["ignored"] == 1
     assert await vfs.show("main", path="vibe://resources/keep.md", ctx=ctx) == b"keep"
 
-    # Use get_gitignore instead of show() for account-root .ovgitignore
+    # Use get_gitignore instead of show() for account-root .vkgitignore
     assert await vfs.get_gitignore(ctx=ctx) == "*.log\n"
 
     with pytest.raises(AGFSNotFoundError):
@@ -1004,7 +1004,7 @@ async def test_vibefs_commit_respects_account_gitignore(vfs):
 async def test_vibefs_set_gitignore_rejects_oversized_content(vfs):
     ctx = _make_ctx(account="acct_gitignore_too_large")
 
-    oversized = "a" * (vfs._OVGITIGNORE_MAX_BYTES + 1)
+    oversized = "a" * (vfs._VKGITIGNORE_MAX_BYTES + 1)
     with pytest.raises(AGFSInvalidOperationError) as excinfo:
         await vfs.set_gitignore(oversized, ctx=ctx)
     assert "too large" in str(excinfo.value).lower()

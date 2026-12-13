@@ -12,14 +12,14 @@ import {
   postSessionIdCommit,
   postSessionIdMessages,
   postSessions,
-} from '#/gen/ov-client/sdk.gen'
+} from '#/gen/vk-client/sdk.gen'
 import i18n from '#/i18n/core'
 import {
-  getOvResult,
-  normalizeOvClientError,
-  ovClient,
-  OvClientError,
-} from '#/shared/api/ov-client/index'
+  getVkResult,
+  normalizeVkClientError,
+  vkClient,
+  VkClientError,
+} from '#/shared/api/vk-client/index'
 
 import type { SessionMemoryDiff } from '#/features/workbench/sessions/lib/memory-diff'
 import { parseSessionMemoryDiff } from '#/features/workbench/sessions/lib/memory-diff'
@@ -33,19 +33,19 @@ import type {
   SessionContextResult,
   SessionListItem,
   SessionMeta,
-} from '@ov-server/api/v1/sessions'
+} from '@vk-server/api/v1/sessions'
 
 // ---------------------------------------------------------------------------
 // Session CRUD
 // ---------------------------------------------------------------------------
 
 export async function fetchSessions(): Promise<SessionListItem[]> {
-  const result = await getOvResult<SessionListItem[]>(getSessions())
+  const result = await getVkResult<SessionListItem[]>(getSessions())
   return Array.isArray(result) ? result : []
 }
 
 export async function fetchSession(sessionId: string): Promise<SessionMeta> {
-  return getOvResult<SessionMeta>(
+  return getVkResult<SessionMeta>(
     getSessionBySessionId({
       path: { session_id: sessionId },
     }),
@@ -55,7 +55,7 @@ export async function fetchSession(sessionId: string): Promise<SessionMeta> {
 export async function createSession(
   sessionId?: string,
 ): Promise<CreateSessionResult> {
-  return getOvResult<CreateSessionResult>(
+  return getVkResult<CreateSessionResult>(
     postSessions({
       body: sessionId ? { session_id: sessionId } : undefined,
     }),
@@ -66,7 +66,7 @@ export async function fetchSessionContext(
   sessionId: string,
   tokenBudget?: number,
 ): Promise<SessionContextResult> {
-  return getOvResult<SessionContextResult>(
+  return getVkResult<SessionContextResult>(
     getSessionIdContext({
       path: { session_id: sessionId },
       query:
@@ -79,7 +79,7 @@ export async function fetchSessionArchive(
   sessionId: string,
   archiveId: string,
 ): Promise<SessionArchiveResult> {
-  return getOvResult<SessionArchiveResult>(
+  return getVkResult<SessionArchiveResult>(
     getSessionIdArchiveByArchiveId({
       path: { archive_id: archiveId, session_id: sessionId },
     }),
@@ -89,7 +89,7 @@ export async function fetchSessionArchive(
 export async function deleteSession(
   sessionId: string,
 ): Promise<DeleteSessionResult> {
-  return getOvResult<DeleteSessionResult>(
+  return getVkResult<DeleteSessionResult>(
     deleteSessionBySessionId({
       path: { session_id: sessionId },
     }),
@@ -108,12 +108,12 @@ async function fetchArchiveFileMessages(
 ): Promise<Message[]> {
   // Use the server's session URI: user space names need not match user IDs.
   if (!session.uri) {
-    throw new OvClientError({
+    throw new VkClientError({
       code: 'INVALID_SESSION_ARCHIVE',
       message: i18n.t('studio:errors.sessionUriMissing'),
     })
   }
-  const result = await getOvResult<unknown>(
+  const result = await getVkResult<unknown>(
     getContentRead({
       query: {
         uri: `${session.uri.replace(/\/+$/, '')}/history/${archiveId}/messages.jsonl`,
@@ -160,7 +160,7 @@ async function mapWithConcurrency<T, TResult>(
 }
 
 function isMissingArchive(error: unknown): boolean {
-  const normalized = normalizeOvClientError(error)
+  const normalized = normalizeVkClientError(error)
   return normalized.statusCode === 404 || normalized.code === 'NOT_FOUND'
 }
 
@@ -175,7 +175,7 @@ export async function fetchSessionMessages(
   sessionMeta?: SessionMeta,
   historySource: SessionHistorySource = 'api',
 ): Promise<Message[]> {
-  const context = await getOvResult<SessionContextResult>(
+  const context = await getVkResult<SessionContextResult>(
     getSessionIdContext({
       path: { session_id: sessionId },
     }),
@@ -239,7 +239,7 @@ export async function fetchSessionMemoryDiffs(
     SESSION_ARCHIVE_CONCURRENCY,
     async (archiveId) => {
       try {
-        const result = await getOvResult<unknown>(
+        const result = await getVkResult<unknown>(
           getContentRead({
             query: {
               limit: -1,
@@ -270,7 +270,7 @@ export async function addMessage(
   content?: string,
   parts?: Array<Record<string, unknown>>,
 ): Promise<AddMessageResult> {
-  return getOvResult<AddMessageResult>(
+  return getVkResult<AddMessageResult>(
     postSessionIdMessages({
       path: { session_id: sessionId },
       body: {
@@ -286,7 +286,7 @@ export async function commitSession(
   sessionId: string,
   keepRecentCount?: number,
 ): Promise<CommitSessionResult> {
-  return getOvResult<CommitSessionResult>(
+  return getVkResult<CommitSessionResult>(
     postSessionIdCommit({
       body:
         keepRecentCount === undefined
@@ -301,7 +301,7 @@ export async function fetchSessionToolResults(
   sessionId: string,
   options: { limit?: number; toolName?: string } = {},
 ): Promise<unknown> {
-  const response = await ovClient.instance.get(
+  const response = await vkClient.instance.get(
     `/api/v1/sessions/${encodeURIComponent(sessionId)}/tool-results`,
     {
       params: {
@@ -310,7 +310,7 @@ export async function fetchSessionToolResults(
       },
     },
   )
-  return getOvResult<unknown>(Promise.resolve(response))
+  return getVkResult<unknown>(Promise.resolve(response))
 }
 
 export async function fetchSessionToolResult(
@@ -318,7 +318,7 @@ export async function fetchSessionToolResult(
   toolResultId: string,
   options: { includeMetadata?: boolean; limit?: number; offset?: number } = {},
 ): Promise<unknown> {
-  const response = await ovClient.instance.get(
+  const response = await vkClient.instance.get(
     `/api/v1/sessions/${encodeURIComponent(sessionId)}/tool-results/${encodeURIComponent(
       toolResultId,
     )}`,
@@ -330,7 +330,7 @@ export async function fetchSessionToolResult(
       },
     },
   )
-  return getOvResult<unknown>(Promise.resolve(response))
+  return getVkResult<unknown>(Promise.resolve(response))
 }
 
 export async function searchSessionToolResult(
@@ -339,7 +339,7 @@ export async function searchSessionToolResult(
   query: string,
   options: { contextChars?: number; limit?: number } = {},
 ): Promise<unknown> {
-  const response = await ovClient.instance.get(
+  const response = await vkClient.instance.get(
     `/api/v1/sessions/${encodeURIComponent(sessionId)}/tool-results/${encodeURIComponent(
       toolResultId,
     )}/search`,
@@ -351,5 +351,5 @@ export async function searchSessionToolResult(
       },
     },
   )
-  return getOvResult<unknown>(Promise.resolve(response))
+  return getVkResult<unknown>(Promise.resolve(response))
 }

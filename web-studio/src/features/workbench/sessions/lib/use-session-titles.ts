@@ -1,6 +1,6 @@
 import { useCallback, useSyncExternalStore } from 'react'
 
-const STORAGE_KEY = 'ov-session-titles'
+const STORAGE_KEY = 'vk-session-titles'
 const snapshots = new Map<string, Record<string, string>>()
 
 export function createSessionTitleStorageKey(identityScopeKey: string): string {

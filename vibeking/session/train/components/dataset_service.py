@@ -148,7 +148,7 @@ class RolloutExecutionStore:
             # disk usage does not grow across runs. Concurrent service instances
             # use separate directories (different mkdtemp suffixes) and do not
             # collide.
-            spool_dir = Path(tempfile.mkdtemp(prefix="ov_rollout_spool_"))
+            spool_dir = Path(tempfile.mkdtemp(prefix="vk_rollout_spool_"))
             self._owns_spool_dir = True
         else:
             spool_dir = spool_dir.expanduser().resolve()

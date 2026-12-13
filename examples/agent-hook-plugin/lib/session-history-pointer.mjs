@@ -10,7 +10,7 @@
  */
 
 /**
- * @param {string} ovSessionId  the OV session the plugin captures this host session into
+ * @param {string} vkSessionId  the VK session the plugin captures this host session into
  * @param {object} [options]
  * @param {"compact"|"resume"} [options.event]  what just happened to the context
  * @param {boolean} [options.sessionDefault]  whether the plugin fills `session`
@@ -19,10 +19,10 @@
  *   offers it as a native tool under its own name
  */
 export function formatSessionHistoryPointer(
-  ovSessionId,
+  vkSessionId,
   { event = "compact", sessionDefault = true, tool = "the VibeKing MCP tool session_history" } = {},
 ) {
-  const id = String(ovSessionId || "").trim();
+  const id = String(vkSessionId || "").trim();
   if (!id) return "";
   const resumed = event === "resume";
   const covers = resumed

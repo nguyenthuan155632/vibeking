@@ -67,9 +67,9 @@ def test_windows_abi3_backend_uses_stable_python_linkage():
     setup_py = _read_text("setup.py")
     src_cmake = _read_text("src/CMakeLists.txt")
 
-    assert "OV_PYTHON_SABI_LIBRARY" in setup_py
+    assert "VK_PYTHON_SABI_LIBRARY" in setup_py
     assert "python3.dll" in setup_py
-    assert "OV_PYTHON_SABI_LIBRARY" in src_cmake
+    assert "VK_PYTHON_SABI_LIBRARY" in src_cmake
     assert "Python3::Python" not in src_cmake
 
 

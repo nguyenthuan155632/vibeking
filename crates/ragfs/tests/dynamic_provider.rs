@@ -259,7 +259,7 @@ async fn close_error_consumes_handle_and_is_not_retried_by_drop() {
     let library_path = close_error_fixture_library();
     let probe = unsafe { Library::new(library_path) }.unwrap();
     let close_count: Symbol<unsafe extern "C" fn() -> u32> =
-        unsafe { probe.get(b"ov_fixture_close_count\0") }.unwrap();
+        unsafe { probe.get(b"vk_fixture_close_count\0") }.unwrap();
     let runtime = CacheRuntime::dynamic(config(library_path)).await.unwrap();
 
     assert!(matches!(
@@ -304,43 +304,43 @@ fn fixture_library() -> &'static PathBuf {
 
 fn close_error_fixture_library() -> &'static PathBuf {
     static LIBRARY: OnceLock<PathBuf> = OnceLock::new();
-    LIBRARY.get_or_init(|| compile_fixture("close-error", &["OV_FIXTURE_CLOSE_ERROR"]))
+    LIBRARY.get_or_init(|| compile_fixture("close-error", &["VK_FIXTURE_CLOSE_ERROR"]))
 }
 
 fn bad_abi_fixture_library() -> &'static PathBuf {
     static LIBRARY: OnceLock<PathBuf> = OnceLock::new();
-    LIBRARY.get_or_init(|| compile_fixture("bad-abi", &["OV_FIXTURE_BAD_ABI"]))
+    LIBRARY.get_or_init(|| compile_fixture("bad-abi", &["VK_FIXTURE_BAD_ABI"]))
 }
 
 fn bad_length_fixture_library() -> &'static PathBuf {
     static LIBRARY: OnceLock<PathBuf> = OnceLock::new();
-    LIBRARY.get_or_init(|| compile_fixture("bad-length", &["OV_FIXTURE_BAD_LENGTH"]))
+    LIBRARY.get_or_init(|| compile_fixture("bad-length", &["VK_FIXTURE_BAD_LENGTH"]))
 }
 
 fn no_unlink_fixture_library() -> &'static PathBuf {
     static LIBRARY: OnceLock<PathBuf> = OnceLock::new();
-    LIBRARY.get_or_init(|| compile_fixture("no-unlink", &["OV_FIXTURE_NO_UNLINK"]))
+    LIBRARY.get_or_init(|| compile_fixture("no-unlink", &["VK_FIXTURE_NO_UNLINK"]))
 }
 
 fn no_zrangebyscore_fixture_library() -> &'static PathBuf {
     static LIBRARY: OnceLock<PathBuf> = OnceLock::new();
-    LIBRARY.get_or_init(|| compile_fixture("no-zrangebyscore", &["OV_FIXTURE_NO_ZRANGEBYSCORE"]))
+    LIBRARY.get_or_init(|| compile_fixture("no-zrangebyscore", &["VK_FIXTURE_NO_ZRANGEBYSCORE"]))
 }
 
 fn bad_zmscore_length_fixture_library() -> &'static PathBuf {
     static LIBRARY: OnceLock<PathBuf> = OnceLock::new();
-    LIBRARY.get_or_init(|| compile_fixture("bad-zmscore-length", &["OV_FIXTURE_BAD_ZMSCORE_LENGTH"]))
+    LIBRARY.get_or_init(|| compile_fixture("bad-zmscore-length", &["VK_FIXTURE_BAD_ZMSCORE_LENGTH"]))
 }
 
 fn bad_zmscore_presence_fixture_library() -> &'static PathBuf {
     static LIBRARY: OnceLock<PathBuf> = OnceLock::new();
     LIBRARY
-        .get_or_init(|| compile_fixture("bad-zmscore-presence", &["OV_FIXTURE_BAD_ZMSCORE_PRESENT"]))
+        .get_or_init(|| compile_fixture("bad-zmscore-presence", &["VK_FIXTURE_BAD_ZMSCORE_PRESENT"]))
 }
 
 fn bad_zmscore_nan_fixture_library() -> &'static PathBuf {
     static LIBRARY: OnceLock<PathBuf> = OnceLock::new();
-    LIBRARY.get_or_init(|| compile_fixture("bad-zmscore-nan", &["OV_FIXTURE_BAD_ZMSCORE_NAN"]))
+    LIBRARY.get_or_init(|| compile_fixture("bad-zmscore-nan", &["VK_FIXTURE_BAD_ZMSCORE_NAN"]))
 }
 
 fn compile_fixture(name: &str, defines: &[&str]) -> PathBuf {

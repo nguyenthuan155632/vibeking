@@ -67,11 +67,11 @@ describe.each(['insecure HTTP', 'IndexedDB unavailable', 'IndexedDB denied'])(
     )(
       'reuses pre-6812 %s with setup=%s and no workspace session marker',
       async (source, setupMarker) => {
-        if (setupMarker) localStorage.setItem('ov_studio_setup', setupMarker)
+        if (setupMarker) localStorage.setItem('vk_studio_setup', setupMarker)
         const slot =
           source === 'legacy connection'
-            ? 'ov_console_connection'
-            : 'ov_console_connection_profiles'
+            ? 'vk_console_connection'
+            : 'vk_console_connection_profiles'
         const raw = JSON.stringify(
           source === 'legacy connection' ? connection : profiles,
         )
@@ -119,9 +119,9 @@ describe.each(['insecure HTTP', 'IndexedDB unavailable', 'IndexedDB denied'])(
     })
 
     it('restores a completed same-origin development connection without a key', async () => {
-      localStorage.setItem('ov_studio_setup', 'complete')
+      localStorage.setItem('vk_studio_setup', 'complete')
       localStorage.setItem(
-        'ov_console_connection',
+        'vk_console_connection',
         JSON.stringify({
           ...connection,
           baseUrl: window.location.origin,
@@ -154,7 +154,7 @@ it('migrates fallback credentials into encrypted persistence when encryption bec
   for (const [slot, raw] of expected) {
     expect(migrated.read(slot)).toBe(raw)
     expect(JSON.parse(localStorage.getItem(slot)!).format).toBe(
-      'ov-credentials-aes-gcm-v1',
+      'vk-credentials-aes-gcm-v1',
     )
     expect(localStorage.getItem(slot)).not.toContain('synthetic-')
   }
@@ -172,11 +172,11 @@ it('uses page memory when local storage cannot be read', async () => {
   await api.initializeCredentialStorage()
   expect(api.credentialStorageMode()).toBe('session')
   api.writeCredentialStorage(
-    'ov_console_connection',
+    'vk_console_connection',
     JSON.stringify(connection),
   )
   await api.flushCredentialStorage()
-  expect(api.readCredentialStorage('ov_console_connection')).toBe(
+  expect(api.readCredentialStorage('vk_console_connection')).toBe(
     JSON.stringify(connection),
   )
 })
@@ -190,7 +190,7 @@ it('reports a failed plaintext save instead of pretending it was retained', asyn
   await expect(api.completeStudioSetup(connection, 'Unsaved')).rejects.toThrow(
     'quota',
   )
-  expect(sessionStorage.getItem('ov_studio_workspace_selected')).toBeNull()
+  expect(sessionStorage.getItem('vk_studio_workspace_selected')).toBeNull()
 })
 
 it('keeps helper save failures visible to flush until each failed slot is saved', async () => {
@@ -213,43 +213,43 @@ it('keeps helper save failures visible to flush until each failed slot is saved'
 
 it('keeps the newest plaintext switch across tabs while refusing to downgrade encrypted slots', async () => {
   vi.stubGlobal('crypto', {})
-  localStorage.setItem('ov_console_connection', JSON.stringify(connection))
+  localStorage.setItem('vk_console_connection', JSON.stringify(connection))
   const api = await start()
   localStorage.setItem(
-    'ov_console_connection',
+    'vk_console_connection',
     JSON.stringify({ ...connection, apiKey: 'other-synthetic-key' }),
   )
-  api.writeCredentialStorage('ov_console_connection', 'this-window')
+  api.writeCredentialStorage('vk_console_connection', 'this-window')
   await api.flushCredentialStorage()
-  expect(localStorage.getItem('ov_console_connection')).toBe('this-window')
+  expect(localStorage.getItem('vk_console_connection')).toBe('this-window')
 
   const encrypted =
-    '{"format":"ov-credentials-aes-gcm-v1","ciphertext":"other-window"}'
-  localStorage.setItem('ov_console_connection_profiles', encrypted)
+    '{"format":"vk-credentials-aes-gcm-v1","ciphertext":"other-window"}'
+  localStorage.setItem('vk_console_connection_profiles', encrypted)
   const onError = vi.fn()
-  window.addEventListener('ov-credential-storage-error', onError)
+  window.addEventListener('vk-credential-storage-error', onError)
   expect(() =>
-    api.writeCredentialStorage('ov_console_connection_profiles', 'plain'),
+    api.writeCredentialStorage('vk_console_connection_profiles', 'plain'),
   ).toThrow('Encrypted credentials already stored')
-  window.removeEventListener('ov-credential-storage-error', onError)
-  expect(localStorage.getItem('ov_console_connection_profiles')).toBe(encrypted)
+  window.removeEventListener('vk-credential-storage-error', onError)
+  expect(localStorage.getItem('vk_console_connection_profiles')).toBe(encrypted)
   expect(onError).toHaveBeenCalledOnce()
 })
 
 it('restores readable legacy data without overwriting an encrypted slot', async () => {
   vi.stubGlobal('crypto', {})
   const encrypted =
-    '{"format":"ov-credentials-aes-gcm-v1","ciphertext":"preserve-me"}'
-  localStorage.setItem('ov_console_connection', JSON.stringify(connection))
-  localStorage.setItem('ov_console_connection_profiles', encrypted)
+    '{"format":"vk-credentials-aes-gcm-v1","ciphertext":"preserve-me"}'
+  localStorage.setItem('vk_console_connection', JSON.stringify(connection))
+  localStorage.setItem('vk_console_connection_profiles', encrypted)
   const api = await start()
   expect(api.credentialStorageMode()).toBe('session')
   expect(api.needsStudioSetup()).toBe(false)
-  api.writeCredentialStorage('ov_console_connection', 'temporary')
-  api.writeCredentialStorage('ov_console_connection_profiles', 'temporary')
+  api.writeCredentialStorage('vk_console_connection', 'temporary')
+  api.writeCredentialStorage('vk_console_connection_profiles', 'temporary')
   await api.flushCredentialStorage()
-  expect(localStorage.getItem('ov_console_connection')).toBe(
+  expect(localStorage.getItem('vk_console_connection')).toBe(
     JSON.stringify(connection),
   )
-  expect(localStorage.getItem('ov_console_connection_profiles')).toBe(encrypted)
+  expect(localStorage.getItem('vk_console_connection_profiles')).toBe(encrypted)
 })

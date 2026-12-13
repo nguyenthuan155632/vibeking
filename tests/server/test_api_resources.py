@@ -669,7 +669,7 @@ async def test_temp_upload_with_telemetry_returns_summary(
 async def test_add_resource_rejects_direct_local_path(client: httpx.AsyncClient):
     resp = await client.post(
         "/api/v1/resources",
-        json={"path": "/app/ov.conf", "reason": "security test"},
+        json={"path": "/app/vk.conf", "reason": "security test"},
     )
     assert resp.status_code == 403
     body = resp.json()

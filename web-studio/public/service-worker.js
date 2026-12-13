@@ -3,7 +3,7 @@
 // Minimal pass-through SW whose only purpose is to satisfy the PWA
 // installability criteria (Chrome requires a registered SW with a fetch
 // handler). We do NOT cache application code or API responses, because:
-//   - The OV server already sets Cache-Control: no-store on /studio HTML
+//   - The VK server already sets Cache-Control: no-store on /studio HTML
 //   - Cached SPA shells get out of sync with the bundled assets on upgrade
 //   - All API calls must hit the live server for auth and freshness.
 //

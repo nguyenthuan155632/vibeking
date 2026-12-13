@@ -182,7 +182,7 @@ const resources = {
         credentials:
           'Get the App ID and App Secret from the Feishu Open Platform.',
         server:
-          'Set FEISHU_APP_ID and FEISHU_APP_SECRET on the server, or configure feishu.app_id and feishu.app_secret in ov.conf.',
+          'Set FEISHU_APP_ID and FEISHU_APP_SECRET on the server, or configure feishu.app_id and feishu.app_secret in vk.conf.',
         restart:
           'Restart VibeKing so the configuration takes effect; there is no separate enable switch.',
       },
@@ -246,7 +246,7 @@ const resources = {
       configuration: {
         service: 'Deploy a Connector service that handles TOS imports.',
         endpoints:
-          'Set connector.enable=true in ov.conf. Set connector.connector to the full doc/add endpoint URL and connector.tracker to the full job/info endpoint URL.',
+          'Set connector.enable=true in vk.conf. Set connector.connector to the full doc/add endpoint URL and connector.tracker to the full job/info endpoint URL.',
         allow: 'Add tos to connector.allowed_add_types.',
         restart: 'Restart VibeKing, then import with tos://bucket/path.',
         noDocumentation:

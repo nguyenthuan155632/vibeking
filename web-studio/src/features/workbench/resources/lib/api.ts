@@ -6,12 +6,12 @@ import {
   getFsLs,
   getFsStat,
   getFsTree,
-  getOvResult,
-  normalizeOvClientError,
+  getVkResult,
+  normalizeVkClientError,
   postContentWrite,
   postResourcesCp,
   postResourcesMv,
-} from '#/shared/api/ov-client/index'
+} from '#/shared/api/vk-client/index'
 import {
   fetchFind,
   fetchFindAllTypes,
@@ -20,12 +20,12 @@ import {
 import type {
   ContentReadResult,
   ContentWriteResult,
-} from '@ov-server/api/v1/content'
+} from '@vk-server/api/v1/content'
 import type {
   FSListResult,
   FSStatResult,
   FSTreeResult,
-} from '@ov-server/api/v1/fs'
+} from '@vk-server/api/v1/fs'
 
 import {
   fileNameFromUri,
@@ -46,7 +46,7 @@ import type {
 } from '#/shared/types/vibe-fs'
 
 function toVibeApiError(error: unknown): VibeApiError {
-  const normalized = normalizeOvClientError(error)
+  const normalized = normalizeVkClientError(error)
   return {
     code: normalized.code,
     message: normalized.message,
@@ -62,7 +62,7 @@ export async function fetchFsList(
   const normalizedUri = normalizeDirUri(uri)
 
   try {
-    const result = await getOvResult<FSListResult>(
+    const result = await getVkResult<FSListResult>(
       getFsLs({
         query: {
           uri: normalizedUri,
@@ -95,7 +95,7 @@ export async function fetchFsTree(
   const normalizedRootUri = normalizeDirUri(rootUri)
 
   try {
-    const result = await getOvResult<FSTreeResult>(
+    const result = await getVkResult<FSTreeResult>(
       getFsTree({
         query: {
           uri: normalizedRootUri,
@@ -126,7 +126,7 @@ export async function fetchFileContent(
   const limit = options.limit ?? -1
 
   try {
-    const result = await getOvResult<ContentReadResult>(
+    const result = await getVkResult<ContentReadResult>(
       getContentRead({
         query: {
           uri,
@@ -160,7 +160,7 @@ export async function fetchDirectoryLevelContent(
       level === 'abstract'
         ? getContentAbstract({ query: { uri: normalizeDirUri(uri) } })
         : getContentOverview({ query: { uri: normalizeDirUri(uri) } })
-    const result = await getOvResult<unknown>(request)
+    const result = await getVkResult<unknown>(request)
     return normalizeReadContent(result)
   } catch (error) {
     throw toVibeApiError(error)
@@ -186,7 +186,7 @@ export async function fetchFsStat(
   options: { throwOnError?: boolean } = {},
 ): Promise<VibeFsEntry> {
   try {
-    const result = await getOvResult<FSStatResult>(
+    const result = await getVkResult<FSStatResult>(
       getFsStat({ query: { uri } }),
     )
     const data = result as Record<string, unknown>
@@ -246,12 +246,12 @@ export async function transferSharedResource(
   const to = toUri.replace(/\/$/, '')
   try {
     if (operation === 'move') {
-      await getOvResult(
+      await getVkResult(
         postResourcesMv({ body: { from_uri: from, to_uri: to } }),
       )
       return {}
     }
-    const result = await getOvResult<Record<string, unknown>>(
+    const result = await getVkResult<Record<string, unknown>>(
       postResourcesCp({
         body: { from_uri: from, to_uri: to, recursive: isDirectory },
       }),
@@ -277,7 +277,7 @@ export async function deleteSharedResource(
     throw new Error('Only shared resources can be deleted')
   }
   try {
-    const result = await getOvResult<Record<string, unknown>>(
+    const result = await getVkResult<Record<string, unknown>>(
       deleteResources({
         query: { uri, recursive: isDirectory, wait: true },
       }),
@@ -298,7 +298,7 @@ export async function saveFileContent(
   content: string,
 ): Promise<void> {
   try {
-    await getOvResult<ContentWriteResult>(
+    await getVkResult<ContentWriteResult>(
       postContentWrite({
         body: {
           uri,

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { ovClient } from '#/shared/api/ov-client/index'
+import { vkClient } from '#/shared/api/vk-client/index'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 
@@ -89,13 +89,13 @@ it('does not add a skill when the runtime connection changes before React unmoun
     }),
   )
   let baseUrl = 'http://source.test'
-  vi.spyOn(ovClient, 'getOptions').mockImplementation(() => ({
+  vi.spyOn(vkClient, 'getOptions').mockImplementation(() => ({
     apiKeyStorageKey: 'test',
     credentialScope: 'data',
     baseUrl,
     defaultTelemetry: false,
   }))
-  vi.spyOn(ovClient, 'getConnection').mockReturnValue({
+  vi.spyOn(vkClient, 'getConnection').mockReturnValue({
     accountId: 'default',
     adminApiKey: '',
     apiKey: 'source-key',

@@ -3,7 +3,7 @@
 """
 Pack Service for VibeKing.
 
-Provides ovpack export/import and backup/restore operations (single-file and multi-part).
+Provides vkpack export/import and backup/restore operations (single-file and multi-part).
 """
 
 from __future__ import annotations
@@ -11,33 +11,33 @@ from __future__ import annotations
 from typing import Any, AsyncContextManager, Awaitable, Callable, Optional
 
 from vibeking.server.identity import RequestContext, Role
-from vibeking.storage.ovpack.format import (
-    OVPACK_DEFAULT_MAX_SINGLE_FILE_BYTES,
-    OVPACK_DEFAULT_PART_SIZE_BYTES,
+from vibeking.storage.vkpack.format import (
+    VKPACK_DEFAULT_MAX_SINGLE_FILE_BYTES,
+    VKPACK_DEFAULT_PART_SIZE_BYTES,
 )
-from vibeking.storage.ovpack.operations import (
-    backup_ovpack as local_backup_ovpack,
+from vibeking.storage.vkpack.operations import (
+    backup_vkpack as local_backup_vkpack,
 )
-from vibeking.storage.ovpack.operations import (
-    backup_ovpack_bundle as local_backup_ovpack_bundle,
+from vibeking.storage.vkpack.operations import (
+    backup_vkpack_bundle as local_backup_vkpack_bundle,
 )
-from vibeking.storage.ovpack.operations import (
-    export_ovpack as local_export_ovpack,
+from vibeking.storage.vkpack.operations import (
+    export_vkpack as local_export_vkpack,
 )
-from vibeking.storage.ovpack.operations import (
-    export_ovpack_bundle as local_export_ovpack_bundle,
+from vibeking.storage.vkpack.operations import (
+    export_vkpack_bundle as local_export_vkpack_bundle,
 )
-from vibeking.storage.ovpack.operations import (
-    import_ovpack as local_import_ovpack,
+from vibeking.storage.vkpack.operations import (
+    import_vkpack as local_import_vkpack,
 )
-from vibeking.storage.ovpack.operations import (
-    import_ovpack_bundle as local_import_ovpack_bundle,
+from vibeking.storage.vkpack.operations import (
+    import_vkpack_bundle as local_import_vkpack_bundle,
 )
-from vibeking.storage.ovpack.operations import (
-    restore_ovpack as local_restore_ovpack,
+from vibeking.storage.vkpack.operations import (
+    restore_vkpack as local_restore_vkpack,
 )
-from vibeking.storage.ovpack.operations import (
-    restore_ovpack_bundle as local_restore_ovpack_bundle,
+from vibeking.storage.vkpack.operations import (
+    restore_vkpack_bundle as local_restore_vkpack_bundle,
 )
 from vibeking.storage.vibe_fs import VibeFS
 from vibeking_cli.exceptions import NotInitializedError, PermissionDeniedError
@@ -47,15 +47,15 @@ logger = get_logger(__name__)
 
 
 class PackService:
-    """OVPack export/import and backup/restore service."""
+    """VKPack export/import and backup/restore service."""
 
     def __init__(
         self,
         vibe_fs: Optional[VibeFS] = None,
         vector_store=None,
         vector_config_resolver=None,
-        max_single_file_bytes: int = OVPACK_DEFAULT_MAX_SINGLE_FILE_BYTES,
-        default_part_size_bytes: int = OVPACK_DEFAULT_PART_SIZE_BYTES,
+        max_single_file_bytes: int = VKPACK_DEFAULT_MAX_SINGLE_FILE_BYTES,
+        default_part_size_bytes: int = VKPACK_DEFAULT_PART_SIZE_BYTES,
     ):
         self._vibe_fs = vibe_fs
         self._vector_store = vector_store
@@ -95,7 +95,7 @@ class PackService:
     def _account_maintenance_ctx(ctx: RequestContext) -> RequestContext:
         """Use account-wide authority for backup/restore without changing URI ownership."""
         if ctx.role not in {Role.ROOT, Role.ADMIN}:
-            raise PermissionDeniedError("OVPack backup and restore require ROOT or ADMIN role")
+            raise PermissionDeniedError("VKPack backup and restore require ROOT or ADMIN role")
         return RequestContext(
             user=ctx.user,
             role=Role.ROOT,
@@ -104,16 +104,16 @@ class PackService:
             bypass_acl=True,
         )
 
-    async def export_ovpack(
+    async def export_vkpack(
         self,
         uri: str,
         to: str,
         ctx: RequestContext,
         include_vectors: bool = False,
     ) -> str:
-        """Export specified context path as a single .ovpack file."""
+        """Export specified context path as a single .vkpack file."""
         vibe_fs = self._ensure_initialized()
-        return await local_export_ovpack(
+        return await local_export_vkpack(
             vibe_fs,
             uri,
             to,
@@ -124,7 +124,7 @@ class PackService:
             max_single_file_bytes=self.max_single_file_bytes,
         )
 
-    async def export_ovpack_bundle(
+    async def export_vkpack_bundle(
         self,
         uri: str,
         ctx: RequestContext,
@@ -134,9 +134,9 @@ class PackService:
         on_part_ready: Callable[[dict[str, Any], str], Awaitable[None]] | None = None,
         output_dir: str | None = None,
     ) -> dict[str, Any]:
-        """Export specified context path as a multi-part OVPack v3 bundle."""
+        """Export specified context path as a multi-part VKPack v3 bundle."""
         vibe_fs = self._ensure_initialized()
-        return await local_export_ovpack_bundle(
+        return await local_export_vkpack_bundle(
             vibe_fs,
             uri,
             ctx=ctx,
@@ -148,16 +148,16 @@ class PackService:
             output_dir=output_dir,
         )
 
-    async def backup_ovpack(
+    async def backup_vkpack(
         self,
         to: str,
         ctx: RequestContext,
         include_vectors: bool = False,
     ) -> str:
-        """Back up the current account as a single restore-only .ovpack file."""
+        """Back up the current account as a single restore-only .vkpack file."""
         vibe_fs = self._ensure_initialized()
         maintenance_ctx = self._account_maintenance_ctx(ctx)
-        return await local_backup_ovpack(
+        return await local_backup_vkpack(
             vibe_fs,
             to,
             ctx=maintenance_ctx,
@@ -167,7 +167,7 @@ class PackService:
             max_single_file_bytes=self.max_single_file_bytes,
         )
 
-    async def backup_ovpack_bundle(
+    async def backup_vkpack_bundle(
         self,
         ctx: RequestContext,
         *,
@@ -176,10 +176,10 @@ class PackService:
         on_part_ready: Callable[[dict[str, Any], str], Awaitable[None]] | None = None,
         output_dir: str | None = None,
     ) -> dict[str, Any]:
-        """Back up the current account as a multi-part OVPack v3 bundle."""
+        """Back up the current account as a multi-part VKPack v3 bundle."""
         vibe_fs = self._ensure_initialized()
         maintenance_ctx = self._account_maintenance_ctx(ctx)
-        return await local_backup_ovpack_bundle(
+        return await local_backup_vkpack_bundle(
             vibe_fs,
             ctx=maintenance_ctx,
             max_part_size=max_part_size or self.default_part_size_bytes,
@@ -190,7 +190,7 @@ class PackService:
             output_dir=output_dir,
         )
 
-    async def import_ovpack(
+    async def import_vkpack(
         self,
         file_path: str,
         parent: str,
@@ -199,9 +199,9 @@ class PackService:
         vector_mode: Optional[str] = None,
         on_write: Callable[[str, bool], Awaitable[None]] | None = None,
     ) -> str:
-        """Import local single .ovpack file to specified parent path."""
+        """Import local single .vkpack file to specified parent path."""
         vibe_fs = self._ensure_initialized()
-        return await local_import_ovpack(
+        return await local_import_vkpack(
             vibe_fs,
             file_path,
             parent,
@@ -213,7 +213,7 @@ class PackService:
             on_write=on_write,
         )
 
-    async def import_ovpack_bundle(
+    async def import_vkpack_bundle(
         self,
         manifest_path: str,
         parent: str,
@@ -225,9 +225,9 @@ class PackService:
         vector_mode: Optional[str] = None,
         on_write: Callable[[str, bool], Awaitable[None]] | None = None,
     ) -> str:
-        """Import a multi-part OVPack v3 bundle to specified parent path."""
+        """Import a multi-part VKPack v3 bundle to specified parent path."""
         vibe_fs = self._ensure_initialized()
-        return await local_import_ovpack_bundle(
+        return await local_import_vkpack_bundle(
             vibe_fs,
             manifest_path,
             parent,
@@ -241,7 +241,7 @@ class PackService:
             on_write=on_write,
         )
 
-    async def restore_ovpack(
+    async def restore_vkpack(
         self,
         file_path: str,
         ctx: RequestContext,
@@ -249,10 +249,10 @@ class PackService:
         vector_mode: Optional[str] = None,
         on_write: Callable[[str, bool], Awaitable[None]] | None = None,
     ) -> str:
-        """Restore a single backup .ovpack file to its original public scope roots."""
+        """Restore a single backup .vkpack file to its original public scope roots."""
         vibe_fs = self._ensure_initialized()
         maintenance_ctx = self._account_maintenance_ctx(ctx)
-        return await local_restore_ovpack(
+        return await local_restore_vkpack(
             vibe_fs,
             file_path,
             ctx=maintenance_ctx,
@@ -263,7 +263,7 @@ class PackService:
             on_write=on_write,
         )
 
-    async def restore_ovpack_bundle(
+    async def restore_vkpack_bundle(
         self,
         manifest_path: str,
         ctx: RequestContext,
@@ -274,10 +274,10 @@ class PackService:
         vector_mode: Optional[str] = None,
         on_write: Callable[[str, bool], Awaitable[None]] | None = None,
     ) -> str:
-        """Restore a multi-part backup OVPack v3 bundle to its original public scope roots."""
+        """Restore a multi-part backup VKPack v3 bundle to its original public scope roots."""
         vibe_fs = self._ensure_initialized()
         maintenance_ctx = self._account_maintenance_ctx(ctx)
-        return await local_restore_ovpack_bundle(
+        return await local_restore_vkpack_bundle(
             vibe_fs,
             manifest_path,
             ctx=maintenance_ctx,

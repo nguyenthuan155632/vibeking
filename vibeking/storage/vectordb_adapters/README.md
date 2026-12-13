@@ -135,12 +135,12 @@ Principles:
 
 ---
 
-## Step 6: Configure ov.conf
+## Step 6: Configure vk.conf
 
 An Adapter that is not committed to this repository, or that lives in a third-party repository, can be loaded dynamically by setting `backend` to its full class path.
 You can also use the `custom_params` field to pass custom parameters.
 
-Add the following configuration to `ov.conf`:
+Add the following configuration to `vk.conf`:
 
 ```json
 {

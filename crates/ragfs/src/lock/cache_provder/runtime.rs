@@ -22,7 +22,7 @@ impl RedisPathLockProvider {
             }
         };
         Ok(format!(
-            "{{{}}}:ov:pathlock:{suffix}:tokens",
+            "{{{}}}:vk:pathlock:{suffix}:tokens",
             self.service_name
         ))
     }

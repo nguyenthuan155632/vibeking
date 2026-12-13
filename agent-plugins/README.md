@@ -9,21 +9,21 @@ Agent Plugins 1.0 is a vendor-neutral packaging format for extending coding agen
 ```
 plugin.json                          # Agent Plugins 1.0 manifest
 mcp.json                             # stdio MCP server: "vibeking"
-servers/mcp-proxy.mjs                # stdio -> streamable-HTTP proxy to the OV server's /mcp
+servers/mcp-proxy.mjs                # stdio -> streamable-HTTP proxy to the VK server's /mcp
 servers/shared/                      # copies from examples/agent-hook-plugin/lib (do not edit)
 skills/vibeking-memory/SKILL.md    # teaches the model the recall + persist loop
-skills/ov-memory-troubleshoot/       # read-only extraction troubleshooting
-skills/ov-experience-memory/         # retrieve and apply prior task Experience
+skills/vk-memory-troubleshoot/       # read-only extraction troubleshooting
+skills/vk-experience-memory/         # retrieve and apply prior task Experience
 skills/vibeking-skills/            # find, use, create, and share VibeKing skills
 skills/vibeking-rule-search/       # check applicable constraints before a planned action
-skills/ov-live-context-arranger/     # plan and batch-mount live context nodes
-skills/ov-resources/                 # search and read documents stored under vibe://resources/
+skills/vk-live-context-arranger/     # plan and batch-mount live context nodes
+skills/vk-resources/                 # search and read documents stored under vibe://resources/
 plugin.test.mjs                      # node --test conformance checks
 ```
 
-Use `ov-memory-troubleshoot` to trace backward from a memory file to its archive diff and, when needed, session messages. Diagnosis is read-only.
+Use `vk-memory-troubleshoot` to trace backward from a memory file to its archive diff and, when needed, session messages. Diagnosis is read-only.
 
-`ov-experience-memory` has the model search `vibe://~/memories/experiences` with `find` or `search` before executable work and `read` the one to three Experience files that apply. In this package it is retrieval-only: without hooks nothing commits the conversation as a session, so its reads are not linked back to the Experience they used and produce no new trajectories. The Experience it retrieves comes from harnesses that do capture sessions: Claude Code and Cursor with the hook plugin.
+`vk-experience-memory` has the model search `vibe://~/memories/experiences` with `find` or `search` before executable work and `read` the one to three Experience files that apply. In this package it is retrieval-only: without hooks nothing commits the conversation as a session, so its reads are not linked back to the Experience they used and produce no new trajectories. The Experience it retrieves comes from harnesses that do capture sessions: Claude Code and Cursor with the hook plugin.
 
 `vibeking-skills` covers the skills stored in VibeKing itself: how to find one with `find(context_type="skill")`, read and follow its `SKILL.md`, create or replace one with the `add_skill` MCP tool, install one from Git or a local folder, share one with the account, and move local skill folders into VibeKing when you ask. This package has no session-start hook, so there is no `<available-skills>` catalog here and the skill has the model search for a skill instead.
 
@@ -34,20 +34,20 @@ Zero npm dependencies; the proxy and tests run on the Node.js standard library (
 1. Have an VibeKing server reachable; default local endpoint is `http://127.0.0.1:1933`.
 2. Point your Agent-Plugins-conforming client at this directory (each client has its own install command or plugin directory; consult its docs). The client will:
    - register the `vibeking` MCP server from `mcp.json` — it runs `node <plugin>/servers/mcp-proxy.mjs` over stdio;
-   - discover the `vibeking-memory`, `ov-memory-troubleshoot`, `ov-experience-memory`, `vibeking-skills`, `vibeking-rule-search`, `ov-live-context-arranger`, and `ov-resources` skills from `skills/`.
+   - discover the `vibeking-memory`, `vk-memory-troubleshoot`, `vk-experience-memory`, `vibeking-skills`, `vibeking-rule-search`, `vk-live-context-arranger`, and `vk-resources` skills from `skills/`.
 3. Configure credentials (next section) and start a session. The model gains `find` / `search` / `read` / `remember` / `write` / `add_skill` and the other VibeKing MCP tools. Use `search` with `mode="context"` for server-assembled context.
 
 ## Why a stdio proxy instead of a `streamable-http` entry
 
-VibeKing already speaks streamable HTTP at `/mcp`, but a `streamable-http` entry in `mcp.json` cannot work portably: the server URL is per-deployment (localhost for one user, a remote endpoint for another), and the Agent Plugins spec forbids credentials in the static `headers` map. The stdio proxy solves both — it resolves the URL and API key at runtime from the same local sources as the `ov` CLI, injects them per request, and forwards JSON-RPC over streamable HTTP unchanged.
+VibeKing already speaks streamable HTTP at `/mcp`, but a `streamable-http` entry in `mcp.json` cannot work portably: the server URL is per-deployment (localhost for one user, a remote endpoint for another), and the Agent Plugins spec forbids credentials in the static `headers` map. The stdio proxy solves both — it resolves the URL and API key at runtime from the same local sources as the `vk` CLI, injects them per request, and forwards JSON-RPC over streamable HTTP unchanged.
 
 ## Credential resolution
 
-Highest to lowest priority (same chain as the `ov` CLI and the other VibeKing plugins):
+Highest to lowest priority (same chain as the `vk` CLI and the other VibeKing plugins):
 
 1. Environment variables: `VIBEKING_URL` (or `VIBEKING_BASE_URL`), `VIBEKING_API_KEY` (or `VIBEKING_BEARER_TOKEN`), `VIBEKING_ACCOUNT`, `VIBEKING_USER`, `VIBEKING_PEER_ID`
-2. `~/.vibeking/ovcli.conf` (`url`, `api_key`, `account`, `user`, then the `plugin.agent_plugins` and `plugin` keys) — override the path with `VIBEKING_CLI_CONFIG_FILE`
-3. `~/.vibeking/ov.conf` `agent_plugins` section, then its `server` section (`url` or `host`/`port`, `root_api_key`) — override the path with `VIBEKING_CONFIG_FILE`
+2. `~/.vibeking/vkcli.conf` (`url`, `api_key`, `account`, `user`, then the `plugin.agent_plugins` and `plugin` keys) — override the path with `VIBEKING_CLI_CONFIG_FILE`
+3. `~/.vibeking/vk.conf` `agent_plugins` section, then its `server` section (`url` or `host`/`port`, `root_api_key`) — override the path with `VIBEKING_CONFIG_FILE`
 4. Defaults: `http://127.0.0.1:1933`, no auth (local mode)
 
 Config file changes are picked up by the running proxy without a restart. Debugging: set `VIBEKING_DEBUG=1` to log JSON lines to `~/.vibeking/logs/agent-plugins.log` (path override: `VIBEKING_DEBUG_LOG`).

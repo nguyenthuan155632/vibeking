@@ -539,7 +539,7 @@ mod tests {
             "-----END PRIVATE KEY-----",
         ]
         .concat();
-        let reference = ["{{ov_privacy:skill:", &secret, ":key}}"].concat();
+        let reference = ["{{vk_privacy:skill:", &secret, ":key}}"].concat();
         let text = format!("标题🙂 \"{secret}\"；{reference}\n{pem}");
         let chars: Vec<_> = text.chars().collect();
         let values: Vec<String> = extractor
@@ -585,7 +585,7 @@ mod tests {
         .unwrap();
         let first = "acme.gw_aB3dE5gH7jK9";
         let second = "acme_tk_xY7zA9bC2dE4";
-        let text = format!("🙂 {first} {second} acme.gw_AAAAAAbcdefg {{[[unused]]}} {{{{ov_privacy:skill:{first}:key}}}}");
+        let text = format!("🙂 {first} {second} acme.gw_AAAAAAbcdefg {{[[unused]]}} {{{{vk_privacy:skill:{first}:key}}}}");
         let excluded = HashSet::from([first.to_string()]);
         let matches = extractor.extract_excluding(&text, &excluded).unwrap();
         assert_eq!(matches.len(), 1);

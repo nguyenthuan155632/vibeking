@@ -157,7 +157,7 @@ def ensure_public_remote_target(source: str) -> None:
                 f"host '{host}' resolves to non-public address '{address}'. "
                 "To allow this, add the domain to its code.<platform>_domains list "
                 "or code.code_hosting_domains "
-                "or set allow_private_networks=true in your ov.conf."
+                "or set allow_private_networks=true in your vk.conf."
             )
 
 

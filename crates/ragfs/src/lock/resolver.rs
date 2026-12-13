@@ -1,4 +1,4 @@
-//! Lock-path resolver — computes `.path.ovlock` and `.exact.ovlock.*` paths.
+//! Lock-path resolver — computes `.path.vklock` and `.exact.vklock.*` paths.
 
 use std::sync::Arc;
 
@@ -107,7 +107,7 @@ impl LockPathResolver {
     }
 }
 
-/// Return the `.path.ovlock` path for one target.
+/// Return the `.path.vklock` path for one target.
 fn path_lock_path(path: &str) -> String {
     format!("{}/{}", path.trim_end_matches('/'), PATH_LOCK_FILE)
 }
@@ -195,7 +195,7 @@ mod tests {
             .resolve_exact_lock_paths("/data/dir")
             .await
             .unwrap();
-        assert!(exact_dir[0].starts_with("/data/.exact.ovlock.dir."));
+        assert!(exact_dir[0].starts_with("/data/.exact.vklock.dir."));
         assert_eq!(
             resolver.resolve_tree_lock_path("/data/dir").await.unwrap(),
             exact_dir[0]
@@ -205,36 +205,36 @@ mod tests {
                 .resolve_tree_conflict_paths("/data/dir")
                 .await
                 .unwrap(),
-            vec![exact_dir[0].clone(), "/data/dir/.path.ovlock".to_string()]
+            vec![exact_dir[0].clone(), "/data/dir/.path.vklock".to_string()]
         );
         assert_eq!(
             resolver
                 .resolve_exact_conflict_paths("/data/dir")
                 .await
                 .unwrap(),
-            vec![exact_dir[0].clone(), "/data/dir/.path.ovlock".to_string()]
+            vec![exact_dir[0].clone(), "/data/dir/.path.vklock".to_string()]
         );
 
         let exact_file = resolver
             .resolve_exact_lock_paths("/data/file.txt")
             .await
             .unwrap();
-        assert!(exact_file[0].starts_with("/data/.exact.ovlock.file.txt."));
+        assert!(exact_file[0].starts_with("/data/.exact.vklock.file.txt."));
         assert!(resolver
             .resolve_tree_lock_path("/data/file.txt")
             .await
             .unwrap()
-            .starts_with("/data/.exact.ovlock.file.txt."));
+            .starts_with("/data/.exact.vklock.file.txt."));
         assert!(resolver
             .resolve_exact_lock_paths("/data/new.txt")
             .await
             .unwrap()[0]
-            .starts_with("/data/.exact.ovlock.new.txt."));
+            .starts_with("/data/.exact.vklock.new.txt."));
         assert!(resolver
             .resolve_tree_lock_path("/top-level")
             .await
             .unwrap()
-            .starts_with("/.exact.ovlock.top-level."));
+            .starts_with("/.exact.vklock.top-level."));
         assert!(!resolver
             .resolve_tree_lock_path("/top-level")
             .await
@@ -244,7 +244,7 @@ mod tests {
             .resolve_tree_lock_path("/")
             .await
             .unwrap()
-            .starts_with("/.exact.ovlock.path."));
+            .starts_with("/.exact.vklock.path."));
     }
 
     #[test]
@@ -266,7 +266,7 @@ mod tests {
         assert_eq!(safe_name(""), "path");
         assert_eq!(
             prefixed_exact_lock_path("/data/中文 name..txt"),
-            "/data/.exact.ovlock.name..txt.591847f8876e86f7"
+            "/data/.exact.vklock.name..txt.591847f8876e86f7"
         );
     }
 }

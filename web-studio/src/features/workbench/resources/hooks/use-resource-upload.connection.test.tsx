@@ -9,8 +9,8 @@ import {
   ResourceUploadProvider,
   useResourceUpload,
 } from '#/features/workbench/resources/hooks/use-resource-upload'
-import { client as sdkClient } from '#/gen/ov-client/client.gen'
-import { ovClient } from '#/shared/api/ov-client/index'
+import { client as sdkClient } from '#/gen/vk-client/client.gen'
+import { vkClient } from '#/shared/api/vk-client/index'
 
 vi.mock('sonner', () => ({
   toast: { error: vi.fn(), success: vi.fn() },
@@ -18,10 +18,10 @@ vi.mock('sonner', () => ({
 
 const SOURCE_URL = 'http://workspace-a.test'
 const TARGET_URL = 'http://workspace-b.test'
-const originalOptions = ovClient.getOptions()
-const originalConnection = ovClient.getConnection()
+const originalOptions = vkClient.getOptions()
+const originalConnection = vkClient.getConnection()
 const originalGlobalAdapter = axios.defaults.adapter
-const originalClientAdapter = ovClient.instance.defaults.adapter
+const originalClientAdapter = vkClient.instance.defaults.adapter
 const originalSdkAdapter = sdkClient.getConfig().adapter
 
 type RecordedRequest = {
@@ -33,8 +33,8 @@ type RecordedRequest = {
 }
 
 function selectWorkspace(baseUrl: string, userId: string) {
-  ovClient.setOptions({ baseUrl })
-  ovClient.setConnection({
+  vkClient.setOptions({ baseUrl })
+  vkClient.setConnection({
     accountId: 'team',
     adminApiKey: '',
     apiKey: `fixture-${userId}-key`,
@@ -89,7 +89,7 @@ function recordUploadsWithFirstRequestPaused() {
     return response(config, [])
   }
   axios.defaults.adapter = adapter
-  ovClient.instance.defaults.adapter = adapter
+  vkClient.instance.defaults.adapter = adapter
   sdkClient.setConfig({ adapter })
   return { requests, finishFirstUpload }
 }
@@ -101,10 +101,10 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   axios.defaults.adapter = originalGlobalAdapter
-  ovClient.instance.defaults.adapter = originalClientAdapter
+  vkClient.instance.defaults.adapter = originalClientAdapter
   sdkClient.setConfig({ adapter: originalSdkAdapter })
-  ovClient.setOptions(originalOptions)
-  ovClient.setConnection(originalConnection)
+  vkClient.setOptions(originalOptions)
+  vkClient.setConnection(originalConnection)
   vi.clearAllMocks()
 })
 
@@ -182,7 +182,7 @@ describe('ResourceUploadProvider connection ownership', () => {
     ['service URL', () => selectWorkspace(TARGET_URL, 'bob')],
     [
       'API key on the same service',
-      () => ovClient.setConnection({ apiKey: 'fixture-rotated-key' }),
+      () => vkClient.setConnection({ apiKey: 'fixture-rotated-key' }),
     ],
   ] as const)(
     'does not import a temporary file after the %s changes before unmount',

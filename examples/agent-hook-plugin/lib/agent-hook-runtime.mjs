@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 
 import { createLogger } from "./debug-log.mjs";
 import { sendSessionMessages } from "./batch-send.mjs";
-import { createOvHttp } from "./ov-http.mjs";
+import { createVkHttp } from "./vk-http.mjs";
 import { applyInputFilters, compileInputFilters } from "./input-filters.mjs";
 import { commitSession, enqueue, replayPending } from "./pending-queue.mjs";
 import { buildProfileBlock } from "./profile-inject.mjs";
@@ -34,9 +34,9 @@ const PLUGIN_MANIFEST = new URL("../plugin.json", import.meta.url);
 /**
  * The config for one of the thin hook harnesses.
  *
- * These four used to read the environment and nothing else, so `ov config
+ * These four used to read the environment and nothing else, so `vk config
  * switch` moved their credentials and left their behaviour behind, and an
- * `ovcli.conf` `plugin` entry named after them was inert. They resolve through
+ * `vkcli.conf` `plugin` entry named after them was inert. They resolve through
  * the same layers as every other harness now; only the client's own name for
  * itself stays local.
  *
@@ -66,7 +66,7 @@ export function loadAgentHookConfig(
     clientId,
     // Installed but never set up: no config file and no server named in the
     // environment. Nothing runs against the default address by accident.
-    configured: Boolean(config.cliPath || config.ovPath || env.VIBEKING_URL || env.VIBEKING_BASE_URL)
+    configured: Boolean(config.cliPath || config.vkPath || env.VIBEKING_URL || env.VIBEKING_BASE_URL)
       || /^(1|true|yes)$/i.test(String(env.VIBEKING_MEMORY_ENABLED || "").trim()),
   };
 }
@@ -231,7 +231,7 @@ export function makeAgentFetchJSON(cfg, cwd = process.cwd(), {
 } = {}) {
   let resolved = null;
   const workspacePeer = () => (resolved ??= resolveEffectivePeerId({ cfg, cwd }));
-  const fetchJSON = createOvHttp(cfg, {
+  const fetchJSON = createVkHttp(cfg, {
     defaultTimeoutMs: defaultTimeoutMs ?? cfg.timeoutMs,
     minTimeoutMs,
     extraHeaders: cfg.extraHeaders,
@@ -260,7 +260,7 @@ async function notePendingWrite(type, sessionId, payload, result) {
   if (!isRetryableFailure(result)) {
     const detail = result.error?.message || result.error?.code || "";
     process.stderr.write(
-      `[ov] ${type} failed with non-retryable status ${result.status || "unknown"};`
+      `[vk] ${type} failed with non-retryable status ${result.status || "unknown"};`
         + ` not enqueuing pending retry${detail ? ` (${detail})` : ""}\n`,
     );
     return result;
@@ -300,7 +300,7 @@ export async function commitAgentSession(fetchJSON, sessionId, log = () => {}, p
   if (!result.ok && !isRetryableFailure(result)) {
     const detail = result.error?.message || result.error?.code || "";
     process.stderr.write(
-      `[ov] commitSession failed with non-retryable status ${result.status || "unknown"};`
+      `[vk] commitSession failed with non-retryable status ${result.status || "unknown"};`
         + ` not enqueuing pending retry${detail ? ` (${detail})` : ""}\n`,
     );
   }
@@ -372,7 +372,7 @@ export async function recallDetailsForPrompt(fetchJSON, cfg, prompt, cwd, log = 
     actorPeerId: peer.peerId,
     legacyPeerId: peer.legacyPeerId,
     strictPeerScope: options.strictPeerScope,
-    // Passing the OV session id is what turns on server-side query expansion
+    // Passing the VK session id is what turns on server-side query expansion
     // and the cross-turn dedup ledger for these thin harnesses.
     sessionId: options.sessionId || "",
     excludeUris: cfg.recallExcludeUris,

@@ -8,7 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from '#/shared/ui/table'
-import type { ConsoleAuditLogItem } from '@ov-server/api/v1/console'
+import type { ConsoleAuditLogItem } from '@vk-server/api/v1/console'
 
 import { EmptyLogsState } from '#/features/workbench/request-logs/components/empty-logs-state'
 import { RequestLogFilters } from '#/features/workbench/request-logs/components/filters'

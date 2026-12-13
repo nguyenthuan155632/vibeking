@@ -125,7 +125,7 @@ async def test_invalid_durable_owner_is_rejected_before_adoption(owner):
 async def test_historic_tree_handles_are_inverted_as_a_complete_batch():
     agfs = client(HandoffRecoveryRequired("provider_changed"))
     paths = [TREE["path"], "/local/tenant/resources/other"]
-    await adopt_or_reacquire(agfs, {"lock_paths": [p + "/.path.ovlock" for p in paths]}, ctx=CTX)
+    await adopt_or_reacquire(agfs, {"lock_paths": [p + "/.path.vklock" for p in paths]}, ctx=CTX)
     agfs.pathlock_acquire_batch.assert_awaited_once_with(
         [{"path": p, "kind": "tree"} for p in paths], fs_ctx={"account_id": "tenant"}
     )
@@ -136,8 +136,8 @@ async def test_historic_mixed_handles_require_complete_operation_fallback():
     agfs = client(HandoffRecoveryRequired("provider_changed"))
     handoff = {
         "lock_paths": [
-            TREE["path"] + "/.path.ovlock",
-            "/local/tenant/resources/.exact.ovlock.file.md.123",
+            TREE["path"] + "/.path.vklock",
+            "/local/tenant/resources/.exact.vklock.file.md.123",
         ]
     }
     with pytest.raises(InvalidPathLockRequestError):
@@ -159,7 +159,7 @@ async def test_historic_mixed_handles_require_complete_operation_fallback():
         {"path": "/local/tenant/resources/../tree", "kind": "tree"},
         {"path": "/local/tenant/resources/tree", "kind": "unknown"},
         {"path": "/local/tenant/resources/tree", "kind": "exact"},
-        {"path": "/local/tenant/resources/.path.ovlock", "kind": "tree"},
+        {"path": "/local/tenant/resources/.path.vklock", "kind": "tree"},
         {"path": "/local/tenant/resources/unrelated", "kind": "tree"},
     ],
 )
@@ -265,7 +265,7 @@ async def test_content_write_historic_batch_recovers_all_exact_write_targets():
         },
         result={"deleted": ["vibe://resources/c.md"]},
         resource_id="vibe://resources",
-        lock_handoff={"lock_paths": ["/local/tenant/resources/.exact.ovlock.a.md.123"]},
+        lock_handoff={"lock_paths": ["/local/tenant/resources/.exact.vklock.a.md.123"]},
     )
     await ContentWriteProcessor(fs)._load_lock(msg, CTX)
     agfs.pathlock_acquire_batch.assert_awaited_once_with(

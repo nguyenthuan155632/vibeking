@@ -9,7 +9,7 @@ import {
 } from '#/features/workbench/sessions/lib/api'
 import type { SessionMemoryDiff } from '#/features/workbench/sessions/lib/memory-diff'
 import type { Message } from '#/features/workbench/sessions/lib/types/message'
-import type { SessionMeta } from '@ov-server/api/v1/sessions'
+import type { SessionMeta } from '@vk-server/api/v1/sessions'
 
 const SESSIONS_KEY = ['sessions'] as const
 

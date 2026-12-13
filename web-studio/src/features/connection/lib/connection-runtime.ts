@@ -18,7 +18,7 @@ import type {
 } from '#/features/connection/lib/types'
 import i18n from '#/i18n'
 import { fetchAdminAccounts } from '#/shared/api/admin'
-import { isOvClientError, ovClient } from '#/shared/api/ov-client/index'
+import { isVkClientError, vkClient } from '#/shared/api/vk-client/index'
 import { isSupportedServiceSelection } from '#/shared/lib/studio-service'
 
 export type {
@@ -77,7 +77,7 @@ export type AppConnectionContextValue = {
   ) => Promise<void>
 }
 
-export const CONNECTION_STORAGE_KEY = 'ov_console_connection'
+export const CONNECTION_STORAGE_KEY = 'vk_console_connection'
 
 export const AUTH_PROMPT_SUPPRESSION_MS = 10000
 
@@ -99,35 +99,35 @@ export function connectionChangedError(): Error & {
 }
 
 export const ENV_BASE_URL =
-  typeof import.meta.env.VITE_OV_BASE_URL === 'string'
-    ? import.meta.env.VITE_OV_BASE_URL.trim()
+  typeof import.meta.env.VITE_VK_BASE_URL === 'string'
+    ? import.meta.env.VITE_VK_BASE_URL.trim()
     : ''
 
 export const ENV_API_KEY =
-  typeof import.meta.env.VITE_OV_API_KEY === 'string'
-    ? import.meta.env.VITE_OV_API_KEY.trim()
+  typeof import.meta.env.VITE_VK_API_KEY === 'string'
+    ? import.meta.env.VITE_VK_API_KEY.trim()
     : ''
 
 export const ENV_ADMIN_API_KEY =
-  typeof import.meta.env.VITE_OV_ADMIN_API_KEY === 'string'
-    ? import.meta.env.VITE_OV_ADMIN_API_KEY.trim()
+  typeof import.meta.env.VITE_VK_ADMIN_API_KEY === 'string'
+    ? import.meta.env.VITE_VK_ADMIN_API_KEY.trim()
     : ''
 
 export const ENV_ACCOUNT =
-  typeof import.meta.env.VITE_OV_ACCOUNT === 'string'
-    ? import.meta.env.VITE_OV_ACCOUNT.trim()
+  typeof import.meta.env.VITE_VK_ACCOUNT === 'string'
+    ? import.meta.env.VITE_VK_ACCOUNT.trim()
     : ''
 
 export const ENV_USER =
-  typeof import.meta.env.VITE_OV_USER === 'string'
-    ? import.meta.env.VITE_OV_USER.trim()
+  typeof import.meta.env.VITE_VK_USER === 'string'
+    ? import.meta.env.VITE_VK_USER.trim()
     : ''
 
 export const DEFAULT_CONNECTION: ConnectionDraft = {
   accountId: ENV_ACCOUNT || 'default',
   adminApiKey: ENV_ADMIN_API_KEY,
   apiKey: ENV_API_KEY,
-  baseUrl: ovClient.getOptions().baseUrl,
+  baseUrl: vkClient.getOptions().baseUrl,
   userId: ENV_USER || 'default',
 }
 
@@ -193,7 +193,7 @@ export function normalizeConnectionDraft(
     // Keep the URL as typed (whitespace trimmed only). Stripping the trailing
     // slash here ran on every keystroke and fought the input: typing the "//"
     // of "http://" kept collapsing back to "http:". Trailing slashes are
-    // stripped where the URL is actually used instead (ovClient.setOptions,
+    // stripped where the URL is actually used instead (vkClient.setOptions,
     // fetchServerHealth, detectConnectionRole, and the admin client).
     baseUrl: connection.baseUrl.trim(),
     userId: connection.userId.trim(),
@@ -292,7 +292,7 @@ export function resolveConnectionRoleProbeState({
 
 export function shouldRedirectToLoginOnApiError(
   error: unknown,
-  isClientError: (value: unknown) => boolean = isOvClientError,
+  isClientError: (value: unknown) => boolean = isVkClientError,
 ): boolean {
   if (!isClientError(error)) {
     return false
@@ -309,11 +309,11 @@ export function applyConnection(
   serverMode: ServerMode,
   studioMode: StudioMode = 'management',
 ): void {
-  ovClient.setOptions({
+  vkClient.setOptions({
     credentialScope: studioMode === 'management' ? 'control' : 'data',
     baseUrl: connection.baseUrl,
   })
-  ovClient.setConnection({
+  vkClient.setConnection({
     accountId: connection.accountId,
     adminApiKey:
       studioMode === 'management' || serverMode === 'trusted'

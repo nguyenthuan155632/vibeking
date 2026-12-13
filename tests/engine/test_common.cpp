@@ -109,7 +109,7 @@ void test_zip_sort() {
 
 void test_logging_utf8_and_flush() {
   const auto path = std::filesystem::temp_directory_path() /
-      ("ov-log-test-" + std::to_string(spdlog::details::os::pid()) + "-" +
+      ("vk-log-test-" + std::to_string(spdlog::details::os::pid()) + "-" +
        std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
   const std::string common = "%(asctime)s %(levelname)s %(name)s pid=%(process)d request_id=%(request_id)s trace_id=%(trace_id)s message=%(message)s";
   init_logging("INFO", path.string(), common);

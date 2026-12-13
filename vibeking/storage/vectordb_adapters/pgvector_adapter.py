@@ -57,14 +57,14 @@ def _require_stored_nonzero_capability(cursor, extension_schema: str) -> None:
     No business relation is opened or changed by this check.
     """
     schema = _quote_identifier(extension_schema)
-    name = "ov_nonzero_probe_" + uuid.uuid4().hex
+    name = "vk_nonzero_probe_" + uuid.uuid4().hex
     table = _quote_identifier(name)
     index = _quote_identifier(name + "_idx")
-    cursor.execute("SAVEPOINT ov_nonzero_capability")
+    cursor.execute("SAVEPOINT vk_nonzero_capability")
     try:
         cursor.execute(
             f"CREATE TEMP TABLE {table} (id text PRIMARY KEY, vector {schema}.vector(3), "
-            "_ov_vector_nonzero boolean GENERATED ALWAYS AS (false) STORED)"
+            "_vk_vector_nonzero boolean GENERATED ALWAYS AS (false) STORED)"
         )
         cursor.execute(
             f"CREATE INDEX {index} ON pg_temp.{table} USING hnsw "
@@ -72,7 +72,7 @@ def _require_stored_nonzero_capability(cursor, extension_schema: str) -> None:
         )
         try:
             cursor.execute(
-                f"SELECT {schema}.ov_filtered_knn(%s::regclass, %s::{schema}.vector, "
+                f"SELECT {schema}.vk_filtered_knn(%s::regclass, %s::{schema}.vector, "
                 """'{"op":"or","conds":[]}'::jsonb, 1, '{"mode":"exact"}'::jsonb)""",
                 (f"pg_temp.{index}", "[1,0,0]"),
             )
@@ -80,7 +80,7 @@ def _require_stored_nonzero_capability(cursor, extension_schema: str) -> None:
             if (
                 getattr(error, "pgcode", None) == "22023"
                 and getattr(getattr(error, "diag", None), "message_primary", None)
-                == "ov_filtered_knn: invalid stored nonzero expression"
+                == "vk_filtered_knn: invalid stored nonzero expression"
             ):
                 return
             raise
@@ -89,8 +89,8 @@ def _require_stored_nonzero_capability(cursor, extension_schema: str) -> None:
             "with stored nonzero expression validation; upgrade the extension first"
         )
     finally:
-        cursor.execute("ROLLBACK TO SAVEPOINT ov_nonzero_capability")
-        cursor.execute("RELEASE SAVEPOINT ov_nonzero_capability")
+        cursor.execute("ROLLBACK TO SAVEPOINT vk_nonzero_capability")
+        cursor.execute("RELEASE SAVEPOINT vk_nonzero_capability")
 
 
 class PgvectorCollection(OpenGaussCollection):
@@ -102,8 +102,8 @@ class PgvectorCollection(OpenGaussCollection):
 
     def _row_to_dict(self, row, columns):
         record = super()._row_to_dict(row, columns)
-        if "_ov_vector_nonzero" not in self._field_names:
-            record.pop("_ov_vector_nonzero", None)
+        if "_vk_vector_nonzero" not in self._field_names:
+            record.pop("_vk_vector_nonzero", None)
         return record
 
     def _requires_nonzero_column(self, meta) -> bool:
@@ -143,25 +143,25 @@ class PgvectorCollection(OpenGaussCollection):
             cursor.execute(
                 "SELECT a.atttypid = 'boolean'::regtype, a.attgenerated "
                 "FROM pg_attribute a WHERE a.attrelid = %s::regclass "
-                "AND a.attname = '_ov_vector_nonzero' AND NOT a.attisdropped",
+                "AND a.attname = '_vk_vector_nonzero' AND NOT a.attisdropped",
                 (_quote_identifier(self._name),),
             )
             existing = cursor.fetchone()
             if existing is None:
                 cursor.execute(
                     f"ALTER TABLE {_quote_identifier(self._name)} ADD COLUMN "
-                    f"_ov_vector_nonzero boolean GENERATED ALWAYS AS "
+                    f"_vk_vector_nonzero boolean GENERATED ALWAYS AS "
                     f"({schema}.vector_norm(vector) > '0'::double precision) STORED"
                 )
             elif existing != (True, "s"):
                 raise FailedPreconditionError(
-                    "pgvector _ov_vector_nonzero must be a stored generated boolean"
+                    "pgvector _vk_vector_nonzero must be a stored generated boolean"
                 )
             # The extension validates the expression's function/operator OIDs
             # and indexed-vector identity. An empty filter avoids reading data.
             for meta in indexes:
                 cursor.execute(
-                    f"SELECT {schema}.ov_filtered_knn(%s::regclass, %s::{schema}.vector, "
+                    f"SELECT {schema}.vk_filtered_knn(%s::regclass, %s::{schema}.vector, "
                     """'{"op":"or","conds":[]}'::jsonb, 1, '{"mode":"exact"}'::jsonb)""",
                     (
                         _quote_identifier(meta["_pg_index_name"]),
@@ -267,9 +267,9 @@ class PgvectorCollection(OpenGaussCollection):
         # The extension accepts SQL NULL, but JSON null is not a filter AST.
         filter_json = None if normalized_filter is None else json.dumps(normalized_filter)
         return [
-            f"dense_envelope AS MATERIALIZED (SELECT {schema}.ov_filtered_knn("
+            f"dense_envelope AS MATERIALIZED (SELECT {schema}.vk_filtered_knn("
             "%s::regclass, %s::vector, %s::jsonb, %s::integer, %s::jsonb) AS body)",
-            "dense_candidates AS (SELECT x.id AS _ov_candidate_id "
+            "dense_candidates AS (SELECT x.id AS _vk_candidate_id "
             "FROM dense_envelope, jsonb_to_recordset(body->'results') "
             "AS x(id text, public_distance double precision))",
         ], [
@@ -286,12 +286,12 @@ class PgvectorCollection(OpenGaussCollection):
         # A sentinel row retains diagnostics for an empty result. Fields and
         # envelope still share the caller's single SQL statement snapshot.
         return (
-            "WITH " + ", ".join(ctes) + " SELECT r.*, e.body - 'results' AS _ov_diagnostics "
+            "WITH " + ", ".join(ctes) + " SELECT r.*, e.body - 'results' AS _vk_diagnostics "
             "FROM dense_envelope e LEFT JOIN LATERAL (" + select + ") r ON TRUE"
         )
 
     def _consume_candidate_rows(self, columns, rows, index_name):
-        if columns[-1] != "_ov_diagnostics":
+        if columns[-1] != "_vk_diagnostics":
             return columns, rows
         if rows:
             diagnostics = rows[0][-1]
@@ -483,16 +483,16 @@ class PgvectorCollection(OpenGaussCollection):
         condition = f"({where}) AND " if where else ""
         # PostgreSQL 16 cannot match a second sort key to the HNSW ordering.
         # Keep candidate recall distance-only for ANN; final ranking sorts ties.
-        order = "_ov_distance"
+        order = "_vk_distance"
         if self._indexes[index_name]["_pg_index_type"] == "flat":
-            order += ", _ov_candidate_id"
+            order += ", _vk_candidate_id"
         return (
-            'SELECT _ov_candidate_id FROM (SELECT "id" AS _ov_candidate_id, '
-            f'"vector" {op} %s::vector AS _ov_distance '
+            'SELECT _vk_candidate_id FROM (SELECT "id" AS _vk_candidate_id, '
+            f'"vector" {op} %s::vector AS _vk_distance '
             f"FROM public.{_quote_identifier(self._name)} "
             f'WHERE {condition}"vector" IS NOT NULL '
-            f"ORDER BY {order} LIMIT %s) _ov_native_candidates "
-            "WHERE _ov_distance <> 'NaN'::double precision",
+            f"ORDER BY {order} LIMIT %s) _vk_native_candidates "
+            "WHERE _vk_distance <> 'NaN'::double precision",
             [vector_text, *filter_params, budget],
         )
 
@@ -538,9 +538,9 @@ class PgvectorCollection(OpenGaussCollection):
                 self._candidate_query_sql(
                     ctes,
                     f"SELECT {self._select_output_columns(output_fields)}, "
-                    f"vector {op} %s::vector AS _ov_distance "
+                    f"vector {op} %s::vector AS _vk_distance "
                     f"FROM {_quote_identifier(self._name)} "
-                    "WHERE id IN (SELECT _ov_candidate_id FROM dense_candidates) "
+                    "WHERE id IN (SELECT _vk_candidate_id FROM dense_candidates) "
                     f'ORDER BY vector {op} %s::vector, id COLLATE "C" LIMIT %s OFFSET %s',
                 ),
                 [*params, vector_text, vector_text, limit, offset],
@@ -554,7 +554,7 @@ class PgvectorCollection(OpenGaussCollection):
             condition = f"({where}) AND " if where else ""
             columns, rows = self._query_rows(
                 f"SELECT {self._select_output_columns(output_fields)}, "
-                f"vector {op} %s::vector AS _ov_distance "
+                f"vector {op} %s::vector AS _vk_distance "
                 f"FROM {_quote_identifier(self._name)} "
                 f'WHERE {condition}"vector" IS NOT NULL '
                 f"ORDER BY vector {op} %s::vector, id LIMIT %s OFFSET %s",
@@ -709,7 +709,7 @@ class PgvectorCollectionAdapter(OpenGaussCollectionAdapter):
                  AND vd.refobjid = e.oid AND vd.deptype = 'e'
             WHERE e.extname = 'vector'
               AND current_setting('server_version_num')::integer / 10000 = 17
-              AND p.proname = 'ov_filtered_knn'
+              AND p.proname = 'vk_filtered_knn'
               AND p.proargtypes = ARRAY[
                   'regclass'::regtype::oid, 'vector'::regtype::oid,
                   'jsonb'::regtype::oid, 'integer'::regtype::oid,
@@ -717,7 +717,7 @@ class PgvectorCollectionAdapter(OpenGaussCollectionAdapter):
               AND p.prorettype = 'jsonb'::regtype
               AND p.provolatile = 's' AND NOT p.prosecdef
               AND p.proparallel = 'u' AND NOT p.proleakproof
-              AND v.proname = 'ov_filtered_knn_version' AND v.pronargs = 0
+              AND v.proname = 'vk_filtered_knn_version' AND v.pronargs = 0
               AND v.prorettype = 'integer'::regtype AND NOT v.prosecdef
               AND v.provolatile IN ('s', 'i')
         """)
@@ -725,7 +725,7 @@ class PgvectorCollectionAdapter(OpenGaussCollectionAdapter):
         if row:
             if not all(row[1:]):
                 raise FailedPreconditionError("filtered_knn function/schema permissions missing")
-            cursor.execute(f"SELECT {_quote_identifier(row[0])}.ov_filtered_knn_version()")
+            cursor.execute(f"SELECT {_quote_identifier(row[0])}.vk_filtered_knn_version()")
             if cursor.fetchone()[0] == 1:
                 return row[0]
         raise FailedPreconditionError(

@@ -324,7 +324,7 @@ async def test_ready_marker_hashes_stored_bytes_after_privacy_rewrite(env):
     )
     env.fs.files[f"{ARCHIVE_URI}/.meta.json"] = json.dumps(env.phase1_meta)
     stored = env.fs.files[f"{ARCHIVE_URI}/messages.jsonl"].replace(
-        "preserve me", "{{ov_privacy:ref}}"
+        "preserve me", "{{vk_privacy:ref}}"
     )
     env.fs.files[f"{ARCHIVE_URI}/messages.jsonl"] = stored
     env.messages_sha256 = hashlib.sha256(stored.encode()).hexdigest()

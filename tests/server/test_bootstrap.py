@@ -121,7 +121,7 @@ def test_main_prints_safe_config_diagnostics_on_validation_error(monkeypatch, ca
     """An unknown top-level config field must exit 1 with actionable diagnostics."""
     config = ServerConfig(host="127.0.0.1", port=1933)
 
-    monkeypatch.setattr(bootstrap, "resolve_config_path", lambda *a, **k: Path("/tmp/ov.conf"))
+    monkeypatch.setattr(bootstrap, "resolve_config_path", lambda *a, **k: Path("/tmp/vk.conf"))
     monkeypatch.setattr(bootstrap, "load_server_config", lambda *a, **k: config)
 
     def failing_initialize(cls, config_path):
@@ -138,7 +138,7 @@ def test_main_prints_safe_config_diagnostics_on_validation_error(monkeypatch, ca
         lambda self: SimpleNamespace(
             host=None,
             port=None,
-            config="/tmp/ov.conf",
+            config="/tmp/vk.conf",
             workers=None,
         ),
     )
@@ -149,10 +149,10 @@ def test_main_prints_safe_config_diagnostics_on_validation_error(monkeypatch, ca
     assert exc.value.code == 1
     err = capsys.readouterr().err
     assert "Failed to load VibeKing server configuration (ValueError)." in err
-    assert "/tmp/ov.conf" not in err
+    assert "/tmp/vk.conf" not in err
     assert "Unknown config field 'claude_code'" not in err
     assert "vibeking-server doctor" in err
-    assert "examples/ov.conf.example" in err
+    assert "examples/vk.conf.example" in err
 
 
 def test_worker_factory_replays_cli_overrides(monkeypatch):
@@ -164,7 +164,7 @@ def test_worker_factory_replays_cli_overrides(monkeypatch):
     monkeypatch.setattr(
         app_module,
         "resolve_config_path",
-        lambda config_path, env_var, default_name: "/tmp/worker-ov.conf",
+        lambda config_path, env_var, default_name: "/tmp/worker-vk.conf",
     )
     monkeypatch.setattr(
         app_module,
@@ -191,9 +191,9 @@ def test_worker_factory_replays_cli_overrides(monkeypatch):
     assert worker_config.port == 1999
     assert worker_config.roles == ["api", "scheduler"]
     assert captured == {
-        "load_path": "/tmp/worker-ov.conf",
+        "load_path": "/tmp/worker-vk.conf",
         "app_config": config,
-        "app_config_path": "/tmp/worker-ov.conf",
+        "app_config_path": "/tmp/worker-vk.conf",
     }
 
 
@@ -345,7 +345,7 @@ def test_restart_recovery_through_real_exec(tmp_path, monkeypatch, failure):
 
     from vibeking.server.restart import RestartRecovery
 
-    path = tmp_path / "ov.conf"
+    path = tmp_path / "vk.conf"
     original = b'{"port":0,"stage":"original"}\n'
     monkeypatch.setattr(VibeKingConfigSingleton, "_config_file", path)
     monkeypatch.setattr(VibeKingConfigSingleton, "_config_file_content", original)
@@ -356,7 +356,7 @@ def test_restart_recovery_through_real_exec(tmp_path, monkeypatch, failure):
         occupied.listen()
         path.write_text(json.dumps({"port": occupied.getsockname()[1], "stage": failure}))
         # A normal save backup may contain an intermediate, never-started draft.
-        path.with_name("ov.conf.studio.bak").write_bytes(b'{"stage":"intermediate"}')
+        path.with_name("vk.conf.studio.bak").write_bytes(b'{"stage":"intermediate"}')
         RestartRecovery().prepare(hashlib.sha256(path.read_bytes()).hexdigest())
         backup = Path(json.loads(os.environ["VIBEKING_RESTART_RECOVERY"])["backup"])
         assert backup.read_bytes() == original
@@ -415,7 +415,7 @@ def test_restart_recovery_does_not_overwrite_external_changes(tmp_path, monkeypa
 
     from vibeking.server.restart import RestartRecovery
 
-    path = tmp_path / "ov.conf"
+    path = tmp_path / "vk.conf"
     path.write_bytes(b"new configuration")
     monkeypatch.setattr(VibeKingConfigSingleton, "_config_file", path)
     monkeypatch.setattr(VibeKingConfigSingleton, "_config_file_content", b"startup configuration")

@@ -17,7 +17,7 @@ pub(crate) struct PyPrivacyMatcher {
 impl PyPrivacyMatcher {
     /// Build one immutable matcher from `value -> candidate references`.
     #[new]
-    #[pyo3(signature = (references_by_value, ambiguous_placeholder="{{ov_privacy:ambiguous}}", *, preferred=None))]
+    #[pyo3(signature = (references_by_value, ambiguous_placeholder="{{vk_privacy:ambiguous}}", *, preferred=None))]
     fn new(
         py: Python<'_>,
         references_by_value: HashMap<String, Vec<String>>,

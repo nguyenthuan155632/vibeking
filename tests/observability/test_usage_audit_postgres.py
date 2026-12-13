@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
 # SPDX-License-Identifier: AGPL-3.0
-"""PostgreSQL contract tests; OV_TEST_USAGE_AUDIT_POSTGRES is a disposable DB DSN."""
+"""PostgreSQL contract tests; VK_TEST_USAGE_AUDIT_POSTGRES is a disposable DB DSN."""
 
 import asyncio
 import hashlib
@@ -47,9 +47,9 @@ def http(*, status=200, route="/api/v1/search/find", **kwargs):
 
 @pytest.fixture
 def pg_database():
-    dsn = os.environ.get("OV_TEST_USAGE_AUDIT_POSTGRES")
+    dsn = os.environ.get("VK_TEST_USAGE_AUDIT_POSTGRES")
     if not dsn:
-        pytest.skip("Set OV_TEST_USAGE_AUDIT_POSTGRES to run real PostgreSQL tests")
+        pytest.skip("Set VK_TEST_USAGE_AUDIT_POSTGRES to run real PostgreSQL tests")
     psycopg = pytest.importorskip("psycopg")
     from psycopg.conninfo import conninfo_to_dict
 

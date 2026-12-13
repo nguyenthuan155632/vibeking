@@ -313,8 +313,8 @@ def credential_state(version=8, authorized=False, **values):
         "account_id": "volcano-account",
         "resource_id": "resource",
         "user_id": "volcano-user",
-        "ov_account_id": OWNER.account_id,
-        "ov_user_id": OWNER.user_id,
+        "vk_account_id": OWNER.account_id,
+        "vk_user_id": OWNER.user_id,
         "type": "oauth",
         "platform": "dingtalk",
         "version": version,
@@ -326,11 +326,11 @@ def credential_state(version=8, authorized=False, **values):
 async def connector_task(store, watch_vfs, *, active=True, encrypted=False, legacy=False):
     manager = WatchManager(store, vibe_fs=watch_vfs)
     account_id = "default" if legacy else OWNER.account_id
-    reference = credential_state(ov_account_id=account_id)
+    reference = credential_state(vk_account_id=account_id)
     del reference["version"], reference["authorized"]
     reference["binding_version"] = 3
     if legacy:
-        reference.pop("ov_account_id")
+        reference.pop("vk_account_id")
     request = {
         "api_key": "test-key",
         "account_id": account_id,
@@ -344,7 +344,7 @@ async def connector_task(store, watch_vfs, *, active=True, encrypted=False, lega
 
         class Encryptor:
             async def encrypt(self, account_id, plaintext):
-                return b"OVE1" + plaintext[::-1]
+                return b"VKE1" + plaintext[::-1]
 
             async def decrypt(self, account_id, ciphertext):
                 return ciphertext[4:][::-1]
@@ -378,7 +378,7 @@ async def test_credential_lifecycle_and_stale_events(store, watch_vfs, mode):
     )
 
     def state(version=8, authorized=False):
-        return credential_state(version, authorized, ov_account_id=task.account_id)
+        return credential_state(version, authorized, vk_account_id=task.account_id)
 
     revoked = await notify(manager, task, state())
     assert not revoked.is_active and revoked.credential_paused
@@ -413,8 +413,8 @@ async def test_credential_lifecycle_and_stale_events(store, watch_vfs, mode):
         "account_id",
         "resource_id",
         "user_id",
-        "ov_account_id",
-        "ov_user_id",
+        "vk_account_id",
+        "vk_user_id",
         "type",
         "platform",
     ],

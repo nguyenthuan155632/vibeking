@@ -6,7 +6,7 @@ import {
   fetchFsList,
   transferSharedResource,
 } from '#/features/workbench/resources/lib/api'
-import type * as OvClientModule from '#/shared/api/ov-client/index'
+import type * as VkClientModule from '#/shared/api/vk-client/index'
 
 const {
   deleteResourcesMock,
@@ -22,8 +22,8 @@ const {
   postResourcesMvMock: vi.fn(),
 }))
 
-vi.mock('#/shared/api/ov-client/index', async (importOriginal) => {
-  const original = await importOriginal<typeof OvClientModule>()
+vi.mock('#/shared/api/vk-client/index', async (importOriginal) => {
+  const original = await importOriginal<typeof VkClientModule>()
   return {
     ...original,
     deleteResources: deleteResourcesMock,

@@ -183,7 +183,7 @@ async def test_scoped_deletion_rolls_back_work_and_events_when_task_delete_fails
         async with scoped_store._transaction() as session:
             await session.execute(
                 text(
-                    "CREATE TRIGGER reject_task_delete BEFORE DELETE ON ov_tasks "
+                    "CREATE TRIGGER reject_task_delete BEFORE DELETE ON vk_tasks "
                     "BEGIN SELECT RAISE(ABORT, 'injected task deletion failure'); END"
                 )
             )

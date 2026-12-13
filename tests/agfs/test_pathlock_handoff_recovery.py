@@ -120,7 +120,7 @@ async def test_all_recovery_contention_uses_persisted_bounded_retries(agfs, payl
     if payload == "holder":
         handoff.update(holder_id="missing-source", lease_ref="missing-source")
     elif payload.startswith("legacy_") and payload != "legacy_logical":
-        handoff.update(lock_paths=[PATH + "/.path.ovlock"], handle_mode="lock_path")
+        handoff.update(lock_paths=[PATH + "/.path.vklock"], handle_mode="lock_path")
     if payload == "legacy_tree":
         handoff.pop("covered_paths")
         handoff.pop("handle_mode")

@@ -35,7 +35,7 @@ export async function runHookProcess(host) {
     }
     if (!payload || typeof payload !== "object") payload = {};
     try {
-      answer(await runStage(host, event, payload, { detached: process.env.OV_HOOK_WORKER === "1" }), payload);
+      answer(await runStage(host, event, payload, { detached: process.env.VK_HOOK_WORKER === "1" }), payload);
     } catch (error) {
       createAgentLogger(host.id, event, cfg).logError("uncaught", error);
       answer({}, payload);

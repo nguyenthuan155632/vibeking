@@ -34,7 +34,7 @@ _BM25_INDEX_CATALOG_SQL = """SELECT i.indisvalid, i.indisready, a.amname,
 
 
 def _fulltext_index_spec(name: str) -> dict[str, str]:
-    return {"name": _bounded_identifier(f"{name}_ov_bm25"), "engine": "bm25"}
+    return {"name": _bounded_identifier(f"{name}_vk_bm25"), "engine": "bm25"}
 
 
 def _declares_fulltext(meta: dict[str, Any]) -> bool:
@@ -96,7 +96,7 @@ class OpenGaussFulltextMixin:
     def _fulltext_output_columns(self, output_fields):
         _validate_output_fields(output_fields)
         actual = set(self._get_all_columns())
-        public = actual - {"_ov_content_empty"}
+        public = actual - {"_vk_content_empty"}
         if output_fields:
             unknown = set(output_fields) - public
             if unknown:
@@ -104,8 +104,8 @@ class OpenGaussFulltextMixin:
             fields = list(dict.fromkeys(["id", *output_fields]))
         else:
             fields = list(dict.fromkeys(["id", *sorted(public)]))
-        if "content" in fields and "_ov_content_empty" in actual:
-            fields.append("_ov_content_empty")
+        if "content" in fields and "_vk_content_empty" in actual:
+            fields.append("_vk_content_empty")
         return ", ".join(_quote_identifier(field) for field in fields)
 
     def _bm25_page(self, cursor, sql, params, *, limit: int, offset: int):
@@ -190,9 +190,9 @@ class OpenGaussFulltextMixin:
             # before applying the actual page offset and limit.
             sql = (
                 f"SELECT * FROM (SELECT {hint} {projection}, "
-                f'"content" <&> %s AS _ov_fulltext_score FROM {table} {predicate} '
-                'ORDER BY "content" <&> %s DESC LIMIT %s) AS _ov_hits '
-                'WHERE _ov_fulltext_score > 0 ORDER BY _ov_fulltext_score DESC, "id"'
+                f'"content" <&> %s AS _vk_fulltext_score FROM {table} {predicate} '
+                'ORDER BY "content" <&> %s DESC LIMIT %s) AS _vk_hits '
+                'WHERE _vk_fulltext_score > 0 ORDER BY _vk_fulltext_score DESC, "id"'
             )
             params = [text, *where_params, text]
             cursor = self._cursor()
@@ -208,7 +208,7 @@ class OpenGaussFulltextMixin:
         items = []
         for row in rows:
             record = self._row_to_dict(row, columns)
-            score = float(record.pop("_ov_fulltext_score"))
+            score = float(record.pop("_vk_fulltext_score"))
             if not math.isfinite(score):
                 raise ValueError("Database returned a non-finite full-text score")
             items.append(SearchItemResult(id=record.pop("id"), fields=record, score=score))

@@ -86,7 +86,7 @@ def test_metric_datasource_publishes_to_shared_bus_without_metrics_init():
     assert seen[0].event_name == "vlm.call"
     assert len(exported) == 1
     event = exported[0]
-    assert (event["account_id"], event["ov_account_id"], event["ov_user_id"]) == (
+    assert (event["account_id"], event["vk_account_id"], event["vk_user_id"]) == (
         "cloud",
         "tenant",
         "alice",

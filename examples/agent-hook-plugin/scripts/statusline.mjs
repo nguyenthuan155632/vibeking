@@ -14,7 +14,7 @@
  *
  * Output budget: <300 ms wall clock. Caching, AbortController, and
  * fail-soft branches all serve that budget. Empty stdout is a valid
- * statusline (CC just renders nothing for OV that turn).
+ * statusline (CC just renders nothing for VK that turn).
  */
 
 import { loadAgentHookConfig } from "../lib/agent-hook-runtime.mjs";
@@ -155,10 +155,10 @@ async function main() {
   if (cfg.enabled === false || cfg.configured === false) return;
 
   // Bypass shortcut: don't even probe the server when the user has opted
-  // this session out of OV. The context indicator stays — it describes the
-  // CC conversation, not OV, and this line is all the user gets.
+  // this session out of VK. The context indicator stays — it describes the
+  // CC conversation, not VK, and this line is all the user gets.
   if (isBypassed(cfg, { sessionId, cwd })) {
-    const bypassParts = [yellow("OV ⚡ bypass")];
+    const bypassParts = [yellow("VK ⚡ bypass")];
     const modelCtx = modelCtxSegment(stdin);
     if (modelCtx) bypassParts.push(modelCtx);
     process.stdout.write(truncate(bypassParts.join(dim(" │ "))));
@@ -174,15 +174,15 @@ async function main() {
   const parts = [];
 
   if (probe.healthy) {
-    parts.push(green("OV ✓"));
+    parts.push(green("VK ✓"));
   } else if (probe.error === "timeout") {
     // "slow" means the probe missed its 1 s budget — the server might be alive
     // but lagging (remote server, GC pause). Yellow keeps it advisory; reserving
     // red for actual unreachability (refused, DNS, etc.) makes the distinction
     // legible at a glance.
-    parts.push(yellow("OV ⚠ slow"));
+    parts.push(yellow("VK ⚠ slow"));
   } else {
-    parts.push(red("OV ✗ offline"));
+    parts.push(red("VK ✗ offline"));
   }
 
   const modelCtx = modelCtxSegment(stdin);
@@ -235,7 +235,7 @@ async function main() {
     parts.push(cyan(`🔗 ${label}`));
   }
 
-  // Cross-session daily archive count. Tracks "how much OV digested today"
+  // Cross-session daily archive count. Tracks "how much VK digested today"
   // without hitting the server. Resets on date rollover. Hidden when 0 to
   // keep fresh-day mornings unobtrusive.
   const todayStr = new Date().toISOString().slice(0, 10);

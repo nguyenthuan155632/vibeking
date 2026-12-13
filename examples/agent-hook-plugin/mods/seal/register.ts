@@ -97,7 +97,7 @@ function why(kind: string, what: string) {
   return kind === "timeout" ? `the ${what} timed out` : `the ${what} failed`;
 }
 
-// Replaces secrets with {{ov_privacy:…}} references in what the model reads,
+// Replaces secrets with {{vk_privacy:…}} references in what the model reads,
 // and gives tools the values back, when `sealSecrets` is on.
 // The setting is read once per session (a changed setting takes effect in a
 // new one), and again after a stopped prompt. Off: after the one setting read, everything passes untouched. A

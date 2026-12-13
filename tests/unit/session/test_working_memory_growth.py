@@ -413,7 +413,7 @@ def test_build_wm_section_reminders_silent_below_threshold():
 
 def test_wm_section_reminders_consistent_with_prompt_template():
     """Verify _build_wm_section_reminders output matches the format expected
-    by ov_wm_v2_update.yaml (XML tags that the Jinja2 template injects)."""
+    by vk_wm_v2_update.yaml (XML tags that the Jinja2 template injects)."""
     big_key_facts = "\n".join(
         f"- Fact {idx}: person_{idx} decided thing_{idx} on 2024-01-{idx:02d}."
         for idx in range(1, 35)

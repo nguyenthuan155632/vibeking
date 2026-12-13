@@ -9,10 +9,10 @@ import type * as ReactI18next from 'react-i18next'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 const list = vi.hoisted(() => vi.fn())
-vi.mock('#/shared/api/ov-client/index', () => ({
+vi.mock('#/shared/api/vk-client/index', () => ({
   getFsLs: list,
-  getOvResult: (result: unknown) => result,
-  isOvClientError: () => false,
+  getVkResult: (result: unknown) => result,
+  isVkClientError: () => false,
 }))
 vi.mock('react-i18next', async (importOriginal) => ({
   ...(await importOriginal<typeof ReactI18next>()),

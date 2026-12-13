@@ -196,7 +196,7 @@ Repository = "https://git.vibeking.invalid/vibeking"
 Issues = "https://git.vibeking.invalid/vibeking/issues"
 
 [project.scripts]
-ov = "vibeking_cli.rust_cli:main"  # Rust CLI entry point (minimal wrapper)
+vk = "vibeking_cli.rust_cli:main"  # Rust CLI entry point (minimal wrapper)
 vibeking = "vibeking_cli.rust_cli:main"  # Rust CLI entry point (replaces the Python CLI)
 vibeking-server = "vibeking_cli.server_bootstrap:main"  # also: `vibeking-server ingest ...`
 
@@ -222,8 +222,8 @@ vibeking = [
     "web_studio/dist/**/*",
     "lib/ragfs_python*.so",
     "lib/ragfs_python*.pyd",
-    "bin/ov",
-    "bin/ov.exe",
+    "bin/vk",
+    "bin/vk.exe",
     "service/sql/*.sql",
     "service/sql/changes/*.sql",
     "observability/usage_audit/sql/*.sql",
@@ -249,7 +249,7 @@ python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
 asyncio_mode = "auto"
-norecursedirs = ["api_test", "oc2ov_test"]
+norecursedirs = ["api_test", "oc2vk_test"]
 markers = [
     "integration: tests that require external services or real model configuration",
     "cli_remote: tests that require a remote VibeKing CLI binary and server connection",

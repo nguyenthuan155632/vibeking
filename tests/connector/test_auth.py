@@ -26,13 +26,13 @@ from vibeking_cli.session.user_id import UserIdentifier
 LEGACY_REFERENCE = {
     "account_id": "cloud-account",
     "user_id": "cloud-user",
-    "ov_user_id": "alice",
+    "vk_user_id": "alice",
     "platform": "feishu_doc",
     "type": "oauth",
 }
 REFERENCE = {
     **LEGACY_REFERENCE,
-    "resource_id": "ov-resource",
+    "resource_id": "vk-resource",
     "vibeking_account_id": "default",
 }
 
@@ -127,7 +127,7 @@ async def test_long_import_reloads_token_and_scopes_are_isolated(monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "reference", [None, {}, {**REFERENCE, "ov_user_id": "bob"}, {**REFERENCE, "platform": "git"}]
+    "reference", [None, {}, {**REFERENCE, "vk_user_id": "bob"}, {**REFERENCE, "platform": "git"}]
 )
 def test_reference_identity_is_checked(reference):
     with pytest.raises(InvalidArgumentError):
@@ -224,7 +224,7 @@ async def test_queue_auth_failure_cleanup_and_prepared_results(
     from vibeking.storage.queuefs.add_resource_msg import AddResourceMsg
     from vibeking_cli.session.user_id import UserIdentifier
 
-    ctx = RequestContext(user=UserIdentifier("ov", "alice"), role=Role.USER)
+    ctx = RequestContext(user=UserIdentifier("vk", "alice"), role=Role.USER)
     state = {"provider": auth.EXTERNAL_FEISHU_PROVIDER, "credentials": {}}
     service = ResourceService()
     service._connector_delegate = SimpleNamespace(
@@ -240,7 +240,7 @@ async def test_queue_auth_failure_cleanup_and_prepared_results(
         task_id="task",
         path="https://example.feishu.cn/docx/doc",
         root_uri="vibe://resources/reserved",
-        account_id="ov",
+        account_id="vk",
         user_id="alice",
         role="user",
         cleanup_empty_target_on_failure=True,
@@ -288,7 +288,7 @@ async def test_project_credentials_use_account_identity_and_validate_reference(m
     assert args == {auth.OAUTH_REF_ARG: reference}
     with pytest.raises(InvalidArgumentError):
         auth.validate_oauth_ref(reference, "alice")
-    for invalid in (None, REFERENCE, {**reference, "ov_user_id": "bob"}):
+    for invalid in (None, REFERENCE, {**reference, "vk_user_id": "bob"}):
         with pytest.raises(InvalidArgumentError):
             await auth.project_auth_config({auth.OAUTH_REF_ARG: invalid}, ctx)
     for extra in (
@@ -323,10 +323,10 @@ async def test_project_credentials_accept_legacy_oauth_reference(monkeypatch):
 def _credential_reference(**changes):
     return {
         "account_id": "acct",
-        "resource_id": "ov-resource",
+        "resource_id": "vk-resource",
         "user_id": "cloud-user",
-        "ov_user_id": "ov-user",
-        "ov_account_id": "default",
+        "vk_user_id": "vk-user",
+        "vk_account_id": "default",
         "type": "oauth",
         "platform": "dingtalk",
         "binding_version": 3,
@@ -347,14 +347,14 @@ def test_extract_credential_reference_normalizes_and_validates():
     # binding_version is optional (Feishu omits it).
     feishu_ref = _credential_reference(platform="feishu_doc")
     feishu_ref.pop("binding_version")
-    feishu_ref.pop("ov_account_id")
+    feishu_ref.pop("vk_account_id")
     resolved = auth.extract_credential_reference({"vibeking_credential_ref": feishu_ref})
     assert "binding_version" not in resolved
-    assert "ov_account_id" not in resolved
+    assert "vk_account_id" not in resolved
 
     legacy_ref = _credential_reference()
-    legacy_ref.pop("ov_account_id")
-    assert auth.validate_credential_reference(legacy_ref)["ov_account_id"] == "default"
+    legacy_ref.pop("vk_account_id")
+    assert auth.validate_credential_reference(legacy_ref)["vk_account_id"] == "default"
 
 
 @pytest.mark.parametrize(
@@ -366,8 +366,8 @@ def test_extract_credential_reference_normalizes_and_validates():
         {"vibeking_credential_ref": {**_credential_reference(), "unknown": "x"}},
         {"vibeking_credential_ref": {**_credential_reference(), "binding_version": "3"}},
         {"vibeking_credential_ref": _credential_reference(binding_version=0)},
-        {"vibeking_credential_ref": _credential_reference(ov_account_id=" ")},
-        {"vibeking_credential_ref": _credential_reference(ov_account_id=123)},
+        {"vibeking_credential_ref": _credential_reference(vk_account_id=" ")},
+        {"vibeking_credential_ref": _credential_reference(vk_account_id=123)},
         "not-a-dict",
     ],
 )
@@ -389,7 +389,7 @@ async def test_resolve_connector_auth_config_uses_unified_resolver(monkeypatch):
 
     monkeypatch.setattr(ConnectorClient, "resolve_connector_credential", fake_resolve)
     ctx = RequestContext(
-        user=UserIdentifier("default", "ov-user"), role=Role.USER, api_key="user-key"
+        user=UserIdentifier("default", "vk-user"), role=Role.USER, api_key="user-key"
     )
 
     result = await auth.resolve_connector_auth_config(_credential_reference(), ctx)
@@ -402,13 +402,13 @@ async def test_resolve_connector_auth_config_uses_unified_resolver(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_resolve_connector_auth_config_requires_config_and_key(monkeypatch):
-    ctx = RequestContext(user=UserIdentifier("default", "ov-user"), role=Role.USER, api_key="k")
+    ctx = RequestContext(user=UserIdentifier("default", "vk-user"), role=Role.USER, api_key="k")
     monkeypatch.setattr(auth, "credential_resolve_url", lambda: "")
     with pytest.raises(InvalidArgumentError, match="connector.auth is required"):
         await auth.resolve_connector_auth_config(_credential_reference(), ctx)
 
     monkeypatch.setattr(auth, "credential_resolve_url", lambda: "https://connector.example/resolve")
-    no_key = RequestContext(user=UserIdentifier("default", "ov-user"), role=Role.USER, api_key="")
+    no_key = RequestContext(user=UserIdentifier("default", "vk-user"), role=Role.USER, api_key="")
     with pytest.raises(InvalidArgumentError, match="requires an API key"):
         await auth.resolve_connector_auth_config(_credential_reference(), no_key)
 
@@ -421,7 +421,7 @@ async def test_resolve_connector_auth_config_rejects_empty_auth_config(monkeypat
         "resolve_connector_credential",
         lambda *_: {"auth_config": {}},
     )
-    ctx = RequestContext(user=UserIdentifier("default", "ov-user"), role=Role.USER, api_key="k")
+    ctx = RequestContext(user=UserIdentifier("default", "vk-user"), role=Role.USER, api_key="k")
     with pytest.raises(InternalError, match="no auth_config"):
         await auth.resolve_connector_auth_config(_credential_reference(), ctx)
 
@@ -429,7 +429,7 @@ async def test_resolve_connector_auth_config_rejects_empty_auth_config(monkeypat
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
     ("space", "user", "legacy"),
-    [("space-b", "ov-user", False), ("default", "other-user", False), ("space-b", "ov-user", True)],
+    [("space-b", "vk-user", False), ("default", "other-user", False), ("space-b", "vk-user", True)],
 )
 async def test_dingtalk_reference_rejects_cross_space_or_user_before_network(
     monkeypatch, space, user, legacy
@@ -438,7 +438,7 @@ async def test_dingtalk_reference_rejects_cross_space_or_user_before_network(
     monkeypatch.setattr(ConnectorClient, "resolve_connector_credential", fetch)
     reference = _credential_reference()
     if legacy:
-        reference.pop("ov_account_id")
+        reference.pop("vk_account_id")
     ctx = RequestContext(user=UserIdentifier(space, user), role=Role.USER, api_key="k")
     with pytest.raises(InvalidArgumentError, match="does not belong"):
         await auth.resolve_connector_auth_config(reference, ctx)
@@ -451,12 +451,12 @@ async def test_dingtalk_reference_preserves_target_space(monkeypatch, space):
     monkeypatch.setattr(auth, "credential_resolve_url", lambda: "https://connector.example/resolve")
     fetch = Mock(return_value={"auth_config": {"user_access_token": "live-token"}})
     monkeypatch.setattr(ConnectorClient, "resolve_connector_credential", fetch)
-    ctx = RequestContext(user=UserIdentifier(space, "ov-user"), role=Role.USER, api_key="k")
-    reference = _credential_reference(ov_account_id=space)
+    ctx = RequestContext(user=UserIdentifier(space, "vk-user"), role=Role.USER, api_key="k")
+    reference = _credential_reference(vk_account_id=space)
     if space == "default":
-        reference.pop("ov_account_id")
+        reference.pop("vk_account_id")
     await auth.resolve_connector_auth_config(reference, ctx)
-    assert fetch.call_args.args[-1]["ov_account_id"] == space
+    assert fetch.call_args.args[-1]["vk_account_id"] == space
 
 
 @pytest.mark.asyncio
@@ -473,7 +473,7 @@ async def test_confluence_credentials_use_bearer_token_and_validate_reference(mo
     assert args == {auth.OAUTH_REF_ARG: reference}
     with pytest.raises(InvalidArgumentError):
         auth.validate_oauth_ref(reference, "alice")
-    for invalid in (None, REFERENCE, {**reference, "ov_user_id": "bob"}):
+    for invalid in (None, REFERENCE, {**reference, "vk_user_id": "bob"}):
         with pytest.raises(InvalidArgumentError):
             await auth.confluence_auth_config({auth.OAUTH_REF_ARG: invalid}, ctx)
     for extra in (

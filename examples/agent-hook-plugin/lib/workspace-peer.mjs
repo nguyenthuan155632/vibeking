@@ -44,9 +44,9 @@ const VARIABLE_RE = /\{([a-z_]+)\}/g;
 /**
  * Layers `resolvePluginPeerId` must not read off the merged settings, because
  * each has a rank of its own: the environment ranks above every file, and
- * ov.conf's harness block ranks below all of them.
+ * vk.conf's harness block ranks below all of them.
  */
-const PEER_LAYERS_RANKED_SEPARATELY = new Set(["env", "ov.conf"]);
+const PEER_LAYERS_RANKED_SEPARATELY = new Set(["env", "vk.conf"]);
 
 function trimmed(value) {
   return typeof value === "string" ? value.trim() : "";
@@ -56,17 +56,17 @@ function trimmed(value) {
  * The peer some layer named, in the one order every harness follows.
  *
  * Both halves of a loader's configuration carry a peer: `resolveSettings()`
- * reads the workspace file, the machine registry and ovcli.conf's `plugin`
- * section, while the credential chain ends in ovcli.conf's `actor_peer_id`. The
+ * reads the workspace file, the machine registry and vkcli.conf's `plugin`
+ * section, while the credential chain ends in vkcli.conf's `actor_peer_id`. The
  * more specific layer wins, so a `peerId` written for this harness outranks the
  * account-wide actor peer.
  *
- * ov.conf's harness block, where this tuning used to live, stays at the bottom.
+ * vk.conf's harness block, where this tuning used to live, stays at the bottom.
  * It gets its own rank rather than riding the credential chain, which drops it
- * entirely once the credentials are pinned to ovcli.conf.
+ * entirely once the credentials are pinned to vkcli.conf.
  *
  * `VIBEKING_PEER_ID` still outranks every file, except when the credentials
- * are pinned to ovcli.conf, where the environment is meant not to apply at all.
+ * are pinned to vkcli.conf, where the environment is meant not to apply at all.
  * A host that names a peer itself outranks all of them.
  *
  * Returns "" when nobody named one, which is what makes
@@ -84,7 +84,7 @@ export function resolvePluginPeerId({
   const host = trimmed(hostInput);
   if (host) return host;
 
-  if (credentialSource !== "ovcli") {
+  if (credentialSource !== "vkcli") {
     const fromEnv = trimmed(env?.VIBEKING_PEER_ID);
     if (fromEnv) return fromEnv;
   }
@@ -97,7 +97,7 @@ export function resolvePluginPeerId({
   const fromCredentials = trimmed(credentials?.peerId);
   if (fromCredentials) return fromCredentials;
 
-  if (sources?.peerId === "ov.conf") return trimmed(settings?.peerId);
+  if (sources?.peerId === "vk.conf") return trimmed(settings?.peerId);
 
   return "";
 }

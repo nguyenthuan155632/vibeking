@@ -1,10 +1,10 @@
 -- VibeKing MySQL Watch store schema.
 -- Provision once before selecting storage.watch_store.provider=mysql.
--- For a custom storage.watch_store.params.table, replace ov_watch_tasks
+-- For a custom storage.watch_store.params.table, replace vk_watch_tasks
 -- consistently in table and index names.
 -- Compatible with MySQL 5.7.
 
-CREATE TABLE `ov_watch_tasks` (
+CREATE TABLE `vk_watch_tasks` (
     service_name VARCHAR(255) COLLATE utf8mb4_bin NOT NULL,
     task_id VARCHAR(255) COLLATE utf8mb4_bin NOT NULL,
     account_id VARCHAR(255) COLLATE utf8mb4_bin NOT NULL,
@@ -31,13 +31,13 @@ CREATE TABLE `ov_watch_tasks` (
     created_at DOUBLE NOT NULL,
     updated_at DOUBLE NOT NULL,
     PRIMARY KEY (service_name, task_id),
-    KEY ix_ov_watch_tasks_due (service_name, enabled, next_run_at),
-    KEY ix_ov_watch_tasks_run (service_name, run_started_at),
-    KEY ix_ov_watch_tasks_target (service_name, account_id, target_uri_hash),
-    KEY ix_ov_watch_tasks_target_prefix
+    KEY ix_vk_watch_tasks_due (service_name, enabled, next_run_at),
+    KEY ix_vk_watch_tasks_run (service_name, run_started_at),
+    KEY ix_vk_watch_tasks_target (service_name, account_id, target_uri_hash),
+    KEY ix_vk_watch_tasks_target_prefix
         (service_name(128), account_id(128), deleted, target_uri_key(384)),
-    KEY ix_ov_watch_tasks_list
+    KEY ix_vk_watch_tasks_list
         (service_name(128), account_id(128), user_id(128), deleted, created_at, task_id),
-    KEY ix_ov_watch_tasks_list_all
+    KEY ix_vk_watch_tasks_list_all
         (service_name, deleted, created_at, task_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC;

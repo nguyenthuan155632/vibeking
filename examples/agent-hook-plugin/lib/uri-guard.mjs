@@ -46,12 +46,12 @@ export function findVibeUri(args = {}, keys = DEFAULT_URI_KEYS, contentKeys = DE
   return findVibeUriInValue(args, new Set(contentKeys));
 }
 
-// A privacy reference, {{ov_privacy:<owner>:vibe://~/privacy/...#/values/<field>}},
-// names a sealed value and is meant to sit in a command line (`ov privacy run
-// --env TOKEN='{{ov_privacy:...}}' -- ...`). Its vibe:// URI is not a path, so
+// A privacy reference, {{vk_privacy:<owner>:vibe://~/privacy/...#/values/<field>}},
+// names a sealed value and is meant to sit in a command line (`vk privacy run
+// --env TOKEN='{{vk_privacy:...}}' -- ...`). Its vibe:// URI is not a path, so
 // the sweep blanks each reference out before it looks; a bare URI in the same
 // string is still found.
-const PRIVACY_REFERENCE_RE = /\{\{ov_privacy:[^\s{}]*\}\}/gi;
+const PRIVACY_REFERENCE_RE = /\{\{vk_privacy:[^\s{}]*\}\}/gi;
 
 export function findVibeUriInValue(value, skipKeys) {
   if (typeof value === "string") {
@@ -93,7 +93,7 @@ export function buildGuardNotice(uri, hint = {}) {
     `If you meant to read or search VibeKing content, use ${hint.tool || "the VibeKing MCP tools"} instead.`,
   ];
   if (hint.example) lines.push(`Example: ${hint.example}`);
-  lines.push("If the URI is intentional data (an ov CLI argument, an HTTP payload, a search pattern), ignore this notice.");
+  lines.push("If the URI is intentional data (a vk CLI argument, an HTTP payload, a search pattern), ignore this notice.");
   return lines.join("\n");
 }
 
@@ -171,7 +171,7 @@ export const DEFAULT_TOOL_HINTS = {
 };
 
 // Tools whose argument is a command line rather than a location. A vibe:// URI
-// in one is data (an `ov` argument, an HTTP payload, a grep pattern) as often as
+// in one is data (a `vk` argument, an HTTP payload, a grep pattern) as often as
 // a path the model hoped to open, so the command runs and the model gets a notice.
 // Only a name the host's hint table lists is guarded at all, so the PowerShell
 // names reach no host that does not map them.

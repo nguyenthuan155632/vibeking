@@ -4,7 +4,7 @@ import {
   runCompileSubmission,
 } from '#/features/workbench/compile/lib/terminal'
 import en from '#/i18n/locales/en/compile'
-import { OvClientError } from '#/shared/api/ov-client/index'
+import { VkClientError } from '#/shared/api/vk-client/index'
 import { createInstance } from 'i18next'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -126,7 +126,7 @@ it.each(['INVALID_ARGUMENT', 'INVALID_URI'])(
   async (code) => {
     const pending = { current: null }
     api.createCompile.mockRejectedValueOnce(
-      new OvClientError({ code, message: 'Invalid URI' }),
+      new VkClientError({ code, message: 'Invalid URI' }),
     )
     const command =
       'compile --from vibe://resources/a --to vibe://resources/b --skill vibe://agent/skills/s'
@@ -186,10 +186,10 @@ it('reuses the persisted key when lookup races creation, including after conflic
   const pending = { current: null }
   const save = vi.fn()
   api.lookupSubmission.mockRejectedValue(
-    new OvClientError({ code: 'NOT_FOUND', message: 'not found' }),
+    new VkClientError({ code: 'NOT_FOUND', message: 'not found' }),
   )
   api.createCompile.mockRejectedValueOnce(
-    new OvClientError({ code: 'CONFLICT', message: 'different request' }),
+    new VkClientError({ code: 'CONFLICT', message: 'different request' }),
   )
   await expect(
     runCompileSubmission(
@@ -224,7 +224,7 @@ it('does not create after a failed recovery lookup or expired key', async () => 
     ),
   ).rejects.toThrow('offline')
   api.lookupSubmission.mockRejectedValueOnce(
-    new OvClientError({ code: 'NOT_FOUND', message: 'not found' }),
+    new VkClientError({ code: 'NOT_FOUND', message: 'not found' }),
   )
   await expect(
     runCompileSubmission(

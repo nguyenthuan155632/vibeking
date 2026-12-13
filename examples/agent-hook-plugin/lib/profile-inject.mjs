@@ -428,7 +428,7 @@ function formatSkillCatalog(groups, budgetTokens) {
  * <user-profile>/<available-memories>/<available-skills> payload — the caller
  * wraps it in <vibeking-context source="...">.
  *
- * @param {Function} fetchJSON  ov-session.mjs:makeFetchJSON closure
+ * @param {Function} fetchJSON  vk-session.mjs:makeFetchJSON closure
  * @param {number} totalBudgetTokens  budget for the profiles and memory listings
  * @param {string} [actorPeerId]  adds the peer root alongside the user root
  * @param {{ skillCatalog?: boolean, skillCatalogTokenBudget?: number, sessionStartMaxBytes?: number }} [options]

@@ -17,12 +17,12 @@ Skip gating mirrors ``test_fs_binding_s3.py``: the whole module is skipped
 unless a config file with ``git.enabled = true`` and ``git.backend = "s3"`` is
 discoverable. Resolution order (first hit wins):
 
-  1. ``OV_GIT_S3_CONF`` env var (explicit path to an ``ov.conf`` JSON file)
+  1. ``VK_GIT_S3_CONF`` env var (explicit path to an ``vk.conf`` JSON file)
   2. ``VIBEKING_CONFIG_FILE`` env var
 
 Run against TOS::
 
-    OV_GIT_S3_CONF=/path/to/ov.conf \
+    VK_GIT_S3_CONF=/path/to/vk.conf \
       python -m pytest tests/agfs/test_git_binding_s3.py -q
 """
 
@@ -39,9 +39,9 @@ import pytest
 
 
 def _resolve_conf_path():
-    """Resolve an ov.conf path from the documented env-var chain."""
+    """Resolve a vk.conf path from the documented env-var chain."""
     for candidate in (
-        os.getenv("OV_GIT_S3_CONF"),
+        os.getenv("VK_GIT_S3_CONF"),
         os.getenv("VIBEKING_CONFIG_FILE"),
     ):
         if candidate and Path(candidate).exists():
@@ -50,7 +50,7 @@ def _resolve_conf_path():
 
 
 def _load_git_s3_section():
-    """Return the ``git`` dict from the resolved ov.conf when it is a usable
+    """Return the ``git`` dict from the resolved vk.conf when it is a usable
     S3 git config, else ``None`` (treated as "skip").
     """
     path = _resolve_conf_path()
@@ -79,7 +79,7 @@ GIT_S3 = _load_git_s3_section()
 
 pytestmark = pytest.mark.skipif(
     GIT_S3 is None,
-    reason="no usable [git.s3] config (set OV_GIT_S3_CONF to an ov.conf with "
+    reason="no usable [git.s3] config (set VK_GIT_S3_CONF to a vk.conf with "
     "git.enabled=true, backend='s3')",
 )
 
@@ -110,7 +110,7 @@ def git_s3_workspace():
     git_prefix = f"{base_prefix}/_it/{run_id}"
     fs_prefix = f"{base_prefix}/_it_fs/{run_id}"
 
-    root = Path(tempfile.mkdtemp(prefix="ov-git-s3-binding-"))
+    root = Path(tempfile.mkdtemp(prefix="vk-git-s3-binding-"))
     config_path = root / "ragfs.toml"
 
     lines = [

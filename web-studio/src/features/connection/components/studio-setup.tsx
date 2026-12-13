@@ -97,7 +97,7 @@ export function StudioSetup({
   const [activeProfileId] = useState(() => {
     try {
       return JSON.parse(
-        readCredentialStorage('ov_console_connection_profiles') || '{}',
+        readCredentialStorage('vk_console_connection_profiles') || '{}',
       ).activeId as string | undefined
     } catch {
       return undefined

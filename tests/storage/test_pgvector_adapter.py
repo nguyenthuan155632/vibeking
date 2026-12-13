@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
 # SPDX-License-Identifier: AGPL-3.0
-"""Real pgvector integration tests. Set OV_PGVECTOR_TEST_DSN to opt in."""
+"""Real pgvector integration tests. Set VK_PGVECTOR_TEST_DSN to opt in."""
 
 import json
 import os
@@ -23,8 +23,8 @@ from vibeking_cli.utils.config.vectordb_config import PgvectorConfig, VectorDBBa
     ids=["flat-shared", "hnsw-shared", "flat-split", "hnsw-split"],
 )
 def adapter(request):
-    if not os.environ.get("OV_PGVECTOR_TEST_DSN"):
-        pytest.skip("Set OV_PGVECTOR_TEST_DSN for real PostgreSQL tests")
+    if not os.environ.get("VK_PGVECTOR_TEST_DSN"):
+        pytest.skip("Set VK_PGVECTOR_TEST_DSN for real PostgreSQL tests")
     a = create_collection_adapter(
         VectorDBBackendConfig(
             backend="pgvector",
@@ -32,7 +32,7 @@ def adapter(request):
             dimension=3,
             sparse_weight=0.5,
             pgvector={
-                "dsn_env": "OV_PGVECTOR_TEST_DSN",
+                "dsn_env": "VK_PGVECTOR_TEST_DSN",
                 "index_type": request.param[0],
                 "connection_pool_write_size": request.param[1],
             },
@@ -192,13 +192,13 @@ def test_pgvector_config_rejects_4096_hnsw():
 
 
 def test_4096_flat_roundtrip():
-    if not os.environ.get("OV_PGVECTOR_TEST_DSN"):
-        pytest.skip("Set OV_PGVECTOR_TEST_DSN for real PostgreSQL tests")
+    if not os.environ.get("VK_PGVECTOR_TEST_DSN"):
+        pytest.skip("Set VK_PGVECTOR_TEST_DSN for real PostgreSQL tests")
     config = VectorDBBackendConfig(
         backend="pgvector",
         name="test_pg_" + uuid.uuid4().hex[:12],
         dimension=4096,
-        pgvector={"dsn_env": "OV_PGVECTOR_TEST_DSN"},
+        pgvector={"dsn_env": "VK_PGVECTOR_TEST_DSN"},
     )
     a = create_collection_adapter(config)
     try:
@@ -285,7 +285,7 @@ def dense_pagination_collection(monkeypatch):
     monkeypatch.setattr(collection, "_normalize_filter_date_times", lambda filters: filters)
     monkeypatch.setattr(collection, "_resolve_distance_and_op", lambda name: ("cosine", "<=>"))
     monkeypatch.setattr(collection, "_select_output_columns", lambda fields: "id")
-    monkeypatch.setattr(collection, "_query_rows", Mock(return_value=(["id", "_ov_distance"], [])))
+    monkeypatch.setattr(collection, "_query_rows", Mock(return_value=(["id", "_vk_distance"], [])))
     return collection
 
 
@@ -310,7 +310,7 @@ def test_enhanced_dense_pagination_accepts_budget_and_raises_width(
     collection = dense_pagination_collection
     collection.search_by_vector("default", [1, 0, 0], limit=10, offset=offset)
     sql, params, _ = collection._query_rows.call_args.args
-    assert "ov_filtered_knn(" in sql
+    assert "vk_filtered_knn(" in sql
     assert params[3] == 10 + offset
     assert json.loads(params[4])["search_width"] == 10 + offset
     assert params[-2:] == [10, offset]
@@ -324,7 +324,7 @@ def test_native_dense_pagination_does_not_apply_extension_budget(
     collection._filtered_knn_schema = None
     collection.search_by_vector("default", [1, 0, 0], limit=10, offset=100000)
     sql, params, _ = collection._query_rows.call_args.args
-    assert "ov_filtered_knn(" not in sql
+    assert "vk_filtered_knn(" not in sql
     assert params[-2:] == [10, 100000]
 
 
@@ -344,7 +344,7 @@ def test_search_implementation_independent_of_filters(
     ).filtered_knn_options
     collection.search_by_vector("default", [1, 0, 0], limit=10, filters=filters)
     sql, params, _ = collection._query_rows.call_args.args
-    assert ("ov_filtered_knn(" in sql) == (implementation == "enhanced")
+    assert ("vk_filtered_knn(" in sql) == (implementation == "enhanced")
     if implementation == "enhanced":
         assert params[2] == (None if filters is None else json.dumps(filters))
     elif filters:
@@ -354,7 +354,7 @@ def test_search_implementation_independent_of_filters(
     # Hybrid and time-decay reuse this candidate hook.
     ctes, params = collection._dense_candidate_ctes("default", "[1,0,0]", 20, filters)
     sql = " ".join(ctes)
-    assert ("ov_filtered_knn(" in sql) == (implementation == "enhanced")
+    assert ("vk_filtered_knn(" in sql) == (implementation == "enhanced")
     if implementation == "enhanced":
         assert params[2] == (None if filters is None else json.dumps(filters))
     elif filters:
@@ -416,14 +416,14 @@ def test_enhanced_dense_zero_limit_skips_budget_check(dense_pagination_collectio
 
     for error, accepted in (
         (None, False),
-        (_ProbeError("22023", "ov_filtered_knn: invalid stored nonzero expression"), True),
+        (_ProbeError("22023", "vk_filtered_knn: invalid stored nonzero expression"), True),
         (_ProbeError("42501", "permission denied"), False),
-        (_ProbeError("22023", "ov_filtered_knn: unsupported vector operator class"), False),
+        (_ProbeError("22023", "vk_filtered_knn: unsupported vector operator class"), False),
     ):
         cursor = Mock()
 
         def execute(sql, params=None, err=error):
-            if "ov_filtered_knn(" in sql and err:
+            if "vk_filtered_knn(" in sql and err:
                 raise err
 
         cursor.execute.side_effect = execute
@@ -434,8 +434,8 @@ def test_enhanced_dense_zero_limit_skips_budget_check(dense_pagination_collectio
                 pgvector_adapter._require_stored_nonzero_capability(cursor, "public")
         sqls = [call.args[0] for call in cursor.execute.call_args_list]
         assert sqls[-2:] == [
-            "ROLLBACK TO SAVEPOINT ov_nonzero_capability",
-            "RELEASE SAVEPOINT ov_nonzero_capability",
+            "ROLLBACK TO SAVEPOINT vk_nonzero_capability",
+            "RELEASE SAVEPOINT vk_nonzero_capability",
         ]
         assert not any("ALTER TABLE" in sql for sql in sqls)
 
@@ -474,12 +474,12 @@ def test_enhanced_dense_zero_limit_skips_budget_check(dense_pagination_collectio
 
 
 def test_missing_driver_dsn(monkeypatch):
-    monkeypatch.delenv("OV_PGVECTOR_MISSING_DSN", raising=False)
-    with pytest.raises(ValueError, match="OV_PGVECTOR_MISSING_DSN"):
+    monkeypatch.delenv("VK_PGVECTOR_MISSING_DSN", raising=False)
+    with pytest.raises(ValueError, match="VK_PGVECTOR_MISSING_DSN"):
         create_collection_adapter(
             VectorDBBackendConfig(
                 backend="pgvector",
-                pgvector={"dsn_env": "OV_PGVECTOR_MISSING_DSN"},
+                pgvector={"dsn_env": "VK_PGVECTOR_MISSING_DSN"},
             )
         )
 
@@ -512,14 +512,14 @@ def test_connect_failure_closes_pool(monkeypatch, failure_stage, write_size):
         ensure_meta.side_effect = error
     else:
         cursor.close.side_effect = error
-    monkeypatch.setenv("OV_PGVECTOR_TEST_DSN", "unused mock DSN")
+    monkeypatch.setenv("VK_PGVECTOR_TEST_DSN", "unused mock DSN")
     monkeypatch.setattr(pgvector_adapter, "_import_psycopg2", lambda: driver)
     monkeypatch.setattr(pgvector_adapter, "_ensure_meta_table", ensure_meta)
     adapter = pgvector_adapter.PgvectorCollectionAdapter.__new__(
         pgvector_adapter.PgvectorCollectionAdapter
     )
     adapter._config = PgvectorConfig(
-        dsn_env="OV_PGVECTOR_TEST_DSN", connection_pool_write_size=write_size
+        dsn_env="VK_PGVECTOR_TEST_DSN", connection_pool_write_size=write_size
     )
 
     with pytest.raises(RuntimeError) as caught:
@@ -606,7 +606,7 @@ def test_concurrent_initialization_and_writes(adapter):
         backend="pgvector",
         name=name,
         dimension=3,
-        pgvector={"dsn_env": "OV_PGVECTOR_TEST_DSN", "index_type": adapter._config.index_type},
+        pgvector={"dsn_env": "VK_PGVECTOR_TEST_DSN", "index_type": adapter._config.index_type},
     )
 
     def write(index):
@@ -645,7 +645,7 @@ def test_persisted_contract_mismatch(adapter):
         (
             {
                 "pgvector": {
-                    "dsn_env": "OV_PGVECTOR_TEST_DSN",
+                    "dsn_env": "VK_PGVECTOR_TEST_DSN",
                     "index_type": "hnsw" if adapter._config.index_type == "flat" else "flat",
                 }
             },
@@ -657,7 +657,7 @@ def test_persisted_contract_mismatch(adapter):
             "name": adapter.collection_name,
             "dimension": 3,
             "pgvector": {
-                "dsn_env": "OV_PGVECTOR_TEST_DSN",
+                "dsn_env": "VK_PGVECTOR_TEST_DSN",
                 "index_type": adapter._config.index_type,
             },
             **override,
@@ -902,7 +902,7 @@ def test_dml_role_loads_and_reads_without_path_migration(adapter, monkeypatch, m
         path_index = raw._scalar_index_definitions("default", "uri")[1][0]
         raw._execute(f'DROP INDEX "{path_index}"')
     driver = pgvector_adapter._import_psycopg2()
-    role = "ov_dml_" + uuid.uuid4().hex[:12]
+    role = "vk_dml_" + uuid.uuid4().hex[:12]
     password = uuid.uuid4().hex
     role_created = False
     other = None
@@ -924,11 +924,11 @@ def test_dml_role_loads_and_reads_without_path_migration(adapter, monkeypatch, m
             raw._conn.commit()
         finally:
             cursor.close()
-        env = "OV_DML_TEST_DSN"
+        env = "VK_DML_TEST_DSN"
         monkeypatch.setenv(
             env,
             driver.extensions.make_dsn(
-                os.environ["OV_PGVECTOR_TEST_DSN"], user=role, password=password
+                os.environ["VK_PGVECTOR_TEST_DSN"], user=role, password=password
             ),
         )
         other = pgvector_adapter.PgvectorCollectionAdapter(
@@ -1094,7 +1094,7 @@ def test_drop_collection_with_unavailable_hnsw_after_reload(adapter, physical_in
             backend="pgvector",
             name=adapter.collection_name,
             dimension=3,
-            pgvector={"dsn_env": "OV_PGVECTOR_TEST_DSN", "index_type": "hnsw"},
+            pgvector={"dsn_env": "VK_PGVECTOR_TEST_DSN", "index_type": "hnsw"},
         )
     )
     try:
@@ -1109,7 +1109,7 @@ def test_drop_collection_with_unavailable_hnsw_after_reload(adapter, physical_in
                 cursor.execute("SELECT to_regclass(%s)", (table,))
                 assert cursor.fetchone()[0] is None
             cursor.execute(
-                'SELECT 1 FROM "_ov_collection_meta" WHERE table_name = %s',
+                'SELECT 1 FROM "_vk_collection_meta" WHERE table_name = %s',
                 (adapter.collection_name,),
             )
             assert cursor.fetchone() is None
@@ -1128,7 +1128,7 @@ def test_distance_metrics(adapter, metric):
             name=name,
             dimension=3,
             distance_metric=metric,
-            pgvector={"dsn_env": "OV_PGVECTOR_TEST_DSN", "index_type": adapter._config.index_type},
+            pgvector={"dsn_env": "VK_PGVECTOR_TEST_DSN", "index_type": adapter._config.index_type},
         )
     )
     try:
@@ -1165,7 +1165,7 @@ def test_cosine_guard_never_reads_scalar_rejected_vectors(adapter):
         # A cheap norm function lets the planner evaluate an ordinary AND before
         # scalar filtering. CASE must protect scalar-rejected heap rows.
         cursor.execute(
-            """CREATE FUNCTION pg_temp.ov_test_norm(v vector) RETURNS double precision
+            """CREATE FUNCTION pg_temp.vk_test_norm(v vector) RETURNS double precision
                LANGUAGE plpgsql COST 0.0001 AS $$
                BEGIN
                  IF v = '[-1,0,0]'::vector THEN
@@ -1178,7 +1178,7 @@ def test_cosine_guard_never_reads_scalar_rejected_vectors(adapter):
         cursor.execute("SET LOCAL enable_bitmapscan = off")
         cursor.execute(
             f'SELECT id FROM "{adapter.collection_name}" WHERE '
-            + predicate.replace("vector_norm(vector)", "pg_temp.ov_test_norm(vector)"),
+            + predicate.replace("vector_norm(vector)", "pg_temp.vk_test_norm(vector)"),
             params,
         )
         assert cursor.fetchall() == [("mine",)]
@@ -1383,8 +1383,8 @@ def test_cosine_zero_vectors_do_not_consume_hybrid_sparse_budget(adapter):
 
 @pytest.mark.asyncio
 async def test_service_facade_context_schema_and_tenant_isolation():
-    if not os.environ.get("OV_PGVECTOR_TEST_DSN"):
-        pytest.skip("Set OV_PGVECTOR_TEST_DSN for real PostgreSQL tests")
+    if not os.environ.get("VK_PGVECTOR_TEST_DSN"):
+        pytest.skip("Set VK_PGVECTOR_TEST_DSN for real PostgreSQL tests")
     from vibeking.storage.collection_schemas import CollectionSchemas
     from vibeking.storage.vibe_vector_index_backend import _SingleAccountBackend
 
@@ -1393,7 +1393,7 @@ async def test_service_facade_context_schema_and_tenant_isolation():
         backend="pgvector",
         name=name,
         dimension=3,
-        pgvector={"dsn_env": "OV_PGVECTOR_TEST_DSN"},
+        pgvector={"dsn_env": "VK_PGVECTOR_TEST_DSN"},
     )
     backend = _SingleAccountBackend(config, bound_account_id="one")
     root = _SingleAccountBackend(config, bound_account_id=None, shared_adapter=backend._adapter)

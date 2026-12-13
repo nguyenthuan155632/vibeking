@@ -100,7 +100,7 @@ class WebImporter:
             raise RuntimeError(message)
 
         temp_root = Path(
-            tempfile.mkdtemp(prefix="ov_web_", dir=get_parser_download_temp_dir())
+            tempfile.mkdtemp(prefix="vk_web_", dir=get_parser_download_temp_dir())
         )
         temp_dir = temp_root / _host_name(root_url)
         try:
@@ -134,7 +134,7 @@ class WebImporter:
                 "original_filename": _host_name(root_url),
                 # The per-host directory lives inside a mkdtemp root. Cleanup
                 # removes only ``path`` by default, which would leave one empty
-                # ``ov_web_*`` directory behind for every import.
+                # ``vk_web_*`` directory behind for every import.
                 "_cleanup_path": str(temp_root),
             },
         )

@@ -110,7 +110,7 @@ class _FakeVibeFS:
 
     def create_temp_uri(self) -> str:
         self._temp_counter += 1
-        uri = f"vibe://temp/ov_zip_root_test_{self._temp_counter}"
+        uri = f"vibe://temp/vk_zip_root_test_{self._temp_counter}"
         return uri
 
 
@@ -201,8 +201,8 @@ async def test_zip_multiple_top_level_entries_keeps_extract_root(tmp_path: Path)
         called_path = Path(mock_dir_parse.await_args.args[0])
         assert called_path.name != "a"
         assert called_path.name != "b"
-        # Should have the ov_zip_ prefix
-        assert called_path.name.startswith("ov_zip_")
+        # Should have the vk_zip_ prefix
+        assert called_path.name.startswith("vk_zip_")
 
 
 @pytest.mark.asyncio
@@ -222,7 +222,7 @@ async def test_zip_single_top_level_dir_preserves_distinct_source_name(tmp_path:
 
         called_path = Path(mock_dir_parse.await_args.args[0])
         assert called_path.name != "access-dns"
-        assert called_path.name.startswith("ov_zip_")
+        assert called_path.name.startswith("vk_zip_")
         assert mock_dir_parse.await_args.kwargs.get("source_name") == "access"
 
 

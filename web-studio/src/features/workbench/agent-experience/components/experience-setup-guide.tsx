@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { Button } from '#/shared/ui/button'
 
-const SKILL_FOLDER = 'examples/skills/ov-experience-memory'
+const SKILL_FOLDER = 'examples/skills/vk-experience-memory'
 
 export function ExperienceSetupGuide() {
   const [expanded, setExpanded] = useState(false)

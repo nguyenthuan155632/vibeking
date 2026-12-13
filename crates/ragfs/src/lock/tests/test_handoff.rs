@@ -233,7 +233,7 @@ use super::*;
         let (mgr, _) = make_filesystem_managers().await;
         mgr.resolver.fs.mkdir("/data/sub", 0o755).await.unwrap();
         let owner_id = "legacy-covered-owner".to_string();
-        let lock_path = "/data/sub/.path.ovlock".to_string();
+        let lock_path = "/data/sub/.path.vklock".to_string();
         mgr.provider
             .try_create_token(
                 &lock_path,

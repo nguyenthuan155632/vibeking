@@ -6,9 +6,9 @@ The JSONL file is produced by:
     server.observability.traces.enabled = true
     server.observability.traces.protocol = "local"
 
-Run this script in a support/debug environment whose local ov.conf configures a
+Run this script in a support/debug environment whose local vk.conf configures a
 remote OTel trace exporter (protocol "grpc" or "http"). The script reads the
-remote endpoint, headers, TLS settings, and service_name from that ov.conf.
+remote endpoint, headers, TLS settings, and service_name from that vk.conf.
 
 Usage:
     python tests/upload_offline_trace.py --file traces.jsonl
@@ -36,16 +36,16 @@ def _load_trace_config(config_path: str | None):
     protocol = str(cfg.protocol).lower()
     if not cfg.enabled:
         raise SystemExit(
-            "Current ov.conf has server.observability.traces.enabled=false; "
+            "Current vk.conf has server.observability.traces.enabled=false; "
             "upload requires enabled=true with protocol grpc or http."
         )
     if protocol not in {"grpc", "http"}:
         raise SystemExit(
-            "Current ov.conf upload protocol must be grpc or http; "
+            "Current vk.conf upload protocol must be grpc or http; "
             f"got protocol={cfg.protocol!r}."
         )
     if not str(cfg.endpoint).strip():
-        raise SystemExit("Current ov.conf trace endpoint is empty.")
+        raise SystemExit("Current vk.conf trace endpoint is empty.")
     if protocol == "http" and not (
         cfg.endpoint.startswith("http://") or cfg.endpoint.startswith("https://")
     ):
@@ -259,7 +259,7 @@ def upload_files(files: Iterable[Path], cfg) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Upload local OTLP JSONL traces using current ov.conf grpc/http trace config."
+        description="Upload local OTLP JSONL traces using current vk.conf grpc/http trace config."
     )
     parser.add_argument(
         "--file",
@@ -269,7 +269,7 @@ def main() -> int:
     parser.add_argument(
         "--config",
         default=None,
-        help="Optional ov.conf path for the upload environment. Defaults to VibeKing config lookup.",
+        help="Optional vk.conf path for the upload environment. Defaults to VibeKing config lookup.",
     )
     parser.add_argument(
         "--no-include-rotated",

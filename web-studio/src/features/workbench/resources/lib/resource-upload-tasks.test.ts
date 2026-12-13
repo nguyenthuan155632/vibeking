@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { ResourceUploadTask } from '#/features/workbench/resources/hooks/use-resource-upload'
 import { mergeServerTasks } from '#/features/workbench/resources/lib/resource-upload-tasks'
-import type { TaskRecord } from '@ov-server/api/v1/tasks'
+import type { TaskRecord } from '@vk-server/api/v1/tasks'
 
 function serverRecord(error?: string): TaskRecord {
   return {

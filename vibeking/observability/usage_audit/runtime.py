@@ -47,8 +47,8 @@ def _resolve_sqlite_path(config: ServerConfig) -> Path:
     if configured:
         return Path(configured).expanduser().resolve()
     try:
-        ov_config = get_vibeking_config()
-        workspace = Path(ov_config.storage.workspace).expanduser().resolve()
+        vk_config = get_vibeking_config()
+        workspace = Path(vk_config.storage.workspace).expanduser().resolve()
     except Exception:  # noqa: BLE001
         workspace = DEFAULT_CONFIG_DIR
     return workspace / _DEFAULT_SQLITE_RELATIVE_PATH

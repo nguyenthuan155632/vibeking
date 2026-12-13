@@ -68,7 +68,7 @@ class ZipParser(BaseParser):
         temp_dir = Path(
             await asyncio.to_thread(
                 tempfile.mkdtemp,
-                prefix="ov_zip_",
+                prefix="vk_zip_",
                 dir=get_parser_download_temp_dir(),
             )
         )

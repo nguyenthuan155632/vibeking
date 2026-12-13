@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write Wiki Markdown through ov with tags derived from its conflict trailer."""
+"""Write Wiki Markdown through vk with tags derived from its conflict trailer."""
 
 import argparse
 import json
@@ -92,7 +92,7 @@ def prepare_page(content: str) -> tuple[str, int, int]:
 
 
 def main() -> int:
-    """Parse CLI arguments, validate input, and return ov's exit status.
+    """Parse CLI arguments, validate input, and return vk's exit status.
 
     Exactly one inline content value or UTF-8 file path is required. The input file
     stays intact when records are removed. Validation errors exit before any write.
@@ -126,7 +126,7 @@ def main() -> int:
             f"write_wiki: dropped {dropped} invalid or duplicate conflict records", file=sys.stderr
         )
     command = [
-        "ov",
+        "vk",
         "write",
         args.uri,
         "--mode",
@@ -140,7 +140,7 @@ def main() -> int:
     ]
     try:
         if args.from_file is not None and dropped:
-            with TemporaryDirectory(prefix="ov-wiki-") as directory:
+            with TemporaryDirectory(prefix="vk-wiki-") as directory:
                 cleaned = Path(directory) / "page.md"
                 cleaned.write_bytes(content.encode("utf-8"))
                 return subprocess.run(

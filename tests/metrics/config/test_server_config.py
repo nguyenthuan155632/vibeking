@@ -7,7 +7,7 @@ from vibeking.server.config import load_server_config
 
 
 def test_load_server_config_ignores_legacy_observability_fields(tmp_path):
-    config_path = tmp_path / "ov.conf"
+    config_path = tmp_path / "vk.conf"
     config_path.write_text(
         json.dumps(
             {

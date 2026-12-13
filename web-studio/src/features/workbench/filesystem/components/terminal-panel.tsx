@@ -61,16 +61,16 @@ import {
 import {
   deleteFs,
   getHealth,
-  getOvResult,
+  getVkResult,
   getSystemStatus,
   getTaskByTaskId,
-  ovClient,
+  vkClient,
   postContentWrite,
   postFsMkdir,
   postFsMv,
   postResources,
   postSystemWait,
-} from '#/shared/api/ov-client/index'
+} from '#/shared/api/vk-client/index'
 import { fetchGlob, fetchGrep } from '#/shared/api/retrieval'
 import { cn } from '#/shared/lib/utils'
 import { Button } from '#/shared/ui/button'
@@ -81,7 +81,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '#/shared/ui/dialog'
-import type { SessionListItem } from '@ov-server/api/v1/sessions'
+import type { SessionListItem } from '@vk-server/api/v1/sessions'
 
 import { ResourceRefList } from '#/features/workbench/filesystem/components/resource-ref-list'
 import {
@@ -513,7 +513,7 @@ export function TerminalPanel({
   const compileSkills = useQuery({
     queryKey: ['compile-skills', identityScopeKey],
     queryFn: ({ signal }) => fetchCompileSkills(signal),
-    enabled: /^(?:ov\s+)?\/?compile\s/.test(command),
+    enabled: /^(?:vk\s+)?\/?compile\s/.test(command),
   })
   const identityRef = useRef(identityScopeKey)
   identityRef.current = identityScopeKey
@@ -985,7 +985,7 @@ export function TerminalPanel({
           const task = await waitForResourceTask(
             taskId,
             async (id) =>
-              getOvResult<ResourceTaskState>(
+              getVkResult<ResourceTaskState>(
                 getTaskByTaskId({
                   path: { task_id: id },
                   signal: controller.signal,
@@ -1144,9 +1144,9 @@ export function TerminalPanel({
 
       const isCompile = isCompileCommand(trimmed)
       const isSensitiveImport =
-        /^(?:ov\s+)?\/?add-(?:memory|skill)(?:\s|$)/.test(trimmed)
+        /^(?:vk\s+)?\/?add-(?:memory|skill)(?:\s|$)/.test(trimmed)
       const isSensitiveResource =
-        /^(?:ov\s+)?\/?(?:add-resource|write)(?:\s|$)/.test(trimmed)
+        /^(?:vk\s+)?\/?(?:add-resource|write)(?:\s|$)/.test(trimmed)
       const safeHistory = isCompile
         ? compileHistory(trimmed)
         : isSensitiveImport || isSensitiveResource
@@ -1165,7 +1165,7 @@ export function TerminalPanel({
 
       try {
         if (isSensitiveImport) {
-          if (/^(?:ov\s+)?\/?add-memory(?:\s|$)/.test(trimmed)) {
+          if (/^(?:vk\s+)?\/?add-memory(?:\s|$)/.test(trimmed)) {
             const { content, sessionId: targetSessionId } =
               parseAddMemory(trimmed)
             const submission = await submitMemoryCommand(
@@ -1220,7 +1220,7 @@ export function TerminalPanel({
           return
         }
         if (isCompile) {
-          if (/^(?:ov\s+)?\/?compile$/.test(trimmed)) {
+          if (/^(?:vk\s+)?\/?compile$/.test(trimmed)) {
             append({
               kind: 'info',
               title: 'compile',
@@ -1266,7 +1266,7 @@ export function TerminalPanel({
           })
           return
         }
-        const normalized = trimmed.replace(/^ov\s+/, '')
+        const normalized = trimmed.replace(/^vk\s+/, '')
         const commandInput = normalized.startsWith('/')
           ? normalized
           : `/${normalized}`
@@ -1287,7 +1287,7 @@ export function TerminalPanel({
           case '/status': {
             const root = await fetchFsList(ROOT_URI, { nodeLimit: 12 })
             const status =
-              await getOvResult<Record<string, unknown>>(getSystemStatus())
+              await getVkResult<Record<string, unknown>>(getSystemStatus())
             append({
               body: `${t('terminal.onlineBody', { count: root.entries.length })}\n\n${formatJson(status)}`,
               kind: 'success',
@@ -1298,7 +1298,7 @@ export function TerminalPanel({
           }
           case '/health': {
             const health =
-              await getOvResult<Record<string, unknown>>(getHealth())
+              await getVkResult<Record<string, unknown>>(getHealth())
             append({
               body: formatJson(health),
               kind: 'success',
@@ -1308,7 +1308,7 @@ export function TerminalPanel({
           }
           case '/wait': {
             if (body) throw new Error(t('terminal.waitUsage'))
-            const result = await getOvResult<unknown>(postSystemWait())
+            const result = await getVkResult<unknown>(postSystemWait())
             append({
               body: formatJson(result),
               kind: 'success',
@@ -1485,7 +1485,7 @@ export function TerminalPanel({
           }
           case '/mkdir': {
             const request = parseMkdir(trimmed)
-            await getOvResult<unknown>(postFsMkdir({ body: request }))
+            await getVkResult<unknown>(postFsMkdir({ body: request }))
             if (identityRef.current !== identityScopeKey) return
             append({
               kind: 'success',
@@ -1500,10 +1500,10 @@ export function TerminalPanel({
           case '/cp': {
             const action = name === '/mv' ? 'mv' : 'cp'
             const request = parseTransfer(trimmed, action)
-            await getOvResult<unknown>(
+            await getVkResult<unknown>(
               action === 'mv'
                 ? postFsMv({ body: request })
-                : ovClient.client.post({
+                : vkClient.client.post({
                     url: '/api/v1/fs/cp',
                     body: request,
                     headers: { 'Content-Type': 'application/json' },
@@ -1540,7 +1540,7 @@ export function TerminalPanel({
               return
             }
             if (identityRef.current !== identityScopeKey) return
-            await getOvResult<unknown>(deleteFs({ query: request }))
+            await getVkResult<unknown>(deleteFs({ query: request }))
             if (identityRef.current !== identityScopeKey) return
             append({
               kind: 'success',
@@ -1552,7 +1552,7 @@ export function TerminalPanel({
           }
           case '/write': {
             const request = parseWrite(trimmed)
-            const result = await getOvResult<unknown>(
+            const result = await getVkResult<unknown>(
               postContentWrite({ body: request }),
             )
             if (identityRef.current !== identityScopeKey) return
@@ -1568,7 +1568,7 @@ export function TerminalPanel({
           }
           case '/add-resource': {
             const request = parseAddResource(trimmed)
-            const result = await getOvResult<ResourceImportResult>(
+            const result = await getVkResult<ResourceImportResult>(
               postResources({ body: request }),
             )
             if (identityRef.current !== identityScopeKey) return

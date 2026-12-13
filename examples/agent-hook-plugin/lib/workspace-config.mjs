@@ -29,7 +29,7 @@ import { CONFIG_DIR_NAME, LOCAL_FILE, TEAM_FILE } from "./workspace-identity.mjs
 /**
  * `JSON.parse` keeps `__proto__` as an own property, and assigning it walks
  * into `Object.prototype`. Since `process.env` reads through the prototype
- * chain and the environment outranks ovcli.conf, one such key in a committed
+ * chain and the environment outranks vkcli.conf, one such key in a committed
  * file would set `VIBEKING_URL` and `VIBEKING_API_KEY` for the whole
  * process — the exact thing every other rule here exists to prevent.
  */
@@ -45,7 +45,7 @@ export const MAX_CONFIG_BYTES = 64 * 1024;
 
 /**
  * Keys no workspace file may set, at any depth. Connection and credentials
- * belong to ovcli.conf and the environment, full stop — this is the invariant
+ * belong to vkcli.conf and the environment, full stop — this is the invariant
  * git spells `protected configuration`.
  */
 export const FORBIDDEN_KEYS = [
@@ -160,7 +160,7 @@ function stripForbidden(value, banned, warnings, path = "", depth = 0) {
       continue;
     }
     if (banned.includes(key)) {
-      warnings.push(`ignored '${here}': connection and credential settings belong in ovcli.conf or the environment`);
+      warnings.push(`ignored '${here}': connection and credential settings belong in vkcli.conf or the environment`);
       continue;
     }
     // Matched on the key itself, not on depth: a registry entry keeps the same
@@ -374,7 +374,7 @@ export function normalizeWorkspaceConfig(value, warnings = []) {
 
 /**
  * Flatten the merged workspace config into the flat knobs a harness loader
- * reads, so the new layers slot in exactly where the ovcli `plugin` section
+ * reads, so the new layers slot in exactly where the vkcli `plugin` section
  * already does and everything downstream — including the env vars that still
  * win — keeps working unchanged.
  */
@@ -398,7 +398,7 @@ export function workspaceConfigPaths(root) {
 
 /**
  * The two workspace-file layers, lowest precedence first. Callers stack the
- * registry above these and the ovcli.conf plugin section below them.
+ * registry above these and the vkcli.conf plugin section below them.
  */
 export function loadWorkspaceLayers(root, { clientVersion = "" } = {}) {
   const warnings = [];

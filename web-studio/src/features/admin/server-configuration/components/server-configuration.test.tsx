@@ -137,7 +137,7 @@ const rerank = {
   log_payloads: false,
 }
 const data = {
-  file_path: '/server/ov.conf',
+  file_path: '/server/vk.conf',
   writable: true,
   restart_required: false,
   restart: { supported: true, instance_id: 'new', restarting: false },
@@ -289,7 +289,7 @@ it('shows file scope, restart and override warnings and blocks saves to read-onl
     restart_required: true,
     overrides: { cluster: [], account: ['vlm'] },
   })
-  await screen.findByText('/server/ov.conf')
+  await screen.findByText('/server/vk.conf')
   expect(screen.getByText('models.restartRequired')).toBeTruthy()
   expect(screen.getByText('models.fileReadOnly')).toBeTruthy()
   expect(screen.getByText(/models.overrideWarning/).textContent).toContain(
@@ -776,7 +776,7 @@ it('keeps full-file text and its original revision after validation and save fai
       queryKey: ['server-configuration', 'default'],
     })
   })
-  state.save.mockRejectedValue(new Error('ov.conf changed'))
+  state.save.mockRejectedValue(new Error('vk.conf changed'))
   fireEvent.click(screen.getByRole('button', { name: 'models.saveAll' }))
   await waitFor(() => expect(state.save).toHaveBeenCalledWith(text, 'revision'))
   expect(

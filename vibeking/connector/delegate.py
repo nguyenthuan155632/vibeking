@@ -727,7 +727,7 @@ class ConnectorDelegate:
         private_payload = {"api_key": ctx.api_key, "auth_config": auth_config}
 
         async def submit_before_enqueue(task: TaskRecord) -> None:
-            # Register the Watch/run before Connector can call back into OV.
+            # Register the Watch/run before Connector can call back into VK.
             if on_task_created is not None:
                 await on_task_created(task)
             if task.meta.get("connector_task_key"):
@@ -812,7 +812,7 @@ class ConnectorDelegate:
 
     async def submit(
         self,
-        ov_task_id: str,
+        vk_task_id: str,
         payload: Mapping[str, Any],
         private_payload: Mapping[str, Any],
         connection: Mapping[str, Any],
@@ -823,7 +823,7 @@ class ConnectorDelegate:
             "api_key": private_payload["api_key"],
             "auth_config": private_payload.get("auth_config") or None,
         }
-        logger.debug("Connector submission started", extra=safe_log_fields({"task_id": ov_task_id}))
+        logger.debug("Connector submission started", extra=safe_log_fields({"task_id": vk_task_id}))
         try:
             result = await self._client(connection["account_id"]).submit_doc_add(**request)
         except httpx.HTTPStatusError as exc:
@@ -833,7 +833,7 @@ class ConnectorDelegate:
                 exc.response.status_code in {408, 429} or exc.response.status_code >= 500,
                 extra=safe_log_fields(
                     {
-                        "task_id": ov_task_id,
+                        "task_id": vk_task_id,
                         "error_code": "CONNECTOR_SUBMISSION_FAILED",
                     }
                 ),
@@ -850,7 +850,7 @@ class ConnectorDelegate:
                 transient=True,
             ) from exc
         logger.debug(
-            "Connector submission response received", extra=safe_log_fields({"task_id": ov_task_id})
+            "Connector submission response received", extra=safe_log_fields({"task_id": vk_task_id})
         )
         key = result.get("task_key") or result.get("TaskKey")
         if not isinstance(key, str) or not key.strip():

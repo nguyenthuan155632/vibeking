@@ -90,7 +90,7 @@ async def test_memory_usage_extractor_emits_recall_and_injection_events():
         "search",
         "vibeking_find",
         "vibeking_search",
-        "ov_search",
+        "vk_search",
         "mcp__vibeking__find",
         "mcp__vibeking__search",
     ],
@@ -109,7 +109,7 @@ async def test_memory_usage_extractor_does_not_count_search_scope_as_result():
     uri = f"{EXPERIENCES}/scope.md"
     events = await extract(
         tool(
-            "ov_search",
+            "vk_search",
             {"query": "missing", "uri": uri},
             {"details": {"action": "searched", "uri": uri, "memories": [], "total": 0}},
         ),
@@ -118,7 +118,7 @@ async def test_memory_usage_extractor_does_not_count_search_scope_as_result():
     assert [e.resource_uri for e in events] == [f"{EXPERIENCES}/hit.md"]
 
 
-@pytest.mark.parametrize("name", ["list", "vibeking_list", "ov_list", "mcp__vibeking__list"])
+@pytest.mark.parametrize("name", ["list", "vibeking_list", "vk_list", "mcp__vibeking__list"])
 async def test_memory_usage_extractor_list_counts_only_experience_files(name):
     uri = f"{EXPERIENCES}/listed.md"
     output = {
@@ -160,7 +160,7 @@ async def test_memory_usage_extractor_drops_the_tags_suffix_from_mcp_text_result
             "[file] notes tags=[]\n[file] .overview.md\n[dir] nested",
             call_id="plain-list",
         ),
-        tool("ov_search", output=f"1  memory  {tabular}  2  0.91  exchange procedure"),
+        tool("vk_search", output=f"1  memory  {tabular}  2  0.91  exchange procedure"),
     )
     assert [e.resource_uri for e in events] == [
         spaced,
@@ -190,7 +190,7 @@ async def test_memory_usage_extractor_canonicalizes_short_user_list_uri(user_roo
     [
         ("read", "uris"),
         ("vibeking_read", "uris"),
-        ("ov_read", "uri"),
+        ("vk_read", "uri"),
         ("mcp__vibeking__read", "uris"),
         ("mcp__plugin_vibeking-memory_vibeking__read", "uris"),
     ],
@@ -206,7 +206,7 @@ async def test_memory_usage_extractor_recognizes_generic_read_tools(name, field)
     [
         "multi_read",
         "vibeking_multi_read",
-        "ov_multi_read",
+        "vk_multi_read",
         "mcp__vibeking__multi_read",
         "mcp__plugin_vibeking-memory_vibeking__multi_read",
         "mcp__PLUGIN_vibeking-memory_VibeKing__MULTI_READ",

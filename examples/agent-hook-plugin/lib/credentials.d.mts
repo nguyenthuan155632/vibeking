@@ -10,8 +10,8 @@ export interface CredentialFiles {
   cliFile: Record<string, unknown>;
   cliPath: string;
   cliPathCandidate: string;
-  ovFile: Record<string, unknown>;
-  ovPath: string;
+  vkFile: Record<string, unknown>;
+  vkPath: string;
 }
 
 export function loadCredentialFiles(env?: Record<string, string | undefined>): CredentialFiles;
@@ -74,7 +74,7 @@ export function buildProxyConnection(
   credentialPath: string;
   hasApiKey: boolean;
   cliPath: string;
-  ovPath: string;
+  vkPath: string;
   timeoutMs: number;
   debug: boolean;
   debugLogPath: string;

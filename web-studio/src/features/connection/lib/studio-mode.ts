@@ -59,7 +59,7 @@ export function canOpenManagement(input: {
 }
 
 function preferenceKey(connection: ConnectionDraft): string {
-  return `ov_studio_entry:${JSON.stringify([connection.baseUrl.trim().replace(/\/+$/, ''), connection.accountId])}`
+  return `vk_studio_entry:${JSON.stringify([connection.baseUrl.trim().replace(/\/+$/, ''), connection.accountId])}`
 }
 export function readPreferredMode(
   connection: ConnectionDraft,
@@ -68,7 +68,7 @@ export function readPreferredMode(
   try {
     const mode =
       (profileId
-        ? localStorage.getItem(`ov_studio_entry_profile:${profileId}`)
+        ? localStorage.getItem(`vk_studio_entry_profile:${profileId}`)
         : null) ?? localStorage.getItem(preferenceKey(connection))
     return mode === 'management' || mode === 'workbench' ? mode : null
   } catch {
@@ -83,7 +83,7 @@ export function savePreferredMode(
   try {
     localStorage.setItem(
       profileId
-        ? `ov_studio_entry_profile:${profileId}`
+        ? `vk_studio_entry_profile:${profileId}`
         : preferenceKey(connection),
       mode,
     )

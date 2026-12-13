@@ -62,7 +62,7 @@ logger = get_logger(__name__)
 # 4096) and truncate the program mid-string, making the output unusable. This is
 # a functional floor for extraction, tuned for the primary Doubao models.
 # Models whose max output tokens is BELOW this value (e.g. gpt-4o-mini at 16384)
-# must set `vlm.max_tokens` in ov.conf to their own limit to override this default.
+# must set `vlm.max_tokens` in vk.conf to their own limit to override this default.
 _DEFAULT_EXTRACTION_MAX_OUTPUT_TOKENS = 32768
 
 
@@ -558,7 +558,7 @@ class ExtractLoop:
         Priority: explicit per-loop value > resolved VLM max_tokens >
         _DEFAULT_EXTRACTION_MAX_OUTPUT_TOKENS. The default is a functional floor
         that suits the primary Doubao models; a model with a lower max output
-        (e.g. gpt-4o-mini) must set vlm.max_tokens in ov.conf to override it.
+        (e.g. gpt-4o-mini) must set vlm.max_tokens in vk.conf to override it.
         """
         if self.max_output_tokens is not None:
             self._effective_max_output_tokens = self.max_output_tokens
@@ -582,7 +582,7 @@ class ExtractLoop:
         return (
             "Response was cut off by the output-token budget "
             f"({details}), response_preview={_preview_text(content)!r}. "
-            "Raise vlm.max_tokens in ov.conf or reduce the memory context before retrying."
+            "Raise vlm.max_tokens in vk.conf or reduce the memory context before retrying."
         )
 
     def _retryable_resolution_issues(self, operations: ResolvedOperations) -> List[Dict[str, Any]]:

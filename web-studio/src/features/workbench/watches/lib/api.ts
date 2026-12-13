@@ -1,6 +1,6 @@
 import type { TaskRecord } from '#/features/workbench/tasks/task-model'
 import { normalizeTasks } from '#/features/workbench/tasks/task-model'
-import { getOvResult, getTasks, ovClient } from '#/shared/api/ov-client/index'
+import { getVkResult, getTasks, vkClient } from '#/shared/api/vk-client/index'
 
 export type WatchTask = {
   createdAt: string | null
@@ -78,8 +78,8 @@ export function normalizeWatchList(value: unknown): WatchTask[] {
 }
 
 export async function fetchWatches(): Promise<WatchTask[]> {
-  const result = await getOvResult<unknown>(
-    ovClient.client.get({
+  const result = await getVkResult<unknown>(
+    vkClient.client.get({
       url: '/api/v1/watches',
     }),
   )
@@ -89,7 +89,7 @@ export async function fetchWatches(): Promise<WatchTask[]> {
 export async function fetchWatchProcessingHistory(
   toUri: string,
 ): Promise<TaskRecord[]> {
-  const result = await getOvResult<unknown>(
+  const result = await getVkResult<unknown>(
     getTasks({
       query: {
         limit: 200,
@@ -113,8 +113,8 @@ export async function updateWatch(
   if (input.reason !== undefined) body.reason = input.reason
   if (input.instruction !== undefined) body.instruction = input.instruction
 
-  await getOvResult(
-    ovClient.client.patch({
+  await getVkResult(
+    vkClient.client.patch({
       body,
       url: `/api/v1/watches/${encodeURIComponent(taskId)}`,
     }),
@@ -122,16 +122,16 @@ export async function updateWatch(
 }
 
 export async function triggerWatch(taskId: string): Promise<void> {
-  await getOvResult(
-    ovClient.client.post({
+  await getVkResult(
+    vkClient.client.post({
       url: `/api/v1/watches/${encodeURIComponent(taskId)}/trigger`,
     }),
   )
 }
 
 export async function deleteWatch(taskId: string): Promise<void> {
-  await getOvResult(
-    ovClient.client.delete({
+  await getVkResult(
+    vkClient.client.delete({
       url: `/api/v1/watches/${encodeURIComponent(taskId)}`,
     }),
   )

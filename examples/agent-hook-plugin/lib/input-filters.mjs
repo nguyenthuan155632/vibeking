@@ -4,7 +4,7 @@
  * Rules are sed-style strings, applied in order to a single piece of text:
  *   s/^\s*ultrathink\s+//i   substitute (add `g` to replace every match)
  *   d|^\s*[/!]|              drop the text when the pattern matches
- *   k/^\?ov\b/               keep the text only when the pattern matches
+ *   k/^\?vk\b/               keep the text only when the pattern matches
  *   user:d/^\s*\/clear\b/    apply to one role only
  *
  * A malformed rule becomes an entry in `errors` and is skipped rather than

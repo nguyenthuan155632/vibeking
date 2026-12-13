@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-MULTIWRITE_PATH_LOCK_FILE = ".path.ovlock"
-MULTIWRITE_EXACT_LOCK_FILE_PREFIX = ".exact.ovlock."
+MULTIWRITE_PATH_LOCK_FILE = ".path.vklock"
+MULTIWRITE_EXACT_LOCK_FILE_PREFIX = ".exact.vklock."
 MULTIWRITE_REDIRECT_FILE = ".redirect.json"
 MULTIWRITE_SYNC_LOG_FILE = ".sync_log.json"
 

@@ -74,7 +74,7 @@ import {
 import { Textarea } from '#/shared/ui/textarea'
 import { useAppConnection } from '#/features/connection/hooks/use-app-connection'
 import { cn } from '#/shared/lib/utils'
-import { isOvClientError } from '#/shared/api/ov-client'
+import { isVkClientError } from '#/shared/api/vk-client'
 import { AddResourceForm } from '#/features/workbench/resources/components/add-resource-page'
 import { ResourceUploadProvider } from '#/features/workbench/resources/hooks/use-resource-upload'
 import type { VibeFsEntry } from '#/shared/types/vibe-fs'
@@ -420,7 +420,7 @@ function ArrangerWorkbench() {
                 ? rootQuery.error.message
                 : String(rootQuery.error)}
             </AlertDescription>
-            {isOvClientError(rootQuery.error) &&
+            {isVkClientError(rootQuery.error) &&
               rootQuery.error.statusCode === 404 && (
                 <Button
                   variant="outline"
@@ -442,7 +442,7 @@ function ArrangerWorkbench() {
                   {t('actions.createRoot')}
                 </Button>
               )}
-            {(!isOvClientError(rootQuery.error) ||
+            {(!isVkClientError(rootQuery.error) ||
               rootQuery.error.statusCode !== 404) && (
               <Button
                 variant="outline"
@@ -1048,7 +1048,7 @@ function TextInspector({
         } catch (error) {
           if (mountedRef.current) {
             setStatus(
-              isOvClientError(error) &&
+              isVkClientError(error) &&
                 error.statusCode === 409 &&
                 !(
                   error.details &&

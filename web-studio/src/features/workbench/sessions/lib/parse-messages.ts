@@ -1,9 +1,9 @@
 import type { Message } from '#/features/workbench/sessions/lib/types/message'
 import i18n from '#/i18n/core'
-import { OvClientError } from '#/shared/api/ov-client/errors'
+import { VkClientError } from '#/shared/api/vk-client/errors'
 
 function invalidMessage(location: string): never {
-  throw new OvClientError({
+  throw new VkClientError({
     code: 'INVALID_SESSION_MESSAGE',
     message: i18n.t('studio:errors.invalidMessage', { location }),
   })
@@ -68,7 +68,7 @@ export function parseSessionArchive(
   archiveId: string,
 ): Message[] {
   if (typeof value !== 'string') {
-    throw new OvClientError({
+    throw new VkClientError({
       code: 'INVALID_SESSION_ARCHIVE',
       message: i18n.t('studio:errors.invalidJsonl', { archiveId }),
     })
@@ -83,7 +83,7 @@ export function parseSessionArchive(
     try {
       message = JSON.parse(line)
     } catch {
-      throw new OvClientError({
+      throw new VkClientError({
         code: 'INVALID_SESSION_ARCHIVE',
         message: i18n.t('studio:errors.invalidJson', { location: at }),
       })

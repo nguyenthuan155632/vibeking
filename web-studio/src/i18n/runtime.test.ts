@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import {
-  OvClientError,
-  normalizeOvClientError,
-} from '#/shared/api/ov-client/errors'
+  VkClientError,
+  normalizeVkClientError,
+} from '#/shared/api/vk-client/errors'
 import { describe, expect, it } from 'vitest'
 import { formatDateTime, formatNumber } from './format'
 import i18n from './index'
@@ -23,7 +23,7 @@ describe('Studio language at runtime', () => {
   })
 
   it('adds API-key guidance and keeps server diagnostics intact', () => {
-    const error = new OvClientError({
+    const error = new VkClientError({
       code: 'UNAUTHENTICATED',
       message: 'Missing API key',
       details: { trace: 'raw' },
@@ -32,6 +32,6 @@ describe('Studio language at runtime', () => {
       'Missing API key Please go to Settings and set X-API-Key.',
     )
     expect(error.details).toEqual({ trace: 'raw' })
-    expect(normalizeOvClientError(error)).toBe(error)
+    expect(normalizeVkClientError(error)).toBe(error)
   })
 })

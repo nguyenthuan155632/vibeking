@@ -133,7 +133,7 @@ class _GrepMixin:
         target_arg: str | List[str] = uris[0] if len(uris) == 1 else uris
         ctx, is_dir_by_uri = await self._validate_grep_scope(uris, ctx)
 
-        # Read engine and threshold from grep_config (ov.conf)
+        # Read engine and threshold from grep_config (vk.conf)
         engine = self.grep_config.engine if self.grep_config else "auto"
         switch_to_remote_threshold = (
             self.grep_config.switch_to_remote_threshold if self.grep_config else 10000

@@ -6,12 +6,12 @@ This directory is the VibeKing context plugin for the two hosts that run its hoo
 
 Everything is local: the plugin runs from a checkout of this repository against a VibeKing server on your machine (`http://127.0.0.1:1933` by default). Nothing is downloaded. Both hosts need Node.js 18+ on `PATH`.
 
-Name the server once, for both hosts, in `~/.vibeking/ovcli.conf`; until this file (or `VIBEKING_URL`) exists the hooks do nothing:
+Name the server once, for both hosts, in `~/.vibeking/vkcli.conf`; until this file (or `VIBEKING_URL`) exists the hooks do nothing:
 
 ```bash
 mkdir -p ~/.vibeking
-[ -f ~/.vibeking/ovcli.conf ] || echo '{"url": "http://127.0.0.1:1933"}' > ~/.vibeking/ovcli.conf
-chmod 600 ~/.vibeking/ovcli.conf
+[ -f ~/.vibeking/vkcli.conf ] || echo '{"url": "http://127.0.0.1:1933"}' > ~/.vibeking/vkcli.conf
+chmod 600 ~/.vibeking/vkcli.conf
 ```
 
 Add `"api_key"` when the server asks for one.
@@ -63,7 +63,7 @@ agent-hook-plugin/
 │   ├── hook.mjs                 hook entry: hook.mjs <event> <host>
 │   ├── uri-guard.mjs            vibe:// guard: uri-guard.mjs <host>
 │   ├── statusline.mjs           Claude Code statusline
-│   └── ov-memory-doctor.mjs     doctor
+│   └── vk-memory-doctor.mjs     doctor
 ├── servers/mcp-proxy.mjs        MCP proxy
 ├── skills/                      the skills
 └── hosts/<host>/                host.mjs, decode.mjs, registration files, fixtures/
@@ -79,11 +79,11 @@ agent-hook-plugin/
 ## Diagnostics
 
 ```bash
-node ~/.vibeking/agent-integrations/cursor/scripts/ov-memory-doctor.mjs --offline          # Cursor
-node examples/agent-hook-plugin/scripts/ov-memory-doctor.mjs claude-code --offline          # Claude Code
+node ~/.vibeking/agent-integrations/cursor/scripts/vk-memory-doctor.mjs --offline          # Cursor
+node examples/agent-hook-plugin/scripts/vk-memory-doctor.mjs claude-code --offline          # Claude Code
 ```
 
-Drop `--offline` to probe the server as well, and add `--json` for a machine-readable report. In a session, the `ov-memory-doctor` skill runs the doctor for the host it runs in. For Claude Code, `scripts/ov-memory-doctor.mjs` hands over to `hosts/claude-code/ov-memory-doctor.mjs`, taking the host from its argument (`claude-code`) or the environment.
+Drop `--offline` to probe the server as well, and add `--json` for a machine-readable report. In a session, the `vk-memory-doctor` skill runs the doctor for the host it runs in. For Claude Code, `scripts/vk-memory-doctor.mjs` hands over to `hosts/claude-code/vk-memory-doctor.mjs`, taking the host from its argument (`claude-code`) or the environment.
 
 ## Tests
 

@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
 # SPDX-License-Identifier: AGPL-3.0
-"""Task execution and temporary download storage for OVPack."""
+"""Task execution and temporary download storage for VKPack."""
 
 from __future__ import annotations
 
@@ -20,14 +20,14 @@ from vibeking.service.task_domain import DeletedTask, TaskPatch, TaskStatus
 from vibeking.service.task_tracker import get_task_tracker
 from vibeking.service.task_tracker_concurrency import run_to_completion
 from vibeking.service.task_work_index import bind_task_context, extract_task_metadata
-from vibeking.storage.ovpack.format import (
-    OVPACK_BUNDLE_KIND,
-    OVPACK_FORMAT_VERSION,
-    OVPACK_MANIFEST_FILENAME,
+from vibeking.storage.vkpack.format import (
+    VKPACK_BUNDLE_KIND,
+    VKPACK_FORMAT_VERSION,
+    VKPACK_MANIFEST_FILENAME,
     normalize_max_part_size,
     sha256_hex,
 )
-from vibeking.storage.ovpack.policy import validate_export_source_uri, validate_public_scope
+from vibeking.storage.vkpack.policy import validate_export_source_uri, validate_public_scope
 from vibeking.storage.pathlock_transfer import PathLockGuard
 from vibeking.storage.queuefs.named_queue import DequeueHandlerBase
 from vibeking.storage.queuefs.process_result import ProcessResult
@@ -62,7 +62,7 @@ def build_store_part_resolver(
     async def resolve_part(part_index: int) -> AsyncIterator[str]:
         if part_index < 1 or part_index > len(part_temp_file_ids):
             raise InvalidArgumentError(
-                "ovpack bundle part_temp_file_ids is missing requested part",
+                "vkpack bundle part_temp_file_ids is missing requested part",
                 details={"part_index": part_index, "provided": len(part_temp_file_ids)},
             )
         resolved = await store.resolve_for_consume(part_temp_file_ids[part_index - 1], ctx)
@@ -147,13 +147,13 @@ class PackTasks(DequeueHandlerBase):
                     await queue.enqueue(QueueManager.PACK, payload)
             except Exception:
                 if not await tracker.has_work(task.task_id, **owner):
-                    await tracker.fail(task.task_id, "Could not enqueue OVPack task", **owner)
+                    await tracker.fail(task.task_id, "Could not enqueue VKPack task", **owner)
                 raise
             return {"task_id": task.task_id, "status": "accepted"}
 
         if operation in _UPLOAD_OPERATIONS:
             if store is None:
-                raise NotInitializedError("OVPack upload storage")
+                raise NotInitializedError("VKPack upload storage")
             upload_ids = _upload_ids_from_args(args)
             async with store.hold_pack_uploads(upload_ids, ctx) as upload_leases:
                 return await run_to_completion(lambda: dispatch(upload_leases))
@@ -181,7 +181,7 @@ class PackTasks(DequeueHandlerBase):
             return {"task_id": task.task_id, **result}
         except Exception as exc:
             error = map_exception(exc)
-            message = str(error) if error else "OVPack task failed"
+            message = str(error) if error else "VKPack task failed"
             fail_result: dict[str, Any] = {"code": error.code if error else "INTERNAL"}
             if error and error.details:
                 fail_result["details"] = error.details
@@ -193,7 +193,7 @@ class PackTasks(DequeueHandlerBase):
             return ProcessResult.success()
         metadata = extract_task_metadata(data)
         if metadata is None:
-            return ProcessResult.failed("OVPack delivery has no task owner")
+            return ProcessResult.failed("VKPack delivery has no task owner")
         payload = data.get("data", data)
         if isinstance(payload, str):
             payload = json.loads(payload)
@@ -208,7 +208,7 @@ class PackTasks(DequeueHandlerBase):
         owner = {"account_id": ctx.account_id, "user_id": ctx.user.user_id}
         task = await tracker.get(task_id, **owner)
         if task is None:
-            return ProcessResult.failed("OVPack task is missing")
+            return ProcessResult.failed("VKPack task is missing")
         result = dict(task.result or {})
 
         async def record_write(uri: str, files_written: bool) -> None:
@@ -227,14 +227,14 @@ class PackTasks(DequeueHandlerBase):
                 **owner,
             )
             if not updated.is_applied:
-                raise FailedPreconditionError("Could not record OVPack write state.")
+                raise FailedPreconditionError("Could not record VKPack write state.")
             result.clear()
             result.update(next_result)
 
         try:
             if task.stage in {"writing", "files_written"}:
                 raise FailedPreconditionError(
-                    "OVPack write was interrupted; submit a fresh overwrite task to retry."
+                    "VKPack write was interrupted; submit a fresh overwrite task to retry."
                 )
             operation = payload["operation"]
             args = dict(payload["args"])
@@ -242,10 +242,10 @@ class PackTasks(DequeueHandlerBase):
             if operation in _UPLOAD_OPERATIONS:
                 store = self.upload_store
                 if store is None:
-                    raise NotInitializedError("OVPack upload storage")
+                    raise NotInitializedError("VKPack upload storage")
                 vfs = self._pack._ensure_initialized()
                 agfs = vfs._async_agfs
-                lock_path = vfs._uri_to_path("vibe://temp/.ovpack-write", ctx=ctx)
+                lock_path = vfs._uri_to_path("vibe://temp/.vkpack-write", ctx=ctx)
                 guard = PathLockGuard(agfs)
                 try:
                     await guard.acquire(lambda: agfs.pathlock_acquire_exact(lock_path))
@@ -256,9 +256,9 @@ class PackTasks(DequeueHandlerBase):
                         try:
                             part_resolver = build_store_part_resolver(store, part_ids, ctx)
                             apply_bundle = (
-                                self._pack.import_ovpack_bundle
+                                self._pack.import_vkpack_bundle
                                 if operation == "import"
-                                else self._pack.restore_ovpack_bundle
+                                else self._pack.restore_vkpack_bundle
                             )
                             uri = await apply_bundle(
                                 manifest_source.local_path,
@@ -275,9 +275,9 @@ class PackTasks(DequeueHandlerBase):
                         source = await store.resolve_for_consume(args.pop("temp_file_id"), ctx)
                         try:
                             apply_pack = (
-                                self._pack.import_ovpack
+                                self._pack.import_vkpack
                                 if operation == "import"
-                                else self._pack.restore_ovpack
+                                else self._pack.restore_vkpack
                             )
                             uri = await apply_pack(
                                 source.local_path, ctx=ctx, **write_callbacks, **args
@@ -293,13 +293,13 @@ class PackTasks(DequeueHandlerBase):
             return ProcessResult.success()
         except Exception as exc:
             error = (
-                InvalidArgumentError("Invalid OVPack ZIP archive.")
+                InvalidArgumentError("Invalid VKPack ZIP archive.")
                 if isinstance(exc, BadZipFile)
                 else map_exception(exc)
             )
             if error is None:
-                logger.exception("OVPack task failed task_id=%s", task_id)
-            message = str(error) if error else "OVPack task failed"
+                logger.exception("VKPack task failed task_id=%s", task_id)
+            message = str(error) if error else "VKPack task failed"
             result.update({"code": error.code if error else "INTERNAL"})
             if error and error.details:
                 result["details"] = error.details
@@ -308,7 +308,7 @@ class PackTasks(DequeueHandlerBase):
 
     @staticmethod
     def _archive_uri(task_id: str, ctx: RequestContext) -> str:
-        return f"vibe://temp/{ctx.user.user_space_name()}/ovpack/{task_id}"
+        return f"vibe://temp/{ctx.user.user_space_name()}/vkpack/{task_id}"
 
     async def _archive(
         self, task_id: str, operation: str, args: dict[str, Any], ctx: RequestContext
@@ -324,17 +324,17 @@ class PackTasks(DequeueHandlerBase):
                 return await self._archive_bundle(
                     task_id, operation, args, max_part_size, root, ctx
                 )
-            with tempfile.TemporaryDirectory(prefix="ovpack-") as directory:
+            with tempfile.TemporaryDirectory(prefix="vkpack-") as directory:
                 if operation == "export":
                     uri = args.pop("uri")
-                    filename = f"{uri.rstrip('/').rsplit('/', 1)[-1]}.ovpack"
-                    path = await self._pack.export_ovpack(
-                        uri, f"{directory}/archive.ovpack", ctx=ctx, **args
+                    filename = f"{uri.rstrip('/').rsplit('/', 1)[-1]}.vkpack"
+                    path = await self._pack.export_vkpack(
+                        uri, f"{directory}/archive.vkpack", ctx=ctx, **args
                     )
                 else:
-                    filename = "vibeking-backup.ovpack"
-                    path = await self._pack.backup_ovpack(
-                        f"{directory}/archive.ovpack", ctx=ctx, **args
+                    filename = "vibeking-backup.vkpack"
+                    path = await self._pack.backup_vkpack(
+                        f"{directory}/archive.vkpack", ctx=ctx, **args
                     )
                 size = await _write_file_chunks_to_vfs(vfs, path, root, ctx)
         except Exception:
@@ -363,7 +363,7 @@ class PackTasks(DequeueHandlerBase):
 
         if operation == "export":
             uri = args.pop("uri")
-            bundle_manifest = await self._pack.export_ovpack_bundle(
+            bundle_manifest = await self._pack.export_vkpack_bundle(
                 uri,
                 ctx=ctx,
                 max_part_size=max_part_size,
@@ -371,7 +371,7 @@ class PackTasks(DequeueHandlerBase):
                 **args,
             )
         else:
-            bundle_manifest = await self._pack.backup_ovpack_bundle(
+            bundle_manifest = await self._pack.backup_vkpack_bundle(
                 ctx=ctx,
                 max_part_size=max_part_size,
                 on_part_ready=on_part_ready,
@@ -381,11 +381,11 @@ class PackTasks(DequeueHandlerBase):
         manifest_bytes = json.dumps(
             bundle_manifest, ensure_ascii=False, sort_keys=True, indent=2
         ).encode("utf-8")
-        await vfs.write_file_bytes(f"{root}/{OVPACK_MANIFEST_FILENAME}", manifest_bytes, ctx=ctx)
+        await vfs.write_file_bytes(f"{root}/{VKPACK_MANIFEST_FILENAME}", manifest_bytes, ctx=ctx)
         total_size = sum(part["size"] for part in bundle_manifest["parts"]) + len(manifest_bytes)
         return {
-            "kind": OVPACK_BUNDLE_KIND,
-            "format_version": OVPACK_FORMAT_VERSION,
+            "kind": VKPACK_BUNDLE_KIND,
+            "format_version": VKPACK_FORMAT_VERSION,
             "bundle_id": bundle_manifest["bundle_id"],
             "root_name": bundle_manifest["root"]["name"],
             "max_part_size": bundle_manifest["max_part_size"],
@@ -394,7 +394,7 @@ class PackTasks(DequeueHandlerBase):
             "total_bytes": bundle_manifest["total_bytes"],
             "total_size": total_size,
             "manifest": {
-                "filename": OVPACK_MANIFEST_FILENAME,
+                "filename": VKPACK_MANIFEST_FILENAME,
                 "size": len(manifest_bytes),
                 "sha256": sha256_hex(manifest_bytes),
                 "download_path": f"/api/v1/pack/download/{task_id}/manifest",
@@ -412,13 +412,13 @@ class PackTasks(DequeueHandlerBase):
         tracker = get_task_tracker()
         task = await tracker.get(task_id, account_id=ctx.account_id, user_id=ctx.user.user_id)
         if task is None or task.task_type not in _ARCHIVE_TASK_TYPES:
-            raise NotFoundError(task_id, "OVPack task")
+            raise NotFoundError(task_id, "VKPack task")
         if task.task_type == "pack_backup" and ctx.role not in {Role.ROOT, Role.ADMIN}:
-            raise PermissionDeniedError("OVPack backups require ROOT or ADMIN role")
+            raise PermissionDeniedError("VKPack backups require ROOT or ADMIN role")
         if task.status != TaskStatus.COMPLETED or not task.result:
-            raise FailedPreconditionError("OVPack archive is available after the task completes.")
+            raise FailedPreconditionError("VKPack archive is available after the task completes.")
         if time.time() >= task.updated_at + tracker.TTL_COMPLETED:
-            raise NotFoundError(task_id, "OVPack archive")
+            raise NotFoundError(task_id, "VKPack archive")
         return task
 
     async def _stream_vfs_chunks(
@@ -438,9 +438,9 @@ class PackTasks(DequeueHandlerBase):
         self, task_id: str, ctx: RequestContext
     ) -> tuple[str, int, AsyncIterator[bytes]]:
         task = await self._load_completed_archive_task(task_id, ctx)
-        if task.result.get("kind") == OVPACK_BUNDLE_KIND:
+        if task.result.get("kind") == VKPACK_BUNDLE_KIND:
             raise InvalidArgumentError(
-                "Multi-part OVPack archives must be downloaded via manifest and part endpoints."
+                "Multi-part VKPack archives must be downloaded via manifest and part endpoints."
             )
         root = self._archive_uri(task_id, ctx)
         size = task.result["size"]
@@ -449,11 +449,11 @@ class PackTasks(DequeueHandlerBase):
 
     async def download_manifest(self, task_id: str, ctx: RequestContext) -> tuple[str, int, bytes]:
         task = await self._load_completed_archive_task(task_id, ctx)
-        if task.result.get("kind") != OVPACK_BUNDLE_KIND:
-            raise NotFoundError(f"{task_id}/manifest", "OVPack bundle manifest")
+        if task.result.get("kind") != VKPACK_BUNDLE_KIND:
+            raise NotFoundError(f"{task_id}/manifest", "VKPack bundle manifest")
         root = self._archive_uri(task_id, ctx)
         vfs = self._pack._ensure_initialized()
-        data = await vfs.read_file_bytes(f"{root}/{OVPACK_MANIFEST_FILENAME}", ctx=ctx)
+        data = await vfs.read_file_bytes(f"{root}/{VKPACK_MANIFEST_FILENAME}", ctx=ctx)
         manifest_meta = task.result["manifest"]
         return manifest_meta["filename"], len(data), data
 
@@ -461,12 +461,12 @@ class PackTasks(DequeueHandlerBase):
         self, task_id: str, part_index: int, ctx: RequestContext
     ) -> tuple[str, int, AsyncIterator[bytes]]:
         task = await self._load_completed_archive_task(task_id, ctx)
-        if task.result.get("kind") != OVPACK_BUNDLE_KIND:
-            raise NotFoundError(f"{task_id}/parts/{part_index}", "OVPack bundle part")
+        if task.result.get("kind") != VKPACK_BUNDLE_KIND:
+            raise NotFoundError(f"{task_id}/parts/{part_index}", "VKPack bundle part")
         parts = task.result.get("parts") or []
         part_info = next((item for item in parts if item.get("part_index") == part_index), None)
         if part_info is None:
-            raise NotFoundError(f"{task_id}/parts/{part_index}", "OVPack bundle part")
+            raise NotFoundError(f"{task_id}/parts/{part_index}", "VKPack bundle part")
         root = self._archive_uri(task_id, ctx)
         size = part_info["size"]
         stream = await self._stream_vfs_chunks(f"{root}/parts/{part_index}", size, ctx)

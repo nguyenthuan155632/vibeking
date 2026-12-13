@@ -3,7 +3,7 @@
 """
 ParserRouter: Route parsing requests between ParserRegistry and UnderstandingAPI.
 
-Routing is controlled by ov.conf (VibeKingConfig.parser_api).
+Routing is controlled by vk.conf (VibeKingConfig.parser_api).
 """
 
 from pathlib import Path
@@ -67,11 +67,11 @@ class ParserRouter:
         try:
             from vibeking_cli.utils.config.vibeking_config import get_vibeking_config
 
-            ov_config = get_vibeking_config()
+            vk_config = get_vibeking_config()
         except Exception:
             return False
 
-        parser_api = getattr(ov_config, "parser_api", None)
+        parser_api = getattr(vk_config, "parser_api", None)
         if not parser_api or not getattr(parser_api, "enable", False):
             return False
 

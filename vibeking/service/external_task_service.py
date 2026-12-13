@@ -113,7 +113,7 @@ class ExternalTaskProvider(Protocol):
 
     async def submit(
         self,
-        ov_task_id: str,
+        vk_task_id: str,
         payload: Mapping[str, Any],
         private_payload: Mapping[str, Any],
         connection: Mapping[str, Any],
@@ -151,7 +151,7 @@ class ExternalTaskProvider(Protocol):
 
 
 class ExternalTaskService:
-    """Own OV task state while registered providers perform the actual work."""
+    """Own VK task state while registered providers perform the actual work."""
 
     def __init__(self, *, credential_encryptor: Any = None) -> None:
         self.credential_encryptor = credential_encryptor

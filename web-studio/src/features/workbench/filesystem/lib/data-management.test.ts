@@ -3,11 +3,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   diffSnapshot,
   diffSnapshotWithCurrent,
-  exportOvpack,
-  importOvpack,
+  exportVkpack,
+  importVkpack,
   listSnapshots,
 } from '#/features/workbench/filesystem/lib/data-management'
-import type { OvClientAdapter } from '#/shared/api/ov-client/types'
+import type { VkClientAdapter } from '#/shared/api/vk-client/types'
 
 const mocks = vi.hoisted(() => ({
   get: vi.fn(),
@@ -16,11 +16,11 @@ const mocks = vi.hoisted(() => ({
   packImport: vi.fn(),
 }))
 
-vi.mock('#/shared/api/ov-client/index', () => ({
-  createOvClient: vi.fn(),
-  ovClient: { getOptions: vi.fn(), getConnection: vi.fn() },
-  normalizeOvClientError: (error: unknown) => error,
-  getOvResult: async (request: Promise<unknown>) => {
+vi.mock('#/shared/api/vk-client/index', () => ({
+  createVkClient: vi.fn(),
+  vkClient: { getOptions: vi.fn(), getConnection: vi.fn() },
+  normalizeVkClientError: (error: unknown) => error,
+  getVkResult: async (request: Promise<unknown>) => {
     const response = (await request) as { data?: { result?: unknown } }
     return response.data?.result
   },
@@ -32,7 +32,7 @@ const uri = 'vibe://resources/docs/'
 const signal = new AbortController().signal
 const source = {
   client: { get: mocks.get, post: mocks.post },
-} as unknown as OvClientAdapter
+} as unknown as VkClientAdapter
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -225,10 +225,10 @@ describe('data management API', () => {
     expect(result).toMatchObject({ missingBase: true, missingTarget: false })
   })
 
-  it('downloads binary OVPack and imports through the same source client', async () => {
+  it('downloads binary VKPack and imports through the same source client', async () => {
     const blob = new Blob(['pack'], { type: 'application/zip' })
     mocks.post.mockResolvedValue({ data: blob })
-    await expect(exportOvpack(source, uri, signal)).resolves.toBe(blob)
+    await expect(exportVkpack(source, uri, signal)).resolves.toBe(blob)
     expect(mocks.post).toHaveBeenCalledWith({
       url: '/api/v1/pack/export',
       body: { uri, include_vectors: false },
@@ -236,14 +236,14 @@ describe('data management API', () => {
       signal,
     })
 
-    const file = new File(['pack'], 'docs.ovpack')
+    const file = new File(['pack'], 'docs.vkpack')
     mocks.tempUpload.mockResolvedValue({
       data: { result: { temp_file_id: 'temp-1' } },
     })
     mocks.packImport.mockResolvedValue({
       data: { result: { uri: 'vibe://resources/docs/' } },
     })
-    await importOvpack(source, uri, file, 'fail', signal)
+    await importVkpack(source, uri, file, 'fail', signal)
     expect(mocks.tempUpload).toHaveBeenCalledWith({
       client: source.client,
       body: { file },

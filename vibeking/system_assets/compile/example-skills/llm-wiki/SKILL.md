@@ -101,7 +101,7 @@ tags: [topic-tag]
 ### Save Wiki pages
 
 Save every new or updated page, including `index.md`, through
-[`scripts/write_wiki.py`](scripts/write_wiki.py). For an OV-hosted skill, first
+[`scripts/write_wiki.py`](scripts/write_wiki.py). For a VK-hosted skill, first
 save the bundled script locally at the same relative path.
 
 Pass the complete Markdown page, including its trailing `CONFLICTS_CONTENT` block.

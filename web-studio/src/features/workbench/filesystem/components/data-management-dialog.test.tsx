@@ -6,7 +6,7 @@ import { toast } from 'sonner'
 import { afterEach, expect, it, vi } from 'vitest'
 
 import { DataManagementDialog } from '#/features/workbench/filesystem/components/data-management-dialog'
-import { importOvpack } from '#/features/workbench/filesystem/lib/data-management'
+import { importVkpack } from '#/features/workbench/filesystem/lib/data-management'
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -18,8 +18,8 @@ vi.mock('sonner', () => ({
 
 vi.mock('#/features/workbench/filesystem/lib/data-management', () => ({
   createDataManagementClient: () => ({ client: {} }),
-  exportOvpack: vi.fn(),
-  importOvpack: vi.fn(),
+  exportVkpack: vi.fn(),
+  importVkpack: vi.fn(),
   listSnapshots: vi.fn(),
 }))
 
@@ -27,7 +27,7 @@ afterEach(cleanup)
 
 it('shows a loading button, then closes and refreshes after a successful import', async () => {
   let completeImport!: (value: { uri: string }) => void
-  vi.mocked(importOvpack).mockReturnValueOnce(
+  vi.mocked(importVkpack).mockReturnValueOnce(
     new Promise((resolve) => {
       completeImport = resolve
     }),
@@ -49,7 +49,7 @@ it('shows a loading button, then closes and refreshes after a successful import'
   await user.click(screen.getByRole('tab', { name: 'importTab' }))
   await user.upload(
     screen.getByLabelText('chooseFile'),
-    new File(['sample'], 'project.ovpack'),
+    new File(['sample'], 'project.vkpack'),
   )
   await user.click(screen.getByRole('button', { name: 'importAction' }))
 
@@ -67,7 +67,7 @@ it('shows a loading button, then closes and refreshes after a successful import'
 })
 
 it('keeps the import tab open with the error and does not refresh on failure', async () => {
-  vi.mocked(importOvpack).mockRejectedValueOnce(new Error('Import failed'))
+  vi.mocked(importVkpack).mockRejectedValueOnce(new Error('Import failed'))
   const user = userEvent.setup()
   const onClose = vi.fn()
   const onChanged = vi.fn()
@@ -85,7 +85,7 @@ it('keeps the import tab open with the error and does not refresh on failure', a
   await user.click(screen.getByRole('tab', { name: 'importTab' }))
   await user.upload(
     screen.getByLabelText('chooseFile'),
-    new File(['sample'], 'project.ovpack'),
+    new File(['sample'], 'project.vkpack'),
   )
   await user.click(screen.getByRole('button', { name: 'importAction' }))
 
@@ -106,7 +106,7 @@ it('keeps the import tab open with the error and does not refresh on failure', a
   )
 })
 
-it('keeps the selected OVPack file while switching between import and export', async () => {
+it('keeps the selected VKPack file while switching between import and export', async () => {
   const user = userEvent.setup()
   render(
     <DataManagementDialog
@@ -129,10 +129,10 @@ it('keeps the selected OVPack file while switching between import and export', a
 
   await user.upload(
     screen.getByLabelText('chooseFile'),
-    new File(['sample'], 'project.ovpack', { type: 'application/zip' }),
+    new File(['sample'], 'project.vkpack', { type: 'application/zip' }),
   )
   expect(importButton.disabled).toBe(false)
-  expect(screen.getByText('project.ovpack')).toBeTruthy()
+  expect(screen.getByText('project.vkpack')).toBeTruthy()
   expect(screen.getByText('changeFile')).toBeTruthy()
 
   await user.click(screen.getByRole('tab', { name: 'exportTab' }))

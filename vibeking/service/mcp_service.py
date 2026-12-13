@@ -57,7 +57,7 @@ _CREDENTIAL_HEADER_RE = re.compile(
     r".*(?:api[-_]?key|token|secret|password|credential).*",
     re.IGNORECASE,
 )
-_PRIVACY_PLACEHOLDER_RE = re.compile(r"\{\{[ \t]*ov_privacy:[^{}\r\n]*\}\}")
+_PRIVACY_PLACEHOLDER_RE = re.compile(r"\{\{[ \t]*vk_privacy:[^{}\r\n]*\}\}")
 _TOOL_URI_RE = re.compile(
     r"^vibe://(?P<scope>agent|user/[^/]+)/tools/"
     r"(?P<server>[A-Za-z0-9_-]{1,64})/"
@@ -296,7 +296,7 @@ class MCPService:
         values: dict[str, str] = {}
         find_matches = prepare_privacy_extractor()
         for header, value in headers.items():
-            sensitive = "ov_privacy:" not in value and bool(
+            sensitive = "vk_privacy:" not in value and bool(
                 _CREDENTIAL_HEADER_RE.fullmatch(header) or find_matches(value)
             )
             prepared[header] = cls._prepare_credential_value(
@@ -317,9 +317,9 @@ class MCPService:
         *,
         sensitive: bool,
     ) -> str:
-        if "ov_privacy:" in value:
+        if "vk_privacy:" in value:
             placeholders = list(_PRIVACY_PLACEHOLDER_RE.finditer(value))
-            if len(placeholders) != value.count("ov_privacy:"):
+            if len(placeholders) != value.count("vk_privacy:"):
                 raise InvalidArgumentError("Invalid MCP Privacy credential reference")
             return _PRIVACY_PLACEHOLDER_RE.sub(
                 lambda match: cls._relative_header_reference(
@@ -346,7 +346,7 @@ class MCPService:
         for name, value in params.items():
             sensitive = (
                 bool(value)
-                and "ov_privacy:" not in value
+                and "vk_privacy:" not in value
                 and bool(
                     name.lower() == "key"
                     or _CREDENTIAL_HEADER_RE.fullmatch(name)
@@ -364,13 +364,13 @@ class MCPService:
     @staticmethod
     def _relative_header_reference(reference: PrivacyFieldReference) -> str:
         return (
-            f"{{{{ov_privacy:vibe://~/privacy/{quote(reference.category, safe='')}/"
+            f"{{{{vk_privacy:vibe://~/privacy/{quote(reference.category, safe='')}/"
             f"{quote(reference.target_key, safe='')}#/values/{quote(reference.field, safe='')}}}}}"
         )
 
     @staticmethod
     def _parse_header_reference(value: str, ctx: RequestContext) -> PrivacyFieldReference:
-        selector = value[2:-2].strip().removeprefix("ov_privacy:")
+        selector = value[2:-2].strip().removeprefix("vk_privacy:")
         reference = parse_privacy_field_selector(
             selector if selector.startswith("vibe://") else value,
             current_user_id=ctx.user.user_id,
@@ -453,7 +453,7 @@ class MCPService:
         chunks: list[str] = []
         cursor = 0
         placeholders = list(_PRIVACY_PLACEHOLDER_RE.finditer(template))
-        if len(placeholders) != template.count("ov_privacy:"):
+        if len(placeholders) != template.count("vk_privacy:"):
             raise InvalidArgumentError("Invalid MCP Privacy credential reference")
         for placeholder in placeholders:
             reference = self._parse_header_reference(placeholder.group(), ctx)
