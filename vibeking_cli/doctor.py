@@ -110,7 +110,7 @@ def check_config() -> tuple[bool, str, Optional[str]]:
     # Validate the parsed config the same way the server does on startup, so
     # `doctor` reports unknown or invalid fields instead of passing a config
     # that would actually fail to load on `vibeking-server` startup (#2373).
-    from vibeking_cli.utils.config.vibe_king_config import VibeKingConfig
+    from vibeking_cli.utils.config.vibeking_config import VibeKingConfig
 
     try:
         VibeKingConfig.from_dict(data)

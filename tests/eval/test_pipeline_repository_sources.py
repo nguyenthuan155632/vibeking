@@ -11,9 +11,9 @@ from vibeking.eval.ragas.pipeline import RAGQueryPipeline
 @pytest.mark.parametrize(
     "url",
     [
-        "https://git.vibeking.invalid/vibe-king.git",
+        "https://git.vibeking.invalid/vibeking.git",
         "git@github.com:volcengine/VibeKing.git",
-        "ssh://git@git.vibeking.invalid/vibe-king.git",
+        "ssh://git@git.vibeking.invalid/vibeking.git",
         "git://example.org/team/repo.git",
     ],
 )
@@ -27,7 +27,7 @@ def test_add_code_repos_forwards_git_url(url):
 
 
 def test_add_code_repos_preserves_input_order_and_skips_missing_paths(tmp_path):
-    url = "https://git.vibeking.invalid/vibe-king.git"
+    url = "https://git.vibeking.invalid/vibeking.git"
     pipeline = RAGQueryPipeline()
     pipeline._client = Mock()
     pipeline._client.add_resource.side_effect = [
@@ -50,7 +50,7 @@ def test_add_documents_keeps_local_path_handling(tmp_path):
     pipeline._client.add_resource.return_value = {"root_uri": "vibe://resources/local"}
 
     roots = pipeline.add_documents(
-        [str(tmp_path), tmp_path / "missing", "https://git.vibeking.invalid/vibe-king.git"]
+        [str(tmp_path), tmp_path / "missing", "https://git.vibeking.invalid/vibeking.git"]
     )
 
     assert roots == ["vibe://resources/local"]

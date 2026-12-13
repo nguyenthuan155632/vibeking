@@ -158,7 +158,7 @@ The doctor is `hosts/claude-code/ov-memory-doctor.mjs`; `scripts/ov-memory-docto
 | Doctor finding | Meaning | Action |
 |---|---|---|
 | `plugin disabled — every hook exits immediately` | No parseable config, `VIBEKING_MEMORY_ENABLED=0`, or `claude_code.enabled: false` in ov.conf | Fix the reason it names. Fresh machine: create `~/.vibeking/ovcli.conf` (`chmod 600`) with `{"url": "http://127.0.0.1:1933"}` for a local server, plus `api_key` when the server asks for one. |
-| `not registered in installed_plugins.json` / `claude plugin list does not show …` | Plugin never installed (a `claude --plugin-dir` session loads it without registering it), or installed under an old id | `claude plugin marketplace add <vibe-king checkout>/examples/agent-hook-plugin && claude plugin install vibeking-memory@vibeking`. |
+| `not registered in installed_plugins.json` / `claude plugin list does not show …` | Plugin never installed (a `claude --plugin-dir` session loads it without registering it), or installed under an old id | `claude plugin marketplace add <vibeking checkout>/examples/agent-hook-plugin && claude plugin install vibeking-memory@vibeking`. |
 | `plugin is disabled in ~/.claude/settings.json` | Installed but `enabledPlugins` is false/missing | `claude plugin enable vibeking-memory@vibeking`, restart Claude Code. |
 | `marketplace 'vibeking' … missing directory` / registered as a file | The checkout moved, or a file-type marketplace (fails `marketplace update` with EISDIR) | `claude plugin marketplace remove vibeking`, then add the checkout's `examples/agent-hook-plugin` directory and install again (row above). |
 | `no skills/ directory in this plugin copy` / registered version behind the repo | Stale version-keyed cache; `claude plugin update` is a no-op when the version string did not change | `claude plugin marketplace update vibeking && claude plugin uninstall vibeking-memory@vibeking && claude plugin install vibeking-memory@vibeking`. |
@@ -178,4 +178,4 @@ The doctor is `hosts/claude-code/ov-memory-doctor.mjs`; `scripts/ov-memory-docto
 
 ## Links
 
-- Source: <https://github.com/nguyenthuan155632/vibe-king>
+- Source: <https://github.com/nguyenthuan155632/vibeking>

@@ -333,7 +333,7 @@ class TestOutputLanguageOverride:
         from vibeking.server.identity import RequestContext, Role
         from vibeking.storage.queuefs.semantic_processor import SemanticProcessor
         from vibeking_cli.session.user_id import UserIdentifier
-        from vibeking_cli.utils.config.vibe_king_config import VibeKingConfig
+        from vibeking_cli.utils.config.vibeking_config import VibeKingConfig
 
         cluster = VibeKingConfig.from_dict({"output_language_override": "en"})
         monkeypatch.setattr("vibeking.config.binding.get_vibeking_config", lambda: cluster)

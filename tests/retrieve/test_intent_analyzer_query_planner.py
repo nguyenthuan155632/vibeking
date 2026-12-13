@@ -3,7 +3,7 @@ import pytest
 from vibeking.retrieve import intent_analyzer as intent_module
 from vibeking.retrieve.intent_analyzer import IntentAnalyzer
 from vibeking_cli.retrieve.types import ContextType
-from vibeking_cli.utils.config.vibe_king_config import VibeKingConfig
+from vibeking_cli.utils.config.vibeking_config import VibeKingConfig
 
 
 class RecordingModel:

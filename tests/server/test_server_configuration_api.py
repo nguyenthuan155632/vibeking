@@ -21,7 +21,7 @@ from vibeking.server.config import ServerConfig
 from vibeking.server.dependencies import set_service
 from vibeking.server.restart import RestartController, RestartRecovery
 from vibeking_cli.utils.config import get_vibeking_config
-from vibeking_cli.utils.config.vibe_king_config import VibeKingConfig, VibeKingConfigSingleton
+from vibeking_cli.utils.config.vibeking_config import VibeKingConfig, VibeKingConfigSingleton
 
 URL = "/api/v1/admin/configuration"
 RESTART = "/api/v1/admin/restart"

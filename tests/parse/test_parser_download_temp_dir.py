@@ -1,7 +1,7 @@
 import httpx
 
 from vibeking.parse.accessors.http_accessor import HTTPAccessor
-from vibeking_cli.utils.config.vibe_king_config import VibeKingConfig
+from vibeking_cli.utils.config.vibeking_config import VibeKingConfig
 
 
 async def test_http_download_uses_configured_temporary_directory(tmp_path, monkeypatch):

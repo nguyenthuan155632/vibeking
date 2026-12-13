@@ -156,7 +156,7 @@ class TestGitAccessor:
     @pytest.fixture(autouse=True)
     def _patch_config(self):
         with patch(
-            "vibeking_cli.utils.config.vibe_king_config.VibeKingConfigSingleton.get_instance",
+            "vibeking_cli.utils.config.vibeking_config.VibeKingConfigSingleton.get_instance",
             side_effect=_mock_config,
         ):
             yield

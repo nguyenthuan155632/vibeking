@@ -17,7 +17,7 @@ from vibeking_cli.utils.config import (
     VIBEKING_CONFIG_ENV,
     VIBEKING_PROMPT_TEMPLATES_DIR_ENV,
 )
-from vibeking_cli.utils.config.vibe_king_config import VibeKingConfigSingleton
+from vibeking_cli.utils.config.vibeking_config import VibeKingConfigSingleton
 
 
 def _write_template(templates_dir: Path, content: str) -> None:

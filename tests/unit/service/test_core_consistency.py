@@ -11,7 +11,7 @@ import pytest
 from vibeking.scheduling.expiry.config import ExpiryConfig
 from vibeking.service.core import VibeKingService
 from vibeking.storage.queuefs import get_queue_manager
-from vibeking_cli.utils.config.vibe_king_config import (
+from vibeking_cli.utils.config.vibeking_config import (
     VibeKingConfigSingleton,
 )
 from vibeking_cli.utils.config.vlm_config import VLMConfig

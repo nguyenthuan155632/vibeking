@@ -25,7 +25,7 @@ def load_expiry_config(path: Path):
     """Load the aggregate config and validate expiry publisher requirements."""
     from vibeking.server.config import TTLAdapterConfig
     from vibeking_cli.utils.config.config_loader import expand_config_environment
-    from vibeking_cli.utils.config.vibe_king_config import VibeKingConfig
+    from vibeking_cli.utils.config.vibeking_config import VibeKingConfig
 
     raw = json.loads(expand_config_environment(path.expanduser().read_text(encoding="utf-8-sig")))
     config = VibeKingConfig.from_dict(raw)

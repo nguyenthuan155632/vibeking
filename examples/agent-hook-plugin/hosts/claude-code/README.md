@@ -1,6 +1,6 @@
 # VibeKing Context Plugin for Claude Code
 
-Persistent context for Claude Code, powered by [VibeKing](https://github.com/nguyenthuan155632/vibe-king). Recall happens automatically before every prompt and capture after every turn; the model does not need to call any MCP tool.
+Persistent context for Claude Code, powered by [VibeKing](https://github.com/nguyenthuan155632/vibeking). Recall happens automatically before every prompt and capture after every turn; the model does not need to call any MCP tool.
 
 This README covers installing the plugin and what only the Claude Code integration has. Recall, capture, commits, session-start context, the offline queue and every setting are shared with Cursor; see the [plugin README](../../README.md) and [DESIGN.md](../../DESIGN.md).
 
@@ -119,7 +119,7 @@ The plugin renders a one-line status of VibeKing under your Claude Code input bo
 }
 ```
 
-The command looks the installed plugin up on every run, so it follows reinstalls. When you load the checkout with `--plugin-dir`, name the checkout's own file: `node "/path/to/vibe-king/examples/agent-hook-plugin/scripts/statusline.mjs"`.
+The command looks the installed plugin up on every run, so it follows reinstalls. When you load the checkout with `--plugin-dir`, name the checkout's own file: `node "/path/to/vibeking/examples/agent-hook-plugin/scripts/statusline.mjs"`.
 
 Examples:
 
@@ -279,4 +279,4 @@ agent-hook-plugin/
 
 ## License
 
-Apache-2.0, same as [VibeKing](https://github.com/nguyenthuan155632/vibe-king).
+Apache-2.0, same as [VibeKing](https://github.com/nguyenthuan155632/vibeking).

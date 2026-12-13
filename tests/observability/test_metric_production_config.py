@@ -15,7 +15,7 @@ from vibeking.config.config_file import preview_config_file
 from vibeking.observability.events import ObservabilityEvent, try_publish_event
 from vibeking.observability.reporting import runtime
 from vibeking.server.config import load_server_config
-from vibeking_cli.utils.config.vibe_king_config import (
+from vibeking_cli.utils.config.vibeking_config import (
     VibeKingConfig,
     VibeKingConfigSingleton,
 )

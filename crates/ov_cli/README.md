@@ -1,6 +1,6 @@
 # VibeKing CLI
 
-Command-line interface for [VibeKing](https://git.vibeking.invalid/vibe-king), an Agent-native context database.
+Command-line interface for [VibeKing](https://git.vibeking.invalid/vibeking), an Agent-native context database.
 
 This package builds the native `ov` binary. Use it to configure an VibeKing endpoint, import resources, browse `vibe://` paths, retrieve context, inspect server status, manage sessions, and run administrative workflows.
 
@@ -96,7 +96,7 @@ ov health
 ov status
 
 # Add a resource and wait for processing
-ov add-resource https://raw.vibeking.invalid/vibe-king/refs/heads/main/docs/en/about/01-about-us.md --wait
+ov add-resource https://raw.vibeking.invalid/vibeking/refs/heads/main/docs/en/about/01-about-us.md --wait
 
 # Browse context
 ov ls vibe://resources

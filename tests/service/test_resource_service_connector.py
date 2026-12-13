@@ -73,7 +73,7 @@ class _RoutingVFS(SimpleNamespace):
 
 @pytest.fixture
 def connector_config(monkeypatch):
-    import vibeking_cli.utils.config.vibe_king_config as config_module
+    import vibeking_cli.utils.config.vibeking_config as config_module
 
     config = SimpleNamespace(
         enable=True,

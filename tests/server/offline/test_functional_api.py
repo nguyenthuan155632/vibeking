@@ -18,7 +18,7 @@ async def test_startup_requires_complete_models(temp_dir, monkeypatch, enable_de
     from tests.server.conftest import _install_fake_embedder
     from vibeking.server.runtime import _validate_startup_models
     from vibeking.service.core import VibeKingService
-    from vibeking_cli.utils.config.vibe_king_config import VibeKingConfigSingleton
+    from vibeking_cli.utils.config.vibeking_config import VibeKingConfigSingleton
 
     _install_fake_embedder(monkeypatch)
     VibeKingConfigSingleton.reset_instance()

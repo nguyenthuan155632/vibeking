@@ -30,7 +30,7 @@ Suppose the user imports the `VibeKing` repository:
 
 ```python
 client.add_resource(
-    "https://git.vibeking.invalid/vibe-king",
+    "https://git.vibeking.invalid/vibeking",
     to="vibe://resources/github/example-org/example-repo"
 )
 ```
@@ -114,7 +114,7 @@ The parser follows the V5.0 asynchronous processing architecture:
 ```python
 # Import a code repository
 client.add_resource(
-    "https://git.vibeking.invalid/vibe-king",
+    "https://git.vibeking.invalid/vibeking",
     to="vibe://resources/github/example-org/example-repo",
     reason="Import the VibeKing source code as a reference"
 )

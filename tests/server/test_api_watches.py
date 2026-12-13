@@ -15,7 +15,7 @@ from vibeking.resource.watch_manager import WatchManager
 from vibeking.resource.watch_types import WatchRunResult
 from vibeking.server.routers.watches import UpdateWatchRequest
 from vibeking.service.resource_service import ResourceService
-from vibeking_cli.utils.config.vibe_king_config import (
+from vibeking_cli.utils.config.vibeking_config import (
     VibeKingConfig,
     VibeKingConfigSingleton,
 )

@@ -7,7 +7,7 @@ from __future__ import annotations
 from vibeking.config.account_config import AccountConfig
 from vibeking.config.manager import RuntimeConfigManager
 from vibeking_cli.utils.config import get_vibeking_config
-from vibeking_cli.utils.config.vibe_king_config import VibeKingConfig
+from vibeking_cli.utils.config.vibeking_config import VibeKingConfig
 
 
 async def get_output_language_override(

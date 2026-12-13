@@ -36,7 +36,7 @@ from vibeking.server.identity import RequestContext, Role
 from vibeking.server.user_config import patch_user_config
 from vibeking.utils.token_estimation import estimate_text_tokens
 from vibeking_cli.session.user_id import UserIdentifier
-from vibeking_cli.utils.config.vibe_king_config import VibeKingConfig
+from vibeking_cli.utils.config.vibeking_config import VibeKingConfig
 
 USER_ROOT = "vibe://user/test_user"
 SKILLS_ROOT = f"{USER_ROOT}/skills"

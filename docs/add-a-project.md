@@ -8,7 +8,7 @@ Cursor. All commands run on your own machine.
 1. The server is running and healthy:
 
    ```bash
-   cd /path/to/vibe-king
+   cd /path/to/vibeking
    .venv/bin/vibeking-server        # leave it running in its own terminal
    .venv/bin/ov status              # in another terminal
    ```
@@ -16,7 +16,7 @@ Cursor. All commands run on your own machine.
 2. `ov` is on your path (add this line to `~/.zshrc`):
 
    ```bash
-   alias ov=/path/to/vibe-king/.venv/bin/ov
+   alias ov=/path/to/vibeking/.venv/bin/ov
    ```
 
 3. The plugin knows where the server is (once per machine):
@@ -97,7 +97,7 @@ the embedding queue is empty.
 
 ## 5. Connect Claude Code or Cursor
 
-From the vibe-king directory:
+From the vibeking directory:
 
 ```bash
 # Claude Code

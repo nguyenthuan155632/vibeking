@@ -94,14 +94,14 @@ class TestGitConfigValidation:
 
 
 class TestGitConfigOnVibeKingConfig:
-    def test_vibe_king_config_has_git_field_with_default(self):
+    def test_vibeking_config_has_git_field_with_default(self):
         cfg = VibeKingConfig(storage={"workspace": "/tmp/x"})
         assert isinstance(cfg.git, GitConfig)
         assert cfg.git.enabled is True
         assert cfg.git.backend == "local"
         assert isinstance(cfg.git.local, GitLocalConfig)
 
-    def test_vibe_king_config_accepts_git_section(self):
+    def test_vibeking_config_accepts_git_section(self):
         cfg = VibeKingConfig(
             storage={"workspace": "/tmp/x"},
             git={
@@ -113,7 +113,7 @@ class TestGitConfigOnVibeKingConfig:
         assert cfg.git.enabled is True
         assert cfg.git.local.base_dir == "/tmp/g"
 
-    def test_vibe_king_config_accepts_nested_snapshot_log_section(self):
+    def test_vibeking_config_accepts_nested_snapshot_log_section(self):
         """Verify ov.conf JSON accepts git.snapshot.log as the SnapshotLog config path."""
         cfg = VibeKingConfig(
             storage={"workspace": "/tmp/x"},
@@ -138,7 +138,7 @@ class TestGitConfigOnVibeKingConfig:
 
     def test_git_config_round_trip_via_config_file(self, tmp_path):
         """Round-trip the new `git` section through the runtime JSON file loader."""
-        from vibeking_cli.utils.config.vibe_king_config import (
+        from vibeking_cli.utils.config.vibeking_config import (
             VibeKingConfigSingleton,
         )
 

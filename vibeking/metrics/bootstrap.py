@@ -58,7 +58,7 @@ from vibeking.metrics.datasources.probes import (
 from vibeking.metrics.datasources.queue import QueuePipelineStateDataSource
 from vibeking.metrics.datasources.ragfs import RagfsMetricDataSource
 from vibeking.metrics.datasources.task import TaskStateDataSource
-from vibeking_cli.utils.config.vibe_king_config import get_vibeking_config
+from vibeking_cli.utils.config.vibeking_config import get_vibeking_config
 
 
 def create_default_collector_manager(*, app=None, service=None) -> CollectorManager:

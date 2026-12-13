@@ -16,7 +16,7 @@ from vibeking.scheduling.expiry.config import ExpiryConfig
 from vibeking.server.config import ServerConfig
 from vibeking.utils.agfs_utils import resolve_queuefs_mount_point
 from vibeking_cli.utils.config.storage_config import StorageConfig
-from vibeking_cli.utils.config.vibe_king_config import VibeKingConfigSingleton
+from vibeking_cli.utils.config.vibeking_config import VibeKingConfigSingleton
 
 
 def test_main_uses_the_configured_host_and_port(monkeypatch, capsys):

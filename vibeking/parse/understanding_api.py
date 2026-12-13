@@ -47,7 +47,7 @@ from vibeking.server.dependencies import get_server_config
 from vibeking.storage.vibe_fs import get_vibe_fs
 from vibeking.utils.zip_safe import normalize_zip_filenames, safe_extract_zip
 from vibeking_cli.exceptions import InvalidArgumentError
-from vibeking_cli.utils.config.vibe_king_config import ParserApiConfig
+from vibeking_cli.utils.config.vibeking_config import ParserApiConfig
 from vibeking_cli.utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -71,7 +71,7 @@ class UnderstandingAPI(BaseParser):
 
     def __init__(self, parser_api: Optional[ParserApiConfig] = None):
         if parser_api is None:
-            from vibeking_cli.utils.config.vibe_king_config import get_vibeking_config
+            from vibeking_cli.utils.config.vibeking_config import get_vibeking_config
 
             parser_api = get_vibeking_config().parser_api
         raw_host = (parser_api.host or "").rstrip("/")

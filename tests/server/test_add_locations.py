@@ -8,7 +8,7 @@ import pytest
 
 from vibeking.server.config import AddTargetsConfig, UserConfig, load_server_config
 from vibeking_cli.utils.config import VIBEKING_CONFIG_ENV
-from vibeking_cli.utils.config.vibe_king_config import VibeKingConfigSingleton
+from vibeking_cli.utils.config.vibeking_config import VibeKingConfigSingleton
 
 
 @pytest.fixture(autouse=True)

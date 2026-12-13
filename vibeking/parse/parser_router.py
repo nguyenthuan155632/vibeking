@@ -19,7 +19,7 @@ from vibeking_cli.exceptions import InvalidArgumentError
 from vibeking_cli.utils.logger import get_logger
 
 if TYPE_CHECKING:
-    from vibeking_cli.utils.config.vibe_king_config import ParserApiConfig
+    from vibeking_cli.utils.config.vibeking_config import ParserApiConfig
 
 logger = get_logger(__name__)
 
@@ -41,7 +41,7 @@ class ParserRouter:
     def understanding_api_enabled(self) -> bool:
         """Return whether the external parser is enabled."""
         try:
-            from vibeking_cli.utils.config.vibe_king_config import get_vibeking_config
+            from vibeking_cli.utils.config.vibeking_config import get_vibeking_config
 
             parser_api = getattr(get_vibeking_config(), "parser_api", None)
         except Exception:
@@ -65,7 +65,7 @@ class ParserRouter:
             return False
 
         try:
-            from vibeking_cli.utils.config.vibe_king_config import get_vibeking_config
+            from vibeking_cli.utils.config.vibeking_config import get_vibeking_config
 
             ov_config = get_vibeking_config()
         except Exception:

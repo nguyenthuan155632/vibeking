@@ -129,7 +129,7 @@ async def readiness_check(request: Request):
         getattr(embedding, mode, None) is not None for mode in ("dense", "sparse", "hybrid")
     ):
         try:
-            from vibeking_cli.utils.config.vibe_king_config import VibeKingConfigSingleton
+            from vibeking_cli.utils.config.vibeking_config import VibeKingConfigSingleton
             from vibeking_cli.utils.ollama import check_ollama_running, detect_ollama_in_config
 
             ov_config = VibeKingConfigSingleton.get_instance()

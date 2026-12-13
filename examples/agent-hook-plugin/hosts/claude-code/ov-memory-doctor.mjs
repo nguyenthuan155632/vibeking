@@ -81,7 +81,7 @@ function checkInstall(report, { cliOnPath }) {
   const inCache = PLUGIN_ROOT.includes(`${join(".claude", "plugins", "cache")}`);
   report.info(`running from ${homeShort(PLUGIN_ROOT)} (version ${version}, ${inCache ? "installed copy" : "checkout"})`);
   // From a checkout the plugin directory is its own local marketplace.
-  const install = `claude plugin marketplace add ${inCache ? "<vibe-king checkout>/examples/agent-hook-plugin" : homeShort(PLUGIN_ROOT)} && claude plugin install ${PLUGIN_ID}`;
+  const install = `claude plugin marketplace add ${inCache ? "<vibeking checkout>/examples/agent-hook-plugin" : homeShort(PLUGIN_ROOT)} && claude plugin install ${PLUGIN_ID}`;
   const sessionOnly = inCache ? "" : `until then it loads only in sessions started with: claude --plugin-dir ${homeShort(PLUGIN_ROOT)}`;
 
   const missing = REQUIRED_PLUGIN_FILES.filter((rel) => !existsPath(join(PLUGIN_ROOT, rel)));

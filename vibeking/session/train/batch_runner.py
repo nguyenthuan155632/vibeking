@@ -46,7 +46,7 @@ from vibeking.session.train.domain import (
 from vibeking.session.train.pipeline import OfflinePolicyOptimizationPipeline
 from vibeking.telemetry import tracer
 from vibeking_cli.client.http import AsyncHTTPClient
-from vibeking_cli.utils.config.vibe_king_config import VibeKingConfigSingleton
+from vibeking_cli.utils.config.vibeking_config import VibeKingConfigSingleton
 
 
 @dataclass(slots=True)

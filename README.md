@@ -1,4 +1,4 @@
-# vibe-king
+# vibeking
 
 A local context database for AI agents. It keeps knowledge, memory and skills in
 one virtual filesystem under `vibe://`, with summaries and semantic search (RAG).

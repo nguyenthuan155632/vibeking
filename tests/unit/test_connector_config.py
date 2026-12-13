@@ -4,7 +4,7 @@
 
 import pytest
 
-from vibeking_cli.utils.config.vibe_king_config import ConnectorConfig, VibeKingConfig
+from vibeking_cli.utils.config.vibeking_config import ConnectorConfig, VibeKingConfig
 
 
 def test_connector_config_is_opt_in_and_tos_only_by_default():

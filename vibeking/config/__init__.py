@@ -34,7 +34,7 @@ from vibeking.config.source import (
     register_config_source,
 )
 from vibeking.config.validate import ConfigPatchError, validate_patch
-from vibeking_cli.utils.config.vibe_king_config import RuntimeConfigSettings
+from vibeking_cli.utils.config.vibeking_config import RuntimeConfigSettings
 
 __all__ = [
     "AccountConfig",

@@ -112,7 +112,7 @@ function reinstallHint() {
   const beside = join(PLUGIN_ROOT, "scripts", "install.mjs");
   const script = source
     ? homeShort(join(source, "scripts", "install.mjs"))
-    : existsPath(beside) ? homeShort(beside) : "<vibe-king checkout>/examples/agent-hook-plugin/scripts/install.mjs";
+    : existsPath(beside) ? homeShort(beside) : "<vibeking checkout>/examples/agent-hook-plugin/scripts/install.mjs";
   return `node ${script} ${CLIENT}`;
 }
 

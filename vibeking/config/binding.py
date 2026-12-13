@@ -33,7 +33,7 @@ from vibeking.config.vector import (
 from vibeking.pyagfs import AsyncAGFSClient
 from vibeking_cli.utils.config import get_vibeking_config, set_vibeking_config
 from vibeking_cli.utils.config.config_utils import warn_unknown_config_fields
-from vibeking_cli.utils.config.vibe_king_config import VibeKingConfig, RuntimeConfigSettings
+from vibeking_cli.utils.config.vibeking_config import VibeKingConfig, RuntimeConfigSettings
 from vibeking_cli.utils.logger import get_logger
 
 logger = get_logger(__name__)

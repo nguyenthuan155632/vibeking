@@ -15,7 +15,7 @@ from vibeking.config.manager import ConfigChangeEvent, RuntimeConfigManager
 from vibeking.config.scope import ScopeKind
 from vibeking.models.vlm.token_usage import TokenUsageTracker
 from vibeking_cli.utils.config import get_vibeking_config
-from vibeking_cli.utils.config.vibe_king_config import VibeKingConfig
+from vibeking_cli.utils.config.vibeking_config import VibeKingConfig
 from vibeking_cli.utils.config.vlm_config import VLMConfig
 
 VLMRole = Literal["vlm", "query_planner"]

@@ -9,7 +9,7 @@ from typing import Any
 
 from vibeking.config.account_config import AccountConfig
 from vibeking.config.manager import AccountConfigView
-from vibeking_cli.utils.config.vibe_king_config import VibeKingConfig
+from vibeking_cli.utils.config.vibeking_config import VibeKingConfig
 from vibeking_cli.utils.config.parser_config import FeishuConfig
 
 _ACCOUNT_FEISHU_FIELDS = (

@@ -26,7 +26,7 @@ def _is_configured_connector_source(source: str) -> bool:
     """Return whether Connector is enabled for the detected source type."""
     try:
         from vibeking.connector.routing import detect_connector_add_type
-        from vibeking_cli.utils.config.vibe_king_config import get_vibeking_config
+        from vibeking_cli.utils.config.vibeking_config import get_vibeking_config
 
         config = get_vibeking_config().connector
         if not config.enable:

@@ -12,7 +12,7 @@ from sqlalchemy.exc import IntegrityError
 
 from vibeking.resource.watch_store_sqlite import SQLiteWatchStore
 from vibeking.resource.watch_types import WatchPatch, WatchRunResult, WatchTask
-from vibeking_cli.utils.config.vibe_king_config import VibeKingConfig
+from vibeking_cli.utils.config.vibeking_config import VibeKingConfig
 from vibeking_cli.utils.config.storage_config import StorageConfig, WatchStoreConfig
 from tests.resource.test_watch_process import probe
 from tests.resource.test_watch_store import ENCRYPTION_KEY, OWNER, create

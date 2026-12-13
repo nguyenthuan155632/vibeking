@@ -414,7 +414,7 @@ class TestAddResourceArgs:
         watch_vfs,
     ):
         from vibeking.resource.feishu_watch_auth import FeishuRefreshedToken
-        from vibeking_cli.utils.config import vibe_king_config as config_module
+        from vibeking_cli.utils.config import vibeking_config as config_module
 
         config = config_module.ConnectorConfig(auth="https://connector.example/oauth/access_token")
         monkeypatch.setattr(
@@ -1435,7 +1435,7 @@ async def test_external_feishu_auth_survives_queue_and_multiple_watches(
     from vibeking.connector import auth
     from vibeking.connector.client import ConnectorClient
     from vibeking_cli.exceptions import InternalError
-    from vibeking_cli.utils.config import vibe_king_config as config_module
+    from vibeking_cli.utils.config import vibeking_config as config_module
 
     config = config_module.ConnectorConfig(auth="https://connector.example/oauth/access_token")
     monkeypatch.setattr(

@@ -43,7 +43,7 @@ from vibeking_cli.exceptions import (
     NotFoundError,
     PermissionDeniedError,
 )
-from vibeking_cli.utils.config.vibe_king_config import CompileApiConfig
+from vibeking_cli.utils.config.vibeking_config import CompileApiConfig
 from tests.test_task_tracker import _FakeAgfs
 
 SOURCE = "vibe://resources/source"

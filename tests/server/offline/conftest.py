@@ -10,7 +10,7 @@ import httpx
 import pytest
 import pytest_asyncio
 
-from vibeking_cli.utils.config.vibe_king_config import VibeKingConfigSingleton
+from vibeking_cli.utils.config.vibeking_config import VibeKingConfigSingleton
 
 
 @pytest.fixture

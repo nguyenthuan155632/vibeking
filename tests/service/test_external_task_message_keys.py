@@ -17,7 +17,7 @@ from vibeking.service.task_tracker import TaskTracker
 from vibeking.storage.queuefs.queue_manager import QueueManager
 from vibeking_cli.session.user_id import UserIdentifier
 from vibeking_cli.utils.config.encryption_config import EncryptionConfig
-from vibeking_cli.utils.config.vibe_king_config import CompileApiConfig, ConnectorConfig
+from vibeking_cli.utils.config.vibeking_config import CompileApiConfig, ConnectorConfig
 from tests.test_task_tracker import _FakeAgfs
 
 

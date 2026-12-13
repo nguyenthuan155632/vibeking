@@ -453,7 +453,7 @@ class UnifiedResourceProcessor:
                 "resolved_extension"
             ) or local_resource.meta.get("resolved_extension", "")
             # CRITICAL: Pass along the original_source!
-            # This is the full URL the user provided (e.g. "https://git.vibeking.invalid/vibe-king")
+            # This is the full URL the user provided (e.g. "https://git.vibeking.invalid/vibeking")
             # CodeRepositoryParser and TreeBuilder need this to extract the org/repo format
             # Without it, we'd only get the repo name without the org prefix!
             parse_kwargs["original_source"] = local_resource.original_source

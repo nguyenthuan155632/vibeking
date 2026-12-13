@@ -18,7 +18,7 @@ from vibeking.parse.understanding_api import UnderstandingAPI
 from vibeking.service.task_domain import TaskPatch
 from vibeking.utils.media_processor import UnifiedResourceProcessor
 from vibeking_cli.exceptions import InvalidArgumentError
-from vibeking_cli.utils.config.vibe_king_config import ParserApiConfig
+from vibeking_cli.utils.config.vibeking_config import ParserApiConfig
 from vibeking_cli.utils.config.parser_config import FeishuConfig
 from tests.parse.test_add_directory import FakeVibeFS
 from tests.parse.test_directory_understanding_routing import _configure_understanding

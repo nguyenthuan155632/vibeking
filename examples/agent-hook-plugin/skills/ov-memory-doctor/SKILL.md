@@ -70,7 +70,7 @@ Work top-down; fix the first ✗ and rerun before chasing the next. Findings tha
 The install script, for the Cursor rows above, is in the checkout of the VibeKing repository the integration was installed from; `source` in `~/.vibeking/agent-integrations/cursor/integration.json` names that checkout, and each finding's fix line prints the full command:
 
 ```bash
-node <vibe-king checkout>/examples/agent-hook-plugin/scripts/install.mjs            # add --dry-run to list the changes first
+node <vibeking checkout>/examples/agent-hook-plugin/scripts/install.mjs            # add --dry-run to list the changes first
 ```
 
 It downloads nothing, writes only under `~/.cursor` and `~/.vibeking/agent-integrations/cursor`, keeps other hooks and MCP servers, and is safe to run again.
@@ -120,7 +120,7 @@ docker logs --tail 100 vibeking           # container deployments
 
 ## Documentation
 
-- Source and issues: <https://github.com/nguyenthuan155632/vibe-king> — the integration lives under `examples/agent-hook-plugin/`; its `README.md` and `hosts/claude-code/README.md` cover install, configuration keys and known limitations.
+- Source and issues: <https://github.com/nguyenthuan155632/vibeking> — the integration lives under `examples/agent-hook-plugin/`; its `README.md` and `hosts/claude-code/README.md` cover install, configuration keys and known limitations.
 
 ## Rules
 

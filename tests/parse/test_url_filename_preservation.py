@@ -1,6 +1,6 @@
 """Tests for URL filename preservation when importing resources via URL.
 
-Verifies fix for https://git.vibeking.invalid/vibe-king/issues/251:
+Verifies fix for https://git.vibeking.invalid/vibeking/issues/251:
 - Original filename preserved (not temp file name)
 - File extension preserved (.py stays .py, not converted to .md)
 - URL-encoded characters decoded properly

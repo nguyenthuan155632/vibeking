@@ -22,7 +22,7 @@ def test_missing_snapshot_target_uses_runtime_handle_mode(
     config = Mock()
     config.storage.agfs.pathlock.provider = configured_provider
     monkeypatch.setattr(
-        "vibeking_cli.utils.config.vibe_king_config.get_vibeking_config", lambda: config
+        "vibeking_cli.utils.config.vibeking_config.get_vibeking_config", lambda: config
     )
     client = Mock()
     client.pathlock_handle_mode.return_value = mode

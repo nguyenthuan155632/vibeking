@@ -25,7 +25,7 @@ from vibeking.session.session import Session
 from vibeking_cli.session.user_id import UserIdentifier
 from vibeking_cli.utils.config import VIBEKING_CONFIG_ENV
 from vibeking_cli.utils.config.memory_config import SessionAutoCommitConfig
-from vibeking_cli.utils.config.vibe_king_config import VibeKingConfigSingleton
+from vibeking_cli.utils.config.vibeking_config import VibeKingConfigSingleton
 
 DEFAULT_USER = UserIdentifier.the_default_user()
 TEST_ROOT_KEY = "root-secret-key-for-session-tests"

@@ -22,7 +22,7 @@ from vibeking_cli.utils.config.agfs_config import AGFSConfig, RedisCacheConfig, 
 from vibeking_cli.utils.config.cache_config import CacheConfig
 from vibeking_cli.utils.config.consts import VIBEKING_CONFIG_ENV
 from vibeking_cli.utils.config.embedding_config import EmbeddingConfig, EmbeddingModelConfig
-from vibeking_cli.utils.config.vibe_king_config import (
+from vibeking_cli.utils.config.vibeking_config import (
     VibeKingConfig,
     initialize_vibeking_config,
     is_valid_vibeking_config,
@@ -2022,7 +2022,7 @@ def test_workspace_override_updates_only_derived_expiry_sqlite_path(
         }
     )
     monkeypatch.setattr(
-        "vibeking_cli.utils.config.vibe_king_config.get_vibeking_config",
+        "vibeking_cli.utils.config.vibeking_config.get_vibeking_config",
         lambda: config,
     )
 

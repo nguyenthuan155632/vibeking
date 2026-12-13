@@ -139,7 +139,7 @@ async def account_embedding_provider(monkeypatch):
     from vibeking.config.vector import AccountVectorConfigResolver
     from vibeking_cli.utils.config import set_vibeking_config
     from vibeking_cli.utils.config.embedding_config import EmbeddingConfig
-    from vibeking_cli.utils.config.vibe_king_config import (
+    from vibeking_cli.utils.config.vibeking_config import (
         VibeKingConfig,
         VibeKingConfigSingleton,
     )

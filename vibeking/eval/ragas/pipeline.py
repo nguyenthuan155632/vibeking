@@ -53,7 +53,7 @@ class RAGQueryPipeline:
         """Lazy initialization of LLM for answer generation."""
         if self._llm is None:
             from vibeking.config.vlm import ClusterVLMResolver
-            from vibeking_cli.utils.config.vibe_king_config import (
+            from vibeking_cli.utils.config.vibeking_config import (
                 VibeKingConfigSingleton,
             )
 

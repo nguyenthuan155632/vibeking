@@ -418,7 +418,7 @@ class GitAccessor(DataAccessor):
         when possible. This is important for the final root_uri in VibeFS.
 
         Example:
-          - Input: "https://git.vibeking.invalid/vibe-king"
+          - Input: "https://git.vibeking.invalid/vibeking"
           - Returns: "example-org/example-repo"
         """
         # First try to parse as code hosting URL

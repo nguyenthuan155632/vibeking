@@ -1112,7 +1112,7 @@ def get_logger(
     """Get a configured logger instance.
 
     Before adding or changing logs, follow the logging policy:
-    https://git.vibeking.invalid/vibe-king/blob/main/docs/repository/LOGGING.md
+    https://git.vibeking.invalid/vibeking/blob/main/docs/repository/LOGGING.md
 
     Args:
         name: Logger name, defaults to "vibeking".
@@ -1229,7 +1229,7 @@ def configure_server_logging(*, bootstrap: bool = False) -> None:
     """Own the root logger only at the standalone server entry point.
 
     Output and initialization policy:
-    https://git.vibeking.invalid/vibe-king/blob/main/docs/repository/LOGGING.md
+    https://git.vibeking.invalid/vibeking/blob/main/docs/repository/LOGGING.md
     """
     global _server_logging_owned
     _server_logging_owned = True

@@ -3,7 +3,7 @@
 """Field allowlist shared by log and trace adapters.
 
 Content safety policy:
-https://git.vibeking.invalid/vibe-king/blob/main/docs/repository/LOGGING.md
+https://git.vibeking.invalid/vibeking/blob/main/docs/repository/LOGGING.md
 """
 
 import hashlib

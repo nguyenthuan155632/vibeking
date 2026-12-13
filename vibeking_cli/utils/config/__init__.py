@@ -58,7 +58,7 @@ from .glob_config import GlobConfig, GlobEngine
 from .grep_config import GrepConfig, GrepEngine
 from .jev_config import JevConfig
 from .log_config import LogConfig
-from .vibe_king_config import (
+from .vibeking_config import (
     CompileApiConfig,
     VibeKingConfig,
     VibeKingConfigSingleton,

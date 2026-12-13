@@ -80,7 +80,7 @@ from vibeking_cli.utils.config.config_utils import DEFAULT_SERVICE_NAME
 from vibeking_cli.utils.config.git_config import GitConfig
 from vibeking_cli.utils.config.memory_config import SessionAutoCommitConfig
 from vibeking_cli.utils.config.storage_config import StorageConfig
-from vibeking_cli.utils.config.vibe_king_config import (
+from vibeking_cli.utils.config.vibeking_config import (
     VibeKingConfigSingleton,
     initialize_vibeking_config,
 )

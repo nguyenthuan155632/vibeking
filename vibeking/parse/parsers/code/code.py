@@ -115,7 +115,7 @@ class CodeRepositoryParser(BaseParser):
 
             # If repo_name is still default, try to extract from original source
             # original_source is the full code-hosting URL that the user provided
-            # (e.g. "https://git.vibeking.invalid/vibe-king")
+            # (e.g. "https://git.vibeking.invalid/vibeking")
             if repo_name == "repository":
                 original_source = kwargs.get("original_source") or source_meta.get(
                     "original_source"

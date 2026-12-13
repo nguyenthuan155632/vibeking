@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from vibeking.models.rerank import CohereRerankClient
 from vibeking.retrieve.rerank_scoring import Reranker
 from vibeking.service.search_service import SearchService
-from vibeking_cli.utils.config.vibe_king_config import VibeKingConfig
+from vibeking_cli.utils.config.vibeking_config import VibeKingConfig
 from vibeking_cli.utils.config.rerank_config import RerankConfig
 from vibeking_cli.utils.config.retrieval_config import RetrievalConfig
 

@@ -154,7 +154,7 @@ def test_runtime_field_paths_scope_by_model():
 
 def test_real_vibeking_config_exposes_no_mutable_path():
     """Existing VibeKingConfig fields opted into the surface are dynamic RuntimeFields."""
-    from vibeking_cli.utils.config.vibe_king_config import VibeKingConfig
+    from vibeking_cli.utils.config.vibeking_config import VibeKingConfig
 
     # Agent Evolution is the current cluster runtime surface. Other existing
     # cluster fields remain startup-only and use plain Field.
@@ -186,7 +186,7 @@ def test_real_vibeking_config_exposes_no_mutable_path():
     ],
 )
 def test_default_resources_survive_config_round_trip(values):
-    from vibeking_cli.utils.config.vibe_king_config import VibeKingConfig
+    from vibeking_cli.utils.config.vibeking_config import VibeKingConfig
 
     config = VibeKingConfig.from_dict(values)
     restored = VibeKingConfig.from_dict(config.to_dict())
@@ -207,7 +207,7 @@ def test_default_resources_survive_config_round_trip(values):
 async def test_account_creation_requires_effective_resources(missing):
     from vibeking.config.binding import manager_over_source
     from vibeking_cli.utils.config import set_vibeking_config
-    from vibeking_cli.utils.config.vibe_king_config import (
+    from vibeking_cli.utils.config.vibeking_config import (
         VibeKingConfig,
         VibeKingConfigSingleton,
     )
@@ -239,7 +239,7 @@ async def test_account_creation_requires_effective_resources(missing):
 
 def test_cluster_rebuild_preserves_explicit_and_default_field_semantics():
     from vibeking.config.binding import _build_cluster
-    from vibeking_cli.utils.config.vibe_king_config import VibeKingConfig
+    from vibeking_cli.utils.config.vibeking_config import VibeKingConfig
 
     base = VibeKingConfig.from_dict(
         {
@@ -754,7 +754,7 @@ async def test_account_runtime_binding_and_updates_are_isolated():
     from vibeking.config.vector import AccountVectorConfigResolver
     from vibeking.config.vlm import AccountVLMProvider
     from vibeking_cli.utils.config import set_vibeking_config
-    from vibeking_cli.utils.config.vibe_king_config import (
+    from vibeking_cli.utils.config.vibeking_config import (
         VibeKingConfig,
         VibeKingConfigSingleton,
     )
@@ -865,7 +865,7 @@ def test_account_config_ignores_inactive_sections_during_known_patch():
     async def run():
         from vibeking.config.binding import manager_over_source
         from vibeking_cli.utils.config import set_vibeking_config
-        from vibeking_cli.utils.config.vibe_king_config import (
+        from vibeking_cli.utils.config.vibeking_config import (
             VibeKingConfig,
             VibeKingConfigSingleton,
         )
@@ -916,7 +916,7 @@ def test_account_patch_rejects_inactive_fields_and_allows_active_fields():
 
 
 def test_feishu_cluster_patch_rejects_unknown_fields():
-    from vibeking_cli.utils.config.vibe_king_config import VibeKingConfig
+    from vibeking_cli.utils.config.vibeking_config import VibeKingConfig
 
     with pytest.raises(ConfigPatchError, match="feishu"):
         validate_patch(VibeKingConfig, {"feishu": {"app_secert": "app"}})
@@ -969,7 +969,7 @@ def test_runtime_cluster_ignores_future_top_level_override_and_preserves_it():
     async def run():
         from vibeking.config.binding import manager_over_source
         from vibeking_cli.utils.config import set_vibeking_config
-        from vibeking_cli.utils.config.vibe_king_config import (
+        from vibeking_cli.utils.config.vibeking_config import (
             VibeKingConfig,
             VibeKingConfigSingleton,
         )
@@ -995,7 +995,7 @@ def test_runtime_cluster_ignores_future_top_level_override_and_preserves_it():
 
 def test_persisted_known_sections_ignore_future_nested_fields():
     from vibeking.config.binding import _build_account, _build_cluster
-    from vibeking_cli.utils.config.vibe_king_config import VibeKingConfig
+    from vibeking_cli.utils.config.vibeking_config import VibeKingConfig
 
     cluster = _build_cluster(
         VibeKingConfig.from_dict({}),
@@ -1014,7 +1014,7 @@ def test_persisted_known_sections_ignore_future_nested_fields():
 
 
 def test_vibeking_config_ignores_unknown_top_level_field():
-    from vibeking_cli.utils.config.vibe_king_config import VibeKingConfig
+    from vibeking_cli.utils.config.vibeking_config import VibeKingConfig
 
     config = VibeKingConfig.from_dict({"future_section": {"enabled": True}})
 
@@ -1036,7 +1036,7 @@ def test_real_agent_evolution_precedence_and_fallback():
     async def run():
         from vibeking.config.binding import manager_over_source
         from vibeking_cli.utils.config import set_vibeking_config
-        from vibeking_cli.utils.config.vibe_king_config import (
+        from vibeking_cli.utils.config.vibeking_config import (
             VibeKingConfig,
             VibeKingConfigSingleton,
         )
@@ -1067,7 +1067,7 @@ def test_real_feishu_account_override_and_cluster_fallback():
         from vibeking.config.binding import manager_over_source
         from vibeking.config.feishu import get_effective_feishu_config
         from vibeking_cli.utils.config import set_vibeking_config
-        from vibeking_cli.utils.config.vibe_king_config import (
+        from vibeking_cli.utils.config.vibeking_config import (
             VibeKingConfig,
             VibeKingConfigSingleton,
         )
@@ -1102,7 +1102,7 @@ def test_real_feishu_account_section_only_inherits_cluster_domain():
         from vibeking.config.binding import manager_over_source
         from vibeking.config.feishu import get_effective_feishu_config
         from vibeking_cli.utils.config import set_vibeking_config
-        from vibeking_cli.utils.config.vibe_king_config import (
+        from vibeking_cli.utils.config.vibeking_config import (
             VibeKingConfig,
             VibeKingConfigSingleton,
         )
@@ -1426,7 +1426,7 @@ def test_build_config_source_loads_configured_plugin_module(monkeypatch):
 def test_runtime_manager_constructs_file_source_inside_kernel():
     from vibeking.config.binding import build_runtime_config_manager
     from vibeking_cli.utils.config import set_vibeking_config
-    from vibeking_cli.utils.config.vibe_king_config import (
+    from vibeking_cli.utils.config.vibeking_config import (
         VibeKingConfig,
         VibeKingConfigSingleton,
     )

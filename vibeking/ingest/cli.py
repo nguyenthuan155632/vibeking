@@ -42,7 +42,7 @@ def _load_ingest_config() -> IngestConfig:
     Only a *missing* config falls back to defaults; a malformed config surfaces its
     validation/JSON error instead of silently looking like "ingest not configured".
     """
-    from vibeking_cli.utils.config.vibe_king_config import VibeKingConfigSingleton
+    from vibeking_cli.utils.config.vibeking_config import VibeKingConfigSingleton
 
     try:
         return VibeKingConfigSingleton.get_instance().ingest

@@ -20,7 +20,7 @@ from tests.test_task_tracker import _FakeAgfs
 
 def test_compile_uses_configured_poll_interval():
     from vibeking.service.compile_service import CompileService
-    from vibeking_cli.utils.config.vibe_king_config import CompileApiConfig
+    from vibeking_cli.utils.config.vibeking_config import CompileApiConfig
 
     config = CompileApiConfig(base_url="http://localhost:1", poll_interval_ms=250)
     service = CompileService(config, ExternalTaskService(), SimpleNamespace())
@@ -378,7 +378,7 @@ async def test_external_interrupted_cancellation_cleanup_preserves_delivery(monk
 def test_compile_builtin_skill_uri(skill, valid):
     """Compile accepts system Skill roots and rejects other system directories."""
     from vibeking.service.compile_service import CompileRequest, CompileService
-    from vibeking_cli.utils.config.vibe_king_config import CompileApiConfig
+    from vibeking_cli.utils.config.vibeking_config import CompileApiConfig
 
     service = CompileService(CompileApiConfig(), ExternalTaskService(), SimpleNamespace())
     ctx = RequestContext(user=UserIdentifier("acme", "alice"), role=Role.USER)
@@ -397,7 +397,7 @@ def test_compile_builtin_skill_uri(skill, valid):
 @pytest.mark.parametrize("target", ["vibe://user/alice/skills", "vibe://agent/skills"])
 def test_compile_accepts_account_skill_targets(target):
     from vibeking.service.compile_service import CompileRequest, CompileService
-    from vibeking_cli.utils.config.vibe_king_config import CompileApiConfig
+    from vibeking_cli.utils.config.vibeking_config import CompileApiConfig
 
     service = CompileService(CompileApiConfig(), ExternalTaskService(), SimpleNamespace())
     ctx = RequestContext(user=UserIdentifier("acme", "alice"), role=Role.ADMIN)
@@ -482,7 +482,7 @@ async def test_compile_api_rejects_system_source_without_creating_task(
 @pytest.mark.parametrize("mode", ["memory", "recovery"])
 async def test_compile_bypasses_admission_for_memory_and_submission_recovery(mode):
     from vibeking.service.compile_service import CompileRequest, CompileService
-    from vibeking_cli.utils.config.vibe_king_config import CompileApiConfig
+    from vibeking_cli.utils.config.vibeking_config import CompileApiConfig
 
     result = object()
     tasks = SimpleNamespace(recover_submission=AsyncMock(return_value=result), create=AsyncMock())
@@ -550,7 +550,7 @@ async def test_concurrent_submission_retry_and_restart(monkeypatch, stage, auth,
     from vibeking.service.external_task_service import ExternalTaskSnapshot
     from vibeking.storage.queuefs.external_task_processor import ExternalTaskProcessor
     from vibeking.storage.queuefs.queue_manager import QueueManager
-    from vibeking_cli.utils.config.vibe_king_config import CompileApiConfig
+    from vibeking_cli.utils.config.vibeking_config import CompileApiConfig
 
     agfs = _FakeAgfs()
     store = PersistentTaskStore(agfs)

@@ -569,7 +569,7 @@ def parse_code_hosting_url(url: str) -> Optional[str]:
     """Parse code hosting platform URL to get org/repo path.
 
     Args:
-        url: Code hosting URL like https://git.vibeking.invalid/vibe-king
+        url: Code hosting URL like https://git.vibeking.invalid/vibeking
              or git@github.com:example-org/example-repo.git
 
     Returns:

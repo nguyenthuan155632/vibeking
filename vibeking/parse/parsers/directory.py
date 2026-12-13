@@ -183,7 +183,7 @@ class DirectoryParser(BaseParser):
             from vibeking.parse.directory_scan import scan_directory
             from vibeking.parse.parser_router import ParserRouter
             from vibeking.parse.registry import get_registry
-            from vibeking_cli.utils.config.vibe_king_config import get_vibeking_config
+            from vibeking_cli.utils.config.vibeking_config import get_vibeking_config
             from vibeking_cli.utils.config.parser_config import DirectoryConfig
 
             registry = get_registry()

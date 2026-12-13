@@ -86,7 +86,7 @@ import tempfile
 from types import SimpleNamespace
 import vibeking.server.app as app_module
 from vibeking.server.config import ServerConfig
-from vibeking_cli.utils.config.vibe_king_config import VibeKingConfigSingleton
+from vibeking_cli.utils.config.vibeking_config import VibeKingConfigSingleton
 
 async def verify(failure, enabled):
     gc.unfreeze()

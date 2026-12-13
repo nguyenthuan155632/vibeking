@@ -11,7 +11,7 @@ from vibeking.session.session import Session
 from vibeking.storage.queuefs import SessionCommitMsg, get_queue_manager
 from vibeking_cli.session.user_id import UserIdentifier
 from vibeking_cli.utils.config import VIBEKING_CONFIG_ENV
-from vibeking_cli.utils.config.vibe_king_config import VibeKingConfigSingleton
+from vibeking_cli.utils.config.vibeking_config import VibeKingConfigSingleton
 
 
 @pytest.fixture(autouse=True)

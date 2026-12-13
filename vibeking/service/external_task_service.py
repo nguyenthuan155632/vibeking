@@ -165,7 +165,7 @@ class ExternalTaskService:
 
     def _credential_encryptor(self) -> Any:
         if self.credential_encryptor is None:
-            from vibeking_cli.utils.config.vibe_king_config import get_vibeking_config
+            from vibeking_cli.utils.config.vibeking_config import get_vibeking_config
 
             self.credential_encryptor = build_credential_encryptor(
                 get_vibeking_config().encryption

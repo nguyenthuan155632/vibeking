@@ -540,7 +540,7 @@ async def test_compile_resolves_language_before_prompt_and_schema(
     )
     from vibeking.config.binding import manager_over_source
     from vibeking.config.source import MemoryConfigSource
-    from vibeking_cli.utils.config.vibe_king_config import VibeKingConfig
+    from vibeking_cli.utils.config.vibeking_config import VibeKingConfig
 
     cluster = VibeKingConfig.from_dict({"output_language_override": override})
     monkeypatch.setattr("vibeking.config.binding.get_vibeking_config", lambda: cluster)

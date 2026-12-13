@@ -56,7 +56,7 @@ from vibeking_cli.exceptions import (
     UnavailableError,
 )
 from vibeking_cli.session.user_id import UserIdentifier
-from vibeking_cli.utils.config.vibe_king_config import CompileApiConfig
+from vibeking_cli.utils.config.vibeking_config import CompileApiConfig
 from vibeking_cli.utils.logger import get_logger
 
 logger = get_logger(__name__)

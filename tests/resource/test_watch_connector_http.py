@@ -188,7 +188,7 @@ async def test_first_import_and_trigger_allow_http_connector_data_callback(
         timeout_seconds=5,
     )
     monkeypatch.setattr(
-        "vibeking_cli.utils.config.vibe_king_config.get_vibeking_config",
+        "vibeking_cli.utils.config.vibeking_config.get_vibeking_config",
         lambda: SimpleNamespace(connector=config, encryption=encryption),
     )
     monkeypatch.setattr(

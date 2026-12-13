@@ -70,7 +70,7 @@ from vibeking.service.task_tracker import set_task_tracker
 from vibeking.storage import vibe_fs as vibe_fs_module
 from vibeking_cli.session.user_id import UserIdentifier
 from vibeking_cli.utils.config.embedding_config import EmbeddingConfig
-from vibeking_cli.utils.config.vibe_king_config import VibeKingConfigSingleton
+from vibeking_cli.utils.config.vibeking_config import VibeKingConfigSingleton
 from tests.utils.mock_agfs import MockLocalAGFS
 from tests.utils.watch_fixtures import (  # noqa: F401
     watch_manager,

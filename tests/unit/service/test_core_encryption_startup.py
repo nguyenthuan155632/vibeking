@@ -14,7 +14,7 @@ from vibeking.crypto.encryptor import PROVIDER_LOCAL, FileEncryptor
 from vibeking.service.core import VibeKingService
 from vibeking.utils.agfs_utils import RagfsBindingConfig
 from vibeking.utils.process_lock import LOCK_FILENAME
-from vibeking_cli.utils.config.vibe_king_config import VibeKingConfig
+from vibeking_cli.utils.config.vibeking_config import VibeKingConfig
 from vibeking_cli.utils.config.storage_config import StorageConfig
 from vibeking_cli.utils.config.vlm_config import VLMConfig
 

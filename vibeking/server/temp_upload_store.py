@@ -27,7 +27,7 @@ from vibeking.server.local_input_guard import _read_upload_meta
 from vibeking.storage.pathlock_transfer import PathLockGuard
 from vibeking.storage.vibe_fs import LS_ALL_NODES, get_vibe_fs
 from vibeking_cli.exceptions import InvalidArgumentError, PermissionDeniedError
-from vibeking_cli.utils.config.vibe_king_config import get_vibeking_config
+from vibeking_cli.utils.config.vibeking_config import get_vibeking_config
 
 if TYPE_CHECKING:
     from vibeking.resource.shared_source import SharedSource

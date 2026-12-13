@@ -190,10 +190,10 @@ pgvector = [
 ]
 
 [project.urls]
-Homepage = "https://git.vibeking.invalid/vibe-king"
+Homepage = "https://git.vibeking.invalid/vibeking"
 Documentation = "https://vibeking.invalid"
-Repository = "https://git.vibeking.invalid/vibe-king"
-Issues = "https://git.vibeking.invalid/vibe-king/issues"
+Repository = "https://git.vibeking.invalid/vibeking"
+Issues = "https://git.vibeking.invalid/vibeking/issues"
 
 [project.scripts]
 ov = "vibeking_cli.rust_cli:main"  # Rust CLI entry point (minimal wrapper)

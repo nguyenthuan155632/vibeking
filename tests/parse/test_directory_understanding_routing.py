@@ -22,7 +22,7 @@ from vibeking.parse.understanding_api import UnderstandingAPI, UnderstandingAPIE
 from vibeking.utils.media_processor import UnifiedResourceProcessor
 from vibeking.utils.resource_processor import ResourceProcessor
 from vibeking_cli.exceptions import InvalidArgumentError
-from vibeking_cli.utils.config.vibe_king_config import ParserApiConfig
+from vibeking_cli.utils.config.vibeking_config import ParserApiConfig
 from tests.parse.test_parser_config_wiring import write_text_pdf
 
 
@@ -85,7 +85,7 @@ def _configure_understanding(
         ),
     )
     monkeypatch.setattr(
-        "vibeking_cli.utils.config.vibe_king_config.get_vibeking_config",
+        "vibeking_cli.utils.config.vibeking_config.get_vibeking_config",
         lambda: config,
     )
     return config

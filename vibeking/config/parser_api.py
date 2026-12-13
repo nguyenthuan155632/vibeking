@@ -6,7 +6,7 @@ from typing import Any
 
 from vibeking.config.account_config import AccountConfig
 from vibeking.config.manager import AccountConfigView
-from vibeking_cli.utils.config.vibe_king_config import VibeKingConfig, ParserApiConfig
+from vibeking_cli.utils.config.vibeking_config import VibeKingConfig, ParserApiConfig
 
 
 def resolve_parser_api_config(

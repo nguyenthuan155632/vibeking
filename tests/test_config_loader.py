@@ -19,7 +19,7 @@ from vibeking_cli.utils.config.config_loader import (
     require_config,
     resolve_config_path,
 )
-from vibeking_cli.utils.config.vibe_king_config import (
+from vibeking_cli.utils.config.vibeking_config import (
     CompileApiConfig,
     VibeKingConfig,
     ParserApiConfig,
@@ -381,8 +381,8 @@ def test_generic_code_hosting_domains_load_from_config():
 def test_vibeking_config_handles_nested_parser_compatibility(monkeypatch):
     monkeypatch.setenv(VIBEKING_CONFIG_ENV, "/tmp/vibeking-no-config.json")
 
-    from vibeking_cli.utils.config import vibe_king_config as config_module
-    from vibeking_cli.utils.config.vibe_king_config import (
+    from vibeking_cli.utils.config import vibeking_config as config_module
+    from vibeking_cli.utils.config.vibeking_config import (
         VibeKingConfig,
         VibeKingConfigSingleton,
     )
@@ -414,7 +414,7 @@ def test_vibeking_config_handles_nested_parser_compatibility(monkeypatch):
 
 def test_vibeking_config_ignores_unknown_fields(monkeypatch, caplog):
     monkeypatch.setenv(VIBEKING_CONFIG_ENV, "/tmp/vibeking-no-config.json")
-    logger = logging.getLogger("vibeking_cli.utils.config.vibe_king_config")
+    logger = logging.getLogger("vibeking_cli.utils.config.vibeking_config")
     monkeypatch.setattr(logger, "handlers", [*logger.handlers, caplog.handler])
     caplog.set_level(logging.INFO, logger=logger.name)
     config = VibeKingConfig.from_dict(
@@ -499,7 +499,7 @@ def test_memory_maintenance_review_tokens_defaults_and_validates(monkeypatch):
 def test_vibeking_config_ignores_deprecated_memory_version(monkeypatch):
     monkeypatch.setenv(VIBEKING_CONFIG_ENV, "/tmp/vibeking-no-config.json")
 
-    from vibeking_cli.utils.config.vibe_king_config import (
+    from vibeking_cli.utils.config.vibeking_config import (
         VibeKingConfig,
         VibeKingConfigSingleton,
     )
@@ -517,7 +517,7 @@ def test_vibeking_config_ignores_deprecated_memory_version(monkeypatch):
 def test_vibeking_config_ignores_deprecated_agent_memory_enabled(monkeypatch):
     monkeypatch.setenv(VIBEKING_CONFIG_ENV, "/tmp/vibeking-no-config.json")
 
-    from vibeking_cli.utils.config.vibe_king_config import (
+    from vibeking_cli.utils.config.vibeking_config import (
         VibeKingConfig,
         VibeKingConfigSingleton,
     )
@@ -551,7 +551,7 @@ def test_vibeking_config_ignores_deprecated_code_summary_mode(monkeypatch):
 def test_vibeking_config_transaction_redo_recovery_enabled_defaults_true(monkeypatch):
     monkeypatch.setenv(VIBEKING_CONFIG_ENV, "/tmp/vibeking-no-config.json")
 
-    from vibeking_cli.utils.config.vibe_king_config import (
+    from vibeking_cli.utils.config.vibeking_config import (
         VibeKingConfig,
         VibeKingConfigSingleton,
     )
@@ -566,7 +566,7 @@ def test_vibeking_config_transaction_redo_recovery_enabled_defaults_true(monkeyp
 def test_vibeking_config_transaction_redo_recovery_enabled_can_be_disabled(monkeypatch):
     monkeypatch.setenv(VIBEKING_CONFIG_ENV, "/tmp/vibeking-no-config.json")
 
-    from vibeking_cli.utils.config.vibe_king_config import (
+    from vibeking_cli.utils.config.vibeking_config import (
         VibeKingConfig,
         VibeKingConfigSingleton,
     )
@@ -583,7 +583,7 @@ def test_vibeking_config_transaction_redo_recovery_enabled_can_be_disabled(monke
 def test_vibeking_config_singleton_preserves_value_error_for_bad_config(tmp_path, monkeypatch):
     monkeypatch.setenv(VIBEKING_CONFIG_ENV, "/tmp/vibeking-no-config.json")
 
-    from vibeking_cli.utils.config.vibe_king_config import VibeKingConfigSingleton
+    from vibeking_cli.utils.config.vibeking_config import VibeKingConfigSingleton
 
     config_path = tmp_path / "ov.conf"
     config_path.write_text('{"retrieval": {"recall_intent_timeout_s": 0}}')
@@ -597,7 +597,7 @@ def test_vibeking_config_singleton_preserves_value_error_for_bad_config(tmp_path
 def test_vibeking_config_singleton_loads_utf8_bom_config(tmp_path, monkeypatch):
     monkeypatch.setenv(VIBEKING_CONFIG_ENV, "/tmp/vibeking-no-config.json")
 
-    from vibeking_cli.utils.config import vibe_king_config as config_module
+    from vibeking_cli.utils.config import vibeking_config as config_module
 
     class _ConfigStub:
         default_account = "default"
@@ -649,8 +649,8 @@ def test_load_server_config_missing_message_uses_vibeking_ai_docs(tmp_path, monk
 
 def test_vibeking_config_singleton_missing_message_uses_vibeking_ai_docs(tmp_path, monkeypatch):
     import vibeking_cli.utils.config.config_loader as loader
-    import vibeking_cli.utils.config.vibe_king_config as config_module
-    from vibeking_cli.utils.config.vibe_king_config import VibeKingConfigSingleton
+    import vibeking_cli.utils.config.vibeking_config as config_module
+    from vibeking_cli.utils.config.vibeking_config import VibeKingConfigSingleton
 
     monkeypatch.delenv(VIBEKING_CONFIG_ENV, raising=False)
     monkeypatch.setattr(loader, "DEFAULT_CONFIG_DIR", tmp_path / "user")
@@ -670,8 +670,8 @@ def test_vibeking_config_singleton_initialize_missing_message_uses_vibeking_ai_d
     tmp_path, monkeypatch
 ):
     import vibeking_cli.utils.config.config_loader as loader
-    import vibeking_cli.utils.config.vibe_king_config as config_module
-    from vibeking_cli.utils.config.vibe_king_config import VibeKingConfigSingleton
+    import vibeking_cli.utils.config.vibeking_config as config_module
+    from vibeking_cli.utils.config.vibeking_config import VibeKingConfigSingleton
 
     monkeypatch.delenv(VIBEKING_CONFIG_ENV, raising=False)
     monkeypatch.setattr(loader, "DEFAULT_CONFIG_DIR", tmp_path / "user")
@@ -689,7 +689,7 @@ def test_vibeking_config_singleton_initialize_missing_message_uses_vibeking_ai_d
 
 def test_early_logger_initialization_is_reconfigured_to_file_output(tmp_path, monkeypatch):
     from vibeking_cli.utils import logger as logger_module
-    from vibeking_cli.utils.config.vibe_king_config import VibeKingConfigSingleton
+    from vibeking_cli.utils.config.vibeking_config import VibeKingConfigSingleton
 
     logger_name = "vibeking.test.early_init"
     for name in ("vibeking", "uvicorn", "uvicorn.error", "uvicorn.access", logger_name):

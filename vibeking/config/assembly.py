@@ -21,7 +21,7 @@ from __future__ import annotations
 
 from vibeking.config.source.base import ConfigSource, ConfigSourceContext
 from vibeking.config.source.registry import create_config_source, load_config_source_module
-from vibeking_cli.utils.config.vibe_king_config import RuntimeConfigSettings
+from vibeking_cli.utils.config.vibeking_config import RuntimeConfigSettings
 
 
 def build_config_source(

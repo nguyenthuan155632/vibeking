@@ -12,7 +12,7 @@ from pathlib import Path
 
 from vibeking_cli.utils.config.config_loader import expand_config_environment
 from vibeking_cli.utils.config.embedding_config import EmbeddingCredential
-from vibeking_cli.utils.config.vibe_king_config import (
+from vibeking_cli.utils.config.vibeking_config import (
     VibeKingConfig,
     VibeKingConfigSingleton,
 )

@@ -76,7 +76,7 @@ from vibeking.utils.tags import normalize_search_tags
 from vibeking_cli.exceptions import InternalError, InvalidArgumentError
 from vibeking_cli.session.user_id import UserIdentifier
 from vibeking_cli.utils import get_logger
-from vibeking_cli.utils.config.vibe_king_config import get_vibeking_config
+from vibeking_cli.utils.config.vibeking_config import get_vibeking_config
 
 logger = get_logger(__name__)
 
@@ -321,7 +321,7 @@ class ConnectorDelegate:
         request carries Connector-only credentials; credentialed requests
         fail closed so secrets never enter a durable native job.
         """
-        from vibeking_cli.utils.config.vibe_king_config import get_vibeking_config
+        from vibeking_cli.utils.config.vibeking_config import get_vibeking_config
 
         resolved = self.resolve_add_type(path, declared_add_type)
         if resolved is None:

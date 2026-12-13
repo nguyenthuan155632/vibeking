@@ -1,7 +1,7 @@
 import pytest
 
 from vibeking_cli.utils.config.jev_config import JevConfig
-from vibeking_cli.utils.config.vibe_king_config import VibeKingConfig
+from vibeking_cli.utils.config.vibeking_config import VibeKingConfig
 
 
 def test_rule_cleanup_defaults_to_thirty_day_interval():

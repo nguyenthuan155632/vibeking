@@ -7,7 +7,7 @@
 namespace vectordb {
 
 // Logging policy for levels, content, and output:
-// https://git.vibeking.invalid/vibe-king/blob/main/docs/repository/LOGGING.md
+// https://git.vibeking.invalid/vibeking/blob/main/docs/repository/LOGGING.md
 void init_logging(const std::string& log_level, const std::string& log_output,
                   const std::string& log_format);
 

@@ -26,7 +26,7 @@ from vibeking.utils.media_processor import UnifiedResourceProcessor
 from vibeking.utils.resource_processor import ResourceProcessor
 from vibeking_cli.exceptions import InvalidArgumentError
 from vibeking_cli.session.user_id import UserIdentifier
-from vibeking_cli.utils.config.vibe_king_config import VibeKingConfig
+from vibeking_cli.utils.config.vibeking_config import VibeKingConfig
 
 
 @pytest.mark.asyncio

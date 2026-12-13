@@ -35,13 +35,13 @@ current_feishu_token: ContextVar[Optional["ExternalFeishuToken"]] = ContextVar(
 
 
 def external_auth_url() -> str:
-    from vibeking_cli.utils.config.vibe_king_config import get_vibeking_config
+    from vibeking_cli.utils.config.vibeking_config import get_vibeking_config
 
     return get_vibeking_config().connector.auth
 
 
 def credential_resolve_url() -> str:
-    from vibeking_cli.utils.config.vibe_king_config import get_vibeking_config
+    from vibeking_cli.utils.config.vibeking_config import get_vibeking_config
 
     return get_vibeking_config().connector.credential_resolve_url()
 

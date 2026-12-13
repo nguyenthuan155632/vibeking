@@ -28,7 +28,7 @@ class RestartRecovery:
 
     def prepare(self, revision: str) -> None:
         from vibeking.config.config_file import _atomic_write, _config_file_lock
-        from vibeking_cli.utils.config.vibe_king_config import VibeKingConfigSingleton
+        from vibeking_cli.utils.config.vibeking_config import VibeKingConfigSingleton
 
         path = VibeKingConfigSingleton.get_config_file()
         content = VibeKingConfigSingleton.get_config_file_content()

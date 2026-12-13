@@ -71,7 +71,7 @@ async def test_server_agent_evolution_updates_initialized_runtime_baseline():
     from vibeking.config.binding import manager_over_source
     from vibeking.config.source import MemoryConfigSource
     from vibeking_cli.utils.config import set_vibeking_config
-    from vibeking_cli.utils.config.vibe_king_config import (
+    from vibeking_cli.utils.config.vibeking_config import (
         VibeKingConfig,
         VibeKingConfigSingleton,
     )

@@ -104,7 +104,7 @@ def main():
    cargo install --path crates/ov_cli
 
         3. Download from GitHub Releases (zero Python overhead):
-   https://git.vibeking.invalid/vibe-king/releases
+   https://git.vibeking.invalid/vibeking/releases
 
         4. Build from source (zero Python overhead):
    cargo install --path crates/ov_cli""",

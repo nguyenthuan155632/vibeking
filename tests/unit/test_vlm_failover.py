@@ -661,7 +661,7 @@ class TestVLMConfigWithBackup:
         from vibeking.config.source import MemoryConfigSource
         from vibeking.config.vlm import AccountVLMProvider
         from vibeking_cli.utils.config import set_vibeking_config
-        from vibeking_cli.utils.config.vibe_king_config import (
+        from vibeking_cli.utils.config.vibeking_config import (
             VibeKingConfig,
             VibeKingConfigSingleton,
         )

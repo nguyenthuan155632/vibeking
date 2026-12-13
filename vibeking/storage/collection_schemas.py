@@ -60,7 +60,7 @@ from vibeking.utils.tags import merge_search_tags
 from vibeking.utils.time_utils import get_current_timestamp
 from vibeking_cli.session.user_id import UserIdentifier
 from vibeking_cli.utils import get_logger
-from vibeking_cli.utils.config.vibe_king_config import VibeKingConfig
+from vibeking_cli.utils.config.vibeking_config import VibeKingConfig
 
 logger = get_logger(__name__)
 EMBEDDING_META_MARKER = "\n\n[vibeking.embedding]\n"

@@ -238,7 +238,7 @@ def _main(recovery):
     if args.config is not None:
         os.environ[VIBEKING_CONFIG_ENV] = args.config
 
-    from vibeking_cli.utils.config.vibe_king_config import VibeKingConfigSingleton
+    from vibeking_cli.utils.config.vibeking_config import VibeKingConfigSingleton
 
     # Load server config from ov.conf
     resolved_config_path: Path | None = None

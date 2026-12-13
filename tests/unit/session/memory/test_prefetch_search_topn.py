@@ -8,7 +8,7 @@ import pytest
 from vibeking.session.memory.session_extract_context_provider import (
     SessionExtractContextProvider,
 )
-from vibeking_cli.utils.config.vibe_king_config import VibeKingConfigSingleton
+from vibeking_cli.utils.config.vibeking_config import VibeKingConfigSingleton
 
 
 @pytest.fixture(autouse=True)

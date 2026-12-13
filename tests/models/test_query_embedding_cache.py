@@ -95,7 +95,7 @@ async def test_account_query_cache_isolated_by_account_and_config(mock_openai_tr
     from vibeking.config.source import MemoryConfigSource
     from vibeking.config.vector import AccountVectorConfigResolver
     from vibeking_cli.utils.config import set_vibeking_config
-    from vibeking_cli.utils.config.vibe_king_config import (
+    from vibeking_cli.utils.config.vibeking_config import (
         VibeKingConfig,
         VibeKingConfigSingleton,
     )

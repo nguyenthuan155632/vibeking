@@ -18,7 +18,7 @@ from vibeking.session.memory.memory_updater import ExtractContext, MemoryUpdateR
 from vibeking.session.memory.streaming_memory_updater import clone_memory_update_request
 from vibeking.session.memory.utils.memory_file_utils import MemoryFileUtils
 from vibeking_cli.session.user_id import UserIdentifier
-from vibeking_cli.utils.config.vibe_king_config import VibeKingConfigSingleton
+from vibeking_cli.utils.config.vibeking_config import VibeKingConfigSingleton
 
 
 @pytest.fixture(autouse=True)

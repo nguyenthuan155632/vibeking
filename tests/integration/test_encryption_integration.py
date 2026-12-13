@@ -21,7 +21,7 @@ from vibeking.server.identity import RequestContext, Role
 from vibeking.server.store_assembly import build_api_key_manager
 from vibeking.service.core import VibeKingService
 from vibeking_cli.session.user_id import UserIdentifier
-from vibeking_cli.utils.config.vibe_king_config import VibeKingConfigSingleton
+from vibeking_cli.utils.config.vibeking_config import VibeKingConfigSingleton
 from tests.integration.conftest import (
     VAULT_ADDR,
     VAULT_TOKEN,

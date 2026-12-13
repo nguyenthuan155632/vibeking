@@ -15,7 +15,7 @@ from vibeking.server.app import create_app
 from vibeking.server.config import ServerConfig
 from vibeking.server.runtime import ServerRuntime
 from vibeking.service.core import VibeKingService
-from vibeking_cli.utils.config.vibe_king_config import (
+from vibeking_cli.utils.config.vibeking_config import (
     VibeKingConfig,
     VibeKingConfigSingleton,
 )

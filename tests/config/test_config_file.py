@@ -7,7 +7,7 @@ import sys
 import pytest
 
 from vibeking.config.config_file import preview_config_file, read_config_file, save_config_file
-from vibeking_cli.utils.config.vibe_king_config import VibeKingConfigSingleton
+from vibeking_cli.utils.config.vibeking_config import VibeKingConfigSingleton
 
 
 def _save_form(settings: dict, revision: str) -> dict:
