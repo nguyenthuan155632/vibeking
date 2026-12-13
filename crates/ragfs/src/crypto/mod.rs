@@ -34,8 +34,6 @@ const HEADER_SIZE: usize = 12;
 pub const PROVIDER_LOCAL: u8 = 0x01;
 /// HashiCorp Vault provider marker.
 pub const PROVIDER_VAULT: u8 = 0x02;
-/// Volcengine KMS provider marker.
-pub const PROVIDER_VOLCENGINE: u8 = 0x03;
 
 /// Derive the 32-byte Account Key from the root key and account id (L2).
 ///

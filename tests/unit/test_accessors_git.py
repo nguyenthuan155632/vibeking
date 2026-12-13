@@ -39,8 +39,7 @@ _GENERIC_CODE_HOSTING_DOMAINS = [
 def _git_config_entries(env: dict[str, str]) -> dict[str, str]:
     count = int(env["GIT_CONFIG_COUNT"])
     return {
-        env[f"GIT_CONFIG_KEY_{index}"]: env[f"GIT_CONFIG_VALUE_{index}"]
-        for index in range(count)
+        env[f"GIT_CONFIG_KEY_{index}"]: env[f"GIT_CONFIG_VALUE_{index}"] for index in range(count)
     }
 
 
@@ -56,8 +55,7 @@ def test_git_http_auth_config_defaults_username_and_builds_isolated_env() -> Non
     assert config.token == "secret-token"
     assert "secret-token" not in repr(config)
     assert git_http_basic_auth_header(config) == (
-        "Authorization: Basic "
-        + base64.b64encode(b"oauth2:secret-token").decode("ascii")
+        "Authorization: Basic " + base64.b64encode(b"oauth2:secret-token").decode("ascii")
     )
 
     repo_url = "https://git.example.com/org/private.git"
@@ -173,7 +171,7 @@ class TestGitAccessor:
     @pytest.mark.parametrize(
         "source",
         [
-            "git@github.com:volcengine/VibeKing.git",
+            "git@github.com:example-org/VibeKing.git",
             "git@gitlab.com:org/repo.git",
             "git@ssh.dev.azure.com:v3/org/project/repo",
             "ssh://git@ssh.dev.azure.com/v3/org/project/repo.git",
@@ -293,8 +291,8 @@ class TestGitAccessor:
     ) -> None:
         """Explicit Git transports preserve paths that resemble HTTP browse routes."""
         assert (
-            accessor._normalize_repo_url("ssh://git@github.com:443/volcengine/VibeKing/tree/main")
-            == "ssh://git@github.com:443/volcengine/VibeKing/tree/main"
+            accessor._normalize_repo_url("ssh://git@github.com:443/example-org/VibeKing/tree/main")
+            == "ssh://git@github.com:443/example-org/VibeKing/tree/main"
         )
 
     @pytest.mark.parametrize(
@@ -506,8 +504,7 @@ class TestGitAccessor:
         env = clone_call.kwargs["env"]
         assert token not in " ".join(str(arg) for arg in clone_call.args)
         assert _git_config_entries(env)[f"http.{source}.extraHeader"] == (
-            "Authorization: Basic "
-            + base64.b64encode(f"git-user:{token}".encode()).decode("ascii")
+            "Authorization: Basic " + base64.b64encode(f"git-user:{token}".encode()).decode("ascii")
         )
         assert resource.original_source == source
         assert token not in str(resource.meta)
@@ -828,7 +825,9 @@ class TestGitAccessor:
         self, accessor: GitAccessor, tmp_path: Path
     ) -> None:
         with patch.object(accessor, "_run_git", new_callable=AsyncMock) as run_git:
-            await accessor._git_clone("https://github.com/example-org/example-repo.git", str(tmp_path))
+            await accessor._git_clone(
+                "https://github.com/example-org/example-repo.git", str(tmp_path)
+            )
 
         clone_args = run_git.await_args.args[0]
         assert "--no-recurse-submodules" in clone_args
@@ -937,9 +936,7 @@ class TestGitAccessor:
             "vibeking.parse.accessors.git_accessor.asyncio.create_subprocess_exec",
             new=AsyncMock(return_value=process),
         ):
-            with patch(
-                "vibeking.parse.accessors.git_accessor.os.killpg"
-            ) as killpg:
+            with patch("vibeking.parse.accessors.git_accessor.os.killpg") as killpg:
                 with pytest.raises(asyncio.CancelledError):
                     await accessor._run_git(
                         ["git", "clone", "https://git.example.com/org/private.git"]
@@ -963,9 +960,7 @@ class TestGitAccessor:
             "vibeking.parse.accessors.git_accessor.asyncio.create_subprocess_exec",
             new=AsyncMock(return_value=process),
         ):
-            with patch(
-                "vibeking.parse.accessors.git_accessor.os.name", "nt"
-            ):
+            with patch("vibeking.parse.accessors.git_accessor.os.name", "nt"):
                 with pytest.raises(asyncio.CancelledError):
                     await accessor._run_git(
                         ["git", "clone", "https://git.example.com/org/private.git"]
@@ -992,9 +987,7 @@ class TestGitAccessor:
             "vibeking.parse.accessors.git_accessor.asyncio.create_subprocess_exec",
             new=AsyncMock(return_value=process),
         ):
-            with patch(
-                "vibeking.parse.accessors.git_accessor.os.killpg"
-            ) as killpg:
+            with patch("vibeking.parse.accessors.git_accessor.os.killpg") as killpg:
                 loop = asyncio.get_running_loop()
                 start = loop.time()
                 with pytest.raises(asyncio.CancelledError):

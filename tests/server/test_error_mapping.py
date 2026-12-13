@@ -184,7 +184,7 @@ def test_wrapped_upstream_401_maps_to_unauthenticated():
             400,
         ),
         (
-            RuntimeError("Volcengine embedding failed: Error code: 429 - quota"),
+            RuntimeError("Cohere embedding failed: Error code: 429 - quota"),
             "RESOURCE_EXHAUSTED",
             429,
         ),
@@ -193,7 +193,7 @@ def test_wrapped_upstream_401_maps_to_unauthenticated():
         assert mapped_model is not None
         assert mapped_model.code == expected_code
         assert ERROR_CODE_TO_HTTP_STATUS[mapped_model.code] == expected_status
-    assert map_exception(RuntimeError("Volcengine embedding failed: request req-401-abcd")) is None
+    assert map_exception(RuntimeError("Cohere embedding failed: request req-401-abcd")) is None
 
 
 def test_upstream_provider_payload_message_is_not_duplicated():
@@ -203,7 +203,7 @@ def test_upstream_provider_payload_message_is_not_duplicated():
         "'param': '', 'type': 'Unauthorized'}}, request_id: req-1"
     )
     try:
-        raise RuntimeError(f"Volcengine embedding failed: {provider_error}") from (
+        raise RuntimeError(f"Cohere embedding failed: {provider_error}") from (
             _UpstreamHTTPError(401, provider_error)
         )
     except RuntimeError as exc:
@@ -222,7 +222,7 @@ def test_upstream_provider_payload_message_is_not_duplicated():
 @pytest.mark.parametrize(
     ("status", "message", "expected_code"),
     [
-        (429, "Volcengine embedding failed: AccountQuotaExceeded", "RESOURCE_EXHAUSTED"),
+        (429, "Cohere embedding failed: AccountQuotaExceeded", "RESOURCE_EXHAUSTED"),
         (503, "Embedding service unavailable while checking quota", "UNAVAILABLE"),
         (504, "Embedding request timed out", "DEADLINE_EXCEEDED"),
         (429, "OpenAI embedding failed: api_key is required", "RESOURCE_EXHAUSTED"),
@@ -320,7 +320,7 @@ def test_upstream_failures_keep_their_status_through_wrappers(
 ):
     failures = []
     for index, error in enumerate(errors):
-        wrapped = RuntimeError(f"Volcengine embedding failed: {error}")
+        wrapped = RuntimeError(f"Cohere embedding failed: {error}")
         wrapped.__cause__ = error
         failures.append((f"credential-{index}", "unknown", wrapped, index))
 

@@ -71,7 +71,7 @@ def test_empty_rule_compiler_block_falls_back_to_default_vlm():
             "Jev provider must be one of",
         ),
         (
-            {"provider": "volcengine", "api_key": "key", "model": "unsupported"},
+            {"provider": "glm", "api_key": "key", "model": "unsupported"},
             "Jev provider must be one of",
         ),
     ],

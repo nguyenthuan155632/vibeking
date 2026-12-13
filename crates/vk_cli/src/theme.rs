@@ -502,7 +502,7 @@ mod tests {
     fn theme_color_styling_respects_the_color_level() {
         assert_eq!(
             style_theme_color_for_level("VK", ThemeColor::DefaultFg, true, ColorLevel::TrueColor),
-            "\u{1b}[1;39mOV\u{1b}[0m"
+            "\u{1b}[1;39mVK\u{1b}[0m"
         );
         assert_eq!(
             style_theme_color_for_level("VK", ThemeColor::DefaultFg, true, ColorLevel::NoColor),
@@ -515,7 +515,7 @@ mod tests {
                 false,
                 ColorLevel::Ansi256
             ),
-            "\u{1b}[38;5;30mOV\u{1b}[0m"
+            "\u{1b}[38;5;30mVK\u{1b}[0m"
         );
     }
 

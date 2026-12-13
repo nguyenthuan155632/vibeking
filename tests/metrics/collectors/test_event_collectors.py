@@ -159,7 +159,7 @@ def test_encryption_event_datasource_emits_operation_event(samples):
             "429",
             (3, 2),
         ),
-        ("vlm", VLMEventDataSource, "volcengine", "doubao-vlm", "document", "timeout", (5, 2)),
+        ("vlm", VLMEventDataSource, "glm", "glm-vlm", "document", "timeout", (5, 2)),
         ("rerank", RerankEventDataSource, "cohere", "rerank-v3.5", None, None, (9, 0)),
     ],
     ids=["embedding", "vlm", "rerank"],

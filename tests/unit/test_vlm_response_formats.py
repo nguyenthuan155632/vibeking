@@ -8,7 +8,6 @@ import pytest
 
 from vibeking.models.vlm.backends.litellm_vlm import LiteLLMVLMProvider
 from vibeking.models.vlm.backends.openai_vlm import OpenAIVLM
-from vibeking.models.vlm.backends.volcengine_vlm import VolcEngineVLM
 from vibeking.models.vlm.base import VLMBase, VLMResponse
 from vibeking.telemetry import OperationTelemetry, bind_telemetry
 
@@ -68,9 +67,8 @@ class TestVLMBaseResponseFormats:
     [
         (OpenAIVLM, {"provider": "openai", "model": "gpt-5.6-terra"}),
         (LiteLLMVLMProvider, {"provider": "litellm", "model": "gpt-5.6-terra"}),
-        (VolcEngineVLM, {"provider": "volcengine", "model": "test-model"}),
     ],
-    ids=["openai", "litellm", "volcengine"],
+    ids=["openai", "litellm"],
 )
 def test_build_vlm_response_from_str_with_tools(vlm_type, config):
     vlm = vlm_type(config)
@@ -88,9 +86,8 @@ def test_build_vlm_response_from_str_with_tools(vlm_type, config):
     [
         (OpenAIVLM, {"provider": "openai", "model": "gpt-5.6-terra"}),
         (LiteLLMVLMProvider, {"provider": "litellm", "model": "gpt-5.6-terra"}),
-        (VolcEngineVLM, {"provider": "volcengine", "model": "test-model"}),
     ],
-    ids=["openai", "litellm", "volcengine"],
+    ids=["openai", "litellm"],
 )
 def test_text_request_drops_empty_assistant_but_preserves_tool_only_turn(vlm_type, config):
     vlm = vlm_type(config)
@@ -146,7 +143,7 @@ async def test_openai_async_completion_from_str_with_tools(monkeypatch):
 
 @pytest.mark.parametrize(
     "vlm_type,provider",
-    [(OpenAIVLM, "openai"), (VolcEngineVLM, "volcengine"), (LiteLLMVLMProvider, "litellm")],
+    [(OpenAIVLM, "openai"), (LiteLLMVLMProvider, "litellm")],
 )
 @pytest.mark.parametrize("details", ["missing", "empty", "populated"])
 @pytest.mark.asyncio

@@ -699,13 +699,13 @@ mod tests {
         +----------------------------+------------+-------+\n\
         |           Model            |  Provider  | Calls |\n\
         +----------------------------+------------+-------+\n\
-        | doubao-seed-2-0-lite-260428 | volcengine | 1989  |\n\
+        | glm-5.3-flash | glm | 1989  |\n\
         +----------------------------+------------+-------+\n\
         \nEmbedding Models:\n\
         +--------------------------------+------------+-------+\n\
         |             Model              |  Provider  | Calls |\n\
         +--------------------------------+------------+-------+\n\
-        | doubao-embedding-vision-251215 | volcengine | 4038  |\n\
+        | embed-v4.0 | cohere | 4038  |\n\
         +--------------------------------+------------+-------+"
                 },
                 "lock": {
@@ -759,8 +759,8 @@ mod tests {
         assert!(rendered.contains("In progress   9"));
         assert!(rendered.contains("Errors        0"));
         assert!(rendered.contains("Models"));
-        assert!(rendered.contains("VLM           doubao-seed-2-0-lite-260428"));
-        assert!(rendered.contains("Embedding     doubao-embedding-vision-251215"));
+        assert!(rendered.contains("VLM           glm-5.3-flash"));
+        assert!(rendered.contains("Embedding     embed-v4.0"));
         assert!(rendered.contains("Components"));
         assert!(rendered.contains("queue          healthy    64 pending, 9 running, 0 errors"));
         assert!(rendered.contains("vectordb       healthy    1 collection, 6877 vectors"));

@@ -36,8 +36,8 @@ async def test_resource_outcome_survives_task_wait_and_http(
     elif outcome == "model_auth_failed":
         side_effect = ModelError(
             ModelErrorKind.AUTHENTICATION_ERROR,
-            "Volcengine embedding failed: Error code: 401 - invalid api key",
-            provider="volcengine",
+            "Cohere embedding failed: Error code: 401 - invalid api key",
+            provider="cohere",
             status_code=401,
         )
     service.execute_add_resource_job = AsyncMock(

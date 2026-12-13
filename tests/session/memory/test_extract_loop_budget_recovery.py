@@ -2,8 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0
 """Tests for ExtractLoop truncation handling and thinking passthrough.
 
-Regression tests for https://github.com/volcengine/issues/6096, reworked after
-review of PR #6104: truncation is detected only from an explicit
+Truncation is detected only from an explicit
 ``finish_reason == "length"``, checked before parsing; ``tools=[]`` is passed so
 real backends still return a ``VLMResponse`` with finish_reason and usage on the
 patch-merge path (where ``PatchMergeContextProvider.get_tools() == []``); and
@@ -16,6 +15,7 @@ from unittest.mock import AsyncMock, MagicMock, Mock, patch
 
 import pytest
 
+from vibeking.models.vlm.backends.openai_vlm import OpenAIVLM
 from vibeking.models.vlm.base import ToolCall, VLMResponse
 from vibeking.session.memory.dataclass import MemoryTypeSchema
 from vibeking.session.memory.extract_loop import ExtractLoop
@@ -164,13 +164,10 @@ class TestToolsDisabledStillUsesVLMResponse:
         assert vlm.calls[0]["tools"] == []
 
     @pytest.mark.asyncio
-    async def test_empty_tools_response_from_real_volcengine_backend(self):
-        """On the patch-merge path (tools=[]) the real volcengine backend must
+    async def test_empty_tools_response_from_real_openai_backend(self):
+        """On the patch-merge path (tools=[]) the real openai backend must
         still return a VLMResponse carrying finish_reason/usage, with the
         inline thinking stripped from the content."""
-        volcengine_vlm = pytest.importorskip(
-            "vibeking.models.vlm.backends.volcengine_vlm"
-        ).VolcEngineVLM
         raw = SimpleNamespace(
             choices=[
                 SimpleNamespace(
@@ -189,11 +186,13 @@ class TestToolsDisabledStillUsesVLMResponse:
             ),
         )
 
-        async def post(_path, **_kwargs):
+        async def create(**_kwargs):
             return raw
 
-        vlm = volcengine_vlm({"provider": "volcengine", "model": "test-model"})
-        vlm.get_async_client = lambda: SimpleNamespace(post=post)
+        vlm = OpenAIVLM({"provider": "openai", "model": "test-model"})
+        vlm.get_async_client = lambda: SimpleNamespace(
+            chat=SimpleNamespace(completions=SimpleNamespace(create=create))
+        )
         loop = _make_loop(vlm)
 
         operations, _tools = await _run_loop(loop)
@@ -216,9 +215,7 @@ class TestTruncationDetection:
     async def test_length_finish_reason_is_terminal_even_when_program_parses(self):
         """A truncated program that still parses must NOT be accepted as
         operations — trailing writes/deletes would be silently lost."""
-        vlm = ScriptedVLM(
-            [_length_response(content="sdk.commit()  # actually truncated upstream")]
-        )
+        vlm = ScriptedVLM([_length_response(content="sdk.commit()  # actually truncated upstream")])
         loop = _make_loop(vlm)
 
         with pytest.raises(RuntimeError, match="output-token budget"):
@@ -243,19 +240,14 @@ class TestTruncationDetection:
         assert "vlm.max_tokens" in message
 
     @pytest.mark.asyncio
-    async def test_length_through_real_volcengine_backend_is_budget_exhausted(self):
-        """The reviewer's main repro: with the real volcengine backend and
+    async def test_length_through_real_openai_backend_is_budget_exhausted(self):
+        """The reviewer's main repro: with the real openai backend and
         tools=[], finish_reason='length' used to be classified as parse_error
         because the backend returned a bare str."""
-        volcengine_vlm = pytest.importorskip(
-            "vibeking.models.vlm.backends.volcengine_vlm"
-        ).VolcEngineVLM
         raw = SimpleNamespace(
             choices=[
                 SimpleNamespace(
-                    message=SimpleNamespace(
-                        content=_TRUNCATED_PROGRAM, tool_calls=None
-                    ),
+                    message=SimpleNamespace(content=_TRUNCATED_PROGRAM, tool_calls=None),
                     finish_reason="length",
                 )
             ],
@@ -268,11 +260,13 @@ class TestTruncationDetection:
             ),
         )
 
-        async def post(_path, **_kwargs):
+        async def create(**_kwargs):
             return raw
 
-        vlm = volcengine_vlm({"provider": "volcengine", "model": "test-model"})
-        vlm.get_async_client = lambda: SimpleNamespace(post=post)
+        vlm = OpenAIVLM({"provider": "openai", "model": "test-model"})
+        vlm.get_async_client = lambda: SimpleNamespace(
+            chat=SimpleNamespace(completions=SimpleNamespace(create=create))
+        )
         loop = _make_loop(vlm)
 
         with pytest.raises(RuntimeError, match="finish_reason='length'"):
@@ -285,9 +279,7 @@ class TestNoTokenCounterInference:
         """finish_reason='stop' that lands exactly on the cap is a complete
         response, not budget exhaustion: an ordinary format error gets the
         regular single retry with the cap unchanged and no assistant replay."""
-        vlm = ScriptedVLM(
-            [_length_response(finish_reason="stop"), "sdk.commit()"]
-        )
+        vlm = ScriptedVLM([_length_response(finish_reason="stop"), "sdk.commit()"])
         loop = _make_loop(vlm)
 
         operations, _tools = await _run_loop(loop)

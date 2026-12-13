@@ -161,7 +161,7 @@ async def test_media_concurrency_bounds_staging_and_inference(monkeypatch):
     fs = _BlockingReadFS()
     client = _BlockingMediaClient()
     config_vlm = VLMConfig(
-        provider="volcengine",
+        provider="glm",
         api_key="test-key",
         model="media-model",
         media={"enabled": True, "max_concurrent": 2},
@@ -321,7 +321,7 @@ async def test_success_normalizes_markdown_and_filename_heading(
 async def test_provider_failure_returns_empty_summary(monkeypatch):
     client = _lazy_client(side_effect=RuntimeError("status code 401"))
     model_config = SimpleNamespace(
-        model="doubao-seed-2-0-lite-260428",
+        model="glm-5.3",
         get_client_instance=lambda: client,
     )
     fs = _FS()

@@ -20,7 +20,7 @@ def _load_jaeger_config() -> dict:
     """Load Jaeger config from .env file.
 
     Required .env variables:
-      TLS_OTEL_JAEGER_BASE_URL  - e.g. https://tls-cn-beijing.volces.com:16686
+      TLS_OTEL_JAEGER_BASE_URL  - e.g. https://jaeger.example.com:16686
       TLS_OTEL_JAEGER_AUTH_USER - Basic auth username
       TLS_OTEL_AK               - Access key
       TLS_OTEL_SK               - Secret key

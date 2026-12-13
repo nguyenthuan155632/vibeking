@@ -40,7 +40,7 @@ VibeKing uses the following standard directory structure under `~/.vibeking/`:
 #### 1. Server Config (`~/.vibeking/vk.conf`)
 
 Create the configuration file with at minimum the following configuration.
-Note: Replace the api-key with your own api-key. If you don't have one, ask the user to get one (follow the Volcengine Ark platform guide).
+Note: Replace the api-key with your own api-key. If you don't have one, ask the user to get one.
 The server has no login and only accepts connections from its own machine.
 
 ```json
@@ -60,21 +60,21 @@ The server has no login and only accepts connections from its own machine.
   },
   "embedding": {
     "dense": {
-        "model": "doubao-embedding-vision-251215",
-        "api_key": "your-volcengine-api-key",
-        "api_base": "https://ark.cn-beijing.volces.com/api/v3",
-        "dimension": 1024,
-        "input": "multimodal",
-        "provider": "volcengine"
+        "model": "text-embedding-3-small",
+        "api_key": "your-openai-api-key",
+        "api_base": "https://api.openai.com/v1",
+        "dimension": 1536,
+        "input": "text",
+        "provider": "openai"
     }
   },
   "vlm": {
-    "model": "doubao-seed-1-8-251228",
-    "api_key": "your-volcengine-api-key",
-    "api_base": "https://ark.cn-beijing.volces.com/api/v3",
+    "model": "gpt-5.4",
+    "api_key": "your-openai-api-key",
+    "api_base": "https://api.openai.com/v1",
     "temperature": 0.0,
     "max_retries": 2,
-    "provider": "volcengine",
+    "provider": "openai",
     "thinking": false
   },
   "log": {

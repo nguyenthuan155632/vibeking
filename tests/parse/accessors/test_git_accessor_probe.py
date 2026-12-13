@@ -82,7 +82,7 @@ class TestProbeTargetResolution:
         assert commit == "deadbeef"
 
     def test_ssh_url_passthrough(self):
-        source = "git@github.com:volcengine/VibeKing.git"
+        source = "git@github.com:example-org/VibeKing.git"
         url, branch, commit = _resolve_probe_target(source, ref="main")
         assert url == source
         assert branch == "main"
@@ -105,15 +105,13 @@ class TestLsRemoteOutputParsers:
 
 class TestProbeGitRemoteHead:
     @pytest.mark.asyncio
-    async def test_branch_without_hint_downloads_by_name_without_checkpoint(
-        self, monkeypatch
-    ):
+    async def test_branch_without_hint_downloads_by_name_without_checkpoint(self, monkeypatch):
         # Without a commit pin or git_head_sha_hint the accessor must NOT issue
         # its own ls-remote: it downloads the moving branch by name and records
         # no exact-revision checkpoint (fail-open to the legacy path).
         accessor = GitAccessor()
         local_dir = Path("/tmp/vibeking-test-repository")
-        zip_download = AsyncMock(return_value=(local_dir, "volcengine/VibeKing"))
+        zip_download = AsyncMock(return_value=(local_dir, "example-org/VibeKing"))
         monkeypatch.setattr(accessor, "_github_zip_download", zip_download)
         monkeypatch.setattr(
             accessor,
@@ -185,13 +183,15 @@ class TestProbeGitRemoteHead:
 
         monkeypatch.setattr(git_accessor.asyncio, "create_subprocess_exec", fake_exec)
 
-        ref, sha = await probe_git_remote_head(
-            "https://github.com/example-org/example-repo.git"
-        )
+        ref, sha = await probe_git_remote_head("https://github.com/example-org/example-repo.git")
 
         assert (ref, sha) == ("HEAD", "d" * 40)
         git_args = captured["args"]
-        assert git_args[:3] == ("git", "ls-remote", "https://github.com/example-org/example-repo.git")
+        assert git_args[:3] == (
+            "git",
+            "ls-remote",
+            "https://github.com/example-org/example-repo.git",
+        )
         assert git_args[-1] == "HEAD"
         assert "--symref" not in git_args
 

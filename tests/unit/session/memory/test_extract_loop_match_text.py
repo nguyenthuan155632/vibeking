@@ -466,9 +466,7 @@ class TestResolveOperations:
         isolation_handler.get_read_scope.return_value = None
         isolation_handler.fill_identity_fields.side_effect = lambda item, **kwargs: item
         target = (
-            deleted_uri
-            if case == "alias"
-            else "vibe://user/alice/memories/entities/replacement.md"
+            deleted_uri if case == "alias" else "vibe://user/alice/memories/entities/replacement.md"
         )
         isolation_handler.calculate_memory_uris.side_effect = lambda **kwargs: [
             (
@@ -968,9 +966,7 @@ class TestResolutionRepair:
             memory=SimpleNamespace(link_enabled=False, extraction_output_format="json")
         )
         with (
-            patch(
-                "vibeking.session.memory.extract_loop.get_vibeking_config", return_value=config
-            ),
+            patch("vibeking.session.memory.extract_loop.get_vibeking_config", return_value=config),
             patch("vibeking_cli.utils.config.get_vibeking_config", return_value=config),
         ):
             final_operations, _ = await loop.run()
@@ -1242,9 +1238,7 @@ class TestResolutionRepair:
             memory=SimpleNamespace(link_enabled=False, extraction_output_format="json")
         )
         with (
-            patch(
-                "vibeking.session.memory.extract_loop.get_vibeking_config", return_value=config
-            ),
+            patch("vibeking.session.memory.extract_loop.get_vibeking_config", return_value=config),
             patch("vibeking_cli.utils.config.get_vibeking_config", return_value=config),
         ):
             final_operations, _ = await loop.run()
@@ -1311,9 +1305,7 @@ class TestPageIdInstruction:
 
         with (
             patch("vibeking.session.memory.extract_loop.get_vibeking_config") as mock_config,
-            patch(
-                "vibeking.session.memory.extract_loop.SchemaModelGenerator.generate_all_models"
-            ),
+            patch("vibeking.session.memory.extract_loop.SchemaModelGenerator.generate_all_models"),
             patch(
                 "vibeking.session.memory.extract_loop.SchemaModelGenerator.create_structured_operations_model"
             ) as mock_create_model,
@@ -1389,9 +1381,7 @@ class TestPageIdInstruction:
 
         with (
             patch("vibeking.session.memory.extract_loop.get_vibeking_config") as mock_config,
-            patch(
-                "vibeking.session.memory.extract_loop.SchemaModelGenerator.generate_all_models"
-            ),
+            patch("vibeking.session.memory.extract_loop.SchemaModelGenerator.generate_all_models"),
             patch(
                 "vibeking.session.memory.extract_loop.SchemaModelGenerator.create_structured_operations_model"
             ) as mock_create_model,
@@ -1456,9 +1446,7 @@ class TestFinalOperationsHydration:
 
         with (
             patch("vibeking.session.memory.extract_loop.get_vibeking_config") as mock_config,
-            patch(
-                "vibeking.session.memory.extract_loop.SchemaModelGenerator.generate_all_models"
-            ),
+            patch("vibeking.session.memory.extract_loop.SchemaModelGenerator.generate_all_models"),
             patch(
                 "vibeking.session.memory.extract_loop.SchemaModelGenerator.create_structured_operations_model"
             ) as mock_create_model,
@@ -1485,7 +1473,7 @@ class TestFinalOperationsHydration:
 
 
 class TestExtractionMaxOutputTokens:
-    """The extraction floor (32768) suits Doubao; vlm.max_tokens must override it."""
+    """The extraction floor is 32768; vlm.max_tokens must override it."""
 
     def _loop(self, *, vlm_max_tokens, per_loop=None):
         loop = ExtractLoop(

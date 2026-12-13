@@ -46,7 +46,6 @@ VERSION = 0x01
 
 PROVIDER_LOCAL = 0x01
 PROVIDER_VAULT = 0x02
-PROVIDER_VOLCENGINE = 0x03
 
 
 def _record_encryption_metrics(
@@ -81,21 +80,18 @@ class FileEncryptor:
         from vibeking.crypto.providers import (
             LocalFileProvider,
             VaultProvider,
-            VolcengineKMSProvider,
         )
 
         if isinstance(provider, LocalFileProvider):
             return PROVIDER_LOCAL
         elif isinstance(provider, VaultProvider):
             return PROVIDER_VAULT
-        elif isinstance(provider, VolcengineKMSProvider):
-            return PROVIDER_VOLCENGINE
         else:
             raise ValueError(f"Unknown provider type: {type(provider)}")
 
     @property
     def provider_type(self) -> int:
-        """Envelope provider-type marker byte (LOCAL/VAULT/VOLCENGINE).
+        """Envelope provider-type marker byte (LOCAL/VAULT).
 
         Public read-only accessor used to pass the marker into the Rust binding's encryption
         config (the marker is recorded in envelope headers; it is not key material).

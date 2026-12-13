@@ -1189,10 +1189,10 @@ mod tests {
     fn test_mixed_object_with_warnings_keeps_scalar_fields() {
         let value = json!({
             "status": "success",
-            "root_uri": "vibe://resources/www.volcengine.com_1",
+            "root_uri": "vibe://resources/www.example.com_1",
             "task_id": "task-1",
             "warnings": [
-                "'vibe://resources/www.volcengine.com' already exists. Creating 'vibe://resources/www.volcengine.com_1'."
+                "'vibe://resources/www.example.com' already exists. Creating 'vibe://resources/www.example.com_1'."
             ]
         });
 
@@ -1203,7 +1203,7 @@ mod tests {
         assert!(rendered.contains("root_uri"));
         assert!(rendered.contains("task_id"));
         assert!(rendered.contains("warnings"));
-        assert!(rendered.contains("vibe://resources/www.volcengine.com_1"));
+        assert!(rendered.contains("vibe://resources/www.example.com_1"));
     }
 
     fn strip_ansi(input: &str) -> String {

@@ -40,7 +40,7 @@ To validate all three platforms and the retained live intent scenario on this
 branch, dispatch the API workflow:
 
 ```sh
-gh workflow run api_test.yml --repo volcengine/VibeKing \
+gh workflow run api_test.yml --repo example-org/VibeKing \
   --ref test/mock-intent-search -f live_intent_smoke=true
 ```
 

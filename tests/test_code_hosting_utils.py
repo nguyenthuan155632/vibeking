@@ -49,9 +49,7 @@ except Exception:
     sys.modules[_config_mod_name].get_vibeking_config = _mock_config  # type: ignore[attr-defined]
 
 # Load code_hosting_utils directly from file to avoid the heavy vibeking/__init__.py chain
-_module_path = (
-    Path(__file__).resolve().parents[1] / "vibeking" / "utils" / "code_hosting_utils.py"
-)
+_module_path = Path(__file__).resolve().parents[1] / "vibeking" / "utils" / "code_hosting_utils.py"
 _spec = importlib.util.spec_from_file_location("vibeking.utils.code_hosting_utils", _module_path)
 _module = importlib.util.module_from_spec(_spec)
 sys.modules["vibeking.utils.code_hosting_utils"] = _module
@@ -542,7 +540,7 @@ def test_is_git_repo_url_reserved_topics():
 
 
 def test_is_git_repo_url_reserved_orgs():
-    assert is_git_repo_url("https://github.com/orgs/volcengine") is False
+    assert is_git_repo_url("https://github.com/orgs/example-org") is False
 
 
 def test_is_git_repo_url_reserved_groups():

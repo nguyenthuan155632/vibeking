@@ -11,16 +11,12 @@ import httpx
 import pytest
 from litellm.llms.ollama.chat.transformation import OllamaChatConfig
 from openai import AsyncOpenAI, OpenAI
-from volcenginesdkarkruntime import Ark, AsyncArk
-from volcenginesdkarkruntime._exceptions import ArkAPIStatusError
 
-from vibeking.models.model_error import ModelError, ModelErrorKind
 from vibeking.models.vlm.backends.litellm_vlm import (
     LiteLLMVLMProvider,
     detect_provider_by_model,
 )
 from vibeking.models.vlm.backends.openai_vlm import OpenAIVLM
-from vibeking.models.vlm.backends.volcengine_vlm import VolcEngineVLM
 from vibeking_cli.utils.config.vlm_config import VLMConfig
 
 
@@ -290,116 +286,6 @@ class TestOpenAIVLMClientRetries:
         assert result == [(worker_loop_client, worker_loop_client)]
         assert mock_async_openai_class.call_count == 2
 
-    def test_volcengine_async_client_is_scoped_to_event_loop(self, monkeypatch):
-        main_loop_client = MagicMock(name="main_loop_client")
-        worker_loop_client = MagicMock(name="worker_loop_client")
-        build_async_client = MagicMock(side_effect=[main_loop_client, worker_loop_client])
-
-        vlm = VolcEngineVLM(
-            {
-                "api_key": "sk-test",
-                "api_base": "https://ark.cn-beijing.volces.com/api/v3",
-            }
-        )
-        monkeypatch.setattr(vlm, "_build_async_client", build_async_client)
-
-        async def get_client():
-            return vlm.get_async_client()
-
-        first = asyncio.run(get_client())
-        result = []
-
-        def run_in_thread_loop():
-            loop = asyncio.new_event_loop()
-            try:
-                asyncio.set_event_loop(loop)
-                result.append(loop.run_until_complete(get_client()))
-            finally:
-                asyncio.set_event_loop(None)
-                loop.close()
-
-        thread = threading.Thread(target=run_in_thread_loop)
-        thread.start()
-        thread.join()
-
-        assert first is main_loop_client
-        assert result == [worker_loop_client]
-        assert build_async_client.call_count == 2
-
-    @patch("volcenginesdkarkruntime.Ark")
-    def test_volcengine_sync_client_applies_timeout_and_disables_sdk_retries(
-        self,
-        mock_ark_class,
-    ):
-        mock_ark_class.return_value = MagicMock()
-
-        vlm = VolcEngineVLM(
-            {
-                "api_key": "sk-test",
-                "api_base": "https://ark.cn-beijing.volces.com/api/v3",
-                "timeout": 12.0,
-                "max_retries": 5,
-            }
-        )
-
-        _ = vlm.get_client()
-
-        mock_ark_class.assert_called_once()
-        call_kwargs = mock_ark_class.call_args[1]
-        assert call_kwargs["timeout"] == 12.0
-        assert call_kwargs["max_retries"] == 0
-
-    @pytest.mark.parametrize(
-        ("status_code", "message", "expected_kind"),
-        [
-            (
-                400,
-                "Total tokens of multi-modal content and text exceed max message tokens.",
-                ModelErrorKind.INVALID_REQUEST,
-            ),
-            (400, "The parameter model is invalid.", ModelErrorKind.INVALID_REQUEST),
-            (401, "Unauthorized", ModelErrorKind.AUTHENTICATION_ERROR),
-            (503, "Service Unavailable", ModelErrorKind.TRANSIENT_SERVICE_ERROR),
-        ],
-    )
-    @patch("volcenginesdkarkruntime.AsyncArk")
-    def test_volcengine_async_client_performs_single_request(
-        self, mock_async_ark_class, status_code, message, expected_kind
-    ):
-        error = ArkAPIStatusError(
-            f"Error code: {status_code} - {message}",
-            response=httpx.Response(
-                status_code,
-                request=httpx.Request("POST", "https://example.invalid/chat/completions"),
-            ),
-            body={"error": {"message": message}},
-            request_id="test-request",
-        )
-        mock_client = MagicMock()
-        mock_client.chat.completions.create = AsyncMock(side_effect=error)
-        mock_client.post = AsyncMock(side_effect=error)
-        mock_async_ark_class.return_value = mock_client
-        vlm = VolcEngineVLM(
-            {
-                "api_key": "sk-test",
-                "api_base": "https://ark.cn-beijing.volces.com/api/v3",
-                "timeout": 12.0,
-                "max_retries": 5,
-            }
-        )
-
-        with pytest.raises(ModelError) as raised:
-            asyncio.run(vlm.get_completion_async("hello"))
-
-        assert raised.value.kind == expected_kind
-        assert raised.value.__cause__ is error
-        assert mock_client.post.await_count == 1
-        assert "temperature" not in mock_client.post.call_args.kwargs["body"]
-        mock_client.chat.completions.create.assert_not_called()
-        call_kwargs = mock_async_ark_class.call_args.kwargs
-        assert call_kwargs["timeout"] == 12.0
-        assert call_kwargs["max_retries"] == 0
-
     @patch("vibeking.models.vlm.backends.openai_vlm.openai.AzureOpenAI")
     def test_azure_sync_client_disables_sdk_retries(self, mock_azure_openai_class):
         mock_azure_openai_class.return_value = MagicMock()
@@ -505,13 +391,6 @@ class TestVLMExtraRequestBody:
                 OpenAI,
                 AsyncOpenAI,
                 {"reasoning_effort": "high", "seed": 7},
-            ),
-            (
-                "volcengine",
-                "ep-test",
-                Ark,
-                AsyncArk,
-                {"service_tier": "flex", "thinking": {"type": "disabled"}},
             ),
         ],
     )
@@ -1045,16 +924,9 @@ class TestLiteLLMVLMModelResolution:
         assert vlm._resolve_model("zai/custom-model") == "gemini/zai/custom-model"
 
 
-@pytest.mark.parametrize(
-    "backend,sync_client,async_client",
-    [(OpenAIVLM, OpenAI, AsyncOpenAI), (VolcEngineVLM, Ark, AsyncArk)],
-)
 @pytest.mark.parametrize("temperature", ["omitted", None, 0.0, 0.6])
 @pytest.mark.asyncio
-@pytest.mark.parametrize("model", ["ark-code-latest", "fixed-model"])
-async def test_temperature_defaults_on_the_wire(
-    backend, sync_client, async_client, temperature, model
-):
+async def test_temperature_defaults_on_the_wire(temperature):
     bodies = []
 
     def send(request):
@@ -1070,8 +942,8 @@ async def test_temperature_defaults_on_the_wire(
         )
 
     config = VLMConfig(
-        provider="openai" if backend is OpenAIVLM else "volcengine",
-        model=model,
+        provider="openai",
+        model="fixed-model",
         api_key="test-key",
         api_base="https://example.invalid/v1",
         **({"temperature": temperature} if temperature != "omitted" else {}),
@@ -1079,18 +951,15 @@ async def test_temperature_defaults_on_the_wire(
         extra_headers={"X-Test": "sampling"},
         extra_request_body={"thinking": {"type": "enabled"}},
     )
-    vlm = backend(config._build_vlm_config_dict())
+    vlm = OpenAIVLM(config._build_vlm_config_dict())
     options = {
         "api_key": "test-key",
         "base_url": config.api_base,
         "max_retries": 0,
+        "default_headers": {"X-Test": "sampling"},
     }
-    if backend is OpenAIVLM:
-        options["default_headers"] = {"X-Test": "sampling"}
-    with sync_client(
-        **options, http_client=httpx.Client(transport=httpx.MockTransport(send))
-    ) as sync:
-        async with async_client(
+    with OpenAI(**options, http_client=httpx.Client(transport=httpx.MockTransport(send))) as sync:
+        async with AsyncOpenAI(
             **options, http_client=httpx.AsyncClient(transport=httpx.MockTransport(send))
         ) as asynchronous:
             vlm.get_client = lambda: sync

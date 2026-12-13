@@ -165,7 +165,7 @@ def test_encryption_probe_collector_uses_last_provider_on_failure(
     bootstrap = Mock()
     monkeypatch.setattr("vibeking.crypto.config.bootstrap_encryption", bootstrap)
     config_provider = Mock(
-        return_value=SimpleNamespace(encryption=SimpleNamespace(provider="volcengine"))
+        return_value=SimpleNamespace(encryption=SimpleNamespace(provider="vault"))
     )
     ds = EncryptionProbeDataSource(config_provider=config_provider)
     c = EncryptionProbeCollector(data_source=ds)
@@ -173,11 +173,11 @@ def test_encryption_probe_collector_uses_last_provider_on_failure(
     text = render_prometheus(registry)
     assert 'vibeking_encryption_component_health{valid="1"} 1.0' in text
     assert 'vibeking_encryption_root_key_ready{valid="1"} 1.0' in text
-    assert 'vibeking_encryption_kms_provider_ready{provider="volcengine",valid="1"} 1.0' in text
+    assert 'vibeking_encryption_kms_provider_ready{provider="vault",valid="1"} 1.0' in text
 
     bootstrap.side_effect = RuntimeError("encryption bootstrap failed")
     c.collect(registry)
-    assert 'vibeking_encryption_kms_provider_ready{provider="volcengine",valid="0"} 0.0' in (
+    assert 'vibeking_encryption_kms_provider_ready{provider="vault",valid="0"} 0.0' in (
         render_prometheus(registry)
     )
     config_provider.side_effect = RuntimeError("encryption config unavailable")
@@ -185,24 +185,24 @@ def test_encryption_probe_collector_uses_last_provider_on_failure(
     text2 = render_prometheus(registry)
     assert 'vibeking_encryption_component_health{valid="0"} 0.0' in text2
     assert 'vibeking_encryption_root_key_ready{valid="0"} 0.0' in text2
-    assert 'vibeking_encryption_kms_provider_ready{provider="volcengine",valid="0"} 0.0' in text2
+    assert 'vibeking_encryption_kms_provider_ready{provider="vault",valid="0"} 0.0' in text2
 
 
 def test_model_provider_probe_collector_uses_last_provider_on_failure(registry, render_prometheus):
     get_vlm_instance = Mock(return_value=object())
     config = SimpleNamespace(
-        vlm=SimpleNamespace(provider="volcengine", get_vlm_instance=get_vlm_instance)
+        vlm=SimpleNamespace(provider="vault", get_vlm_instance=get_vlm_instance)
     )
     ds = probe_datasources.ModelProviderProbeDataSource(config_provider=lambda: config)
     c = ModelProviderProbeCollector(data_source=ds)
     c.collect(registry)
     text = render_prometheus(registry)
-    assert 'vibeking_model_provider_readiness{provider="volcengine",valid="1"} 1.0' in text
+    assert 'vibeking_model_provider_readiness{provider="vault",valid="1"} 1.0' in text
 
     get_vlm_instance.side_effect = RuntimeError("model client unavailable")
     c.collect(registry)
     text2 = render_prometheus(registry)
-    assert 'vibeking_model_provider_readiness{provider="volcengine",valid="0"} 0.0' in text2
+    assert 'vibeking_model_provider_readiness{provider="vault",valid="0"} 0.0' in text2
 
 
 def test_async_system_probe_collector_marks_invalid_on_failure(

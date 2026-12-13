@@ -23,12 +23,7 @@ from vibeking_cli.utils.config.vibeking_config import VibeKingConfigSingleton
 from tests.integration.conftest import (
     VAULT_ADDR,
     VAULT_TOKEN,
-    VOLCENGINE_ACCESS_KEY,
-    VOLCENGINE_KMS_KEY_ID,
-    VOLCENGINE_KMS_REGION,
-    VOLCENGINE_SECRET_KEY,
     requires_vault,
-    requires_volcengine_kms,
 )
 from tests.server.conftest import _install_fake_embedder, _install_fake_vlm
 
@@ -44,14 +39,6 @@ def encryption_config(tmp_path, encryption_provider):
         return {"encryption": {"enabled": False}}
     if encryption_provider == "vault":
         options = {"address": VAULT_ADDR, "token": VAULT_TOKEN}
-    elif encryption_provider == "volcengine_kms":
-        options = {
-            "region": VOLCENGINE_KMS_REGION,
-            "access_key": VOLCENGINE_ACCESS_KEY,
-            "secret_key": VOLCENGINE_SECRET_KEY,
-            "key_id": VOLCENGINE_KMS_KEY_ID,
-            "key_file": str(tmp_path / "kms-root-key.enc"),
-        }
     else:
         key_file = tmp_path / "master.key"
         key_file.write_text(secrets.token_hex(32))
@@ -105,11 +92,6 @@ class TestVibeFSEncryptionWithAccounts:
         [
             ("local", b"\x01"),
             pytest.param("vault", b"\x02", marks=[requires_vault, pytest.mark.integration]),
-            pytest.param(
-                "volcengine_kms",
-                b"\x03",
-                marks=[requires_volcengine_kms, pytest.mark.integration],
-            ),
         ],
     )
     async def test_complete_encryption_workflow(

@@ -21,7 +21,7 @@
 //!     "s3": {
 //!       "bucket": "<your-tos-bucket>",
 //!       "region": "cn-beijing",
-//!       "endpoint": "https://tos-s3-cn-beijing.volces.com",
+//!       "endpoint": "https://s3.example.com",
 //!       "access_key": "<ak>",
 //!       "secret_key": "<sk>",
 //!       "prefix": ".vkgit",

@@ -80,7 +80,7 @@ def _get_llm_config_from_env() -> Optional[Dict[str, str]]:
 
     Environment variables:
         - RAGAS_LLM_API_KEY: API key for the LLM
-        - RAGAS_LLM_API_BASE: API base URL (e.g., https://ark.cn-beijing.volces.com/api/v3)
+        - RAGAS_LLM_API_BASE: API base URL (e.g., https://api.openai.com/v1)
         - RAGAS_LLM_MODEL: Model name (e.g., ep-xxxx-xxxx)
 
     Returns:

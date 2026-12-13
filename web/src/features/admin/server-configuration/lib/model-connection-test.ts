@@ -13,11 +13,10 @@ export class ModelTestError extends Error {
 export function supportsModelTest(kind: ModelKind, provider: unknown) {
   return (
     kind === 'vlm'
-      ? ['openai', 'volcengine', 'azure', 'glm', 'kimi', 'litellm']
+      ? ['openai', 'azure', 'glm', 'kimi', 'litellm']
       : [
           'openai',
           'azure',
-          'volcengine',
           'jina',
           'gemini',
           'voyage',

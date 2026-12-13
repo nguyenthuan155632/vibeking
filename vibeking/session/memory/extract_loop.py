@@ -58,9 +58,9 @@ from vibeking_cli.utils.config import get_vibeking_config
 logger = get_logger(__name__)
 
 # Memory extraction may rewrite an entire memory file in one response. Without an
-# explicit cap, providers fall back to a small server-side default (e.g. Ark's
-# 4096) and truncate the program mid-string, making the output unusable. This is
-# a functional floor for extraction, tuned for the primary Doubao models.
+# explicit cap, providers fall back to a small server-side default (e.g.
+# 4096 tokens) and truncate the program mid-string, making the output unusable. This is
+# a functional floor for extraction.
 # Models whose max output tokens is BELOW this value (e.g. gpt-4o-mini at 16384)
 # must set `vlm.max_tokens` in vk.conf to their own limit to override this default.
 _DEFAULT_EXTRACTION_MAX_OUTPUT_TOKENS = 32768
@@ -161,7 +161,7 @@ class ExtractLoop:
             max_output_tokens: Per-call output cap for the extraction LLM. When None, the
                 configured vlm.max_tokens is used, falling back to a value large enough for
                 full memory rewrites so providers do not apply a small server-side default
-                (e.g. Ark's 4096) and truncate the program mid-string.
+                (e.g. 4096 tokens) and truncate the program mid-string.
         """
         self.vlm = vlm
         self.vibe_fs = vibe_fs or get_vibe_fs()
@@ -557,7 +557,7 @@ class ExtractLoop:
 
         Priority: explicit per-loop value > resolved VLM max_tokens >
         _DEFAULT_EXTRACTION_MAX_OUTPUT_TOKENS. The default is a functional floor
-        that suits the primary Doubao models; a model with a lower max output
+        for extraction; a model with a lower max output
         (e.g. gpt-4o-mini) must set vlm.max_tokens in vk.conf to override it.
         """
         if self.max_output_tokens is not None:

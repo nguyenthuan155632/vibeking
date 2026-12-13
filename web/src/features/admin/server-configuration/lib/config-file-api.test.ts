@@ -213,7 +213,7 @@ it('uses the ROOT transport and abort signal for private model tests', async () 
   await api.testModel(
     {
       kind: 'vlm',
-      config: { provider: 'volcengine', api_key: 'model-key' },
+      config: { provider: 'openai', api_key: 'model-key' },
       fallback: {},
     },
     controller.signal,

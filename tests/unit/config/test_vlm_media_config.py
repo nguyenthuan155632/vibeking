@@ -9,7 +9,7 @@ from vibeking_cli.utils.config.vlm_config import VLMConfig
 
 def _configured_vlm(**overrides) -> VLMConfig:
     values = {
-        "provider": "volcengine",
+        "provider": "glm",
         "api_key": "test-key",
         "model": "test-model",
     }

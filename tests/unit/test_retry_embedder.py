@@ -311,9 +311,8 @@ def test_factory_places_retry_inside_failover(monkeypatch):
     assert all(isinstance(child, RetryEmbedder) for child in embedder._embedders)
 
 
-def test_factory_places_retry_inside_composite(monkeypatch):
-    monkeypatch.setattr("openai.OpenAI", lambda **_kwargs: object())
-    monkeypatch.setattr("volcenginesdkarkruntime.Ark", lambda **_kwargs: object())
+@pytest.mark.parametrize("kind", ["sparse", "hybrid"])
+def test_factory_rejects_kinds_without_a_provider(kind):
     config = EmbeddingConfig(
         dense=EmbeddingModelConfig(
             provider="openai",
@@ -321,15 +320,8 @@ def test_factory_places_retry_inside_composite(monkeypatch):
             api_key="openai-key",
             dimension=2,
         ),
-        sparse=EmbeddingModelConfig(
-            provider="volcengine",
-            model="doubao-embedding",
-            api_key="ark-key",
-        ),
+        **{kind: EmbeddingModelConfig(provider="openai", model="m", api_key="openai-key")},
     )
 
-    embedder = config.get_embedder()
-
-    assert isinstance(embedder, CompositeHybridEmbedder)
-    assert isinstance(embedder.dense_embedder, RetryEmbedder)
-    assert isinstance(embedder.sparse_embedder, RetryEmbedder)
+    with pytest.raises(ValueError, match=kind):
+        config.get_embedder()

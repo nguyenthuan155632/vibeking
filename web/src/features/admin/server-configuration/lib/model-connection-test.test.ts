@@ -20,7 +20,7 @@ const draft = {
   connection,
   trusted: false,
   kind: 'vlm' as const,
-  config: { provider: 'volcengine', api_key: 'model-secret' },
+  config: { provider: 'openai', api_key: 'model-secret' },
   fallback: { model: 'inherited' },
   signal: new AbortController().signal,
 }

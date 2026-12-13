@@ -29,14 +29,14 @@ class TestVLMBackupConfig:
         config = VLMConfig(
             model="primary-model",
             api_key="primary-key",
-            provider="volcengine",
+            provider="glm",
             backup=backup_config,
         )
         # After migration, backup should be None but credentials should have 2 entries
         assert config.backup is None
         assert len(config.credentials) == 2
         assert config.credentials[0].id == "legacy-primary"
-        assert config.credentials[0].provider == "volcengine"
+        assert config.credentials[0].provider == "glm"
         assert config.credentials[0].api_key == "primary-key"
         assert config.credentials[0].model == "primary-model"
         assert config.credentials[1].id == "legacy-backup"
@@ -72,7 +72,7 @@ class TestVLMBackupConfig:
         config = VLMConfig(
             model="primary-model",
             api_key="primary-key",
-            provider="volcengine",
+            provider="glm",
             backup=backup_config,
         )
         # The outer config gets its own 2 credentials (primary + backup_config's top-level)
@@ -89,7 +89,7 @@ class TestVLMBackupConfig:
         config = VLMConfig(
             model="primary-model",
             api_key="primary-key",
-            provider="volcengine",
+            provider="glm",
             backup=backup_config,
         )
         # Should not raise and should migrate to credentials
@@ -105,14 +105,14 @@ class TestVLMBackupConfig:
             credentials=[
                 VLMCredential(
                     id="cred-a",
-                    provider="volcengine",
+                    provider="glm",
                     model="endpoint-a",
                     api_key="key-a",
                     api_base="https://example.com/a",
                 ),
                 VLMCredential(
                     id="cred-b",
-                    provider="volcengine",
+                    provider="glm",
                     api_key="key-b",
                     api_base="https://example.com/b",
                 ),
@@ -135,13 +135,13 @@ class TestVLMBackupConfig:
             credentials=[
                 VLMCredential(
                     id="cred-a",
-                    provider="volcengine",
+                    provider="glm",
                     api_key="key-a",
                     max_tokens=2048,
                 ),
                 VLMCredential(
                     id="cred-b",
-                    provider="volcengine",
+                    provider="glm",
                     api_key="key-b",
                 ),
             ],
@@ -383,7 +383,7 @@ class TestFailoverVLM:
         """Test that FailoverVLM initializes correctly with primary and backup."""
         primary = Mock()
         primary.model = "primary-model"
-        primary.provider = "volcengine"
+        primary.provider = "glm"
 
         backup = Mock()
         backup.model = "backup-model"
@@ -399,7 +399,7 @@ class TestFailoverVLM:
         """Test that primary is used when it succeeds."""
         primary = Mock()
         primary.model = "primary-model"
-        primary.provider = "volcengine"
+        primary.provider = "glm"
         primary.get_completion.return_value = "primary response"
 
         backup = Mock()
@@ -419,7 +419,7 @@ class TestFailoverVLM:
         """Test that non-retryable errors don't trigger failover."""
         primary = Mock()
         primary.model = "primary-model"
-        primary.provider = "volcengine"
+        primary.provider = "glm"
         primary.get_completion.side_effect = ValueError("invalid prompt")
 
         backup = Mock()
@@ -439,7 +439,7 @@ class TestFailoverVLM:
         """Test that rate limit errors do not trigger failover to backup."""
         primary = Mock()
         primary.model = "primary-model"
-        primary.provider = "volcengine"
+        primary.provider = "glm"
         primary.get_completion.side_effect = Exception("rate limit exceeded (429)")
 
         backup = Mock()
@@ -460,7 +460,7 @@ class TestFailoverVLM:
         """Test that AccountQuotaExceeded triggers immediate failover."""
         primary = Mock()
         primary.model = "primary-model"
-        primary.provider = "volcengine"
+        primary.provider = "glm"
         primary.get_completion.side_effect = ModelError(
             ModelErrorKind.QUOTA_EXHAUSTED,
             'API Error: 429 {"error":{"code":"AccountQuotaExceeded",'
@@ -487,7 +487,7 @@ class TestFailoverVLM:
         """Test that timeout errors do not trigger failover to backup."""
         primary = Mock()
         primary.model = "primary-model"
-        primary.provider = "volcengine"
+        primary.provider = "glm"
         primary.get_completion.side_effect = Exception("request timeout")
 
         backup = Mock()
@@ -506,7 +506,7 @@ class TestFailoverVLM:
         """Test that server errors do not trigger failover to backup."""
         primary = Mock()
         primary.model = "primary-model"
-        primary.provider = "volcengine"
+        primary.provider = "glm"
         primary.get_completion.side_effect = Exception("server error 503")
 
         backup = Mock()
@@ -525,7 +525,7 @@ class TestFailoverVLM:
         """Test that if both primary and backup fail, the last error is raised."""
         primary = Mock()
         primary.model = "primary-model"
-        primary.provider = "volcengine"
+        primary.provider = "glm"
         primary.get_completion.side_effect = ModelError(
             ModelErrorKind.QUOTA_EXHAUSTED,
             'API Error: 429 {"error":{"code":"AccountQuotaExceeded"}}',
@@ -549,7 +549,7 @@ class TestFailoverVLM:
         """Test that once switched to backup, subsequent calls use backup."""
         primary = Mock()
         primary.model = "primary-model"
-        primary.provider = "volcengine"
+        primary.provider = "glm"
         primary.get_completion.side_effect = ModelError(
             ModelErrorKind.QUOTA_EXHAUSTED,
             'API Error: 429 {"error":{"code":"AccountQuotaExceeded"}}',
@@ -578,7 +578,7 @@ class TestFailoverVLM:
         """Test failover works for vision completion."""
         primary = Mock()
         primary.model = "primary-model"
-        primary.provider = "volcengine"
+        primary.provider = "glm"
         primary.get_vision_completion.side_effect = ModelError(
             ModelErrorKind.QUOTA_EXHAUSTED,
             'API Error: 429 {"error":{"code":"AccountQuotaExceeded"}}',
@@ -603,7 +603,7 @@ class TestFailoverVLM:
         """Test failover works for async completion."""
         primary = Mock()
         primary.model = "primary-model"
-        primary.provider = "volcengine"
+        primary.provider = "glm"
         primary.get_completion_async = AsyncMock(
             side_effect=ModelError(
                 ModelErrorKind.QUOTA_EXHAUSTED,
@@ -630,7 +630,7 @@ class TestFailoverVLM:
         """Test failover works for async vision completion."""
         primary = Mock()
         primary.model = "primary-model"
-        primary.provider = "volcengine"
+        primary.provider = "glm"
         primary.get_vision_completion_async = AsyncMock(
             side_effect=ModelError(
                 ModelErrorKind.QUOTA_EXHAUSTED,
@@ -750,7 +750,7 @@ class TestVLMConfigWithBackup:
         config = VLMConfig(
             model="primary-model",
             api_key="primary-key",
-            provider="volcengine",
+            provider="glm",
             backup=backup_config,
         )
 
@@ -880,7 +880,7 @@ class TestFailoverVLMAutomaticFailback:
         """Test automatic failback after enough backup requests."""
         primary = Mock()
         primary.model = "primary-model"
-        primary.provider = "volcengine"
+        primary.provider = "glm"
         # First call fails, then succeeds
         primary.get_completion.side_effect = [
             ModelError(ModelErrorKind.QUOTA_EXHAUSTED, "quota exceeded", status_code=429),
@@ -912,7 +912,7 @@ class TestFailoverVLMAutomaticFailback:
         """Test if failback fails, it stays on backup and resets counter."""
         primary = Mock()
         primary.model = "primary-model"
-        primary.provider = "volcengine"
+        primary.provider = "glm"
         # Always fails
         primary.get_completion.side_effect = ModelError(
             ModelErrorKind.QUOTA_EXHAUSTED, "quota exceeded", status_code=429
@@ -946,7 +946,7 @@ class TestFailoverVLMAutomaticFailback:
         """Test automatic failback after timeout."""
         primary = Mock()
         primary.model = "primary-model"
-        primary.provider = "volcengine"
+        primary.provider = "glm"
         primary.get_completion.side_effect = [
             ModelError(ModelErrorKind.QUOTA_EXHAUSTED, "quota exceeded", status_code=429),
             "primary is back!",
@@ -977,7 +977,7 @@ class TestFailoverVLMAutomaticFailback:
         """Test automatic failback works with async methods."""
         primary = Mock()
         primary.model = "primary-model"
-        primary.provider = "volcengine"
+        primary.provider = "glm"
         primary.get_completion_async = AsyncMock(
             side_effect=[
                 ModelError(ModelErrorKind.QUOTA_EXHAUSTED, "quota exceeded", status_code=429),

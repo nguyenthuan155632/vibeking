@@ -2609,7 +2609,7 @@ async def test_remote_backend_upsert_partial_update_reads_then_upserts_existing_
             return [
                 {
                     "id": "doc-1",
-                    "uri": "vibe://resources/volc",
+                    "uri": "vibe://resources/docs",
                     "abstract": "before",
                     "account_id": "acc1",
                 }
@@ -2631,7 +2631,7 @@ async def test_remote_backend_upsert_partial_update_reads_then_upserts_existing_
     )
 
     result = await backend.upsert(
-        {"id": "doc-1", "uri": "vibe://resources/volc", "abstract": "patched"},
+        {"id": "doc-1", "uri": "vibe://resources/docs", "abstract": "patched"},
         options=UpsertOptions(partial_update=True),
     )
 
@@ -2645,7 +2645,7 @@ async def test_remote_backend_upsert_partial_update_reads_then_upserts_existing_
             "upsert",
             {
                 "id": "doc-1",
-                "uri": "vibe://resources/volc",
+                "uri": "vibe://resources/docs",
                 "abstract": "patched",
                 "account_id": "acc1",
             },
@@ -2695,7 +2695,7 @@ async def test_remote_backend_upsert_partial_update_creates_when_record_does_not
     )
 
     result = await backend.upsert(
-        {"id": "doc-404", "uri": "vibe://resources/volc/new", "abstract": "created"},
+        {"id": "doc-404", "uri": "vibe://resources/docs/new", "abstract": "created"},
         options=UpsertOptions(partial_update=True),
     )
 
@@ -2708,7 +2708,7 @@ async def test_remote_backend_upsert_partial_update_creates_when_record_does_not
         "upsert",
         {
             "id": "doc-404",
-            "uri": "vibe://resources/volc/new",
+            "uri": "vibe://resources/docs/new",
             "abstract": "created",
             "account_id": "acc1",
         },

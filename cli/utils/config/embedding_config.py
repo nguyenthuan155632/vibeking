@@ -77,16 +77,16 @@ class EmbeddingModelConfig(BaseModel):
         ),
     )
     provider: Optional[str] = Field(
-        default="volcengine",
+        default="openai",
         description=(
-            "Provider type: 'openai', 'volcengine', 'jina', 'ollama', 'gemini', 'voyage', 'dashscope', 'minimax', 'cohere', 'litellm', 'local'. "
+            "Provider type: 'openai', 'jina', 'ollama', 'gemini', 'voyage', 'dashscope', 'minimax', 'cohere', 'litellm', 'local'. "
             "For OpenRouter or other OpenAI-compatible providers, use 'litellm' with "
             "api_base and api_key, or 'openai' with api_base and extra_headers."
         ),
     )
     backend: Optional[str] = Field(
-        default="volcengine",
-        description="Backend type (Deprecated, use 'provider' instead): 'openai', 'volcengine', 'voyage', 'local'",
+        default="openai",
+        description="Backend type (Deprecated, use 'provider' instead): 'openai', 'voyage', 'local'",
     )
     version: Optional[str] = Field(default=None, description="Model version")
     extra_headers: Optional[dict[str, str]] = Field(
@@ -173,7 +173,6 @@ class EmbeddingModelConfig(BaseModel):
     _VALID_PROVIDERS: ClassVar[Tuple[str, ...]] = (
         "openai",
         "azure",
-        "volcengine",
         "jina",
         "ollama",
         "gemini",
@@ -201,7 +200,7 @@ class EmbeddingModelConfig(BaseModel):
 
         Args:
             label: Prefix used in error messages, e.g. "Embedding" or
-                "credentials[ark-primary]".
+                "credentials[primary]".
             provider: Provider name (already lowercased / normalized).
             api_key, api_base: Resolved auth fields, with
                 credential values taking precedence over parent fallbacks
@@ -227,7 +226,6 @@ class EmbeddingModelConfig(BaseModel):
                     f"{label}: Azure provider requires 'api_base' (Azure endpoint) to be set"
                 )
         elif provider in {
-            "volcengine",
             "jina",
             "gemini",
             "voyage",
@@ -237,7 +235,6 @@ class EmbeddingModelConfig(BaseModel):
         }:
             if not api_key:
                 provider_label = {
-                    "volcengine": "Volcengine",
                     "jina": "Jina",
                     "gemini": "Gemini",
                     "voyage": "Voyage",
@@ -472,8 +469,8 @@ class EmbeddingModelConfig(BaseModel):
             except ImportError:
                 return 1024
 
-        # Providers without a known dimension lookup (volcengine,
-        # ollama for unlisted models, etc.) cannot be cross-checked
+        # Providers without a known dimension lookup (e.g.
+        # ollama for unlisted models) cannot be cross-checked
         # here without an explicit dimension. Return None so validation skips
         # them; same-provider credentials are typically dimension-compatible
         # by construction, and any real mismatch will surface at write time.
@@ -484,11 +481,11 @@ class EmbeddingModelConfig(BaseModel):
 
         When credentials are configured, the first credential's provider takes
         precedence over the parent's (which may still hold its default value of
-        ``volcengine``). Without this fallback, credential-only configurations
+        ``openai``). Without this fallback, credential-only configurations
         targeting a non-default provider would silently use the parent's
         default for dimension/metadata resolution and produce a vector-space
-        mismatch (e.g. parent volcengine -> 2048 dim while the actual OpenAI
-        embedder returns 1536).
+        mismatch (e.g. parent openai -> 1536 dim while the actual Cohere
+        embedder returns another size).
         """
         if self.credentials and self.credentials[0].provider:
             return self.credentials[0].provider
@@ -623,7 +620,7 @@ class EmbeddingCircuitBreakerConfig(BaseModel):
 
 class EmbeddingConfig(BaseModel):
     """
-    Embedding configuration, supports OpenAI, VolcEngine, Jina, Gemini, Voyage, or LiteLLM APIs.
+    Embedding configuration, supports OpenAI, Jina, Gemini, Voyage, or LiteLLM APIs.
 
     Structure:
     - dense: Configuration for dense embedder
@@ -666,7 +663,7 @@ class EmbeddingConfig(BaseModel):
             "as long as dimension is unchanged. The collection metadata will be "
             "rewritten to the new config and a warning will be logged. "
             "Useful when migrating an existing index to a new model deployment "
-            "(e.g. switching ARK endpoint id) while keeping previously indexed "
+            "(e.g. switching endpoint id) while keeping previously indexed "
             "vectors. Note: vector semantics may drift if the underlying model "
             "actually changed; only enable when you understand the implication."
         ),
@@ -711,7 +708,7 @@ class EmbeddingConfig(BaseModel):
         """Factory method to create embedder instance based on provider and type.
 
         Args:
-            provider: Provider type ('openai', 'volcengine', 'jina', 'ollama', 'gemini', 'voyage', 'litellm')
+            provider: Provider type ('openai', 'jina', 'ollama', 'gemini', 'voyage', 'litellm')
             embedder_type: Embedder type ('dense', 'sparse', 'hybrid')
             config: EmbeddingModelConfig instance
 
@@ -731,9 +728,6 @@ class EmbeddingConfig(BaseModel):
             MinimaxDenseEmbedder,
             OpenAIDenseEmbedder,
             RetryEmbedder,
-            VolcengineDenseEmbedder,
-            VolcengineHybridEmbedder,
-            VolcengineSparseEmbedder,
             VoyageDenseEmbedder,
         )
 
@@ -806,40 +800,6 @@ class EmbeddingConfig(BaseModel):
                         else {}
                     ),
                     **({"extra_body": cfg.extra_body} if cfg.extra_body else {}),
-                },
-            ),
-            ("volcengine", "dense"): (
-                VolcengineDenseEmbedder,
-                lambda cfg: {
-                    "model_name": cfg.model,
-                    "api_key": cfg.api_key,
-                    "api_base": cfg.api_base,
-                    "dimension": cfg.dimension,
-                    "input_type": cfg.input,
-                    "config": dict(runtime_config),
-                    **({"extra_headers": cfg.extra_headers} if cfg.extra_headers else {}),
-                },
-            ),
-            ("volcengine", "sparse"): (
-                VolcengineSparseEmbedder,
-                lambda cfg: {
-                    "model_name": cfg.model,
-                    "api_key": cfg.api_key,
-                    "api_base": cfg.api_base,
-                    "config": dict(runtime_config),
-                    **({"extra_headers": cfg.extra_headers} if cfg.extra_headers else {}),
-                },
-            ),
-            ("volcengine", "hybrid"): (
-                VolcengineHybridEmbedder,
-                lambda cfg: {
-                    "model_name": cfg.model,
-                    "api_key": cfg.api_key,
-                    "api_base": cfg.api_base,
-                    "dimension": cfg.dimension,
-                    "input_type": cfg.input,
-                    "config": dict(runtime_config),
-                    **({"extra_headers": cfg.extra_headers} if cfg.extra_headers else {}),
                 },
             ),
             ("jina", "dense"): (

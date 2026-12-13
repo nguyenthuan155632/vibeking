@@ -6,8 +6,8 @@ The `vk add-resource` command imports external resources into VibeKing's context
 
 | Type | Examples |
 |---|---|
-| Local file | `./docs/api.md`, `./team_building.jpg`, `/User/volcengine/Documents/profile.pdf` |
-| Local directory | `/User/volcengine/Photo/Travels/2026/` |
+| Local file | `./docs/api.md`, `./team_building.jpg`, `/Users/me/Documents/profile.pdf` |
+| Local directory | `/Users/me/Photo/Travels/2026/` |
 | ZIP archive | `./docs-of-project.zip` (unzipped on server) |
 | URL | `https://example.com/guide.md`, `https://arxiv.org/pdf/2602.09540` |
 | Git repo | `https://github.com/nguyenthuan155632/vibeking`, `git@code.xxxx.org:vibe/vibe.git` |
@@ -22,10 +22,10 @@ vk add-resource https://arxiv.org/pdf/2602.09540
 # From local file
 vk add-resource ./docs/api-spec.md
 vk add-resource ./team_building.jpg
-vk add-resource /User/volcengine/Documents/project.docx
+vk add-resource /Users/me/Documents/project.docx
 
 # From local directory
-vk add-resource /User/volcengine/Photo/Travels/2026/ --include "*.jpg,*.jpeg,*.png"
+vk add-resource /Users/me/Photo/Travels/2026/ --include "*.jpg,*.jpeg,*.png"
 
 # From ZIP
 vk add-resource ./docs-of-project.zip

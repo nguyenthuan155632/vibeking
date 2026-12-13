@@ -5,7 +5,7 @@ VibeKing Encryption Module
 
 Provides multi-tenant encryption functionality, including:
 - Envelope Encryption
-- Multiple key providers (Local File, Vault, Volcengine KMS)
+- Multiple key providers (Local File, Vault)
 - API Key hashing storage (Argon2id)
 """
 
@@ -25,7 +25,6 @@ from vibeking.crypto.providers import (
     LocalFileProvider,
     RootKeyProvider,
     VaultProvider,
-    VolcengineKMSProvider,
     create_root_key_provider,
 )
 
@@ -33,7 +32,6 @@ __all__ = [
     "RootKeyProvider",
     "LocalFileProvider",
     "VaultProvider",
-    "VolcengineKMSProvider",
     "create_root_key_provider",
     "FileEncryptor",
     "validate_encryption_config",

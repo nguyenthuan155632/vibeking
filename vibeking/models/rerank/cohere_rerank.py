@@ -125,5 +125,5 @@ class CohereRerankClient(RerankBase):
             return None
         return cls(
             api_key=config.api_key,
-            model=config.model_name if config.model_name != "doubao-seed-rerank" else "rerank-v3.5",
+            model=config.model_name,
         )

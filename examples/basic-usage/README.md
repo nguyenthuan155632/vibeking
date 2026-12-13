@@ -230,7 +230,7 @@ Create `~/.vibeking/vk.conf` with storage, embedding, and VLM settings. A minima
 }
 ```
 
-You can also use Volcengine or Azure OpenAI. For current provider-specific examples, check the main [README](../../README.md) and the Configuration Guide.
+You can also use Azure OpenAI. For current provider-specific examples, check the main [README](../../README.md) and the Configuration Guide.
 
 ## Recommended Next Steps
 

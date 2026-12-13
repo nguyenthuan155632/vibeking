@@ -44,10 +44,10 @@ class TestParseOllamaUrl:
 
 
 def _make_config(
-    embedding_provider="volcengine",
+    embedding_provider="cohere",
     embedding_api_base=None,
-    vlm_provider="volcengine",
-    vlm_model="doubao-seed",
+    vlm_provider="glm",
+    vlm_model="glm-5.3",
     vlm_api_base=None,
     query_planner_provider=None,
     query_planner_model=None,

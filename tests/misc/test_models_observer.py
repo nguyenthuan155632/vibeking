@@ -20,8 +20,8 @@ class _ConfiguredVLMWithUnavailableUsage(_ConfiguredVLM):
 
 class _ConfiguredEmbedding:
     configured_models = (
-        ("doubao-embedding-vision-251215", "volcengine"),
-        ("doubao-embedding-sparse-250615", "volcengine"),
+        ("embed-dense", "cohere"),
+        ("embed-sparse", "cohere"),
     )
 
     def get_token_usage(self):
@@ -70,6 +70,6 @@ def test_embedding_usage_takes_precedence_over_configured_models():
     json_status = observer.get_status_json()
 
     assert "used-model" in table
-    assert "doubao-embedding-vision-251215" not in table
-    assert "doubao-embedding-sparse-250615" not in table
+    assert "embed-dense" not in table
+    assert "embed-sparse" not in table
     assert [row["Model"] for row in json_status["embedding"]] == ["used-model"]

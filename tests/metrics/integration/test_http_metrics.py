@@ -136,9 +136,9 @@ def test_vlm_base_update_token_usage_propagates_current_account():
     events: list[ObservabilityEvent] = []
     register_event_subscriber("vlm-metrics-test", lambda event: events.append(event))
     try:
-        _UsageOnlyVLM({"provider": "volcengine", "model": "m1"}).update_token_usage(
+        _UsageOnlyVLM({"provider": "glm", "model": "m1"}).update_token_usage(
             model_name="m1",
-            provider="volcengine",
+            provider="glm",
             prompt_tokens=3,
             completion_tokens=2,
             duration_seconds=0.5,

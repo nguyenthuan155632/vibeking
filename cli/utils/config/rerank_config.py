@@ -15,7 +15,7 @@ class RerankConfig(BaseModel):
         description="Rerank provider: 'cohere', 'openai', 'litellm', or 'jev'. Auto-detected from config if omitted.",
     )
 
-    model_name: str = Field(default="doubao-seed-rerank", description="Rerank model name")
+    model_name: str = Field(default="rerank-v3.5", description="Rerank model name")
 
     # Shared provider fields
     api_key: Optional[str] = Field(

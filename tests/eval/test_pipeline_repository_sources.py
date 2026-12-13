@@ -12,7 +12,7 @@ from vibeking.eval.ragas.pipeline import RAGQueryPipeline
     "url",
     [
         "https://git.vibeking.invalid/vibeking.git",
-        "git@github.com:volcengine/VibeKing.git",
+        "git@github.com:example-org/VibeKing.git",
         "ssh://git@git.vibeking.invalid/vibeking.git",
         "git://example.org/team/repo.git",
     ],

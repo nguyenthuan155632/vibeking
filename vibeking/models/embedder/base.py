@@ -488,7 +488,7 @@ class EmbedderBase(ABC):
 
         Args:
             model_name: Model name
-            provider: Provider name (openai, volcengine, etc.)
+            provider: Provider name (openai, cohere, etc.)
             prompt_tokens: Number of input tokens, or None if unknown
             completion_tokens: Number of output tokens, or None if unknown
             duration_seconds: Wall-clock duration of the embedding provider call in seconds
@@ -663,7 +663,7 @@ class CompositeHybridEmbedder(HybridEmbedderBase):
 
     Example:
         >>> dense = OpenAIDenseEmbedder(...)
-        >>> sparse = VolcengineSparseEmbedder(...)
+        >>> sparse = MySparseEmbedder(...)
         >>> embedder = CompositeHybridEmbedder(dense, sparse)
         >>> result = embedder.embed("test")
     """

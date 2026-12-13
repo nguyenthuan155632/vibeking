@@ -62,7 +62,6 @@ _API_KEY_CONFIG_MARKERS = (
     "provider",
     "openai",
     "azure",
-    "volcengine",
     "jina",
     "gemini",
     "voyage",
@@ -291,7 +290,7 @@ _TEXT_STATUS_RE = re.compile(
     r"\b(?:HTTP|status(?:\s+code)?|error(?:\s+code)?)\s*[:=]?\s*(\d{3})\b",
     re.IGNORECASE,
 )
-_TEXT_MODEL_MARKERS = (*_API_KEY_CONFIG_MARKERS, "api error", "ark", "litellm", "vlm", "model")
+_TEXT_MODEL_MARKERS = (*_API_KEY_CONFIG_MARKERS, "api error", "litellm", "vlm", "model")
 
 
 def _extract_text_http_status(exc: Exception) -> int | None:

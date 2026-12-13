@@ -25,17 +25,17 @@ async def test_account_embedding_status_exposes_configured_models(monkeypatch) -
     settings = VectorRuntimeSettings(
         embedding=EmbeddingConfig(
             dense={
-                "provider": "volcengine",
+                "provider": "cohere",
                 "model": "dense-default",
                 "dimension": 1024,
                 "credentials": [
-                    {"provider": "volcengine", "model": "dense-a", "api_key": "key-a"},
-                    {"provider": "volcengine", "model": "dense-b", "api_key": "key-b"},
-                    {"provider": "volcengine", "model": "dense-a", "api_key": "key-c"},
+                    {"provider": "cohere", "model": "dense-a", "api_key": "key-a"},
+                    {"provider": "cohere", "model": "dense-b", "api_key": "key-b"},
+                    {"provider": "cohere", "model": "dense-a", "api_key": "key-c"},
                 ],
             },
             sparse={
-                "provider": "volcengine",
+                "provider": "cohere",
                 "model": "sparse-model",
                 "api_key": "key",
             },
@@ -52,9 +52,9 @@ async def test_account_embedding_status_exposes_configured_models(monkeypatch) -
     try:
         status = await provider.get_status("account-a")
         assert status.models == (
-            ("dense-a", "volcengine"),
-            ("dense-b", "volcengine"),
-            ("sparse-model", "volcengine"),
+            ("dense-a", "cohere"),
+            ("dense-b", "cohere"),
+            ("sparse-model", "cohere"),
         )
     finally:
         await provider.close()

@@ -163,9 +163,7 @@ async def test_single_write_bypasses_tasks_and_queues(
     monkeypatch.setattr(TaskTracker, "create", create_task)
     monkeypatch.setattr(QueueManager, "get_queue", get_queue)
     parent_refresh = AsyncMock()
-    monkeypatch.setattr(
-        "vibeking.storage.content_write.enqueue_directory_refresh", parent_refresh
-    )
+    monkeypatch.setattr("vibeking.storage.content_write.enqueue_directory_refresh", parent_refresh)
     uri = "vibe://resources/inline/example.md"
     content = "An inline write about a blue telescope."
     response = await client.post(
@@ -235,7 +233,7 @@ async def test_inline_write_observes_worker_breaker(client, service, monkeypatch
         raise CircuitBreakerOpen("quota open") from ModelError(
             ModelErrorKind.QUOTA_EXHAUSTED,
             "AccountQuotaExceeded",
-            provider="volcengine",
+            provider="cohere",
             status_code=429,
         )
 
@@ -267,9 +265,9 @@ async def test_inline_index_failure_preserves_content_and_allows_retry(
     async def fail_embed_auth(*args, **kwargs):
         raise ModelError(
             ModelErrorKind.AUTHENTICATION_ERROR,
-            "Volcengine embedding failed: Error code: 401 - {'error': {'code': 'AuthenticationError', "
+            "Cohere embedding failed: Error code: 401 - {'error': {'code': 'AuthenticationError', "
             "'message': \"The API key doesn't exist.\"}}",
-            provider="volcengine",
+            provider="cohere",
             status_code=401,
             code="AuthenticationError",
         )

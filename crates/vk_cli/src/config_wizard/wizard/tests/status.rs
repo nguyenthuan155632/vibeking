@@ -248,8 +248,8 @@ fn status_box_can_render_healthy_status_and_runtime_models() {
     };
     let runtime = StatusBoxRuntime::connected(
         true,
-        Some("doubao-seed-2-0-lite-260428".to_string()),
-        Some("doubao-embedding-vision-251215".to_string()),
+        Some("glm-5.3-flash".to_string()),
+        Some("embed-v4.0".to_string()),
     );
     let lines = status_box_lines_with_runtime(
         Some(&config),
@@ -265,8 +265,8 @@ fn status_box_can_render_healthy_status_and_runtime_models() {
     let text = lines.join("\n");
 
     assert!(text.contains("Status: Connected (Healthy)"));
-    assert!(text.contains("VLM: doubao-seed-2-0-lite-260428"));
-    assert!(text.contains("Embedding: doubao-embedding-vision-251215"));
+    assert!(text.contains("VLM: glm-5.3-flash"));
+    assert!(text.contains("Embedding: embed-v4.0"));
 }
 
 #[test]
@@ -277,7 +277,7 @@ fn status_payload_parser_reuses_vk_status_model_tables() {
             "models": {
                 "name": "models",
                 "is_healthy": true,
-                "status": "\nVLM Models:\n+-------+\n| Model | Provider |\n+-------+\n| doubao-seed-2-0-lite-260428 | volcengine |\n+-------+\n\nEmbedding Models:\n+-------+\n| Model | Provider |\n+-------+\n| doubao-embedding-vision-251215 | volcengine |\n+-------+\n"
+                "status": "\nVLM Models:\n+-------+\n| Model | Provider |\n+-------+\n| glm-5.3-flash | glm |\n+-------+\n\nEmbedding Models:\n+-------+\n| Model | Provider |\n+-------+\n| embed-v4.0 | cohere |\n+-------+\n"
             }
         }
     });
@@ -285,8 +285,8 @@ fn status_payload_parser_reuses_vk_status_model_tables() {
     assert_eq!(
         extract_models_from_status_payload(&payload),
         (
-            Some("doubao-seed-2-0-lite-260428".to_string()),
-            Some("doubao-embedding-vision-251215".to_string())
+            Some("glm-5.3-flash".to_string()),
+            Some("embed-v4.0".to_string())
         )
     );
 }

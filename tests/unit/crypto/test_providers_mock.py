@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
 # SPDX-License-Identifier: AGPL-3.0
-"""Root-key persistence with offline Vault and Volcengine SDK boundaries."""
+"""Root-key persistence with an offline Vault SDK boundary."""
 
 import base64
 import sys
@@ -11,7 +11,7 @@ import pytest
 
 from vibeking.crypto.encryptor import FileEncryptor
 from vibeking.crypto.exceptions import ConfigError
-from vibeking.crypto.providers import LocalFileProvider, VaultProvider, VolcengineKMSProvider
+from vibeking.crypto.providers import LocalFileProvider, VaultProvider
 from vibeking.metrics.datasources.encryption import EncryptionEventDataSource
 
 
@@ -30,14 +30,6 @@ def vault_client(monkeypatch):
     client = Mock()
     monkeypatch.setattr(VaultProvider, "_get_client", AsyncMock(return_value=client))
     return client, InvalidPath
-
-
-@pytest.fixture
-def volcengine_client(monkeypatch, tmp_path):
-    client = Mock()
-    monkeypatch.setattr(VolcengineKMSProvider, "_get_kms_client", AsyncMock(return_value=client))
-    monkeypatch.setattr("vibeking.crypto.providers.Path.home", lambda: tmp_path)
-    return client
 
 
 class TestVaultProviderMock:
@@ -99,61 +91,6 @@ class TestVaultProviderMock:
             await provider.get_root_key()
 
         client.secrets.kv.v1.create_or_update_secret.assert_not_called()
-
-
-class TestVolcengineKMSProviderMock:
-    async def test_persist_failure_clears_cache_and_retries(self, volcengine_client, tmp_path):
-        key_file = tmp_path / "root-key.enc"
-        config = {
-            "region": "cn-beijing",
-            "access_key_id": "test-access-key",
-            "secret_access_key": "test-secret-key",
-            "key_id": "test-key-id",
-            "key_file": str(key_file),
-        }
-        encryptor = FileEncryptor(VolcengineKMSProvider(**config))
-        volcengine_client.encrypt.side_effect = RuntimeError("KMS down")
-
-        with pytest.raises(ConfigError, match="data loss risk"):
-            await encryptor.encrypt("account", b"persisted data")
-
-        assert not key_file.exists()
-        volcengine_client.encrypt.side_effect = None
-        volcengine_client.encrypt.return_value = b"kms-wrapped-key"
-        ciphertext = await encryptor.encrypt("account", b"persisted data")
-
-        assert ciphertext.startswith(b"VKE1\x01\x03")
-        assert key_file.read_bytes() == b"kms-wrapped-key"
-        key_id, generated_key = volcengine_client.encrypt.call_args.args
-        assert key_id == "test-key-id"
-        assert len(generated_key) == 32
-        volcengine_client.decrypt.return_value = generated_key
-
-        reopened = FileEncryptor(VolcengineKMSProvider(**config))
-        assert await reopened.decrypt("account", ciphertext) == b"persisted data"
-        volcengine_client.decrypt.assert_called_once_with(b"kms-wrapped-key", "test-key-id")
-
-    async def test_missing_key_file_never_shadows_the_default_root_key(
-        self, volcengine_client, tmp_path
-    ):
-        default_key_file = tmp_path / ".vibeking" / VolcengineKMSProvider.ROOT_KEY_FILENAME
-        default_key_file.parent.mkdir()
-        default_key_file.write_bytes(b"existing-root-key")
-        configured_key_file = tmp_path / "configured" / "root-key.enc"
-        provider = VolcengineKMSProvider(
-            region="cn-beijing",
-            access_key_id="test-access-key",
-            secret_access_key="test-secret-key",
-            key_id="test-key-id",
-            key_file=str(configured_key_file),
-        )
-
-        with pytest.raises(ConfigError, match="move it to"):
-            await provider.get_root_key()
-
-        volcengine_client.encrypt.assert_not_called()
-        assert not configured_key_file.exists()
-        assert default_key_file.read_bytes() == b"existing-root-key"
 
 
 async def test_get_root_key_survives_metrics_failure(tmp_path, monkeypatch):

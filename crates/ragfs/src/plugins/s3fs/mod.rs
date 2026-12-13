@@ -1354,7 +1354,7 @@ plugins:
     config:
       bucket: my-tos-bucket
       region: cn-beijing
-      endpoint: https://tos-cn-beijing.volces.com
+      endpoint: https://s3.example.com
       use_path_style: false
       directory_marker_mode: nonempty
       normalize_encoding_chars: "?#%+@"
