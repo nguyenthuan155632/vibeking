@@ -15,7 +15,9 @@ import urllib.request
 from pathlib import Path
 
 DEFAULT_PORT = 1933
-WAIT_SECONDS = 60
+# The first start after an update reads many library files and can take minutes.
+START_WAIT_SECONDS = 180
+STOP_WAIT_SECONDS = 60
 MAX_LOG_BYTES = 20 * 1024 * 1024
 # ``vibeking-server init`` and other subcommands are not the running server.
 _SERVER_COMMAND = re.compile(r"(^|[/\s])vibeking-server(\s+--.*)?$")
@@ -103,7 +105,7 @@ def start() -> int:
             stderr=output,
             start_new_session=True,
         )
-    for _ in range(WAIT_SECONDS):
+    for _ in range(START_WAIT_SECONDS):
         if process.poll() is not None:
             print("The server did not start. Last log lines:", file=sys.stderr)
             print(_tail(log, 15), file=sys.stderr)
@@ -112,7 +114,7 @@ def start() -> int:
             print(f"Started (PID {process.pid})  {_url()}/studio/home")
             return 0
         time.sleep(1)
-    print(f"Still starting after {WAIT_SECONDS} seconds. Check: vk logs", file=sys.stderr)
+    print(f"Still starting after {START_WAIT_SECONDS} seconds. Check: vk logs", file=sys.stderr)
     return 1
 
 
@@ -136,12 +138,12 @@ def stop() -> int:
         os.kill(pid, signal.SIGCONT)
     except ProcessLookupError:
         pass
-    for _ in range(WAIT_SECONDS * 2):
+    for _ in range(STOP_WAIT_SECONDS * 2):
         if not _is_alive(pid):
             print("Stopped")
             return 0
         time.sleep(0.5)
-    print(f"PID {pid} is still shutting down after {WAIT_SECONDS} seconds", file=sys.stderr)
+    print(f"PID {pid} is still shutting down after {STOP_WAIT_SECONDS} seconds", file=sys.stderr)
     return 1
 
 
