@@ -60,7 +60,7 @@ def main():
         sys.exit(server_control_main(sys.argv[1:]))
     # 1. Check the development environment (only applies when running the script directly)
     try:
-        # __file__ is vibeking_cli/rust_cli.py, so parent is vibeking_cli directory
+        # __file__ is cli/rust_cli.py (vibeking_cli/ in a wheel), so go up two levels
         binary_name = "vk.exe" if sys.platform == "win32" else "vk"
         dev_binary = Path(__file__).parent.parent / "target" / "release" / binary_name
         if dev_binary.exists() and os.access(dev_binary, os.X_OK):
@@ -70,7 +70,7 @@ def main():
 
     # 2. Check the wheel-bundled binary (without importing vibeking, to avoid extra overhead)
     try:
-        # __file__ is vibeking_cli/rust_cli.py, so parent is vibeking_cli directory
+        # __file__ is cli/rust_cli.py (vibeking_cli/ in a wheel), so go up two levels
         package_dir = Path(__file__).parent.parent / "vibeking"
         package_bin = package_dir / "bin"
         for binary_name in ["vk", "vk.exe"]:

@@ -8,10 +8,9 @@ from dataclasses import dataclass, field, replace
 from typing import Any, Generator, Optional
 from urllib.parse import urlparse
 
-from lark_oapi.core.cache import ICache
-
 from vibeking_cli.utils.config.parser_config import FeishuConfig
 
+from .feishu_cache import ICache
 from .feishu_token import (
     resolve_feishu_tenant_token_cache,
 )

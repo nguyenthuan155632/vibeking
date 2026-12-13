@@ -8,7 +8,7 @@ import sys
 import sysconfig
 from pathlib import Path
 
-from setuptools import Distribution, Extension, setup
+from setuptools import Distribution, Extension, find_namespace_packages, setup
 from setuptools.command.build_ext import build_ext
 from setuptools.command.build_py import build_py
 from setuptools.command.sdist import sdist
@@ -489,23 +489,23 @@ class VibeKingBuildExt(build_ext):
 
 
 def _build_web_studio():
-    """Build the web-studio SPA and copy dist into the Python package tree.
+    """Build the Studio SPA and copy dist into the Python package tree.
 
     Skipped when VK_SKIP_STUDIO_BUILD=1 or when the bundle already exists.
     Falls back gracefully (warning, not error) when npm is unavailable.
     """
     if os.environ.get("VK_SKIP_STUDIO_BUILD") == "1":
-        print("  [SKIP] web-studio build disabled by VK_SKIP_STUDIO_BUILD=1")
+        print("  [SKIP] Studio build disabled by VK_SKIP_STUDIO_BUILD=1")
         return
 
     dest = SETUP_DIR / "vibeking" / "web_studio" / "dist"
     if (dest / "index.html").is_file():
-        print("  [OK] web-studio bundle already present")
+        print("  [OK] Studio bundle already present")
         return
 
-    source = SETUP_DIR / "web-studio"
+    source = SETUP_DIR / "web"
     if not (source / "package.json").is_file():
-        print("  [SKIP] web-studio source not found; /studio will be unavailable")
+        print("  [SKIP] Studio source not found; /studio will be unavailable")
         return
 
     npm = shutil.which("npm")
@@ -513,7 +513,7 @@ def _build_web_studio():
         print("  [SKIP] npm not found; install Node.js to enable /studio")
         return
 
-    print("Building web-studio (Vite SPA)...")
+    print("Building Studio (Vite SPA)...")
     try:
         subprocess.check_call([npm, "ci"], cwd=str(source))
         subprocess.check_call(
@@ -521,19 +521,19 @@ def _build_web_studio():
             cwd=str(source),
         )
     except subprocess.CalledProcessError as exc:
-        print(f"  [WARNING] web-studio npm build failed ({exc}); /studio will be unavailable")
+        print(f"  [WARNING] Studio npm build failed ({exc}); /studio will be unavailable")
         return
 
     built = source / "dist"
     if not (built / "index.html").is_file():
-        print("  [WARNING] web-studio build produced no index.html; /studio will be unavailable")
+        print("  [WARNING] Studio build produced no index.html; /studio will be unavailable")
         return
 
     dest.parent.mkdir(parents=True, exist_ok=True)
     if dest.exists():
         shutil.rmtree(dest)
     shutil.copytree(built, dest)
-    print(f"  [OK] web-studio bundle copied to {dest}")
+    print(f"  [OK] Studio bundle copied to {dest}")
 
 
 class VibeKingBuildPy(build_py):
@@ -557,6 +557,14 @@ if bdist_wheel is not None:
             self.py_limited_api = "cp310"
 else:
     VibeKingBdistWheel = None
+
+
+def _packages() -> list[str]:
+    packages = find_namespace_packages(include=["vibeking", "vibeking.*"])
+    for folder, name in (("cli", "vibeking_cli"), ("sdk", "vibeking_sdk")):
+        packages.append(name)
+        packages.extend(f"{name}.{child}" for child in find_namespace_packages(folder))
+    return [package for package in packages if "__pycache__" not in package]
 
 
 class VibeKingDistribution(Distribution):
@@ -591,6 +599,9 @@ setup(
         ]
     ),
     cmdclass=cmdclass,
+    # cli/ and sdk/ keep their own import names: vibeking_cli and vibeking_sdk.
+    package_dir={"vibeking_cli": "cli", "vibeking_sdk": "sdk"},
+    packages=_packages(),
     package_data={
         "vibeking.scheduling.expiry": ["lua/*.lua"],
         "vibeking": [

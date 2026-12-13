@@ -1,5 +1,5 @@
 {
-  "projectName": "web-studio",
+  "projectName": "web",
   "mode": "file-router",
   "typescript": true,
   "packageManager": "npm",

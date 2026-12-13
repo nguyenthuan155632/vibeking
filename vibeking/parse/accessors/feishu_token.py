@@ -11,7 +11,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from typing import Generator
 
-from lark_oapi.core.cache import ICache
+from .feishu_cache import ICache
 
 _SDK_TOKEN_MANAGER_LOCK = threading.RLock()
 

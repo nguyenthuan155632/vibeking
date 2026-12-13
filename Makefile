@@ -36,7 +36,7 @@ help:
 	@echo "Available targets:"
 	@echo "  build           - Build ragfs-python and C++ extensions using setup.py"
 	@echo "  build-cli       - Build Rust CLI (vk) in development mode (fast) and copy to vibeking/bin/"
-	@echo "  build-studio    - Build web-studio SPA and copy into vibeking/web_studio/dist/"
+	@echo "  build-studio    - Build Studio SPA and copy into vibeking/web_studio/dist/"
 	@echo "  clean           - Remove build artifacts and temporary files"
 	@echo "  check-deps      - Check if required dependencies (Rust, CMake, etc.) are installed"
 	@echo "  help            - Show this help message"
@@ -159,20 +159,20 @@ clean:
 build-studio:
 	@set -e; \
 	if [ "$$VK_SKIP_STUDIO_BUILD" = "1" ]; then \
-		echo "  [SKIP] web-studio build disabled by VK_SKIP_STUDIO_BUILD=1"; \
+		echo "  [SKIP] Studio build disabled by VK_SKIP_STUDIO_BUILD=1"; \
 	elif [ -f vibeking/web_studio/dist/index.html ]; then \
-		echo "  [OK] web-studio bundle already present"; \
+		echo "  [OK] Studio bundle already present"; \
 	elif ! command -v npm > /dev/null 2>&1; then \
 		echo "  [SKIP] npm not found; install Node.js to enable /studio"; \
-	elif [ ! -f web-studio/package.json ]; then \
-		echo "  [SKIP] web-studio source not found"; \
+	elif [ ! -f web/package.json ]; then \
+		echo "  [SKIP] Studio source not found"; \
 	else \
-		echo "Building web-studio (Vite SPA)..."; \
-		(cd web-studio && npm ci && npm run build -- --base="/studio/"); \
+		echo "Building Studio (Vite SPA)..."; \
+		(cd web && npm ci && npm run build -- --base="/studio/"); \
 		mkdir -p vibeking/web_studio; \
 		rm -rf vibeking/web_studio/dist; \
-		cp -r web-studio/dist vibeking/web_studio/dist; \
-		echo "  [OK] web-studio bundle copied to vibeking/web_studio/dist/"; \
+		cp -r web/dist vibeking/web_studio/dist; \
+		echo "  [OK] Studio bundle copied to vibeking/web_studio/dist/"; \
 	fi
 
 # Rust CLI targets

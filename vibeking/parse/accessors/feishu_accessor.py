@@ -24,8 +24,6 @@ from pathlib import Path
 from typing import Any, Dict, List, NoReturn, Optional, Tuple, Union
 from urllib.parse import parse_qs, quote, unquote, urlparse, urlunparse
 
-from lark_oapi.core.cache import ICache
-
 from vibeking.observability.log_safety import safe_log_fields, safe_path_for_log, safe_uri_for_log
 from vibeking.parse.base import format_table_to_markdown
 from vibeking.parse.feishu_import import FeishuImportPlan, recursive_wiki
@@ -36,6 +34,7 @@ from vibeking_cli.exceptions import InvalidArgumentError, VibeKingError
 from vibeking_cli.utils.logger import get_logger
 
 from .base import DataAccessor, LocalResource, SourceType
+from .feishu_cache import ICache
 from .feishu_session import FeishuAccessContext, FeishuApiSession, normalize_lark_file
 from .mime_types import get_preferred_extension
 

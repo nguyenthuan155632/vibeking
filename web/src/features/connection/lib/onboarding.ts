@@ -293,6 +293,40 @@ export async function verifyStudioSetup(
   return connection
 }
 
+export function newConnectionDraft(): ConnectionDraft {
+  return {
+    serviceSelection: 'opensource',
+    baseUrl: window.location.pathname.startsWith('/studio')
+      ? window.location.origin
+      : '',
+    apiKey: '',
+    adminApiKey: '',
+    accountId: 'default',
+    userId: 'default',
+  }
+}
+
+/**
+ * Connect to the server that serves this page when it needs no key, so a
+ * browser without a saved connection opens the workspace directly.
+ * Returns false when the setup page must ask for the connection.
+ */
+export async function connectToOwnServer(timeoutMs = 5000): Promise<boolean> {
+  const draft = newConnectionDraft()
+  if (!draft.baseUrl) return false
+  try {
+    const connection = await verifyStudioSetup(
+      draft,
+      AbortSignal.timeout(timeoutMs),
+    )
+    if (connection.authMode !== 'dev') return false
+    await completeStudioSetup(connection, i18n.t('studio:providers.opensource'))
+    return true
+  } catch {
+    return false
+  }
+}
+
 export function studioSetupDestination(
   connection: ConnectionDraft,
 ): '/filesystem' | '/admin' | '/home' {

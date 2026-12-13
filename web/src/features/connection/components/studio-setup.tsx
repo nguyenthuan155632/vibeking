@@ -6,6 +6,7 @@ import {
   StudioSetupError,
   StudioSetupRequestError,
   completeStudioSetup,
+  newConnectionDraft,
   savedSetupConnections,
   studioSetupDestination,
   verifyStudioSetup,
@@ -64,19 +65,6 @@ function savedConnectionLabel(
   )
   if (sameLabel.length < 2) return title
   return `${title} (${sameLabel.findIndex((candidate) => candidate.id === profile.id) + 1})`
-}
-
-function newConnectionDraft(): ConnectionDraft {
-  return {
-    serviceSelection: 'opensource',
-    baseUrl: window.location.pathname.startsWith('/studio')
-      ? window.location.origin
-      : '',
-    apiKey: '',
-    adminApiKey: '',
-    accountId: 'default',
-    userId: 'default',
-  }
 }
 
 export function StudioSetup({

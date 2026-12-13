@@ -1,6 +1,6 @@
 # Contributing Interface Text to Web Studio
 
-Web Studio is English-only, and all user-visible text lives in translation resources. This guide is for contributors who add or change user-visible text in `web-studio`.
+Web Studio is English-only, and all user-visible text lives in translation resources. This guide is for contributors who add or change user-visible text in `web`.
 
 Start by identifying where the text comes from:
 
@@ -16,10 +16,10 @@ Start by identifying where the text comes from:
 From the repository root, translation resources live under:
 
 ```text
-web-studio/src/i18n/locales/en/
+web/src/i18n/locales/en/
 ```
 
-`web-studio/src/i18n/locales/en.ts` combines the module files. Put new text in the existing namespace that owns the page or feature. If a feature needs a new module, create the file and register it in the locale entry point.
+`web/src/i18n/locales/en.ts` combines the module files. Put new text in the existing namespace that owns the page or feature. If a feature needs a new module, create the file and register it in the locale entry point.
 
 Use semantic keys that describe ownership and purpose:
 
@@ -36,7 +36,7 @@ Do not use the English sentence as the key. Do not reuse a short key when the sa
 Add the key to the locale resources before using it in a component:
 
 ```ts
-// web-studio/src/i18n/locales/en/workspace.ts
+// web/src/i18n/locales/en/workspace.ts
 refresh: 'Refresh'
 ```
 
@@ -111,7 +111,7 @@ The configured `i18next/no-literal-string` ESLint rule warns about many JSX lite
 Run checks that match the changed scope:
 
 ```bash
-cd web-studio
+cd web
 npm run format
 npm run lint
 npm test -- <relevant-test-files>

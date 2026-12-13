@@ -45,10 +45,10 @@ curl http://127.0.0.1:1933/ready
 
 Use Node.js 22.x for local development, builds, and tests, matching the Studio build workflow.
 
-With the current Vitest/jsdom versions, Node.js 26 can cause `localStorage` errors during tests. If this occurs, switch to Node.js 22.x and run `npm ci && npm test` in `web-studio/`.
+With the current Vitest/jsdom versions, Node.js 26 can cause `localStorage` errors during tests. If this occurs, switch to Node.js 22.x and run `npm ci && npm test` in `web/`.
 
 ```bash
-cd web-studio
+cd web
 npm install
 npm run dev
 ```
@@ -117,7 +117,7 @@ Do not edit generated files by hand. Regenerate them from the target VibeKing Se
 
 ```bash
 vibeking-server
-cd web-studio
+cd web
 npm run gen-server-client
 ```
 
@@ -174,7 +174,7 @@ curl https://vk-api.example.com/ready
 For a separate frontend host:
 
 ```bash
-cd web-studio
+cd web
 npm ci
 VITE_VK_BASE_URL=https://vk-api.example.com npm run build
 ```
@@ -186,7 +186,7 @@ VITE_VK_BASE_URL=https://vk-api.example.com npm run build
 Example URL:
 
 ```text
-https://web-studio.example.com/
+https://studio.example.com/
 ```
 
 Minimal nginx example:
@@ -194,9 +194,9 @@ Minimal nginx example:
 ```nginx
 server {
     listen 80;
-    server_name web-studio.example.com;
+    server_name studio.example.com;
 
-    root /srv/web-studio/dist;
+    root /srv/studio/dist;
     index index.html;
 
     location / {
@@ -220,7 +220,7 @@ server {
     listen 80;
     server_name vk.example.com;
 
-    root /srv/web-studio/dist;
+    root /srv/studio/dist;
     index index.html;
 
     location /api/ {
@@ -252,10 +252,10 @@ VITE_VK_BASE_URL=https://vk.example.com npm run build
 Example URL:
 
 ```text
-https://vk.example.com/web-studio/
+https://vk.example.com/studio/
 ```
 
-In this layout, Web Studio is mounted under `/web-studio/`, while VibeKing API paths stay at the host root:
+In this layout, Web Studio is mounted under `/studio/`, while VibeKing API paths stay at the host root:
 
 ```text
 https://vk.example.com/api/*
@@ -266,20 +266,20 @@ https://vk.example.com/ready
 Build with both values:
 
 ```bash
-cd web-studio
+cd web
 npm ci
-VITE_VK_BASE_URL=https://vk.example.com npm run build -- --base=/web-studio/
+VITE_VK_BASE_URL=https://vk.example.com npm run build -- --base=/studio/
 ```
 
 Meaning:
 
 - `VITE_VK_BASE_URL=https://vk.example.com`: API origin used by browser requests.
-- `--base=/web-studio/`: Vite public asset base and TanStack Router mount path.
+- `--base=/studio/`: Vite public asset base and TanStack Router mount path.
 
 Publish `dist/` to:
 
 ```text
-/srv/web-studio
+/srv/studio
 ```
 
 nginx example:
@@ -291,12 +291,12 @@ server {
 
     root /srv;
 
-    location = /web-studio {
-        return 301 /web-studio/;
+    location = /studio {
+        return 301 /studio/;
     }
 
-    location /web-studio/ {
-        try_files $uri $uri/ /web-studio/index.html;
+    location /studio/ {
+        try_files $uri $uri/ /studio/index.html;
     }
 
     location /api/ {
@@ -313,7 +313,7 @@ server {
 }
 ```
 
-Do not set `VITE_VK_BASE_URL` to `https://vk.example.com/web-studio`. `/web-studio/` is only the frontend mount path; VibeKing API requests should still go to `https://vk.example.com/api/*`.
+Do not set `VITE_VK_BASE_URL` to `https://vk.example.com/studio`. `/studio/` is only the frontend mount path; VibeKing API requests should still go to `https://vk.example.com/api/*`.
 
 ## Troubleshooting
 

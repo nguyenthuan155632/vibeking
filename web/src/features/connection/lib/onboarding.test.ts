@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import {
   completeStudioSetup,
+  connectToOwnServer,
   needsStudioSetup,
   savedSetupConnections,
   SETUP_STORAGE_KEY,
@@ -528,4 +529,38 @@ it('does not retry an invalid data credential with Root in API Key mode', async 
   ).rejects.toMatchObject({ stage: 'health', statusCode: 401 })
   expect(get).toHaveBeenCalledTimes(2)
   expect(vi.mocked(createClient).mock.calls[1][0]?.headers).toEqual({})
+})
+
+describe('connecting to the server that serves the page', () => {
+  function serveHealth(authMode: string) {
+    get.mockImplementation(async ({ url }: { url: string }) => ({
+      status: 200,
+      headers: {},
+      data:
+        url === '/health'
+          ? { status: 'ok', healthy: true, version: '1', auth_mode: authMode }
+          : { status: 'ok', result: [] },
+    }))
+  }
+  afterEach(() => window.history.replaceState(null, '', '/'))
+
+  it('opens the workspace directly when the server needs no key', async () => {
+    window.history.replaceState(null, '', '/studio/home')
+    serveHealth('dev')
+    expect(await connectToOwnServer()).toBe(true)
+    expect(needsStudioSetup()).toBe(false)
+    expect(savedSetupConnections()).toMatchObject([
+      { name: 'local', connection: { baseUrl: window.location.origin } },
+    ])
+  })
+  it('leaves the setup page in place when a key is needed', async () => {
+    window.history.replaceState(null, '', '/studio/home')
+    serveHealth('api_key')
+    expect(await connectToOwnServer()).toBe(false)
+    expect(needsStudioSetup()).toBe(true)
+  })
+  it('does nothing when the page is not served by VibeKing', async () => {
+    expect(await connectToOwnServer()).toBe(false)
+    expect(get).not.toHaveBeenCalled()
+  })
 })

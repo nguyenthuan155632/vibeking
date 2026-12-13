@@ -11,8 +11,8 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Optional
 
 import httpx
-from lark_oapi.core.cache import ICache
 
+from vibeking.parse.accessors.feishu_cache import ICache
 from vibeking.parse.accessors.feishu_token import (
     resolve_feishu_tenant_token_cache,
 )

@@ -4,6 +4,10 @@ import {
   initializeCredentialStorage,
   credentialStorageMode,
 } from '#/features/connection/lib/credential-storage'
+import {
+  connectToOwnServer,
+  needsStudioSetup,
+} from '#/features/connection/lib/onboarding'
 import '#/i18n'
 import i18n from '#/i18n/core'
 import { routeTree } from '#/routeTree.gen'
@@ -56,6 +60,7 @@ async function start() {
       duration: Infinity,
     })
   })
+  if (needsStudioSetup()) await connectToOwnServer()
   if (!rootElement.innerHTML) {
     const root = ReactDOM.createRoot(rootElement)
     root.render(

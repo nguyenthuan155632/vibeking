@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="web-studio/public/icon-192.png" width="96" alt="VibeKing logo">
+  <img src="web/public/icon-192.png" width="96" alt="VibeKing logo">
 </p>
 
 <h1 align="center">VibeKing</h1>
@@ -125,12 +125,12 @@ and faster imports.
 | Path | What it is |
 |---|---|
 | `vibeking/` | Server: storage, memory, skills, sessions, parsing and search (Python) |
-| `vibeking_cli/` | Start-up code, settings and server control (Python) |
-| `vibeking_sdk/` | HTTP client (Python) |
+| `cli/` | Start-up code, settings and server control (Python) |
+| `sdk/` | HTTP client (Python) |
 | `crates/vk_cli/` | The `vk` command (Rust) |
 | `crates/ragfs/`, `crates/ragfs-python/` | File storage and its Python binding (Rust) |
 | `src/` | Vector index (C++) |
-| `web-studio/` | Studio (React, TypeScript) |
+| `web/` | Studio (React, TypeScript) |
 | `examples/agent-hook-plugin/` | Plugin for Claude Code and Cursor |
 | `agent-plugins/` | Skills and MCP proxy for other MCP clients |
 | `tests/` | Python tests |
@@ -143,7 +143,7 @@ Links to `*.vibeking.invalid` in the code are placeholders and do not open.
 uv pip install --python .venv/bin/python -e ".[test]"
 .venv/bin/python -m pytest tests          # server
 cargo test -p vk_cli                      # vk command
-cd web-studio && npm ci && npm test       # Studio
+cd web && npm ci && npm test       # Studio
 ```
 
 ## License

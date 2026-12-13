@@ -449,7 +449,7 @@ def create_app(
     app.include_router(webdav_router)
 
     # Favicon routes — always registered so /favicon.* and /mcp/favicon.* never
-    # 404, even when web-studio isn't bundled. Source files live in
+    # 404, even when Studio isn't bundled. Source files live in
     # vibeking/server/static/ (shipped via package-data, ~30KB total) so they
     # are available in every pip-install / docker / source-tree scenario.
     _server_static_dir = Path(__file__).resolve().parent / "static"
@@ -476,9 +476,9 @@ def create_app(
 
     # Web Studio SPA: serve the static bundle when present so the same VK
     # server origin can host the new frontend at /studio. The directory is
-    # populated by the docker `web-studio-builder` stage and shipped inside
+    # populated by the docker build and shipped inside
     # the vibeking python package (see pyproject.toml package-data). Outside
-    # docker, set VIBEKING_WEB_STUDIO_DIR to a local `web-studio/dist` to
+    # docker, set VIBEKING_WEB_STUDIO_DIR to a local `web/dist` to
     # enable a dev build without rebuilding the wheel.
     _studio_env = os.environ.get("VIBEKING_WEB_STUDIO_DIR", "").strip()
     if _studio_env:
@@ -496,7 +496,7 @@ def create_app(
 
         @app.get("/", include_in_schema=False)
         async def _root_redirect_to_studio():
-            # When web-studio is bundled, treat / as a convenience entry to
+            # When Studio is bundled, treat / as a convenience entry to
             # /studio/ so users hitting the bare origin land on the UI.
             return RedirectResponse(url="/studio/", status_code=302)
 

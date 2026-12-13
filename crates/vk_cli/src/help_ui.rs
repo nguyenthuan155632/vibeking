@@ -83,7 +83,7 @@ const CONFIG_STATUS: &[HelpCommand] = help_commands![
     "config", "health", "status", "observer", "wait", "task", "version",
 ];
 
-/// Handled by the Python launcher (`vibeking_cli/server_control.py`), not by this binary.
+/// Handled by the Python launcher (`cli/server_control.py`), not by this binary.
 const SERVER_COMMANDS: [(&str, &str); 5] = [
     ("vk start", "Start the server in the background"),
     ("vk stop", "Stop the server"),
