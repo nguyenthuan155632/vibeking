@@ -12,7 +12,7 @@ This script demonstrates the core features of VibeKing:
 
 Requirements:
 - uv pip install -e . --force-reinstall
-- A running VibeKing server at http://localhost:1933
+- A running VibeKing server at http://localhost:1999
 """
 
 import os
@@ -42,7 +42,7 @@ def main():
         print("   Please install: uv pip install -e . --force-reinstall")
         sys.exit(1)
 
-    client = SyncHTTPClient(url="http://localhost:1933")
+    client = SyncHTTPClient(url="http://localhost:1999")
 
     try:
         client.initialize()

@@ -149,7 +149,7 @@ fn root_admin_response_parsers_sort_and_ignore_empty_items() {
 #[test]
 fn selected_user_config_keeps_root_key_and_stores_user_key_identity() {
     let mut config = Config::default();
-    config.url = "http://127.0.0.1:1933".to_string();
+    config.url = "http://127.0.0.1:1999".to_string();
     config.api_key = Some("root-key".to_string());
     config.root_api_key = Some("root-key".to_string());
 

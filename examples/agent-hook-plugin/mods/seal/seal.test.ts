@@ -13,7 +13,7 @@ const TYPED = { text: TEXT, wait: false, origin: { kind: "composer" } } as const
 type Run = { exitCode: number; stdout: string } | Error;
 type Answer = { status: number; json: unknown } | Error;
 
-const SERVER = { baseUrl: "http://vk.test:1933", headers: { Authorization: "Bearer sk-test" } };
+const SERVER = { baseUrl: "http://vk.test:1999", headers: { Authorization: "Bearer sk-test" } };
 
 // The setting helper (`setting` answers each run) and the server, reached
 // through $.http.fetch (`seal` and `resolve` answer each call).
@@ -54,7 +54,7 @@ const support = (actual: string | null) => ({
 });
 const ON = answer({ sealing: "on", enrollToolSecrets: false, server: SERVER, support: support("0.5.7") });
 const SETTING_RUN = ["node", expect.stringMatching(/\/scripts\/seal-prompt\.mjs$/)];
-const SEAL_URL = "http://vk.test:1933/api/v1/privacy-configs/seal";
+const SEAL_URL = "http://vk.test:1999/api/v1/privacy-configs/seal";
 
 function sessionSees(on: On) {
   const seen: { text: string; context?: readonly string[] }[] = [];

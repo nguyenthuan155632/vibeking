@@ -39,7 +39,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 const source = {
-  baseUrl: 'http://10.0.0.1:1933',
+  baseUrl: 'http://10.0.0.1:1999',
   serviceSelection: 'opensource' as const,
   accountId: 'default',
   userId: 'alice',

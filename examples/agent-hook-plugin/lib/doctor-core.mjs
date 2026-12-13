@@ -1201,10 +1201,10 @@ export function credentialSources(cfg, cliConf, vkConf, { section = harnessKey(c
 
   const envUrl = env.VIBEKING_URL || env.VIBEKING_BASE_URL;
   const url = (!pinned && envUrl) ? "env"
-    : envOnly ? "default (http://127.0.0.1:1933)"
+    : envOnly ? "default (http://127.0.0.1:1999)"
       : cli.url ? cliShort
         : server.url ? vkShort
-          : (server.host || server.port) ? `${vkShort} server.host/port` : "default (http://127.0.0.1:1933)";
+          : (server.host || server.port) ? `${vkShort} server.host/port` : "default (http://127.0.0.1:1999)";
 
   let apiKey;
   if (cfg.apiKeySource === "env") {
@@ -1247,7 +1247,7 @@ export function reportCredentials(report, cfg, sources, { account = "", user = "
   report.info(`url      ${cfg.baseUrl}  ← ${sources.url}`);
   for (const p of lintBaseUrl(cfg.baseUrl)) report[p.level](p.message, "", p.fix);
   if (sources.url.startsWith("default") && !isLoopbackUrl(cfg.baseUrl)) report.info("url fell back to the built-in default");
-  else if (sources.url.startsWith("default")) report.warn("no url configured — using the built-in default http://127.0.0.1:1933", "only right when the server runs on this machine", "set url in vkcli.conf or VIBEKING_URL");
+  else if (sources.url.startsWith("default")) report.warn("no url configured — using the built-in default http://127.0.0.1:1999", "only right when the server runs on this machine", "set url in vkcli.conf or VIBEKING_URL");
 
   const keyInfo = describeApiKey(cfg.apiKey);
   report.info(`api_key  ${keyInfo.display}  ← ${sources.apiKey}`);

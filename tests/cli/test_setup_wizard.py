@@ -721,7 +721,7 @@ class TestServerWizard:
             patch("builtins.print"),
         ):
             assert _wizard_server(current=current) == {"host": "127.0.0.1", "port": 8080}
-        mock_int.assert_called_once_with("Port", default=(current or {}).get("port", 1933))
+        mock_int.assert_called_once_with("Port", default=(current or {}).get("port", 1999))
 
 
 class TestCurrentConfigSeeding:
@@ -1018,7 +1018,7 @@ class TestPartialUpdate:
         with (
             patch(
                 "vibeking_cli.setup_wizard._wizard_server",
-                return_value={"host": "127.0.0.1", "port": 1933},
+                return_value={"host": "127.0.0.1", "port": 1999},
             ),
             patch("vibeking_cli.setup_wizard._prompt_confirm", return_value=True),
             patch("vibeking_cli.setup_wizard._post_save_actions", return_value=None),
@@ -1029,7 +1029,7 @@ class TestPartialUpdate:
         data = json.loads(config_path.read_text(encoding="utf-8"))
         assert data["server"] == {
             "host": "127.0.0.1",
-            "port": 1933,
+            "port": 1999,
             "workers": 4,
             "temp_upload": {"default_mode": "shared"},
         }

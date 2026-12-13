@@ -1627,9 +1627,9 @@ def _wizard_server(current: dict[str, Any] | None = None) -> dict[str, Any]:
     print(f"  {_dim('Only this machine can reach the server.')}")
 
     try:
-        port_default = int(current.get("port") or 1933)
+        port_default = int(current.get("port") or 1999)
     except (TypeError, ValueError):
-        port_default = 1933
+        port_default = 1999
     port = _prompt_required_int("Port", default=port_default)
     return {"host": "127.0.0.1", "port": port_default if port is None else port}
 
@@ -1894,9 +1894,9 @@ def _summarize_model(section: dict[str, Any]) -> str:
 def _summarize_server(server: dict[str, Any]) -> str:
     """One-line, secret-free description of the server config block."""
     if not server:
-        return _dim("(defaults: 127.0.0.1:1933)")
+        return _dim("(defaults: 127.0.0.1:1999)")
     host = server.get("host", "127.0.0.1")
-    port = server.get("port", 1933)
+    port = server.get("port", 1999)
     return f"{host}:{port}"
 
 

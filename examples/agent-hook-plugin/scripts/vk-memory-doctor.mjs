@@ -191,7 +191,7 @@ function checkConfig(report, cfg, host) {
   report.section("Configuration");
   const { cliConf, vkConf } = inspectConfigFiles(report, host);
   if (!cliConf.ok && !vkConf.ok && !(process.env.VIBEKING_URL || process.env.VIBEKING_BASE_URL)) {
-    report.fail("no usable config — the plugin falls back to http://127.0.0.1:1933 with no key", "", 'create ~/.vibeking/vkcli.conf (chmod 600) with the server url, e.g. {"url": "http://127.0.0.1:1933"} for a local server, plus api_key when the server asks for one');
+    report.fail("no usable config — the plugin falls back to http://127.0.0.1:1999 with no key", "", 'create ~/.vibeking/vkcli.conf (chmod 600) with the server url, e.g. {"url": "http://127.0.0.1:1999"} for a local server, plus api_key when the server asks for one');
   }
   const keyInfo = reportCredentials(report, cfg, credentialSources(cfg, cliConf, vkConf), { account: cfg.account, user: cfg.user });
   report.info(`auth mode ${cfg.authMode} (identity headers ${cfg.sendIdentityHeaders ? "sent" : "not sent"})`);

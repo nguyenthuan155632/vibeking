@@ -6,7 +6,7 @@ def test_redact_sensitive_recursively_masks_vibeking_api_key():
         "policy_set": {
             "metadata": {
                 "vibeking_api_key": "secret-key",
-                "vibeking_url": "http://127.0.0.1:1933",
+                "vibeking_url": "http://127.0.0.1:1999",
                 "nested": [{"api_key": "other-secret"}],
             }
         },
@@ -17,7 +17,7 @@ def test_redact_sensitive_recursively_masks_vibeking_api_key():
 
     assert redacted["policy_set"]["metadata"]["vibeking_api_key"] == "<redacted>"
     assert redacted["policy_set"]["metadata"]["nested"][0]["api_key"] == "<redacted>"
-    assert redacted["policy_set"]["metadata"]["vibeking_url"] == "http://127.0.0.1:1933"
+    assert redacted["policy_set"]["metadata"]["vibeking_url"] == "http://127.0.0.1:1999"
     assert payload["policy_set"]["metadata"]["vibeking_api_key"] == "secret-key"
 
 

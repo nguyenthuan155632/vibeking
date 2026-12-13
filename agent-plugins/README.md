@@ -31,7 +31,7 @@ Zero npm dependencies; the proxy and tests run on the Node.js standard library (
 
 ## Install
 
-1. Have an VibeKing server reachable; default local endpoint is `http://127.0.0.1:1933`.
+1. Have an VibeKing server reachable; default local endpoint is `http://127.0.0.1:1999`.
 2. Point your Agent-Plugins-conforming client at this directory (each client has its own install command or plugin directory; consult its docs). The client will:
    - register the `vibeking` MCP server from `mcp.json` — it runs `node <plugin>/servers/mcp-proxy.mjs` over stdio;
    - discover the `vibeking-memory`, `vk-memory-troubleshoot`, `vk-experience-memory`, `vibeking-skills`, `vibeking-rule-search`, `vk-live-context-arranger`, and `vk-resources` skills from `skills/`.
@@ -48,7 +48,7 @@ Highest to lowest priority (same chain as the `vk` CLI and the other VibeKing pl
 1. Environment variables: `VIBEKING_URL` (or `VIBEKING_BASE_URL`), `VIBEKING_API_KEY` (or `VIBEKING_BEARER_TOKEN`), `VIBEKING_ACCOUNT`, `VIBEKING_USER`, `VIBEKING_PEER_ID`
 2. `~/.vibeking/vkcli.conf` (`url`, `api_key`, `account`, `user`, then the `plugin.agent_plugins` and `plugin` keys) — override the path with `VIBEKING_CLI_CONFIG_FILE`
 3. `~/.vibeking/vk.conf` `agent_plugins` section, then its `server` section (`url` or `host`/`port`, `root_api_key`) — override the path with `VIBEKING_CONFIG_FILE`
-4. Defaults: `http://127.0.0.1:1933`, no auth (local mode)
+4. Defaults: `http://127.0.0.1:1999`, no auth (local mode)
 
 Config file changes are picked up by the running proxy without a restart. Debugging: set `VIBEKING_DEBUG=1` to log JSON lines to `~/.vibeking/logs/agent-plugins.log` (path override: `VIBEKING_DEBUG_LOG`).
 

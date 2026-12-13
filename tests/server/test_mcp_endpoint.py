@@ -1853,7 +1853,7 @@ async def test_add_resource_local_path_infers_from_x_forwarded_headers(service, 
         {
             "x_forwarded_proto": "https",
             "x_forwarded_host": "vk.public.example.com",
-            "host": "internal:1933",
+            "host": "internal:1999",
         }
     )
     try:

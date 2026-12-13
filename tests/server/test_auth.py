@@ -135,7 +135,7 @@ async def test_task_endpoints_are_user_scoped():
     set_task_tracker(None)
 
 
-def _local_request(client="127.0.0.1", host="127.0.0.1:1933", origin=None):
+def _local_request(client="127.0.0.1", host="127.0.0.1:1999", origin=None):
     headers = {"host": host}
     if origin is not None:
         headers["origin"] = origin
@@ -145,9 +145,9 @@ def _local_request(client="127.0.0.1", host="127.0.0.1:1933", origin=None):
 @pytest.mark.parametrize(
     ("client", "host", "origin"),
     [
-        ("127.0.0.1", "127.0.0.1:1933", None),
-        ("127.0.0.1", "localhost:1933", "http://localhost:1933"),
-        ("::1", "[::1]:1933", "http://127.0.0.1:5173"),
+        ("127.0.0.1", "127.0.0.1:1999", None),
+        ("127.0.0.1", "localhost:1999", "http://localhost:1999"),
+        ("::1", "[::1]:1999", "http://127.0.0.1:5173"),
     ],
 )
 async def test_configuration_accepts_requests_from_this_machine(client, host, origin):
@@ -158,7 +158,7 @@ async def test_configuration_accepts_requests_from_this_machine(client, host, or
     "overrides",
     [
         {"client": "192.168.1.20"},
-        {"host": "evil.example:1933"},
+        {"host": "evil.example:1999"},
         {"origin": "https://evil.example"},
         {"origin": "null"},
         {"host": ""},
@@ -202,5 +202,5 @@ def test_leftover_login_settings_stop_the_server(tmp_path, server):
 
 def test_explicit_dev_mode_still_loads(tmp_path):
     path = tmp_path / "vk.conf"
-    path.write_text(json.dumps({"server": {"auth_mode": "dev", "port": 1999}}))
-    assert load_server_config(str(path)).port == 1999
+    path.write_text(json.dumps({"server": {"auth_mode": "dev", "port": 2001}}))
+    assert load_server_config(str(path)).port == 2001

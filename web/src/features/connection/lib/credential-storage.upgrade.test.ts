@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const connection = {
   serviceSelection: 'opensource' as const,
-  baseUrl: 'http://legacy-service.test:1933',
+  baseUrl: 'http://legacy-service.test:1999',
   apiKey: 'synthetic-user-key',
   adminApiKey: 'synthetic-admin-key',
   accountId: 'team',

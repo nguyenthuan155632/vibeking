@@ -37,7 +37,7 @@ Monitors queue system status (Embedding, Semantic, and custom queues).
 ```python
 from vibeking_sdk import SyncHTTPClient
 
-client = SyncHTTPClient(url="http://127.0.0.1:1933")
+client = SyncHTTPClient(url="http://127.0.0.1:1999")
 client.initialize()
 print(client.observer.queue())
 # Output:
@@ -58,7 +58,7 @@ Monitors VectorDB collection status (index count and vector count per collection
 ```python
 from vibeking_sdk import SyncHTTPClient
 
-client = SyncHTTPClient(url="http://127.0.0.1:1933")
+client = SyncHTTPClient(url="http://127.0.0.1:1999")
 client.initialize()
 print(client.observer.vectordb())
 # Output:

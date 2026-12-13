@@ -52,7 +52,7 @@ The script connects to a local VibeKing server:
 ```python
 from vibeking_sdk import SyncHTTPClient
 
-client = SyncHTTPClient(url="http://localhost:1933")
+client = SyncHTTPClient(url="http://localhost:1999")
 client.initialize()
 ```
 
@@ -80,7 +80,7 @@ Use the HTTP client when VibeKing runs as a separate service:
 ```python
 from vibeking_sdk import SyncHTTPClient
 
-client = SyncHTTPClient(url="http://localhost:1933")
+client = SyncHTTPClient(url="http://localhost:1999")
 client.initialize()
 ```
 
@@ -88,7 +88,7 @@ If server authentication is enabled, use a `user_key` for normal data access:
 
 ```python
 client = SyncHTTPClient(
-    url="http://localhost:1933",
+    url="http://localhost:1999",
     api_key="<user-key>",
 )
 ```
@@ -210,7 +210,7 @@ Create `~/.vibeking/vk.conf` with storage, embedding, and VLM settings. A minima
 
 ```json
 {
-  "server": { "host": "127.0.0.1", "port": 1933 },
+  "server": { "host": "127.0.0.1", "port": 1999 },
   "storage": {
     "workspace": "~/.vibeking/data"
   },
@@ -244,7 +244,7 @@ You can also use Azure OpenAI. For current provider-specific examples, check the
 | Issue | What to check |
 |-------|---------------|
 | `ImportError` or local extension issues | Reinstall `vibeking`; if developing from source, ensure local build dependencies are available. |
-| `Connection refused` in HTTP mode | Start `vibeking-server` and verify `http://localhost:1933/health`. |
+| `Connection refused` in HTTP mode | Start `vibeking-server` and verify `http://localhost:1999/health`. |
 | Tenant/auth errors | Prefer `user_key` for normal data APIs; use `root_key` only with explicit tenant headers. |
 | Slow or empty search results right after ingestion | Query the import task by `task_id` and search after its status reaches `completed`. |
 | Multiple clients or sessions competing for local storage | Use HTTP server mode instead of spinning up separate local processes. |

@@ -4,13 +4,13 @@ This directory is the VibeKing context plugin for the two hosts that run its hoo
 
 ## Install
 
-Everything is local: the plugin runs from a checkout of this repository against a VibeKing server on your machine (`http://127.0.0.1:1933` by default). Nothing is downloaded. Both hosts need Node.js 18+ on `PATH`.
+Everything is local: the plugin runs from a checkout of this repository against a VibeKing server on your machine (`http://127.0.0.1:1999` by default). Nothing is downloaded. Both hosts need Node.js 18+ on `PATH`.
 
 Name the server once, for both hosts, in `~/.vibeking/vkcli.conf`; until this file (or `VIBEKING_URL`) exists the hooks do nothing:
 
 ```bash
 mkdir -p ~/.vibeking
-[ -f ~/.vibeking/vkcli.conf ] || echo '{"url": "http://127.0.0.1:1933"}' > ~/.vibeking/vkcli.conf
+[ -f ~/.vibeking/vkcli.conf ] || echo '{"url": "http://127.0.0.1:1999"}' > ~/.vibeking/vkcli.conf
 chmod 600 ~/.vibeking/vkcli.conf
 ```
 

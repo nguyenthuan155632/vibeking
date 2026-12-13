@@ -14,7 +14,7 @@ import time
 
 from vibeking_sdk import SyncHTTPClient
 
-client = SyncHTTPClient(url="http://localhost:1933")
+client = SyncHTTPClient(url="http://localhost:1999")
 
 try:
     client.initialize()

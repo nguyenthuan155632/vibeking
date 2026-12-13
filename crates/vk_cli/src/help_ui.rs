@@ -1109,7 +1109,7 @@ const COMMAND_HELP_SPECS: &[CommandHelpSpec] = &[
                 description: "Open the interactive config manager.",
             },
             HelpItem {
-                label: "vk config add custom --url http://127.0.0.1:1933 --activate",
+                label: "vk config add custom --url http://127.0.0.1:1999 --activate",
                 description: "Create and activate a config for a local server.",
             },
             HelpItem {
@@ -1221,7 +1221,7 @@ const COMMAND_HELP_SPECS: &[CommandHelpSpec] = &[
         purpose: "Create a saved CLI config without opening the interactive wizard.",
         examples: &[
             HelpItem {
-                label: "vk config add custom --name local --url http://127.0.0.1:1933 --activate",
+                label: "vk config add custom --name local --url http://127.0.0.1:1999 --activate",
                 description: "Create and activate a local custom config.",
             },
         ],
@@ -1237,7 +1237,7 @@ const COMMAND_HELP_SPECS: &[CommandHelpSpec] = &[
         purpose: "Create a custom config without prompts.",
         examples: &[
             HelpItem {
-                label: "vk config add custom --name local --url http://127.0.0.1:1933 --activate",
+                label: "vk config add custom --name local --url http://127.0.0.1:1999 --activate",
                 description: "Create a local no-key config.",
             },
             HelpItem {

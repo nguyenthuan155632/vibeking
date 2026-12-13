@@ -31,7 +31,7 @@ def test_load_server_config_ignores_unknown_fields(tmp_path):
     config = load_server_config(str(config_path))
 
     assert config.host == "0.0.0.0"
-    assert config.port == 1933
+    assert config.port == 1999
     assert config.observability.metrics.exporters.prometheus.enabled is False
     assert "prt" not in config.model_dump()
     assert "queuefs_scope" not in config.model_dump()

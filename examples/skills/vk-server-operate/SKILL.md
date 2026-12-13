@@ -47,7 +47,7 @@ The server has no login and only accepts connections from its own machine.
 {
   "server": {
     "host": "127.0.0.1",
-    "port": 1933
+    "port": 1999
   },
   "storage": {
     "workspace": "~/.vibeking/data/"
@@ -93,7 +93,7 @@ For client connections from localhost:
 
 ```json
 {
-  "url": "http://localhost:1933"
+  "url": "http://localhost:1999"
 }
 ```
 
@@ -160,18 +160,18 @@ echo $! > ~/.vibeking/server.pid
 
 # 5. Verify startup after 10 secs
 sleep 10
-curl -s http://localhost:1933/health
+curl -s http://localhost:1999/health
 ```
 
 ### Verify Server is Running
 
 ```bash
 # Method 1: Check health endpoint
-curl http://localhost:1933/health
+curl http://localhost:1999/health
 # Expected: {"status": "ok"}
 
 # Method 2: Check readiness (includes storage checks)
-curl http://localhost:1933/ready
+curl http://localhost:1999/ready
 
 # Method 3: Check process
 ps aux | grep vibeking-server | grep -v grep
@@ -336,7 +336,7 @@ echo ""
 echo "Next steps:"
 echo "1. Reconfigure vk.conf if needed"
 echo "2. Start the server: vibeking-server"
-echo "3. Verify with: curl http://localhost:1933/health"
+echo "3. Verify with: curl http://localhost:1999/health"
 echo ""
 echo "To restore from backup:"
 echo "  tar -xzf ${BACKUP_DIR}/workspace_backup.tar.gz -C $(dirname ${WORKSPACE})"
@@ -368,11 +368,11 @@ echo "Quick cleanup complete"
 
 ```bash
 # Basic health check (always available)
-curl http://localhost:1933/health
+curl http://localhost:1999/health
 # Expected: {"status": "ok"}
 
 # Readiness check (verifies all components)
-curl http://localhost:1933/ready
+curl http://localhost:1999/ready
 # Expected: {"status": "ready", "checks": {"agfs": "ok", "vectordb": "ok"}}
 
 # System status via CLI (~/.vibeking/vkcli.conf should be configured)
@@ -386,8 +386,8 @@ vk status
 **Check:**
 ```bash
 # 1. Check if port is in use
-lsof -i :1933
-netstat -tulpn | grep 1933
+lsof -i :1999
+netstat -tulpn | grep 1999
 
 # 2. Check log for errors
 tail -10 ~/.vibeking/log/vibeking-server.log
@@ -406,7 +406,7 @@ pip list | grep vibeking
 **Solution:**
 ```bash
 # If port conflict: kill the process or use different port
-lsof -ti :1933 | xargs kill -9 2>/dev/null || true
+lsof -ti :1999 | xargs kill -9 2>/dev/null || true
 
 # Or start on different port
 nohup vibeking-server --port 1934 > ~/.vibeking/log/vibeking-server.log 2>&1 &

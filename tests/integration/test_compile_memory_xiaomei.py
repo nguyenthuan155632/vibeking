@@ -12,9 +12,9 @@ rename 和 memory_root 直接创建唯一测试文件，其余用例通过种子
   Phase 3: 打印整理后的记忆文件，对比前后
 
 用法:
-  python tests/integration/test_compile_memory_xiaomei.py --url http://localhost:1933
-  python tests/integration/test_compile_memory_xiaomei.py --url http://localhost:1933 --ingest
-  python tests/integration/test_compile_memory_xiaomei.py --url http://localhost:1933 \
+  python tests/integration/test_compile_memory_xiaomei.py --url http://localhost:1999
+  python tests/integration/test_compile_memory_xiaomei.py --url http://localhost:1999 --ingest
+  python tests/integration/test_compile_memory_xiaomei.py --url http://localhost:1999 \
       --case memory_root --no-ingest
 """
 
@@ -48,7 +48,7 @@ except ModuleNotFoundError:  # pytest/package import path
 # ── 常量 ───────────────────────────────────────────────────────────────────
 
 DISPLAY_NAME = "小美"
-DEFAULT_URL = "http://localhost:1933"
+DEFAULT_URL = "http://localhost:1999"
 PANEL_WIDTH = 78
 DEFAULT_API_KEY = None
 DEFAULT_ACCOUNT = "default"

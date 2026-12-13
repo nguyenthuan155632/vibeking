@@ -63,7 +63,7 @@ it('uses ROOT credentials to preview a full draft without saving, then saves one
             status: 'ok',
             result: {
               revision: 'file-revision',
-              content: '{"server":{"port":1933}}',
+              content: '{"server":{"port":1999}}',
               models: Object.fromEntries(
                 ['vlm', 'embedding'].map((kind) => [kind, { config: {} }]),
               ),
@@ -75,7 +75,7 @@ it('uses ROOT credentials to preview a full draft without saving, then saves one
   )
   const api = createConfigFileApi(
     {
-      baseUrl: 'http://localhost:1933',
+      baseUrl: 'http://localhost:1999',
       accountId: 'default',
       userId: 'default',
       adminApiKey: 'root-key',
@@ -110,7 +110,7 @@ it('uses ROOT credentials to preview a full draft without saving, then saves one
     content: loaded.content,
   })
   await api.restart(loaded.revision)
-  expect(requests[3].url).toBe('http://localhost:1933/api/v1/admin/restart')
+  expect(requests[3].url).toBe('http://localhost:1999/api/v1/admin/restart')
   expect(requests[3].method).toBe('post')
   expect(JSON.parse(requests[3].data)).toEqual({ revision: 'file-revision' })
   expect(
@@ -202,7 +202,7 @@ it('uses the ROOT transport and abort signal for private model tests', async () 
   const controller = new AbortController()
   const api = createConfigFileApi(
     {
-      baseUrl: 'http://localhost:1933',
+      baseUrl: 'http://localhost:1999',
       accountId: 'default',
       userId: 'default',
       adminApiKey: 'root-key',
@@ -219,7 +219,7 @@ it('uses the ROOT transport and abort signal for private model tests', async () 
     controller.signal,
   )
   expect(requests[0].url).toBe(
-    'http://localhost:1933/api/v1/admin/configuration/test-model',
+    'http://localhost:1999/api/v1/admin/configuration/test-model',
   )
   expect(requests[0].headers.get('X-API-Key')).toBe('root-key')
   expect(requests[0].signal).toBe(controller.signal)

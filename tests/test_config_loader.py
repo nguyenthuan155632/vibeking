@@ -211,9 +211,9 @@ class TestRequireConfig:
 
     def test_loads_existing_config(self, tmp_path):
         conf = tmp_path / "test.conf"
-        conf.write_text('{"url": "http://localhost:1933"}')
+        conf.write_text('{"url": "http://localhost:1999"}')
         data = require_config(str(conf), "UNUSED_ENV", "unused.conf", "test")
-        assert data["url"] == "http://localhost:1933"
+        assert data["url"] == "http://localhost:1999"
 
     def test_raises_on_missing(self, monkeypatch):
         monkeypatch.delenv("TEST_MISSING_ENV", raising=False)

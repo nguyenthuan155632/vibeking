@@ -28,7 +28,7 @@ def test_shipped_example_loads(load):
 def test_plugin_section_is_accepted(load, tmp_path):
     path = tmp_path / "vkcli.conf"
     path.write_text(
-        json.dumps({"url": "http://localhost:1933", "plugin": {"recallCompress": "off"}})
+        json.dumps({"url": "http://localhost:1999", "plugin": {"recallCompress": "off"}})
     )
 
     assert load(str(path)) is not None
@@ -37,18 +37,18 @@ def test_plugin_section_is_accepted(load, tmp_path):
 @LOADERS
 def test_legacy_gateway_token_is_ignored(load, tmp_path):
     path = tmp_path / "vkcli.conf"
-    path.write_text(json.dumps({"url": "http://localhost:1933", "gateway_token": "old-token"}))
+    path.write_text(json.dumps({"url": "http://localhost:1999", "gateway_token": "old-token"}))
 
     config = load(str(path))
 
-    assert config.url == "http://localhost:1933"
+    assert config.url == "http://localhost:1999"
     assert not hasattr(config, "gateway_token")
 
 
 @LOADERS
 def test_unknown_field_is_still_rejected(load, tmp_path):
     path = tmp_path / "vkcli.conf"
-    path.write_text(json.dumps({"url": "http://localhost:1933", "nonsense": 1}))
+    path.write_text(json.dumps({"url": "http://localhost:1999", "nonsense": 1}))
 
     with pytest.raises(ValueError):
         load(str(path))

@@ -262,7 +262,7 @@ function checkConfig(report, cfg, host) {
   else if (cfg.configured !== false) reason = "VIBEKING_URL names the server";
   else reason = "neither vkcli.conf nor vk.conf parses";
   if (enabled) report.ok(`plugin enabled (${reason})`);
-  else report.fail(`plugin disabled — every hook exits immediately (${reason})`, "", envEnabled === false ? "unset VIBEKING_MEMORY_ENABLED" : 'create ~/.vibeking/vkcli.conf (chmod 600) with the server url, e.g. {"url": "http://127.0.0.1:1933"} for a local server, plus api_key when the server asks for one; or set VIBEKING_URL (and VIBEKING_API_KEY)');
+  else report.fail(`plugin disabled — every hook exits immediately (${reason})`, "", envEnabled === false ? "unset VIBEKING_MEMORY_ENABLED" : 'create ~/.vibeking/vkcli.conf (chmod 600) with the server url, e.g. {"url": "http://127.0.0.1:1999"} for a local server, plus api_key when the server asks for one; or set VIBEKING_URL (and VIBEKING_API_KEY)');
 
   // Resolved values + sources
   const keyInfo = reportCredentials(report, cfg, credentialSources(cfg, cliConf, vkConf), { account: cfg.accountId, user: cfg.userId });

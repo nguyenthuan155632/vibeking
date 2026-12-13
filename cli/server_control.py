@@ -14,7 +14,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-DEFAULT_PORT = 1933
+DEFAULT_PORT = 1999
 # The first start after an update reads many library files and can take minutes.
 START_WAIT_SECONDS = 180
 STOP_WAIT_SECONDS = 60

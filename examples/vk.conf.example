@@ -2,7 +2,7 @@
     "service_name": "vibeking-server",
     "server": {
         "host": "127.0.0.1",
-        "port": 1933,
+        "port": 1999,
         "executor_threads": 64,
         "timeout_keep_alive": 5,
         "cors_origins": ["*"],

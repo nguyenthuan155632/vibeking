@@ -657,7 +657,7 @@ mod tests {
 
     fn sample_config() -> Config {
         Config {
-            url: "http://127.0.0.1:1933".to_string(),
+            url: "http://127.0.0.1:1999".to_string(),
             ..Config::default()
         }
     }
@@ -752,7 +752,7 @@ mod tests {
         assert!(rendered.contains("VIBEKING STATUS"));
         assert!(rendered.contains("Config"));
         assert!(rendered.contains("Active        unknown (Custom)"));
-        assert!(rendered.contains("Server        http://127.0.0.1:1933"));
+        assert!(rendered.contains("Server        http://127.0.0.1:1999"));
         assert!(rendered.contains("System"));
         assert!(rendered.contains("Status        Connected (Healthy)"));
         assert!(rendered.contains("Pending       64"));

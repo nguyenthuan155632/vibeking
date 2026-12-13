@@ -60,7 +60,7 @@ beforeEach(() => {
 it('groups workspace choices by endpoint despite different identities and credentials, keeping the active profile', async () => {
   const connection = {
     serviceSelection: 'opensource',
-    baseUrl: 'http://127.0.0.1:1933',
+    baseUrl: 'http://127.0.0.1:1999',
     apiKey: '',
     adminApiKey: '',
     accountId: 'default',
@@ -110,7 +110,7 @@ it('groups workspace choices by endpoint despite different identities and creden
   expect(await screen.findAllByRole('option')).toHaveLength(3)
   expect(
     screen.getAllByRole('option', {
-      name: 'openSourceConnection · 127.0.0.1:1933',
+      name: 'openSourceConnection · 127.0.0.1:1999',
     }),
   ).toHaveLength(1)
   expect(screen.queryByRole('option', { name: 'Default' })).toBeNull()

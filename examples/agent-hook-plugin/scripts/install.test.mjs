@@ -98,7 +98,7 @@ test("a 'vibeking' MCP server from elsewhere is kept and recorded", (t) => {
   const home = tempHome(t);
   const paths = installPaths(home);
   mkdirSync(dirname(paths.mcp), { recursive: true });
-  const theirs = { url: "http://127.0.0.1:1933/mcp" };
+  const theirs = { url: "http://127.0.0.1:1999/mcp" };
   writeFileSync(paths.mcp, JSON.stringify({ mcpServers: { vibeking: theirs } }));
 
   const { integration, foreignMcp } = install({ home });
@@ -174,7 +174,7 @@ test("the doctor finds nothing wrong with a fresh install", { skip: process.plat
   const run = spawnSync(process.execPath, [script], { env, encoding: "utf8" });
   assert.equal(run.status, 0, run.stderr);
   mkdirSync(join(home, ".vibeking"), { recursive: true });
-  writeFileSync(join(home, ".vibeking", "vkcli.conf"), '{"url": "http://127.0.0.1:1933"}\n', { mode: 0o600 });
+  writeFileSync(join(home, ".vibeking", "vkcli.conf"), '{"url": "http://127.0.0.1:1999"}\n', { mode: 0o600 });
 
   const doctor = spawnSync(process.execPath, [join(paths.root, "scripts", "vk-memory-doctor.mjs"), "--offline", "--json"], { env, cwd: home, encoding: "utf8" });
   const report = JSON.parse(doctor.stdout);

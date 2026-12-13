@@ -22,10 +22,10 @@ async def snapshot_transport(monkeypatch, tmp_path):
             return next(remaining)
 
         return httpx.AsyncClient(
-            base_url="http://localhost:1933", transport=httpx.MockTransport(handle)
+            base_url="http://localhost:1999", transport=httpx.MockTransport(handle)
         )
 
-    client = AsyncHTTPClient(url="http://localhost:1933")
+    client = AsyncHTTPClient(url="http://localhost:1999")
     try:
         yield client, connect, requests
     finally:

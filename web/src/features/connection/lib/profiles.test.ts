@@ -108,7 +108,7 @@ it.each(['', 'not-url', 'file:///tmp/vk', 'https://name:secret@example.com'])(
     expect(isValidConnectionUrl(value)).toBe(false)
   },
 )
-it.each(['http://10.0.0.1:1933', ' https://server.example/vibeking/ '])(
+it.each(['http://10.0.0.1:1999', ' https://server.example/vibeking/ '])(
   'accepts service address %s',
   (value) => {
     expect(isValidConnectionUrl(value)).toBe(true)

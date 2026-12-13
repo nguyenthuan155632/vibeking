@@ -144,7 +144,7 @@ fn add_save_rejects_existing_config_name_without_overwriting() {
 #[test]
 fn config_select_label_marks_active_with_badge() {
     let config = Config {
-        url: "http://127.0.0.1:1933".to_string(),
+        url: "http://127.0.0.1:1999".to_string(),
         ..Config::default()
     };
     let active = ConfigEntry {
@@ -178,7 +178,7 @@ fn custom_server_url_default_uses_active_config_or_loopback() {
 
     assert_eq!(
         current_server_url_default(&store).expect("default should resolve"),
-        "http://127.0.0.1:1933"
+        "http://127.0.0.1:1999"
     );
 
     let active_config = Config {

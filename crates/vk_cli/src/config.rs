@@ -5,8 +5,8 @@ use std::path::{Path, PathBuf};
 use crate::error::{Error, Result};
 
 const VIBEKING_CLI_CONFIG_ENV: &str = "VIBEKING_CLI_CONFIG_FILE";
-pub const DEFAULT_CUSTOM_PORT: &str = "1933";
-pub const DEFAULT_CUSTOM_URL: &str = "http://127.0.0.1:1933";
+pub const DEFAULT_CUSTOM_PORT: &str = "1999";
+pub const DEFAULT_CUSTOM_URL: &str = "http://127.0.0.1:1999";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct UploadConfig {
@@ -472,7 +472,7 @@ mod tests {
         assert!(!message.contains("setup-cli"));
 
         let defaults = Config::load_default_from_path(&path).unwrap();
-        assert_eq!(defaults.url, "http://127.0.0.1:1933");
+        assert_eq!(defaults.url, "http://127.0.0.1:1999");
         assert!(defaults.extra_headers.is_none());
         assert!(defaults.upload.is_default());
     }

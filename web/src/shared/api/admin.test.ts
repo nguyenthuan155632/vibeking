@@ -17,7 +17,7 @@ vi.mock('#/gen/vk-client/client', async (importOriginal) => {
 const connection = {
   accountId: 'default',
   apiKey: 'test-key',
-  baseUrl: 'http://localhost:1933',
+  baseUrl: 'http://localhost:1999',
   userId: 'root',
 }
 

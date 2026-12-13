@@ -1163,14 +1163,14 @@ mod tests {
     fn custom_config_accepts_custom_url_and_optional_key() {
         let draft = ConfigDraft {
             name: "local".to_string(),
-            url: "http://127.0.0.1:1933".to_string(),
+            url: "http://127.0.0.1:1999".to_string(),
             api_key: None,
             root_api_key: None,
             account: Some("default".to_string()),
             user: Some("default".to_string()),
         };
         let without_key = build_config(&draft).expect("custom config should build");
-        assert_eq!(without_key.url, "http://127.0.0.1:1933");
+        assert_eq!(without_key.url, "http://127.0.0.1:1999");
         assert!(without_key.api_key.is_none());
         assert_eq!(without_key.account.as_deref(), Some("default"));
         assert_eq!(without_key.user.as_deref(), Some("default"));
@@ -1207,10 +1207,10 @@ mod tests {
     #[test]
     fn bare_loopback_custom_urls_are_local_and_get_default_port() {
         for (input, expected) in [
-            ("127.0.0.1", "http://127.0.0.1:1933"),
-            ("localhost", "http://localhost:1933"),
-            ("::1", "http://[::1]:1933"),
-            ("[::1]", "http://[::1]:1933"),
+            ("127.0.0.1", "http://127.0.0.1:1999"),
+            ("localhost", "http://localhost:1999"),
+            ("::1", "http://[::1]:1999"),
+            ("[::1]", "http://[::1]:1999"),
             ("::1:1944", "http://[::1]:1944"),
             ("[::1]:1944", "http://[::1]:1944"),
         ] {

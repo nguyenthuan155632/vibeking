@@ -20,7 +20,7 @@ Companion to SKILL.md: where things live, what the exact error strings mean, the
 
 | Field | Order |
 |---|---|
-| url | `VIBEKING_URL` → `VIBEKING_BASE_URL` → `vkcli.conf url` → `vk.conf server.url` → `http://{server.host\|127.0.0.1}:{server.port\|1933}` |
+| url | `VIBEKING_URL` → `VIBEKING_BASE_URL` → `vkcli.conf url` → `vk.conf server.url` → `http://{server.host\|127.0.0.1}:{server.port\|1999}` |
 | api_key | `VIBEKING_BEARER_TOKEN` → `VIBEKING_API_KEY` → `vkcli.conf api_key` → `vkcli.conf plugin.<harness>.apiKey` → `vkcli.conf plugin.apiKey` → `vk.conf <harness>.apiKey` → `vk.conf server.root_api_key` |
 | account / user | `VIBEKING_ACCOUNT` / `VIBEKING_USER` → `vkcli.conf account/user` → `vkcli.conf plugin.<harness>.accountId/userId` → `vkcli.conf plugin.accountId/userId` → `vk.conf <harness>.accountId/userId` |
 | peer | `VIBEKING_PEER_ID` → registry → `config.local.json` → `config.json` (`peer.id`) → `vkcli.conf plugin.<harness>.peerId` → `vkcli.conf plugin.peerId` → `vkcli.conf actor_peer_id/peer_id` → `vk.conf <harness>.peerId` → derived per `peer.source` unless `VIBEKING_WORKSPACE_PEER=0` |
@@ -103,7 +103,7 @@ Hook log stages worth grepping: `health_check` (connectivity), `push_turns` / `c
 | `<workspace>/log/vibeking.log` | Only with `log.output: "file"`. Default is stdout (terminal / tmux / nohup file / `journalctl -u vibeking` / `docker logs vibeking`). Time-rotated as `vibeking.log.YYYY-MM-DD`. |
 | docker | Container `vibeking`, `~/.vibeking` mounted at `/app/.vibeking` (config, vkcli.conf and data). `docker exec vibeking vibeking-server doctor` works. |
 
-Process: `<python> -E …/bin/vibeking-server` — match `vibeking-server` in the command line, never the process name (`Python`). Default bind `127.0.0.1:1933`; `--host`/`--port` override `server.host`/`server.port`. The port is bound only after initialization finishes, so "connection refused" during startup is normal; `/health` 200 says nothing about embedding or VLM. A server that exits at startup prints the reason in its own terminal — running `vibeking-server` in the foreground is the quickest way to see it. It is the user's process: ask before stopping or restarting it.
+Process: `<python> -E …/bin/vibeking-server` — match `vibeking-server` in the command line, never the process name (`Python`). Default bind `127.0.0.1:1999`; `--host`/`--port` override `server.host`/`server.port`. The port is bound only after initialization finishes, so "connection refused" during startup is normal; `/health` 200 says nothing about embedding or VLM. A server that exits at startup prints the reason in its own terminal — running `vibeking-server` in the foreground is the quickest way to see it. It is the user's process: ask before stopping or restarting it.
 
 `GET /ready` (no auth, 200 or 503): `{"status":"ready"|"not_ready","checks":{"agfs":{"status":…,"checks":{"filesystem":…}},"vectordb":…,"embedding":…,"ollama":…}}`. `ok`, `not_configured` and `not_supported` count as healthy; `embedding` is a real embed call with a 10s cap. `503 {"status":"not_ready","reason":"initializing"}` while booting; 404 on servers that predate the endpoint. The official docker image answers every route with `503 {"status":"pending_initialization", "fix":[…]}` until it has a vk.conf.
 
@@ -117,7 +117,7 @@ Startup failures (printed by the server; exit 1 unless noted):
 | `Invalid server.root_api_key: empty string is not allowed` | `""` instead of `null` |
 | `Another VibeKing process is already using the data directory` | Two servers on one workspace (exit 3, `Application startup failed. Exiting.`) |
 | `EmbeddingRebuildRequiredError` / `embedding dimension (…) does not match current configuration` | Embedding model changed on an existing workspace (exit 3) |
-| `[Errno 48] / [Errno 98] Address already in use` | Port taken — `lsof -nP -iTCP:1933 -sTCP:LISTEN` |
+| `[Errno 48] / [Errno 98] Address already in use` | Port taken — `lsof -nP -iTCP:1999 -sTCP:LISTEN` |
 | `FATAL: AUTHENTICATION HEALTH CHECK FAILED` | OIDC/LDAP backend unreachable |
 
 Runtime signatures in the server log: `Dimension mismatch` (config), `Dense vector dimension mismatch` (writes dropped), `Credential … failed with auth` and `Backup VLM also failed` (VLM key), `Embedding circuit breaker is open` (provider down, messages re-queued).
@@ -157,7 +157,7 @@ The doctor is `hosts/claude-code/vk-memory-doctor.mjs`; `scripts/vk-memory-docto
 
 | Doctor finding | Meaning | Action |
 |---|---|---|
-| `plugin disabled — every hook exits immediately` | No parseable config, `VIBEKING_MEMORY_ENABLED=0`, or `claude_code.enabled: false` in vk.conf | Fix the reason it names. Fresh machine: create `~/.vibeking/vkcli.conf` (`chmod 600`) with `{"url": "http://127.0.0.1:1933"}` for a local server, plus `api_key` when the server asks for one. |
+| `plugin disabled — every hook exits immediately` | No parseable config, `VIBEKING_MEMORY_ENABLED=0`, or `claude_code.enabled: false` in vk.conf | Fix the reason it names. Fresh machine: create `~/.vibeking/vkcli.conf` (`chmod 600`) with `{"url": "http://127.0.0.1:1999"}` for a local server, plus `api_key` when the server asks for one. |
 | `not registered in installed_plugins.json` / `claude plugin list does not show …` | Plugin never installed (a `claude --plugin-dir` session loads it without registering it), or installed under an old id | `claude plugin marketplace add <vibeking checkout>/examples/agent-hook-plugin && claude plugin install vibeking-memory@vibeking`. |
 | `plugin is disabled in ~/.claude/settings.json` | Installed but `enabledPlugins` is false/missing | `claude plugin enable vibeking-memory@vibeking`, restart Claude Code. |
 | `marketplace 'vibeking' … missing directory` / registered as a file | The checkout moved, or a file-type marketplace (fails `marketplace update` with EISDIR) | `claude plugin marketplace remove vibeking`, then add the checkout's `examples/agent-hook-plugin` directory and install again (row above). |

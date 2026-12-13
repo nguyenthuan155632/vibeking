@@ -10,7 +10,7 @@ import axios from 'axios'
 import { afterEach, expect, it, vi } from 'vitest'
 
 const connection = {
-  baseUrl: 'http://localhost:1933/',
+  baseUrl: 'http://localhost:1999/',
   accountId: 'tenant a',
   userId: 'data-user',
   apiKey: 'control-key',
@@ -34,7 +34,7 @@ it('uses the control credential, encodes group paths and sends member IDs in JSO
   vi.spyOn(axios, 'create').mockReturnValue(transport)
   await updateAdminGroupMember(connection, 'group/a', 'bob@example.com', true)
   expect(requests[0].url).toBe(
-    'http://localhost:1933/api/v1/admin/accounts/tenant%20a/groups/group%2Fa/members',
+    'http://localhost:1999/api/v1/admin/accounts/tenant%20a/groups/group%2Fa/members',
   )
   expect(requests[0].method).toBe('put')
   expect(JSON.parse(requests[0].data)).toEqual({

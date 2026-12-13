@@ -25,8 +25,8 @@ describe('fetchServerHealth', () => {
       'X-VibeKing-User': 'alice',
     }
 
-    const first = fetchServerHealth('http://localhost:1933/', headers)
-    const second = fetchServerHealth('http://localhost:1933', headers)
+    const first = fetchServerHealth('http://localhost:1999/', headers)
+    const second = fetchServerHealth('http://localhost:1999', headers)
 
     await expect(Promise.all([first, second])).resolves.toEqual([
       { auth_mode: 'api_key', role: 'user' },

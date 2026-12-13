@@ -17,9 +17,9 @@ def test_sync_http_client_reindex_forwards_non_recursive_flag(monkeypatch, tmp_p
         result = {"status": "completed"} if body["wait"] else {"status": "accepted"}
         return httpx.Response(200, json={"status": "ok", "result": result})
 
-    client = SyncHTTPClient(url="http://localhost:1933")
+    client = SyncHTTPClient(url="http://localhost:1999")
     client._async_client._http = httpx.AsyncClient(
-        base_url="http://localhost:1933", transport=httpx.MockTransport(handle)
+        base_url="http://localhost:1999", transport=httpx.MockTransport(handle)
     )
     try:
         assert client.reindex(

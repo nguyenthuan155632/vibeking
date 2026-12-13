@@ -10,7 +10,7 @@ allowed-tools: Bash(node *vk-memory-doctor.mjs*)
 Troubleshooting for the VibeKing context integration in Claude Code and Cursor. Three things go wrong on a user's machine, each silently:
 
 - **Install** — the plugin Claude Code loads, or the hooks and MCP server `scripts/install.mjs` wrote into Cursor's configuration, the runtime beside them, and the skills. When these are wrong, nothing runs and nothing is logged anywhere.
-- **Configuration** — `~/.vibeking/vkcli.conf`, `~/.vibeking/vk.conf` and `VIBEKING_*` environment variables, resolved as env → vkcli.conf → vk.conf → defaults. A malformed file reads as "no config" and the integration silently falls back to `http://127.0.0.1:1933` with no key (Claude Code disables itself instead); a stray env var silently overrides the file.
+- **Configuration** — `~/.vibeking/vkcli.conf`, `~/.vibeking/vk.conf` and `VIBEKING_*` environment variables, resolved as env → vkcli.conf → vk.conf → defaults. A malformed file reads as "no config" and the integration silently falls back to `http://127.0.0.1:1999` with no key (Claude Code disables itself instead); a stray env var silently overrides the file.
 - **Connection** — on a self-hosted server `/health` answers 200 even with a bad key, so everything can look reachable while every real request 401s. Behind an authenticating proxy `/health` and `/ready` are gated too, so the same probe answers 401 without a key and says nothing about the url.
 
 When the resolved url is loopback, the server runs on this machine and the doctor adds a **Server health** section: whether anything listens on the port, plugin-only keys in `vk.conf` that make the server refuse to start, and `GET /ready`, the server's own per-subsystem verdict. For a remote server only `/ready` is probed. Everything else on the server side is `vibeking-server doctor`, run in the server's Python environment.
@@ -44,7 +44,7 @@ Work top-down; fix the first ✗ and rerun before chasing the next. Findings tha
 | `the MCP server is tagged for <other client>` | The proxy reads its configuration under another client's name | Run the install script again. |
 | `skills missing from …` | A skill was removed, or the install script kept a same-named directory it did not write | Run the install script again; move the unmanaged directory aside first if the user agrees. |
 | `this copy was installed for <other client>` | The doctor was run from another host's copy | Run the command for this host from Step 1. |
-| `vkcli.conf cannot be parsed` / `no usable config` | Trailing comma/comment; the file is treated as absent and the localhost default applies | Fix the JSON. Fresh machine: create `~/.vibeking/vkcli.conf` (`chmod 600`) with `{"url": "http://127.0.0.1:1933"}` for a local server, plus `api_key` when the server asks for one. |
+| `vkcli.conf cannot be parsed` / `no usable config` | Trailing comma/comment; the file is treated as absent and the localhost default applies | Fix the JSON. Fresh machine: create `~/.vibeking/vkcli.conf` (`chmod 600`) with `{"url": "http://127.0.0.1:1999"}` for a local server, plus `api_key` when the server asks for one. |
 | `node is not on PATH` / node < 18 | Hooks and the MCP server run `node`; GUI launches often lack nvm/volta shims | Put node on PATH for the environment that launches the host. |
 | `server unreachable` (refused / dns / timeout / tls) | Wrong url/port, server down, DNS/VPN, private CA | Compare with `curl -sS <url>/health`; curl OK + doctor fails ⇒ proxy or CA issue (Step 3). |
 | `base URL ends with /api/v1` or `/mcp`, no scheme, `GET /health → 404` | url shape wrong | Fix `url` to the API root. |
@@ -107,7 +107,7 @@ Server side (only meaningful when the server runs on this machine):
 ```bash
 curl -sS "$URL/ready"                       # agfs / vectordb / embedding / ollama
 vibeking-server doctor                    # in the server's own environment: config, native engine, embedding probe, VLM key, disk
-lsof -nP -iTCP:1933 -sTCP:LISTEN            # who owns the port
+lsof -nP -iTCP:1999 -sTCP:LISTEN            # who owns the port
 docker logs --tail 100 vibeking           # container deployments
 ```
 

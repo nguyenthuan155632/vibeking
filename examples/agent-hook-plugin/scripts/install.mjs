@@ -331,7 +331,7 @@ function main(argv) {
     console.log("Installed the VibeKing integration for Cursor. Restart Cursor.");
     if (foreignMcp) console.log(`The 'vibeking' server already in ${paths.mcp} was kept; remove it and run this again to use the bundled proxy.`);
     if (keptSkills.length) console.log(`Kept existing skills this script did not write: ${keptSkills.join(", ")}. Move them aside and run this again to replace them.`);
-    console.log("The server address comes from ~/.vibeking/vkcli.conf; for a local server: {\"url\": \"http://127.0.0.1:1933\"}");
+    console.log("The server address comes from ~/.vibeking/vkcli.conf; for a local server: {\"url\": \"http://127.0.0.1:1999\"}");
     console.log(`Check: node ${shellQuote(join(paths.root, "scripts", "vk-memory-doctor.mjs"))}`);
     return 0;
   } catch (error) {

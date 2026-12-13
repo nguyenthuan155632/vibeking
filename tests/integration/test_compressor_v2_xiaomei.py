@@ -23,7 +23,7 @@ except ModuleNotFoundError:  # pytest/package import path
 # ── 常量 ───────────────────────────────────────────────────────────────────
 
 DISPLAY_NAME = "小美"
-DEFAULT_URL = "http://localhost:1933"
+DEFAULT_URL = "http://localhost:1999"
 PANEL_WIDTH = 78
 DEFAULT_API_KEY = None
 DEFAULT_ACCOUNT = "default"

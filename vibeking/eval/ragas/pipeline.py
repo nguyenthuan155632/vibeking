@@ -25,7 +25,7 @@ class RAGQueryPipeline:
     def __init__(
         self,
         config_path: str = "./vk.conf",
-        server_url: str = "http://127.0.0.1:1933",
+        server_url: str = "http://127.0.0.1:1999",
     ):
         """
         Initialize the RAG pipeline.

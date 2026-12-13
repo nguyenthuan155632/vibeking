@@ -42,7 +42,7 @@ def requests(monkeypatch):
 
 
 async def test_legacy_client_uses_default_timeout_without_sending_unset_identity(requests):
-    client = AsyncHTTPClient(url="http://localhost:1933", api_key="api-key")
+    client = AsyncHTTPClient(url="http://localhost:1999", api_key="api-key")
     await client.initialize()
     try:
         assert await client.health()
@@ -69,7 +69,7 @@ async def test_legacy_config_aliases_are_applied_to_requests(
     isolated_config.write_text(
         json.dumps(
             {
-                "url": "http://localhost:1933",
+                "url": "http://localhost:1999",
                 "agent_id": "legacy-agent",
                 "extra_header": {"X-Custom": "from-alias"},
                 "timeout": 12.5,
@@ -97,7 +97,7 @@ async def test_config_with_legacy_gateway_token_still_loads(isolated_config, req
     isolated_config.write_text(
         json.dumps(
             {
-                "url": "http://config-host:1933",
+                "url": "http://config-host:1999",
                 "api_key": "config-key",
                 "gateway_token": "gateway-token",
                 "account": "config-account",
@@ -108,7 +108,7 @@ async def test_config_with_legacy_gateway_token_still_loads(isolated_config, req
             }
         )
     )
-    client = AsyncHTTPClient(url="http://explicit-host:1933")
+    client = AsyncHTTPClient(url="http://explicit-host:1999")
     await client.initialize()
     try:
         assert await client.health()
@@ -127,7 +127,7 @@ async def test_config_with_legacy_gateway_token_still_loads(isolated_config, req
 
 
 async def test_async_http_client_search_scope_stays_separate_from_actor_identity(requests):
-    client = AsyncHTTPClient(url="http://localhost:1933", agent_id="legacy-agent")
+    client = AsyncHTTPClient(url="http://localhost:1999", agent_id="legacy-agent")
     await client.initialize()
     try:
         await client.find(
@@ -165,7 +165,7 @@ async def test_async_http_client_search_scope_stays_separate_from_actor_identity
 
 
 async def test_async_http_client_agent_identity_does_not_replace_message_peer(requests):
-    client = AsyncHTTPClient(url="http://localhost:1933", agent_id="legacy-agent")
+    client = AsyncHTTPClient(url="http://localhost:1999", agent_id="legacy-agent")
     await client.initialize()
     try:
         await client.add_message("session-1", "assistant", content="hello")

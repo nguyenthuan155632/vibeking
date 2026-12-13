@@ -9,7 +9,7 @@ from vibeking_cli import server_control
     "command",
     [
         "/w/.venv/bin/python /w/.venv/bin/vibeking-server",
-        "/w/.venv/bin/python .venv/bin/vibeking-server --port 1933",
+        "/w/.venv/bin/python .venv/bin/vibeking-server --port 1999",
         "/opt/Python.framework/Python /w/.venv/bin/vibeking-server",
     ],
 )
@@ -33,7 +33,7 @@ def test_ignores_other_processes(line):
 def test_port_comes_from_the_config_file(tmp_path, monkeypatch):
     config = tmp_path / "vk.conf"
     monkeypatch.setenv("VIBEKING_CONFIG_FILE", str(config))
-    assert server_control._port() == 1933
+    assert server_control._port() == 1999
     config.write_text(json.dumps({"server": {"port": 2048}}))
     assert server_control._port() == 2048
 

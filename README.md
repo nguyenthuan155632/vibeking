@@ -37,7 +37,7 @@ flowchart LR
   A[Claude Code / Cursor] -->|plugin| S
   B[vk command] --> S
   C[Studio in the browser] --> S
-  S[VibeKing server<br>127.0.0.1:1933] --> D[(Files, vectors<br>and SQLite in ~/.vibeking)]
+  S[VibeKing server<br>127.0.0.1:1999] --> D[(Files, vectors<br>and SQLite in ~/.vibeking)]
   S --> M[Your models<br>Ollama or a hosted API]
 ```
 
@@ -81,7 +81,7 @@ vk add-resource ~/code/my-project --to vibe://resources/my-project --wait
 vk find "where are orders created"
 ```
 
-Open the Studio at <http://127.0.0.1:1933/studio>.
+Open the Studio at <http://127.0.0.1:1999/studio>.
 
 **4. Connect your agent**
 

@@ -42,7 +42,7 @@ For scripts and agents, prefer deterministic config commands and pass secrets th
 
 ```bash
 # Custom local server without auth
-vk config add custom --name local --url http://127.0.0.1:1933 --activate -o json
+vk config add custom --name local --url http://127.0.0.1:1999 --activate -o json
 
 # Custom remote server with a user API key
 printf '%s' "$VIBEKING_API_KEY" | \
@@ -67,7 +67,7 @@ Manual editing is still supported. A minimal custom-server config looks like:
 
 ```json
 {
-  "url": "http://localhost:1933",
+  "url": "http://localhost:1999",
   "api_key": "your-api-key",
   "account": "acme",
   "user": "alice"

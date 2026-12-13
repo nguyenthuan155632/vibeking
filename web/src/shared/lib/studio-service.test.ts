@@ -11,13 +11,13 @@ import { describe, expect, it } from 'vitest'
 describe('service and permission boundaries', () => {
   it.each([
     'http://10.37.244.186:8020',
-    'http://172.16.0.1:1933',
-    'http://172.31.255.255:1933',
-    'http://192.168.1.20:1933',
-    'http://127.0.0.2:1933',
-    'http://[::1]:1933',
-    'http://203.0.113.1:1933',
-    'http://localhost:1933',
+    'http://172.16.0.1:1999',
+    'http://172.31.255.255:1999',
+    'http://192.168.1.20:1999',
+    'http://127.0.0.2:1999',
+    'http://[::1]:1999',
+    'http://203.0.113.1:1999',
+    'http://localhost:1999',
     'https://custom.company.example/vibeking',
   ])('treats deployment %s as a self-run server', (url) => {
     expect(identifyServiceProvider(url)).toBe('opensource')

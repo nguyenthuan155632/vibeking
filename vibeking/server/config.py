@@ -461,7 +461,7 @@ class ToolOutputExternalizationConfig(BaseModel):
 
 class ServerConfig(BaseModel):
     host: str = "127.0.0.1"
-    port: int = 1933
+    port: int = 1999
     workers: int = Field(default=1, ge=1)
     gc_freeze_on_startup: StrictBool = True
     roles: List[Literal["api", "queue_worker", "scheduler"]] = Field(

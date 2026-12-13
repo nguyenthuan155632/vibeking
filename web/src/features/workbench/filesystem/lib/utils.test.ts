@@ -26,7 +26,7 @@ describe('createIdentityStorageKey', () => {
   it('keeps the storage key browser-safe', () => {
     const key = createIdentityStorageKey(
       'vibeking.playground.agentSessions',
-      'http://localhost:1933\u0000api_key\u0000account-a\u0000alice',
+      'http://localhost:1999\u0000api_key\u0000account-a\u0000alice',
     )
 
     expect(key).not.toContain('\u0000')

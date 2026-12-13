@@ -9,7 +9,7 @@ Web Studio does not embed VibeKing storage, indexing, retrieval, or task queues.
 Default local server URL:
 
 ```text
-http://127.0.0.1:1933
+http://127.0.0.1:1999
 ```
 
 ## Quick Start
@@ -37,8 +37,8 @@ vibeking-server
 Check the required server surface:
 
 ```bash
-curl http://127.0.0.1:1933/health
-curl http://127.0.0.1:1933/ready
+curl http://127.0.0.1:1999/health
+curl http://127.0.0.1:1999/ready
 ```
 
 ### 2. Start Web Studio
@@ -62,7 +62,7 @@ http://127.0.0.1:3000
 To override the initial server URL:
 
 ```bash
-VITE_VK_BASE_URL=http://127.0.0.1:1933 npm run dev
+VITE_VK_BASE_URL=http://127.0.0.1:1999 npm run dev
 ```
 
 The connection dialog can still override the server URL, API key, account ID, and user ID at runtime.
@@ -124,7 +124,7 @@ npm run gen-server-client
 The generation script currently reads:
 
 ```text
-http://127.0.0.1:1933/openapi.json
+http://127.0.0.1:1999/openapi.json
 ```
 
 It formats the OpenAPI document, normalizes operation IDs, and runs `@hey-api/openapi-ts`.
@@ -157,7 +157,7 @@ Web Studio deploys as static files from `dist/`. VibeKing Server remains a separ
 Production-like example:
 
 ```bash
-vibeking-server --host 0.0.0.0 --port 1933
+vibeking-server --host 0.0.0.0 --port 1999
 ```
 
 Production deployments should configure `server.root_api_key` in `vk.conf`. If Web Studio and VibeKing Server are served from different origins, include the Web Studio origin in `server.cors_origins`.
@@ -224,15 +224,15 @@ server {
     index index.html;
 
     location /api/ {
-        proxy_pass http://127.0.0.1:1933;
+        proxy_pass http://127.0.0.1:1999;
     }
 
     location /health {
-        proxy_pass http://127.0.0.1:1933;
+        proxy_pass http://127.0.0.1:1999;
     }
 
     location /ready {
-        proxy_pass http://127.0.0.1:1933;
+        proxy_pass http://127.0.0.1:1999;
     }
 
     location / {
@@ -300,15 +300,15 @@ server {
     }
 
     location /api/ {
-        proxy_pass http://127.0.0.1:1933;
+        proxy_pass http://127.0.0.1:1999;
     }
 
     location /health {
-        proxy_pass http://127.0.0.1:1933;
+        proxy_pass http://127.0.0.1:1999;
     }
 
     location /ready {
-        proxy_pass http://127.0.0.1:1933;
+        proxy_pass http://127.0.0.1:1999;
     }
 }
 ```
@@ -319,7 +319,7 @@ Do not set `VITE_VK_BASE_URL` to `https://vk.example.com/studio`. `/studio/` is 
 
 ### Client Generation Cannot Fetch OpenAPI
 
-`npm run gen-server-client` reads `http://127.0.0.1:1933/openapi.json`. Start a local server first and use the same server version you plan to target at runtime.
+`npm run gen-server-client` reads `http://127.0.0.1:1999/openapi.json`. Start a local server first and use the same server version you plan to target at runtime.
 
 ### Browser Shows CORS Errors
 

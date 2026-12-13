@@ -826,7 +826,7 @@ const workspace = {
       },
       baseUrl: {
         label: 'Server address',
-        placeholder: 'http://127.0.0.1:1933',
+        placeholder: 'http://127.0.0.1:1999',
       },
       credentials: {
         title: 'Who you are',

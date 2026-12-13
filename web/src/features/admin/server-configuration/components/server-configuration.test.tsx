@@ -169,7 +169,7 @@ const file = {
   vlm: language,
   embedding: data.models.embedding.config,
   rerank,
-  server: { port: 1933, root_api_key: '${ROOT_KEY}' },
+  server: { port: 1999, root_api_key: '${ROOT_KEY}' },
   storage: { workspace: '/server/data' },
 }
 const content = JSON.stringify(file, null, 2)
@@ -858,7 +858,7 @@ it('allows unquoted environment values in file drafts without resolving them in 
   mount()
   await screen.findByText('model-a')
   fireEvent.click(screen.getByRole('tab', { name: 'models.fileMode' }))
-  const text = content.replace('"port": 1933', '"port": ${STUDIO_PORT}')
+  const text = content.replace('"port": 1999', '"port": ${STUDIO_PORT}')
   fireEvent.change(screen.getByLabelText('models.fileContent'), {
     target: { value: text },
   })
@@ -1026,7 +1026,7 @@ it('keeps the entire environment-bound form read-only and offers verbatim file e
   expect(section('vlmType').queryAllByRole('button')).toHaveLength(0)
   expect(section('embeddingType').queryAllByRole('button')).toHaveLength(0)
   fireEvent.click(screen.getByRole('tab', { name: 'models.fileMode' }))
-  const text = content.replace('"port": 1933', '"port": ${STUDIO_PORT}')
+  const text = content.replace('"port": 1999', '"port": ${STUDIO_PORT}')
   fireEvent.change(await screen.findByLabelText('models.fileContent'), {
     target: { value: text },
   })

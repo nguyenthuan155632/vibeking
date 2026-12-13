@@ -20,10 +20,10 @@ async def test_legacy_commit_preserves_positional_telemetry_and_optional_budgets
         requests.append(request)
         return httpx.Response(200, json={"status": "ok", "result": result})
 
-    client = (SyncHTTPClient if sync else AsyncHTTPClient)(url="http://localhost:1933")
+    client = (SyncHTTPClient if sync else AsyncHTTPClient)(url="http://localhost:1999")
     async_client = client._async_client if isinstance(client, SyncHTTPClient) else client
     async_client._http = httpx.AsyncClient(
-        base_url="http://localhost:1933", transport=httpx.MockTransport(handle)
+        base_url="http://localhost:1999", transport=httpx.MockTransport(handle)
     )
     expected: dict[str, object] = {"telemetry": True, "keep_recent_count": 0}
     if isinstance(client, SyncHTTPClient):

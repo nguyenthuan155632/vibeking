@@ -10,10 +10,10 @@ Everything is local: the plugin is loaded from a checkout of the VibeKing reposi
 
 ### 1. Have the VibeKing server running
 
-The default address is `http://127.0.0.1:1933`; a local server runs without authentication.
+The default address is `http://127.0.0.1:1999`; a local server runs without authentication.
 
 ```bash
-curl http://127.0.0.1:1933/health
+curl http://127.0.0.1:1999/health
 ```
 
 ### 2. Tell the plugin where the server is
@@ -22,7 +22,7 @@ Write `~/.vibeking/vkcli.conf` (the same file the `vk` CLI uses). For a local se
 
 ```bash
 mkdir -p ~/.vibeking
-[ -f ~/.vibeking/vkcli.conf ] || echo '{"url": "http://127.0.0.1:1933"}' > ~/.vibeking/vkcli.conf
+[ -f ~/.vibeking/vkcli.conf ] || echo '{"url": "http://127.0.0.1:1999"}' > ~/.vibeking/vkcli.conf
 chmod 600 ~/.vibeking/vkcli.conf
 ```
 

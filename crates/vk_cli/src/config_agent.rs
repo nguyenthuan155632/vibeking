@@ -1023,7 +1023,7 @@ mod tests {
         let dir = unique_dir("identical");
         fs::create_dir_all(&dir).expect("dir should exist");
         let store = ConfigStore::for_config_dir(dir);
-        let config = sample_config("http://127.0.0.1:1933", Some("key"));
+        let config = sample_config("http://127.0.0.1:1999", Some("key"));
         store
             .save_named_config("local", &config)
             .expect("config should be saved");
@@ -1051,7 +1051,7 @@ mod tests {
         store
             .save_named_config(
                 "local",
-                &sample_config("http://127.0.0.1:1933", Some("old")),
+                &sample_config("http://127.0.0.1:1999", Some("old")),
             )
             .expect("config should be saved");
 
@@ -1059,7 +1059,7 @@ mod tests {
             &store,
             "local",
             ConfigKind::Custom,
-            &sample_config("http://127.0.0.1:1933", Some("new")),
+            &sample_config("http://127.0.0.1:1999", Some("new")),
             false,
             false,
             "add",
@@ -1072,7 +1072,7 @@ mod tests {
     #[test]
     fn custom_root_only_config_populates_normal_and_root_keys() {
         let config = build_custom_config(
-            "http://127.0.0.1:1933".to_string(),
+            "http://127.0.0.1:1999".to_string(),
             None,
             Some("root-key".to_string()),
             Some("acme".to_string()),
@@ -1118,7 +1118,7 @@ mod tests {
     #[test]
     fn custom_root_key_requires_explicit_identity() {
         let error = build_custom_config(
-            "http://127.0.0.1:1933".to_string(),
+            "http://127.0.0.1:1999".to_string(),
             None,
             Some("root-key".to_string()),
             None,
@@ -1132,7 +1132,7 @@ mod tests {
 
     #[test]
     fn custom_finalization_promotes_root_only_to_root_as_normal() {
-        let mut config = sample_config("http://127.0.0.1:1933", None);
+        let mut config = sample_config("http://127.0.0.1:1999", None);
         config.root_api_key = Some("root-key".to_string());
         config.account = Some("acme".to_string());
         config.user = Some("alice".to_string());
@@ -1145,7 +1145,7 @@ mod tests {
 
     #[test]
     fn custom_finalization_rejects_root_as_normal_without_identity() {
-        let mut config = sample_config("http://127.0.0.1:1933", None);
+        let mut config = sample_config("http://127.0.0.1:1999", None);
         config.root_api_key = Some("root-key".to_string());
         config.user = Some("alice".to_string());
 
@@ -1158,7 +1158,7 @@ mod tests {
     #[test]
     fn add_and_edit_finalization_converge_on_root_as_normal_shape() {
         let add_config = build_custom_config(
-            "http://127.0.0.1:1933".to_string(),
+            "http://127.0.0.1:1999".to_string(),
             None,
             Some("root-key".to_string()),
             Some("acme".to_string()),
@@ -1167,7 +1167,7 @@ mod tests {
         )
         .expect("add path should build root-as-normal config");
 
-        let mut edit_config = sample_config("http://127.0.0.1:1933", None);
+        let mut edit_config = sample_config("http://127.0.0.1:1999", None);
         edit_config.root_api_key = Some("root-key".to_string());
         edit_config.account = Some("acme".to_string());
         edit_config.user = Some("alice".to_string());
@@ -1214,7 +1214,7 @@ mod tests {
         let dir = unique_dir("edit-clear-api-root-no-identity");
         fs::create_dir_all(&dir).expect("dir should exist");
         let store = ConfigStore::for_config_dir(dir);
-        let mut config = sample_config("http://127.0.0.1:1933", Some("user-key"));
+        let mut config = sample_config("http://127.0.0.1:1999", Some("user-key"));
         config.root_api_key = Some("root-key".to_string());
         store
             .save_named_config("local", &config)
@@ -1235,7 +1235,7 @@ mod tests {
         let dir = unique_dir("active-replace");
         fs::create_dir_all(&dir).expect("dir should exist");
         let store = ConfigStore::for_config_dir(dir);
-        let old_config = sample_config("http://127.0.0.1:1933", Some("old"));
+        let old_config = sample_config("http://127.0.0.1:1999", Some("old"));
         store
             .save_and_activate("local", &old_config)
             .expect("config should be active");
@@ -1244,7 +1244,7 @@ mod tests {
             &store,
             "local",
             ConfigKind::Custom,
-            &sample_config("http://127.0.0.1:1933", Some("new")),
+            &sample_config("http://127.0.0.1:1999", Some("new")),
             false,
             true,
             "add",
@@ -1284,7 +1284,7 @@ mod tests {
         store
             .save_and_activate(
                 "local",
-                &sample_config("http://127.0.0.1:1933", Some("key")),
+                &sample_config("http://127.0.0.1:1999", Some("key")),
             )
             .expect("config should be active");
 

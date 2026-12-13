@@ -433,7 +433,7 @@ Response fields:
 After starting the server, you can generate data by sending a request:
 
 ```bash
-curl -X POST "http://127.0.0.1:1933/api/v1/search/find" \
+curl -X POST "http://127.0.0.1:1999/api/v1/search/find" \
   -H "Authorization: Bearer $VIBEKING_API_KEY" \
   -H "X-VibeKing-Account: default" \
   -H "X-VibeKing-User: default" \
@@ -444,7 +444,7 @@ curl -X POST "http://127.0.0.1:1933/api/v1/search/find" \
 Query the Console BFF:
 
 ```bash
-curl "http://127.0.0.1:1933/api/v1/console/dashboard/summary" \
+curl "http://127.0.0.1:1999/api/v1/console/dashboard/summary" \
   -H "Authorization: Bearer $VIBEKING_API_KEY" \
   -H "X-VibeKing-Account: default" \
   -H "X-VibeKing-User: default" \

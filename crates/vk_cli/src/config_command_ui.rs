@@ -323,7 +323,7 @@ mod tests {
         let plain = strip_ansi(&rendered);
         assert!(plain.contains("VIBEKING CONFIG CHECK"));
         assert!(plain.contains("Active        VPS (Custom)"));
-        assert!(plain.contains("Server        http://127.0.0.1:1933"));
+        assert!(plain.contains("Server        http://127.0.0.1:1999"));
         assert!(plain.contains("Config file   valid"));
         assert!(plain.contains("Server        reachable"));
         assert!(plain.contains("Auth          accepted"));
@@ -335,7 +335,7 @@ mod tests {
     #[test]
     fn validate_failure_rendering_hides_raw_error_and_suggests_recovery() {
         let config = sample_config();
-        let error = Error::Network("connection refused at 127.0.0.1:1933".to_string());
+        let error = Error::Network("connection refused at 127.0.0.1:1999".to_string());
 
         let rendered = super::render_validate_failure(&config, Some("VPS"), &error);
         let plain = strip_ansi(&rendered);
@@ -377,7 +377,7 @@ mod tests {
 
     fn sample_config() -> Config {
         Config {
-            url: "http://127.0.0.1:1933".to_string(),
+            url: "http://127.0.0.1:1999".to_string(),
             ..Config::default()
         }
     }

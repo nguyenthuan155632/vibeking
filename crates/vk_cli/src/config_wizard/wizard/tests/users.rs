@@ -117,7 +117,7 @@ fn user_management_config_from_server_url_normalizes_without_active_config() {
     let config = user_management_config_from_server_url("127.0.0.1")
         .expect("server URL should build a temporary config");
 
-    assert_eq!(config.url, "http://127.0.0.1:1933");
+    assert_eq!(config.url, "http://127.0.0.1:1999");
     assert!(config.api_key.is_none());
     assert!(config.root_api_key.is_none());
 

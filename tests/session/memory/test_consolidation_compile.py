@@ -1164,7 +1164,7 @@ async def test_xiaomei_default_all_runs_root_after_single_type_cases(monkeypatch
     run_case = AsyncMock()
     monkeypatch.setattr(script, "_run_case", run_case)
     args = SimpleNamespace(
-        url="http://localhost:1933",
+        url="http://localhost:1999",
         api_key=None,
         account="default",
         user="xiaomei",

@@ -12,8 +12,8 @@ import { serverOf } from "./seal-prompt.mjs";
 const HELPER = join(dirname(fileURLToPath(import.meta.url)), "seal-prompt.mjs");
 
 test("serverOf: the URL and the headers every other hook sends", () => {
-  assert.deepEqual(serverOf({ baseUrl: "http://vk:1933/", apiKey: "sk-test" }, {}), {
-    baseUrl: "http://vk:1933",
+  assert.deepEqual(serverOf({ baseUrl: "http://vk:1999/", apiKey: "sk-test" }, {}), {
+    baseUrl: "http://vk:1999",
     headers: { "Content-Type": "application/json", Authorization: "Bearer sk-test" },
   });
   const extra = serverOf({ baseUrl: "http://vk" }, { VIBEKING_EXTRA_HEADERS: '{"CF-Access-Client-Id":"id"}' });
@@ -57,19 +57,19 @@ test("the setting is off by default and follows vkcli.conf and the environment",
 
   writeFileSync(
     join(dir, "vkcli.conf"),
-    JSON.stringify({ url: "http://x:1933", api_key: "sk-test", plugin: { claude_code: { sealSecrets: true } } }),
+    JSON.stringify({ url: "http://x:1999", api_key: "sk-test", plugin: { claude_code: { sealSecrets: true } } }),
   );
   const on = await readSetting(isolatedEnv(dir, {}));
   assert.equal(on.sealing, "on");
   assert.equal(on.enrollToolSecrets, false);
-  assert.equal(on.server.baseUrl, "http://x:1933");
+  assert.equal(on.server.baseUrl, "http://x:1999");
   assert.equal(on.server.headers.Authorization, "Bearer sk-test");
   assert.equal((await readSetting(isolatedEnv(dir, { VIBEKING_ENROLL_TOOL_SECRETS: "1" }))).enrollToolSecrets, true);
   assert.deepEqual(await readSetting(isolatedEnv(dir, { VIBEKING_SEAL_SECRETS: "0" })), { sealing: "off" });
 
   writeFileSync(
     join(dir, "vkcli.conf"),
-    JSON.stringify({ url: "http://x:1933", plugin: { claude_code: { sealSecrets: true, enrollToolSecrets: true } } }),
+    JSON.stringify({ url: "http://x:1999", plugin: { claude_code: { sealSecrets: true, enrollToolSecrets: true } } }),
   );
   assert.equal((await readSetting(isolatedEnv(dir, {}))).enrollToolSecrets, true);
 });

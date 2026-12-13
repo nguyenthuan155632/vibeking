@@ -63,7 +63,7 @@ async def app(manager):
 @pytest.fixture
 async def client(app):
     async with httpx.AsyncClient(
-        transport=httpx.ASGITransport(app=app), base_url="http://127.0.0.1:1933"
+        transport=httpx.ASGITransport(app=app), base_url="http://127.0.0.1:1999"
     ) as client:
         yield client
 
@@ -74,7 +74,7 @@ def config_path(monkeypatch, tmp_path):
     path.write_text(
         json.dumps(
             {
-                "server": {"port": 1933},
+                "server": {"port": 1999},
                 "vlm": {"provider": "openai", "model": "gpt-4o", "api_key": "file-secret"},
             }
         )
@@ -85,7 +85,7 @@ def config_path(monkeypatch, tmp_path):
 
 
 @pytest.mark.parametrize(
-    "headers", [{"Origin": "https://evil.example"}, {"Host": "evil.example:1933"}]
+    "headers", [{"Origin": "https://evil.example"}, {"Host": "evil.example:1999"}]
 )
 async def test_routes_reject_callers_outside_this_machine(client, app, config_path, headers):
     stopped = Mock()

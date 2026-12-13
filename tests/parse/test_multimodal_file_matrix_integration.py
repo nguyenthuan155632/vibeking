@@ -249,7 +249,7 @@ MULTIMODAL_CASES: tuple[MultimodalCase, ...] = (
 
 
 RUN_ID = uuid4().hex[:12]
-LOCAL_SERVICE_URL = "http://127.0.0.1:1933"
+LOCAL_SERVICE_URL = "http://127.0.0.1:1999"
 
 
 def _live_tests_enabled() -> bool:

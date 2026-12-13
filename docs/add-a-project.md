@@ -23,7 +23,7 @@ Cursor. All commands run on your own machine.
 
    ```bash
    mkdir -p ~/.vibeking
-   [ -f ~/.vibeking/vkcli.conf ] || echo '{"url": "http://127.0.0.1:1933"}' > ~/.vibeking/vkcli.conf
+   [ -f ~/.vibeking/vkcli.conf ] || echo '{"url": "http://127.0.0.1:1999"}' > ~/.vibeking/vkcli.conf
    chmod 600 ~/.vibeking/vkcli.conf
    ```
 
@@ -92,7 +92,7 @@ vk overview vibe://resources/my-project
 vk find "where are orders created" -u vibe://resources/my-project
 ```
 
-Or open `http://127.0.0.1:1933/studio`. Search results are complete only after
+Or open `http://127.0.0.1:1999/studio`. Search results are complete only after
 the embedding queue is empty.
 
 ## 5. Connect Claude Code or Cursor

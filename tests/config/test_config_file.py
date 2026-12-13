@@ -245,7 +245,7 @@ def test_partial_embedding_credentials_preserve_legacy_backend(config_file, null
 
 def test_full_file_draft_preserves_other_sections_and_does_not_publish(config_file):
     path, raw = config_file
-    raw["server"] = {"port": 1933}
+    raw["server"] = {"port": 1999}
     path.write_text(json.dumps(raw))
     before = path.read_bytes()
     revision = read_config_file()["revision"]
@@ -382,7 +382,7 @@ def test_environment_files_are_form_readonly_and_saved_verbatim(
 
 def test_non_model_environment_reference_blocks_form_edits(config_file, monkeypatch):
     path, raw = config_file
-    monkeypatch.setenv("STUDIO_PORT", "1933")
+    monkeypatch.setenv("STUDIO_PORT", "1999")
     content = json.dumps(raw)[:-1] + ', "server": {"port": $STUDIO_PORT}}'
     path.write_text(content)
     assert read_config_file()["form_readonly"]

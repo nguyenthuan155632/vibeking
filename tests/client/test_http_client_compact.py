@@ -17,9 +17,9 @@ async def client_requests(monkeypatch, tmp_path):
         requests.append((request.url.path, json.loads(request.content)))
         return httpx.Response(200, json={"status": "ok", "result": {}})
 
-    client = AsyncHTTPClient(url="http://localhost:1933")
+    client = AsyncHTTPClient(url="http://localhost:1999")
     client._http = httpx.AsyncClient(
-        base_url="http://localhost:1933", transport=httpx.MockTransport(handle)
+        base_url="http://localhost:1999", transport=httpx.MockTransport(handle)
     )
     try:
         yield client, requests

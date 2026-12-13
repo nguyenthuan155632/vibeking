@@ -15,7 +15,7 @@ import { dirname } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { loadCredentialFiles } from "./credentials.mjs";
 
-const LOCAL_URL = "http://127.0.0.1:1933";
+const LOCAL_URL = "http://127.0.0.1:1999";
 
 function maskSecret(value) {
   const s = String(value || "");

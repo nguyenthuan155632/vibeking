@@ -49,7 +49,7 @@ fn header_omits_tagline_and_version() {
 #[test]
 fn full_status_box_puts_motto_in_border_without_wordmark() {
     let config = Config {
-        url: "http://127.0.0.1:1933".to_string(),
+        url: "http://127.0.0.1:1999".to_string(),
         ..Config::default()
     };
     let lines = status_box_lines(
@@ -107,7 +107,7 @@ fn status_box_empty_title_uses_continuous_top_border() {
 #[test]
 fn compact_status_box_omits_logo_art_and_fits_status_details() {
     let config = Config {
-        url: "http://127.0.0.1:1933".to_string(),
+        url: "http://127.0.0.1:1999".to_string(),
         ..Config::default()
     };
     let width = compact_status_box_width();
@@ -197,7 +197,7 @@ fn status_box_content_line_respects_narrow_terminal_width() {
 #[test]
 fn status_box_contains_config_status_without_global_controls() {
     let config = Config {
-        url: "http://127.0.0.1:1933".to_string(),
+        url: "http://127.0.0.1:1999".to_string(),
         ..Config::default()
     };
     let lines = status_box_lines(
@@ -243,7 +243,7 @@ fn status_box_checking_runtime_renders_immediate_placeholders() {
 #[test]
 fn status_box_can_render_healthy_status_and_runtime_models() {
     let config = Config {
-        url: "http://127.0.0.1:1933".to_string(),
+        url: "http://127.0.0.1:1999".to_string(),
         ..Config::default()
     };
     let runtime = StatusBoxRuntime::connected(
@@ -306,7 +306,7 @@ fn status_payload_health_falls_back_to_component_health() {
 #[test]
 fn status_box_details_are_vertically_centered_without_label_justification() {
     let config = Config {
-        url: "http://127.0.0.1:1933".to_string(),
+        url: "http://127.0.0.1:1999".to_string(),
         ..Config::default()
     };
     let lines = status_box_lines(
@@ -623,7 +623,7 @@ fn status_box_logo_is_solid_deep_teal() {
 #[test]
 fn active_summary_hides_url_and_shows_kind() {
     let config = Config {
-        url: "http://127.0.0.1:1933".to_string(),
+        url: "http://127.0.0.1:1999".to_string(),
         ..Config::default()
     };
     let lines = active_summary_lines(

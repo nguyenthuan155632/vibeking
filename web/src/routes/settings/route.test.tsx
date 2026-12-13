@@ -32,7 +32,7 @@ const {
     role: 'user',
     key: '',
   },
-  config: { url: 'http://localhost:1933', selection: 'auto' },
+  config: { url: 'http://localhost:1999', selection: 'auto' },
   healthState: { value: null as null | Record<string, unknown> },
 }))
 vi.mock('#/shared/api/admin', () => ({ probeStudioConnection: probe }))

@@ -11,7 +11,7 @@ const { fetchLogs } = vi.hoisted(() => ({ fetchLogs: vi.fn() }))
 vi.mock('#/features/connection/hooks/use-app-connection', () => ({
   useAppConnection: () => ({
     connection: {
-      baseUrl: 'http://localhost:1933',
+      baseUrl: 'http://localhost:1999',
       accountId: 'account-a',
       userId: 'alice',
       apiKey: '',

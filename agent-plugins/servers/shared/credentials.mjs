@@ -319,7 +319,7 @@ export function resolveConnection(harness, {
 
 function serverAddress(server) {
   const host = str(server.host, "127.0.0.1").replace("0.0.0.0", "127.0.0.1");
-  const port = Number.isFinite(Number(server.port)) ? Math.floor(Number(server.port)) : 1933;
+  const port = Number.isFinite(Number(server.port)) ? Math.floor(Number(server.port)) : 1999;
   return `http://${host}:${port}`;
 }
 

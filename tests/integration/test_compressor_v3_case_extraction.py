@@ -7,7 +7,7 @@ add_message, commits the session, and verifies that V3 extracts a trainable
 ``cases`` memory.
 
 Prerequisites for a full pass:
-- VibeKing server is running locally (default: http://localhost:1933)
+- VibeKing server is running locally (default: http://localhost:1999)
 - Server has a usable VLM/embedding configuration for memory extraction
 """
 
@@ -36,7 +36,7 @@ except ModuleNotFoundError:  # pytest/package import path
 # ── Constants ────────────────────────────────────────────────────────────────
 
 DISPLAY_NAME = "V3 Case Extraction"
-DEFAULT_URL = "http://localhost:1933"
+DEFAULT_URL = "http://localhost:1999"
 DEFAULT_API_KEY = None
 DEFAULT_SESSION_ID = "v3-case-extraction-demo"
 PANEL_WIDTH = 90

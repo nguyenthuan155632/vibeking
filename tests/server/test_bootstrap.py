@@ -24,7 +24,7 @@ def test_main_uses_the_configured_host_and_port(monkeypatch, capsys):
 
     from vibeking.server.config import validate_server_config
 
-    config = ServerConfig(host="127.0.0.1", port=1933)
+    config = ServerConfig(host="127.0.0.1", port=1999)
     captured: dict[str, object] = {}
 
     def create_validated_app(config, **_kwargs):
@@ -48,8 +48,8 @@ def test_main_uses_the_configured_host_and_port(monkeypatch, capsys):
 
     bootstrap.main()
 
-    assert captured == {"host": "127.0.0.1", "port": 1933}
-    assert "VibeKing HTTP Server is running on 127.0.0.1:1933" in capsys.readouterr().out
+    assert captured == {"host": "127.0.0.1", "port": 1999}
+    assert "VibeKing HTTP Server is running on 127.0.0.1:1999" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("host", ["all", "0.0.0.0", "192.168.1.20"])
@@ -58,7 +58,7 @@ def test_cli_host_cannot_open_the_server_to_the_network(monkeypatch, host):
 
     from vibeking.server.config import validate_server_config
 
-    config = ServerConfig(host="127.0.0.1", port=1933)
+    config = ServerConfig(host="127.0.0.1", port=1999)
     run = Mock()
     monkeypatch.setattr(sys, "argv", ["vibeking-server", "--host", host])
     monkeypatch.setattr(bootstrap, "load_server_config", lambda config_path: config)
@@ -77,7 +77,7 @@ def test_cli_host_cannot_open_the_server_to_the_network(monkeypatch, host):
 
 
 def test_main_propagates_resolved_config_to_workers(monkeypatch):
-    config = ServerConfig(host="127.0.0.1", port=1933)
+    config = ServerConfig(host="127.0.0.1", port=1999)
     captured = {}
     original_parse_args = bootstrap.argparse.ArgumentParser.parse_args
 
@@ -119,7 +119,7 @@ def test_main_propagates_resolved_config_to_workers(monkeypatch):
 
 def test_main_prints_safe_config_diagnostics_on_validation_error(monkeypatch, capsys):
     """An unknown top-level config field must exit 1 with actionable diagnostics."""
-    config = ServerConfig(host="127.0.0.1", port=1933)
+    config = ServerConfig(host="127.0.0.1", port=1999)
 
     monkeypatch.setattr(bootstrap, "resolve_config_path", lambda *a, **k: Path("/tmp/vk.conf"))
     monkeypatch.setattr(bootstrap, "load_server_config", lambda *a, **k: config)
@@ -159,7 +159,7 @@ def test_worker_factory_replays_cli_overrides(monkeypatch):
     config = ServerConfig()
     captured = {}
     monkeypatch.setenv(app_module.WORKER_HOST_ENV, "::")
-    monkeypatch.setenv(app_module.WORKER_PORT_ENV, "1999")
+    monkeypatch.setenv(app_module.WORKER_PORT_ENV, "2001")
     monkeypatch.setenv(app_module.WORKER_ROLES_ENV, "api,scheduler")
     monkeypatch.setattr(
         app_module,
@@ -188,7 +188,7 @@ def test_worker_factory_replays_cli_overrides(monkeypatch):
     worker_config = app_module.create_worker_app()
 
     assert worker_config.host == "::"
-    assert worker_config.port == 1999
+    assert worker_config.port == 2001
     assert worker_config.roles == ["api", "scheduler"]
     assert captured == {
         "load_path": "/tmp/worker-vk.conf",
@@ -263,7 +263,7 @@ def test_restartable_server_drains_uvicorn_before_returning(monkeypatch):
 
     server.run = run
     monkeypatch.setattr(bootstrap.uvicorn, "Server", lambda config: server)
-    assert bootstrap._run_restartable_server(app, host="127.0.0.1", port=1933)
+    assert bootstrap._run_restartable_server(app, host="127.0.0.1", port=1999)
 
 
 @pytest.mark.parametrize("app_startup_fails", [False, True])
@@ -274,11 +274,11 @@ def test_main_restart_cleans_up_managed_children_and_preserves_launch_command(
 
     config = ServerConfig(
         host="127.0.0.1",
-        port=1933,
+        port=1999,
         ttl_adapter={"enabled": True},
     )
     steps = []
-    monkeypatch.setattr(sys, "argv", ["vibeking-server", "--port", "1933"])
+    monkeypatch.setattr(sys, "argv", ["vibeking-server", "--port", "1999"])
     original_argv = [sys.executable, "/venv/bin/vibeking-server", *sys.argv[1:]]
     monkeypatch.setattr(sys, "orig_argv", original_argv)
     monkeypatch.setattr(bootstrap, "load_server_config", lambda path: config)

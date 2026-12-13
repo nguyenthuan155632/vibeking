@@ -65,7 +65,7 @@ class RAGEvaluator:
         docs_dirs: List[str],
         code_dirs: List[str],
         config_path: str = "./vk.conf",
-        server_url: str = "http://127.0.0.1:1933",
+        server_url: str = "http://127.0.0.1:1999",
     ):
         """
         Initialize the RAG evaluator.
@@ -419,8 +419,8 @@ Examples:
 
     parser.add_argument(
         "--url",
-        default="http://127.0.0.1:1933",
-        help="VibeKing server URL (default: http://127.0.0.1:1933)",
+        default="http://127.0.0.1:1999",
+        help="VibeKing server URL (default: http://127.0.0.1:1999)",
     )
 
     parser.add_argument(

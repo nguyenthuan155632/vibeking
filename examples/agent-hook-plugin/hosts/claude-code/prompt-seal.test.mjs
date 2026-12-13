@@ -299,13 +299,13 @@ test("serverPost: URL, headers and body, the parsed answer, and a timeout", asyn
     seen.push({ url, init });
     return { status: 200, text: '{"status":"ok","result":{"value":"v"}}' };
   };
-  const post = serverPost(fetch, { baseUrl: "http://vk:1933", headers: { Authorization: "Bearer k" } });
+  const post = serverPost(fetch, { baseUrl: "http://vk:1999", headers: { Authorization: "Bearer k" } });
   assert.deepEqual(await post("/api/v1/privacy-configs/resolve", { selector: "s" }), {
     status: 200,
     json: { status: "ok", result: { value: "v" } },
   });
   assert.deepEqual(seen, [{
-    url: "http://vk:1933/api/v1/privacy-configs/resolve",
+    url: "http://vk:1999/api/v1/privacy-configs/resolve",
     init: { method: "POST", headers: { Authorization: "Bearer k", "Content-Type": "application/json" }, body: '{"selector":"s"}' },
   }]);
   const html = serverPost(async () => ({ status: 200, text: "<html>" }), { baseUrl: "http://vk" });

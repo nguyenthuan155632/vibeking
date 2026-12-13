@@ -1890,7 +1890,7 @@ def _resolve_public_base_url() -> tuple[str, str]:
 
         host = map_bind_host_to_loopback(config.host)
         return f"http://{host}:{config.port}", "listen"
-    return "http://127.0.0.1:1933", "listen"
+    return "http://127.0.0.1:1999", "listen"
 
 
 async def _maybe_sitemap_hint(path: str) -> str:

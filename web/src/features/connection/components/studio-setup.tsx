@@ -431,7 +431,7 @@ export function StudioSetup({
                           className="h-11 rounded-lg"
                           type="url"
                           value={draft.baseUrl}
-                          placeholder="http://127.0.0.1:1933"
+                          placeholder="http://127.0.0.1:1999"
                           aria-invalid={Boolean(draft.baseUrl) && !canContinue}
                           aria-describedby="setup-new-url-help"
                           onChange={(event) =>

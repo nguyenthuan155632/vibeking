@@ -32,7 +32,7 @@ describe('createConnectionRoleProbeKey', () => {
       accountId: 'default',
       adminApiKey: 'root-key',
       apiKey: 'selected-user-key',
-      baseUrl: 'http://localhost:1933/',
+      baseUrl: 'http://localhost:1999/',
       userId: 'default',
     }
     const synchronized = {
@@ -46,7 +46,7 @@ describe('createConnectionRoleProbeKey', () => {
         {
           ...connection,
           accountId: 'workspace-a',
-          baseUrl: 'http://localhost:1933',
+          baseUrl: 'http://localhost:1999',
           userId: 'alice',
         },
         'api_key',
@@ -59,7 +59,7 @@ describe('createConnectionRoleProbeKey', () => {
       accountId: 'workspace-a',
       adminApiKey: 'root-key',
       apiKey: 'selected-user-key',
-      baseUrl: 'http://localhost:1933',
+      baseUrl: 'http://localhost:1999',
       userId: 'alice',
     }
     const key = createConnectionRoleProbeKey(connection, 'api_key')
@@ -114,7 +114,7 @@ describe('createIdentityScopeKey', () => {
       accountId: 'account-a',
       adminApiKey: 'root-key',
       apiKey: 'user-key',
-      baseUrl: 'http://localhost:1933',
+      baseUrl: 'http://localhost:1999',
       userId: 'default',
     }
 
@@ -135,7 +135,7 @@ describe('createIdentityScopeKey', () => {
         accountId: 'default',
         adminApiKey: 'root-key',
         apiKey: 'secret-user-key',
-        baseUrl: 'http://localhost:1933',
+        baseUrl: 'http://localhost:1999',
         userId: 'default',
       },
       'api_key',
@@ -151,7 +151,7 @@ describe('synchronizeResolvedDataIdentity', () => {
       accountId: 'account-a',
       adminApiKey: 'root-key',
       apiKey: 'account-b-user-key',
-      baseUrl: 'http://localhost:1933',
+      baseUrl: 'http://localhost:1999',
       userId: 'alice',
     }
 
@@ -173,7 +173,7 @@ describe('synchronizeResolvedDataIdentity', () => {
       accountId: 'account-b',
       adminApiKey: 'root-key',
       apiKey: 'account-b-user-key',
-      baseUrl: 'http://localhost:1933',
+      baseUrl: 'http://localhost:1999',
       userId: 'bob',
     }
 
@@ -225,7 +225,7 @@ describe('createManagementAccountConnection', () => {
           accountId: 'account-a',
           adminApiKey: 'root-key',
           apiKey: 'account-a-user-key',
-          baseUrl: 'http://localhost:1933',
+          baseUrl: 'http://localhost:1999',
           userId: 'alice',
         },
         ' account-b ',
@@ -234,7 +234,7 @@ describe('createManagementAccountConnection', () => {
       accountId: 'account-b',
       adminApiKey: 'root-key',
       apiKey: '',
-      baseUrl: 'http://localhost:1933',
+      baseUrl: 'http://localhost:1999',
       userId: '',
     })
   })
@@ -247,7 +247,7 @@ describe('synchronizeConnectionRuntime', () => {
         accountId: 'account-b',
         adminApiKey: 'root-key',
         apiKey: 'account-b-user-key',
-        baseUrl: 'http://localhost:1933/',
+        baseUrl: 'http://localhost:1999/',
         userId: 'bob',
       },
       'api_key',
@@ -258,7 +258,7 @@ describe('synchronizeConnectionRuntime', () => {
       accountId: 'account-b',
       adminApiKey: 'root-key',
       apiKey: 'account-b-user-key',
-      baseUrl: 'http://localhost:1933/',
+      baseUrl: 'http://localhost:1999/',
       userId: 'bob',
     })
     expect(vkClient.getConnection()).toMatchObject({
@@ -278,7 +278,7 @@ describe('synchronizeConnectionRuntime', () => {
         userId: 'alice',
         apiKey: '',
         adminApiKey: '',
-        baseUrl: 'http://127.0.0.1:1933',
+        baseUrl: 'http://127.0.0.1:1999',
       },
       'dev',
     )
