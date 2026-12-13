@@ -1,4 +1,3 @@
-# Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
 # SPDX-License-Identifier: AGPL-3.0
 """Resolve TTL per field: User > Account > global, then fall back to global TTL.
 

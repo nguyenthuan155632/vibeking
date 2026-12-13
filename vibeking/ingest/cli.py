@@ -1,4 +1,3 @@
-# Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
 # SPDX-License-Identifier: AGPL-3.0
 """``vibeking-server ingest`` CLI: replay local agent-harness logs into VibeKing.
 

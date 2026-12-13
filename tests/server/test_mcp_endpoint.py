@@ -1,4 +1,3 @@
-# Copyright (c) 2026 Osaka Volcano Engine Technology Co., Ltd.
 # SPDX-License-Identifier: AGPL-3.0
 
 """Tests for MCP endpoint tools (vibeking/server/mcp_endpoint.py).

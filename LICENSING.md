@@ -6,11 +6,6 @@ The default license for this repository is **[AGPL-3.0](./LICENSE)**. It covers
 `vibeking/`, `cli/`, `web/` and any directory
 not listed below.
 
-This repository contains code that is Copyright (c) Beijing Volcano Engine
-Technology Co., Ltd. and other contributors, used under the licenses named here.
-That code was modified in December 2026. The copyright and license notices in
-the source files must be kept.
-
 ## Apache-2.0
 
 - `sdk/` — Python HTTP client, see [sdk/LICENSE](./sdk/LICENSE)

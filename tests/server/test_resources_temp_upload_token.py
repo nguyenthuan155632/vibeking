@@ -1,4 +1,3 @@
-# Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
 # SPDX-License-Identifier: AGPL-3.0
 """Tests for the signed-token upload path on POST /api/v1/resources/temp_upload.
 

@@ -1,4 +1,3 @@
-# Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
 # SPDX-License-Identifier: AGPL-3.0
 
 """Refresh VibeKing state and send SDK metric data through official OTLP exporters."""

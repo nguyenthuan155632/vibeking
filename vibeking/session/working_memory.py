@@ -1,4 +1,3 @@
-# Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
 # SPDX-License-Identifier: AGPL-3.0
 """Working Memory v2 document logic for VibeKing sessions.
 

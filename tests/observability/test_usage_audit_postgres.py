@@ -1,4 +1,3 @@
-# Copyright (c) 2026 Osaka Volcano Engine Technology Co., Ltd.
 # SPDX-License-Identifier: AGPL-3.0
 """PostgreSQL contract tests; VK_TEST_USAGE_AUDIT_POSTGRES is a disposable DB DSN."""
 

@@ -1,4 +1,3 @@
-# Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
 # SPDX-License-Identifier: AGPL-3.0
 from vibeking.storage.vectordb.collection.local_collection import get_or_create_local_collection
 from vibeking.storage.vectordb.store.store_manager import StoreManager

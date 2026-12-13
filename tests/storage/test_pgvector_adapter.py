@@ -1,4 +1,3 @@
-# Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
 # SPDX-License-Identifier: AGPL-3.0
 """Real pgvector integration tests. Set VK_PGVECTOR_TEST_DSN to opt in."""
 
