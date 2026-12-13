@@ -368,48 +368,6 @@ async def _settle_background(service):
 
 
 @pytest.mark.asyncio
-async def test_feishu_document_connector_separates_private_auth(
-    monkeypatch,
-    connector_config,
-    ctx,
-    service,
-):
-    reference = {
-        "account_id": "external",
-        "user_id": "owner",
-        "vk_user_id": "alice",
-        "type": "oauth",
-        "platform": "feishu_doc",
-    }
-    connector_config.allowed_add_types.append("feishu_doc")
-    client = SimpleNamespace(submit_doc_add=AsyncMock(return_value={"task_key": "C1"}))
-    _install_connector_dependencies(monkeypatch, _task_tracker(), client)
-    resolve = AsyncMock(
-        return_value={"lark_access_token": "secret", "vibeking_oauth_ref": reference}
-    )
-    monkeypatch.setattr(connector_delegate_module, "document_auth_config", resolve)
-    args = {
-        "urls": [{"obj_type": "wiki", "obj_token": "W1", "include_child": True}],
-        "vibeking_oauth_ref": reference,
-    }
-    result = await service.add_resource(
-        path="https://team.feishu.cn/wiki/W1",
-        ctx=ctx,
-        add_type="feishu_doc",
-        to="vibe://resources/docs",
-        args=args,
-    )
-    assert result["task_id"] == "task-1"
-    payload = client.submit_doc_add.await_args.kwargs
-    assert payload["add_type"] == "feishu_doc"
-    assert payload["param_config"]["urls"][0]["include_child"] is True
-    assert "vibeking_oauth_ref" not in payload["param_config"]
-    assert payload["auth_config"]["lark_access_token"] == "secret"
-    assert "secret" not in str(payload["param_config"])
-    resolve.assert_awaited_once()
-
-
-@pytest.mark.asyncio
 @pytest.mark.parametrize(
     "path, target, arguments, tos_path",
     [
@@ -2454,7 +2412,7 @@ async def test_declared_add_type_routes_generic_type_to_connector(
     ctx,
     service,
 ):
-    connector_config.allowed_add_types = ["feishu"]
+    connector_config.allowed_add_types = ["notion"]
     tracker = _task_tracker()
     connector_client = SimpleNamespace(
         submit_doc_add=AsyncMock(return_value={"task_key": "connector-1"})
@@ -2462,23 +2420,23 @@ async def test_declared_add_type_routes_generic_type_to_connector(
     _install_connector_dependencies(monkeypatch, tracker, connector_client)
 
     result = await service.add_resource(
-        path="https://example.feishu.cn/wiki/space-home",
+        path="https://docs.example.com/wiki/space-home",
         ctx=ctx,
-        add_type="feishu",
-        to="vibe://resources/kb/feishu",
+        add_type="notion",
+        to="vibe://resources/kb/notion",
         args={"space_id": "spc1", "auth_config": {"app_secret": "s3cret"}},
     )
 
     assert result["status"] == "accepted"
     connector_client.submit_doc_add.assert_awaited_once_with(
-        add_type="feishu",
+        add_type="notion",
         api_key="secret",
         tos_path=None,
-        to="vibe://resources/kb/feishu",
+        to="vibe://resources/kb/notion",
         include_child=True,
         param_config={
             "space_id": "spc1",
-            "path": "https://example.feishu.cn/wiki/space-home",
+            "path": "https://docs.example.com/wiki/space-home",
         },
         auth_config={"app_secret": "s3cret"},
         extra_params=None,
@@ -2549,31 +2507,31 @@ def test_declared_add_type_requires_enabled_and_allowed(connector_config, ctx, s
     # Not in allowed_add_types (fixture allows only "tos").
     with pytest.raises(InvalidArgumentError, match="disabled or does not allow"):
         service._connector.should_delegate(
-            "https://example.feishu.cn/wiki/x",
+            "https://docs.example.com/wiki/x",
             ctx=ctx,
-            declared_add_type="feishu",
+            declared_add_type="notion",
             to="vibe://resources/x",
         )
     # Connector disabled entirely.
     connector_config.enable = False
-    connector_config.allowed_add_types = ["feishu"]
+    connector_config.allowed_add_types = ["notion"]
     with pytest.raises(InvalidArgumentError, match="disabled or does not allow"):
         service._connector.should_delegate(
-            "https://example.feishu.cn/wiki/x",
+            "https://docs.example.com/wiki/x",
             ctx=ctx,
-            declared_add_type="feishu",
+            declared_add_type="notion",
             to="vibe://resources/x",
         )
 
 
 def test_declared_add_type_rejects_probe_mismatch(connector_config, ctx, service):
-    connector_config.allowed_add_types = ["tos", "git", "feishu"]
+    connector_config.allowed_add_types = ["tos", "git", "notion"]
     # Generic declared type claiming a path that probes as a registry type.
     with pytest.raises(InvalidArgumentError, match="does not match the source path"):
         service._connector.should_delegate(
             "tos://bucket/x",
             ctx=ctx,
-            declared_add_type="feishu",
+            declared_add_type="notion",
             to="vibe://resources/x",
         )
     # Registry declared type on a path that probes differently (or not at all).
@@ -2605,12 +2563,12 @@ def test_declared_add_type_never_degrades(connector_config, ctx, service):
             wait=True,
         )
     # Same for an unsupported top-level param on a generic declared type.
-    connector_config.allowed_add_types = ["feishu"]
+    connector_config.allowed_add_types = ["notion"]
     with pytest.raises(InvalidArgumentError, match="instruction"):
         service._connector.should_delegate(
-            "https://example.feishu.cn/wiki/x",
+            "https://docs.example.com/wiki/x",
             ctx=ctx,
-            declared_add_type="feishu",
+            declared_add_type="notion",
             to="vibe://resources/x",
             instruction="summarize",
         )
@@ -2629,12 +2587,12 @@ def test_declared_git_rejects_abbreviated_commit(connector_config, ctx, service)
 
 
 def test_declared_add_type_rejects_non_mapping_auth_config(connector_config, ctx, service):
-    connector_config.allowed_add_types = ["feishu"]
+    connector_config.allowed_add_types = ["notion"]
     with pytest.raises(InvalidArgumentError, match="auth_config"):
         service._connector.should_delegate(
-            "https://example.feishu.cn/wiki/x",
+            "https://docs.example.com/wiki/x",
             ctx=ctx,
-            declared_add_type="feishu",
+            declared_add_type="notion",
             to="vibe://resources/x",
             connector_args={"auth_config": "not-a-dict"},
         )
@@ -2652,141 +2610,6 @@ def test_declared_git_keeps_args_whitelist(connector_config, ctx, service):
             to="vibe://resources/x",
             connector_args={"depth": 1},
         )
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize("add_type", ["meego", "feishu_project"])
-async def test_project_oauth_dispatch_and_watch_replay(
-    monkeypatch, connector_config, ctx, service, add_type
-):
-    from vibeking.connector import auth
-
-    connector_config.allowed_add_types = [add_type]
-    connector_config.auth = "https://connector.example/oauth/access_token"
-    tracker = _task_tracker()
-    client = SimpleNamespace(submit_doc_add=AsyncMock(return_value={"task_key": "connector-1"}))
-    _install_connector_dependencies(monkeypatch, tracker, client)
-    reference = {
-        "account_id": "cloud-account",
-        "user_id": "cloud-user",
-        "vk_user_id": "alice",
-        "platform": "feishu_project",
-        "type": "oauth",
-    }
-    fetch = Mock(
-        side_effect=[
-            {"access_token": token, "account": {"id": "project-user"}}
-            for token in ("first", "second")
-        ]
-    )
-    monkeypatch.setattr(auth.ConnectorClient, "get_oauth_access_token", fetch)
-    args = {auth.OAUTH_REF_ARG: reference, "project_keys": ["project"]}
-    path = "https://project.feishu.cn/project"
-    delegate = service._connector
-    state = await delegate.create_watch_auth_state(
-        api_key=ctx.api_key,
-        account_id=ctx.account_id,
-        add_type=add_type,
-        path=path,
-        connector_args=args,
-    )
-    for token in ("first", "second"):
-        api_key, restored_type, restored_args, _ = await delegate.restore_watch_request(
-            state, account_id=ctx.account_id, path=path
-        )
-        assert api_key == ctx.api_key
-        await service.add_resource(
-            path=path,
-            ctx=ctx,
-            add_type=restored_type,
-            to="vibe://resources/kb/project",
-            args=restored_args,
-        )
-        request = client.submit_doc_add.call_args.kwargs
-        assert request["auth_config"] == {"user_access_token": token, "user_key": "project-user"}
-        assert request["param_config"] == {"project_keys": ["project"], "path": path}
-        assert restored_args == args
-    assert fetch.call_count == 2
-    assert "access_token" not in json.dumps(state)
-    fetch.side_effect = InvalidArgumentError("OAuth unavailable")
-    with pytest.raises(InvalidArgumentError, match="OAuth unavailable"):
-        await service.add_resource(
-            path=path, ctx=ctx, add_type=add_type, to="vibe://resources/kb/project", args=args
-        )
-    assert client.submit_doc_add.await_count == 2
-
-
-def _feishu_oauth_reference(**changes):
-    return {
-        "account_id": "external",
-        "user_id": "owner",
-        "resource_id": "vk-resource",
-        "vibeking_account_id": "kernel",
-        "vk_user_id": "alice",
-        "type": "oauth",
-        "platform": "feishu_doc",
-        **changes,
-    }
-
-
-def _legacy_feishu_oauth_reference(**changes):
-    reference = _feishu_oauth_reference(**changes)
-    reference.pop("resource_id")
-    reference.pop("vibeking_account_id")
-    return reference
-
-
-def _feishu_request_context():
-    return RequestContext(
-        user=UserIdentifier("kernel", "alice"),
-        role=Role.USER,
-        api_key="key",
-    )
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize(
-    "reference_factory", [_feishu_oauth_reference, _legacy_feishu_oauth_reference]
-)
-async def test_document_auth_resolves_token_and_retains_only_private_reference(
-    monkeypatch, reference_factory
-):
-    provider = Mock(get_token=Mock(return_value="token"))
-    factory = Mock(return_value=provider)
-    monkeypatch.setattr(auth, "ExternalFeishuToken", factory)
-    reference = reference_factory()
-    args = {"vibeking_oauth_ref": reference}
-
-    resolved = await auth.document_auth_config(args, _feishu_request_context())
-
-    assert resolved == {
-        "lark_access_token": "token",
-        "vibeking_oauth_ref": reference,
-    }
-    factory.assert_called_once_with(reference, "key")
-    assert args == {"vibeking_oauth_ref": reference}
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize(
-    "patch",
-    [
-        {"feishu_access_token": "secret"},
-        {"auth_config": {}},
-        {"vibeking_oauth_ref": _feishu_oauth_reference(vk_user_id="bob")},
-        {"vibeking_oauth_ref": _feishu_oauth_reference(platform="feishu_project")},
-        {"vibeking_oauth_ref": {"account_id": "missing"}},
-    ],
-)
-async def test_document_auth_rejects_ambiguous_or_foreign_credentials(patch, monkeypatch):
-    factory = Mock()
-    monkeypatch.setattr(auth, "ExternalFeishuToken", factory)
-    with pytest.raises(InvalidArgumentError):
-        await auth.document_auth_config(
-            {"vibeking_oauth_ref": _feishu_oauth_reference(), **patch},
-            _feishu_request_context(),
-        )
-    factory.assert_not_called()
 
 
 _DINGTALK_URL = "https://alidocs.dingtalk.com/i/nodes/NODE1"

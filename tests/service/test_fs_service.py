@@ -356,9 +356,7 @@ async def test_mkdir_existing_target_skips_tree_lock(monkeypatch, request_contex
     vibe_fs._ensure_access.assert_awaited_once_with(
         directory_uri, request_context, action=AclAction.WRITE
     )
-    vibe_fs._async_agfs.stat.assert_awaited_once_with(
-        _local_path(directory_uri), bypass_cache=True
-    )
+    vibe_fs._async_agfs.stat.assert_awaited_once_with(_local_path(directory_uri), bypass_cache=True)
     assert vibe_fs._async_agfs.requests == []
     watch_manager.has_running_overlap.assert_not_awaited()
     vibe_fs.mkdir.assert_not_awaited()
@@ -698,9 +696,7 @@ async def test_plain_listing_preserves_visibility_and_limits_storage_reads(
     entries = [selected, {"uri": "vibe://resources/probe", "isDir": True}]
     vibe_fs = VibeFS(agfs=SimpleNamespace())
     monkeypatch.setattr(vibe_fs, "_ensure_access", AsyncMock())
-    monkeypatch.setattr(
-        vibe_fs, "_ls_original", AsyncMock(return_value=[dict(e) for e in entries])
-    )
+    monkeypatch.setattr(vibe_fs, "_ls_original", AsyncMock(return_value=[dict(e) for e in entries]))
     monkeypatch.setattr(vibe_fs, "_tree_original", AsyncMock(return_value=entries))
     summary = AsyncMock(
         side_effect=lambda uri, field, ctx: "L0 summary" if field == "abstract" else "L1 overview"
@@ -838,9 +834,7 @@ async def test_listing_without_abstracts_does_not_query_vector_store(
     monkeypatch.setattr(vibe_fs, "_ensure_access", AsyncMock())
     monkeypatch.setattr(vibe_fs, "_ls_original", AsyncMock(return_value=[entry]))
 
-    page = await FSService(vibe_fs=vibe_fs).ls(
-        "vibe://resources", ctx=request_context, **options
-    )
+    page = await FSService(vibe_fs=vibe_fs).ls("vibe://resources", ctx=request_context, **options)
 
     assert len(page.entries) == 1
     if not options.get("simple"):

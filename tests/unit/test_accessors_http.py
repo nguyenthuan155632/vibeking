@@ -126,7 +126,12 @@ class TestHTTPAccessor:
         ],
     )
     async def test_tos_auth_is_sent_for_head_and_get(
-        self, accessor: HTTPAccessor, monkeypatch: pytest.MonkeyPatch, tos_args, header_name, header_value
+        self,
+        accessor: HTTPAccessor,
+        monkeypatch: pytest.MonkeyPatch,
+        tos_args,
+        header_name,
+        header_value,
     ) -> None:
         seen: list[tuple[str, str | None]] = []
 
@@ -185,43 +190,12 @@ class TestHTTPAccessor:
                 return local
 
         class Router:
-            def should_use_understanding_directly(self, *_args, **_kwargs):
-                return False
-
             async def parse(self, _source, **kwargs):
                 received.update(kwargs)
                 return SimpleNamespace()
 
         processor = UnifiedResourceProcessor()
         processor._accessor_registry = Registry()
-        processor._parser_router = Router()
-        monkeypatch.setattr(processor, "_get_vlm_processor", lambda: None)
-
-        await processor.process(
-            "https://tos.example.com/object",
-            tos_signature="signed-value",
-            tos_access="access-key",
-        )
-
-        assert "tos_signature" not in received
-        assert "tos_access" not in received
-
-    async def test_tos_auth_args_do_not_reach_direct_understanding_parser(
-        self, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        from vibeking.utils.media_processor import UnifiedResourceProcessor
-
-        received: dict[str, object] = {}
-
-        class Router:
-            def should_use_understanding_directly(self, *_args, **_kwargs):
-                return True
-
-            async def parse(self, _source, **kwargs):
-                received.update(kwargs)
-                return SimpleNamespace()
-
-        processor = UnifiedResourceProcessor()
         processor._parser_router = Router()
         monkeypatch.setattr(processor, "_get_vlm_processor", lambda: None)
 
@@ -422,6 +396,7 @@ class TestHTTPAccessorPriorityRouting:
         accessor = registry.get_accessor(test_url)
         assert accessor is not None
         assert accessor.__class__.__name__ == "HTTPAccessor"
+
 
 class TestHTTPAccessorRawUrlConversion:
     """Tests for HTTPAccessor._convert_to_raw_url (GitHub/GitLab blob -> raw)."""

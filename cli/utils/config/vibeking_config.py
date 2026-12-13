@@ -42,7 +42,6 @@ from .parser_config import (
     AudioConfig,
     CodeConfig,
     DirectoryConfig,
-    FeishuConfig,
     HTMLConfig,
     ImageConfig,
     MarkdownConfig,
@@ -113,11 +112,11 @@ class ConnectorConfig(BaseModel):
     def credential_resolve_url(self) -> str:
         """Derive the unified credential-resolve endpoint from ``auth``.
 
-        The Feishu compatibility endpoint (``.../oauth/access_token``) and the
+        The compatibility endpoint (``.../oauth/access_token``) and the
         unified resolver (``.../credential/resolve``) are two fixed paths on the
         same KernelAPI inner entry, so the resolver URL is derived from the
         configured ``auth`` rather than adding a second endpoint setting; this
-        keeps existing Feishu deployments unchanged. Returns an empty string
+        keeps existing deployments unchanged. Returns an empty string
         when ``auth`` is unset or uses an unrecognized path.
         """
         auth = self.auth.strip()
@@ -139,7 +138,6 @@ class ParserApiConfig(BaseModel):
     extensions: List[str] = Field(default_factory=list)
     host: str = ""
     api_key: str = ""
-    enable_feishu_url: bool = False
     enable_resumable_upload: bool = False
     upload_simple_max_bytes: int = 512 * 1024 * 1024
     upload_part_size_bytes: int = 8 * 1024 * 1024
@@ -354,11 +352,6 @@ class VibeKingConfig(BaseModel):
 
     directory: DirectoryConfig = Field(
         default_factory=DirectoryConfig, description="Directory parsing configuration"
-    )
-
-    feishu: FeishuConfig = Field(
-        default_factory=FeishuConfig,
-        description="Feishu/Lark document parsing configuration",
     )
 
     webfeed: WebFeedConfig = Field(
@@ -698,14 +691,13 @@ class VibeKingConfig(BaseModel):
                 "html",
                 "text",
                 "directory",
-                "feishu",
                 "webfeed",
             ]
 
             warn_unknown_config_fields(
                 data=config_copy,
                 model=cls,
-                extra_valid_fields={"server", "bot", "gateway", "parsers"},
+                extra_valid_fields={"server", "bot", "gateway", "feishu", "parsers"},
                 logger=_get_config_logger(),
             )
 
@@ -714,6 +706,7 @@ class VibeKingConfig(BaseModel):
             # Sections of removed features may remain in existing files; ignore them.
             config_copy.pop("bot", None)
             config_copy.pop("gateway", None)
+            config_copy.pop("feishu", None)
 
             # Handle parser configurations from nested "parsers" section
             parser_configs = {}

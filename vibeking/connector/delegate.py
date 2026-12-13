@@ -27,9 +27,7 @@ import httpx
 from vibeking.connector.auth import (
     OAUTH_REF_ARG,
     confluence_auth_config,
-    document_auth_config,
     extract_credential_reference,
-    project_auth_config,
     resolve_connector_auth_config,
 )
 from vibeking.connector.client import ConnectorClient
@@ -607,12 +605,6 @@ class ConnectorDelegate:
                 str(key): str(value) for key, value in (declared_auth or {}).items() if value
             }
 
-        if add_type in {"meego", "feishu_project"} and OAUTH_REF_ARG in (connector_args or {}):
-            auth_config = await project_auth_config(connector_args or {}, ctx)
-            forwarded_args.pop(OAUTH_REF_ARG, None)
-        if add_type == "feishu_doc" and OAUTH_REF_ARG in (connector_args or {}):
-            auth_config = await document_auth_config(connector_args or {}, ctx)
-            forwarded_args.pop(OAUTH_REF_ARG, None)
         if add_type == "confluence" and OAUTH_REF_ARG in (connector_args or {}):
             auth_config = await confluence_auth_config(connector_args or {}, ctx)
             forwarded_args.pop(OAUTH_REF_ARG, None)

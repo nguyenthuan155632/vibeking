@@ -1298,7 +1298,7 @@ async def test_persistent_store_writes_task_record_json(monkeypatch):
     task = await tracker.create(
         "add_resource",
         resource_id="vibe://resources/demo",
-        auth={"provider": "feishu", "access_token": "secret-token"},
+        auth={"provider": "notion", "access_token": "secret-token"},
         **_owner_kwargs(),
     )
 
@@ -1312,7 +1312,7 @@ async def test_persistent_store_writes_task_record_json(monkeypatch):
     assert payload["user_id"] == "alice"
     assert payload["stage"] is None
     assert payload["auth"] == {
-        "provider": "feishu",
+        "provider": "notion",
         "access_token": "secret-token",
     }
     assert "schema_version" not in payload
@@ -1332,7 +1332,7 @@ async def test_persistent_store_survives_tracker_reset(monkeypatch, external_out
     task = await tracker1.create(
         "session_commit",
         resource_id="sess-123",
-        auth={"provider": "feishu", "access_token": "secret-token"},
+        auth={"provider": "notion", "access_token": "secret-token"},
         **_owner_kwargs(),
     )
     await tracker1.start(task.task_id, account_id="acme", user_id="alice")
@@ -1344,7 +1344,7 @@ async def test_persistent_store_survives_tracker_reset(monkeypatch, external_out
     assert loaded.status == TaskStatus.RUNNING
     assert loaded.auth == {}
     assert await tracker2.get_task_auth(task.task_id, **_owner_kwargs()) == {
-        "provider": "feishu",
+        "provider": "notion",
         "access_token": "secret-token",
     }
     if external_outcome is None:
@@ -1461,20 +1461,6 @@ async def test_session_service_get_commit_task_is_owner_scoped():
     assert other_result is None
     assert await service.get_commit_task(task.task_id, _make_ctx(account_id="other-acme")) is None
     assert await service.get_commit_task("missing", _make_ctx()) is None
-
-
-async def test_feishu_response_checkpoint_survives_reload():
-    agfs = _FakeAgfs()
-    tracker = TaskTracker(PersistentTaskStore(agfs))
-    task = await tracker.create("add_resource", **_owner_kwargs())
-    await tracker.patch_task(
-        task.task_id,
-        TaskPatch(meta={"feishu_responses": {"nested/doc": "response-1"}}),
-        **_owner_kwargs(),
-    )
-    restored = TaskTracker(PersistentTaskStore(agfs))
-    record = await restored.get(task.task_id, **_owner_kwargs())
-    assert record.meta["feishu_responses"] == {"nested/doc": "response-1"}
 
 
 async def test_execution_events_survive_restart_and_preserve_reported_facts():

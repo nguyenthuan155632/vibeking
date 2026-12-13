@@ -69,7 +69,6 @@ def _configure_understanding(
             enable=enabled,
             host="https://parser.example.com",
             api_key="test-key",
-            enable_feishu_url=False,
             extensions=extensions,
             response_timeout_seconds=1800,
             http_timeout_seconds=10.0,
@@ -592,9 +591,7 @@ async def test_directory_preserves_native_pdf_soft_failure(monkeypatch, tmp_path
     ctx = object()
     with (
         patch("vibeking.utils.resource_processor.get_vibe_fs", return_value=fake_fs),
-        patch(
-            "vibeking.utils.resource_processor.get_current_telemetry", return_value=MagicMock()
-        ),
+        patch("vibeking.utils.resource_processor.get_current_telemetry", return_value=MagicMock()),
     ):
         processed = await processor.process_resource(path=str(tmp_path), ctx=ctx)
 
@@ -827,15 +824,10 @@ async def test_no_split_directory_falls_back_to_native_parser(
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("feishu_collection", [False, True])
 async def test_no_split_directory_records_missing_native_parser_per_file(
     monkeypatch,
     tmp_path: Path,
-    feishu_collection,
 ):
-    from vibeking.parse.feishu_import import FeishuImportPlan
-
-    plan = FeishuImportPlan(tmp_path) if feishu_collection else None
     _configure_understanding(monkeypatch, ["bin"])
     (tmp_path / "README").write_text("plain text", encoding="utf-8")
     (tmp_path / "payload.bin").write_bytes(b"\x00\x01")
@@ -850,8 +842,7 @@ async def test_no_split_directory_records_missing_native_parser_per_file(
         result = await DirectoryParser().parse(
             str(tmp_path),
             split_content=False,
-            strict=not feishu_collection,
-            _feishu_import_plan=plan,
+            strict=True,
         )
 
     understanding_parse.assert_not_awaited()

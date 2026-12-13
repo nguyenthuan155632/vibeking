@@ -755,7 +755,6 @@ class VibeKingService:
             ),
             vibe_fs=self._vibe_fs,
             resource_service=self._resource_service,
-            runtime_config_manager=self._runtime_config_manager,
         )
         await self._watch_manager.initialize()
         self._watch_runtime = WatchRuntime(
@@ -788,7 +787,6 @@ class VibeKingService:
             skill_processor=self._skill_processor,
             watch_manager=self._watch_manager,
             resource_memory_link_service=self._resource_memory_link_service,
-            runtime_config_manager=self._runtime_config_manager,
         )
         self._external_task_service.register(self._resource_service._connector)
         self._session_service.set_dependencies(

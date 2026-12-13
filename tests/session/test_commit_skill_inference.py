@@ -467,13 +467,13 @@ def test_skill_loader_to_skill_md_round_trip_with_lists():
 def test_skill_loader_preserves_metadata():
     skill_md = SkillLoader.to_skill_md(
         {
-            "name": "lark-vk-compile-progress",
+            "name": "wiki-vk-compile-progress",
             "description": "Track VK Compile progress",
-            "content": "Use lark-cli.",
-            "metadata": {"runner": {"requires": {"bins": ["lark-cli"]}}},
+            "content": "Use wiki-cli.",
+            "metadata": {"runner": {"requires": {"bins": ["wiki-cli"]}}},
         }
     )
 
     assert SkillLoader.parse(skill_md)["metadata"] == {
-        "runner": {"requires": {"bins": ["lark-cli"]}}
+        "runner": {"requires": {"bins": ["wiki-cli"]}}
     }

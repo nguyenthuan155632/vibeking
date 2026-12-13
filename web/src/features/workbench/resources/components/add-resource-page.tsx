@@ -13,8 +13,6 @@ import { useTranslation } from 'react-i18next'
 import type { AdditionalResourceOptionsValue } from '#/features/workbench/resources/components/additional-resource-options'
 import { AdditionalResourceOptions } from '#/features/workbench/resources/components/additional-resource-options'
 import { DirectoryPickerDialog } from '#/features/workbench/resources/components/directory-picker-dialog'
-import type { FeishuResourceOptionsValue } from '#/features/workbench/resources/components/feishu-resource-options'
-import { FeishuResourceOptions } from '#/features/workbench/resources/components/feishu-resource-options'
 import type { GitResourceOptionsValue } from '#/features/workbench/resources/components/git-resource-options'
 import { GitResourceOptions } from '#/features/workbench/resources/components/git-resource-options'
 import { RemoteResourceFields } from '#/features/workbench/resources/components/remote-resource-fields'
@@ -54,12 +52,6 @@ const DEFAULT_WEB_OPTIONS: WebResourceOptionsValue = {
   maxPages: '50',
   mode: 'auto',
   skipDownloadLinks: true,
-}
-
-const DEFAULT_FEISHU_OPTIONS: FeishuResourceOptionsValue = {
-  accessToken: '',
-  authMode: 'app',
-  refreshToken: '',
 }
 
 const DEFAULT_GIT_OPTIONS: GitResourceOptionsValue = {
@@ -121,7 +113,6 @@ export function AddResourceForm({
   const [exclude, setExclude] = useState('')
   const [watchEnabled, setWatchEnabled] = useState(initialWatchEnabled)
   const [watchInterval, setWatchInterval] = useState('1440')
-  const [feishuOptions, setFeishuOptions] = useState(DEFAULT_FEISHU_OPTIONS)
   const [gitOptions, setGitOptions] = useState(DEFAULT_GIT_OPTIONS)
   const [webOptions, setWebOptions] =
     useState<WebResourceOptionsValue>(DEFAULT_WEB_OPTIONS)
@@ -151,7 +142,6 @@ export function AddResourceForm({
   const effectiveDestinationMode: ResourceDestinationMode =
     sourceCapabilities.exactDestination ? 'to' : destinationMode
   const sourceOptionState: RemoteSourceOptionState = {
-    feishu: feishuOptions,
     git: {
       ...gitOptions,
       supportsHttpAuth: gitSupportsHttpAuth,
@@ -184,7 +174,6 @@ export function AddResourceForm({
   const resetRemoteSourceFields = useCallback(() => {
     setWatchEnabled(initialWatchEnabled)
     setWatchInterval('1440')
-    setFeishuOptions(DEFAULT_FEISHU_OPTIONS)
     setGitOptions(DEFAULT_GIT_OPTIONS)
     setWebOptions(DEFAULT_WEB_OPTIONS)
   }, [initialWatchEnabled])
@@ -326,15 +315,6 @@ export function AddResourceForm({
             watchRequired={watchRequired}
             watchSupported={sourceCapabilities.watch}
           >
-            {remoteResourceKind === 'feishu' ? (
-              <FeishuResourceOptions
-                disabled={remotePhase === 'processing'}
-                onChange={setFeishuOptions}
-                t={t}
-                value={feishuOptions}
-                watchEnabled={effectiveWatchEnabled}
-              />
-            ) : null}
             {remoteResourceKind === 'git' ? (
               <GitResourceOptions
                 disabled={remotePhase === 'processing'}

@@ -19,7 +19,6 @@ from vibeking.telemetry import get_ingestion_source_type
 from vibeking.utils.ingest_options import IngestOptions
 from vibeking.utils.resource_processor import ResourceProcessor
 from vibeking_cli.session.user_id import UserIdentifier
-from vibeking_cli.utils.config.parser_config import FeishuConfig
 
 
 class _FakeVectorDB:
@@ -116,42 +115,6 @@ async def test_github_token_is_not_injected_into_ssh_sources(monkeypatch, ctx, s
     assert await processor.github_token_for(source, ctx) is None
     assert await processor._source_config_kwargs(source, ctx, kwargs) is kwargs
     manager.get_account.assert_not_awaited()
-
-
-@pytest.mark.asyncio
-async def test_feishu_source_config_uses_cluster_domain(ctx):
-    async def resolve_account(account_id, resolver):
-        assert account_id == "account-1"
-        return resolver(
-            SimpleNamespace(
-                account=SimpleNamespace(feishu=None),
-                cluster=SimpleNamespace(
-                    feishu=FeishuConfig(
-                        app_id="current-app",
-                        app_secret="current-secret",
-                        domain="https://open.feishu.cn",
-                        download_images=False,
-                    )
-                ),
-            )
-        )
-
-    manager = SimpleNamespace(resolve_account=resolve_account)
-    processor = ResourceProcessor(
-        _FakeVectorDB(),
-        runtime_config_manager=manager,
-    )
-
-    kwargs = await processor._source_config_kwargs(
-        "https://example.feishu.cn/docx/doc",
-        ctx,
-        {},
-    )
-
-    assert kwargs["feishu_config"].app_id == "current-app"
-    assert kwargs["feishu_config"].app_secret == "current-secret"
-    assert kwargs["feishu_config"].domain == "https://open.feishu.cn"
-    assert kwargs["feishu_config"].download_images is False
 
 
 @pytest.mark.asyncio
@@ -807,9 +770,7 @@ async def test_vectors_only_persists_tree_and_vectorizes_files_only(monkeypatch,
 
     rewrite_image_uris = AsyncMock()
     monkeypatch.setattr("vibeking.utils.resource_processor.get_vibe_fs", lambda: vibe_fs)
-    monkeypatch.setattr(
-        "vibeking.utils.resource_processor.rewrite_image_uris", rewrite_image_uris
-    )
+    monkeypatch.setattr("vibeking.utils.resource_processor.rewrite_image_uris", rewrite_image_uris)
     monkeypatch.setattr("vibeking.utils.resource_processor.vectorize_file", vectorize_file)
     processor = ResourceProcessor(_FakeVectorDB())
     processor._get_summarizer = Mock(side_effect=AssertionError("summarizer should not run"))

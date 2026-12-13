@@ -121,9 +121,6 @@ const resources = {
     'remoteUrl.placeholder': 'https://…',
     'remoteUrl.hint': 'A web page, a repository or a file on the web.',
     sourceKind: {
-      feishu: 'Feishu / Lark',
-      feishuHint:
-        'Supports documents, wiki pages, spreadsheets, and bitable links.',
       git: 'Git Repository',
       gitHint:
         'Supports public or private Git repositories with an optional branch or commit.',
@@ -140,9 +137,6 @@ const resources = {
     sourcePicker: {
       title: 'What VibeKing can read',
       hint: 'Choose one to see its options, or just paste the address.',
-      feishu: 'Feishu / Lark',
-      feishuHint: 'Documents, wiki pages, spreadsheets, and bitables',
-      feishuExample: 'https://example.feishu.cn/docx/...',
       git: 'Git Repository',
       gitHint: 'Public or private repositories with a branch or commit',
       gitExample: 'https://github.com/org/repo',
@@ -158,34 +152,6 @@ const resources = {
     },
     configurationGuide: {
       title: 'How do I set this up?',
-    },
-    feishu: {
-      auth: {
-        title: 'Access Method',
-        hint: 'Choose the identity VibeKing uses to access this file.',
-        app: 'Server App Credentials',
-        appHint:
-          'Uses FEISHU_APP_ID and FEISHU_APP_SECRET configured on the server.',
-        user: 'User Authorization',
-        userHint:
-          "Uses the current user's Feishu access token for private documents.",
-      },
-      accessToken: 'Access Token',
-      'accessToken.placeholder': 'u-...',
-      'accessToken.hint':
-        'The token is used only for this import and is not stored.',
-      refreshToken: 'Refresh Token',
-      'refreshToken.placeholder': 'r-...',
-      'refreshToken.hint':
-        'Auto-sync requires a refresh token and the same issuing Feishu app configured on the server.',
-      configuration: {
-        credentials:
-          'Get the App ID and App Secret from the Feishu Open Platform.',
-        server:
-          'Set FEISHU_APP_ID and FEISHU_APP_SECRET on the server, or configure feishu.app_id and feishu.app_secret in vk.conf.',
-        restart:
-          'Restart VibeKing so the configuration takes effect; there is no separate enable switch.',
-      },
     },
     git: {
       refType: 'Revision',

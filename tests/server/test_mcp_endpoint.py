@@ -1644,9 +1644,7 @@ async def test_add_skill_inline_data_installs_into_user_skills(service):
         _mcp_ctx.reset(token)
 
     assert "Skill added: vibe://user/test_user/skills/mcp-inline-skill" in result
-    body = await service.fs.read(
-        "vibe://user/test_user/skills/mcp-inline-skill/SKILL.md", ctx=ctx
-    )
+    body = await service.fs.read("vibe://user/test_user/skills/mcp-inline-skill/SKILL.md", ctx=ctx)
     assert "# mcp-inline-skill" in body
 
 
@@ -1902,9 +1900,7 @@ async def test_download_mints_token_bound_to_identity_and_uri(monkeypatch, _clea
     store = _clear_download_tokens
     stat = AsyncMock(return_value={"name": "design.pdf", "size": 2_516_582, "isDir": False})
     _stat_service(monkeypatch, stat)
-    ctx = RequestContext(
-        UserIdentifier("acct", "alice"), Role.USER, actor_peer_id="bot-a"
-    )
+    ctx = RequestContext(UserIdentifier("acct", "alice"), Role.USER, actor_peer_id="bot-a")
     monkeypatch.setenv("VIBEKING_PUBLIC_BASE_URL", "https://vk.example.com/")
     token_ctx = _mcp_ctx.set(ctx)
     try:
@@ -2072,24 +2068,24 @@ async def test_add_resource_declared_add_type_is_forwarded(service, monkeypatch)
     # without it this path shape would be treated as a local file.
     result = await add_resource(
         path="space:home",
-        add_type="feishu",
-        to="vibe://resources/feishu",
+        add_type="notion",
+        to="vibe://resources/notion",
     )
 
     assert "task_id: vk-task-123" in result
     assert captured["path"] == "space:home"
-    assert captured["add_type"] == "feishu"
-    assert captured["to"] == "vibe://resources/feishu"
+    assert captured["add_type"] == "notion"
+    assert captured["to"] == "vibe://resources/notion"
 
 
 async def test_add_resource_declared_add_type_rejects_temp_file_id(service):
-    result = await add_resource(temp_file_id="upload_abc.md", add_type="feishu")
+    result = await add_resource(temp_file_id="upload_abc.md", add_type="notion")
 
     assert result == "Error: add_type cannot be combined with temp_file_id."
 
 
 async def test_add_resource_declared_add_type_requires_exact_to(service):
-    result = await add_resource(path="space:home", add_type="feishu")
+    result = await add_resource(path="space:home", add_type="notion")
 
     assert result == "Error: add_type requires an exact 'to' target."
 
@@ -2097,8 +2093,8 @@ async def test_add_resource_declared_add_type_requires_exact_to(service):
 async def test_add_resource_declared_add_type_rejects_parent(service):
     result = await add_resource(
         path="space:home",
-        add_type="feishu",
-        to="vibe://resources/feishu",
+        add_type="notion",
+        to="vibe://resources/notion",
         parent="vibe://resources/imports",
     )
 

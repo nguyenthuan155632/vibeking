@@ -328,9 +328,7 @@ async def test_on_resource_added_reuses_same_reason_session(request_context):
     await entered.wait()
     second = asyncio.create_task(add_reason("fuji"))
     await asyncio.sleep(0)
-    worker = asyncio.create_task(
-        asyncio.to_thread(lambda: asyncio.run(add_from_other_queue()))
-    )
+    worker = asyncio.create_task(asyncio.to_thread(lambda: asyncio.run(add_from_other_queue())))
     try:
         assert await asyncio.to_thread(worker_waiting.wait, 3)
         assert len(session_service.got) == 1

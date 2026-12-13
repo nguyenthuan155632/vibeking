@@ -365,7 +365,7 @@ fn cli_add_resource_rejects_top_level_parse_mode() {
 #[test]
 fn cli_add_resource_add_type_requires_exact_to() {
     assert!(
-        Cli::try_parse_from(["vk", "add-resource", "space:home", "--add-type", "feishu"]).is_err()
+        Cli::try_parse_from(["vk", "add-resource", "space:home", "--add-type", "notion"]).is_err()
     );
     assert!(
         Cli::try_parse_from([
@@ -373,9 +373,9 @@ fn cli_add_resource_add_type_requires_exact_to() {
             "add-resource",
             "space:home",
             "--add-type",
-            "feishu",
+            "notion",
             "--to",
-            "vibe://resources/feishu",
+            "vibe://resources/notion",
             "--parent",
             "vibe://resources/imports",
         ])
@@ -387,9 +387,9 @@ fn cli_add_resource_add_type_requires_exact_to() {
             "add-resource",
             "space:home",
             "--add-type",
-            "feishu",
+            "notion",
             "--to",
-            "vibe://resources/feishu",
+            "vibe://resources/notion",
             "--parent-auto-create",
             "vibe://resources/imports",
         ])
@@ -401,16 +401,16 @@ fn cli_add_resource_add_type_requires_exact_to() {
         "add-resource",
         "space:home",
         "--add-type",
-        "feishu",
+        "notion",
         "--to",
-        "vibe://resources/feishu",
+        "vibe://resources/notion",
     ])
     .expect("declared add type with an exact target should parse");
 
     match cli.command {
         Commands::AddResource { add_type, to, .. } => {
-            assert_eq!(add_type.as_deref(), Some("feishu"));
-            assert_eq!(to.as_deref(), Some("vibe://resources/feishu"));
+            assert_eq!(add_type.as_deref(), Some("notion"));
+            assert_eq!(to.as_deref(), Some("vibe://resources/notion"));
         }
         _ => panic!("expected add-resource command"),
     }

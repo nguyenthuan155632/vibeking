@@ -10,13 +10,11 @@ from unittest.mock import AsyncMock
 import pytest
 import pytest_asyncio
 
-from vibeking.resource.feishu_watch_auth import FeishuOAuthClient, FeishuTokenRefreshError
 from vibeking.resource.watch_manager import WatchManager
 from vibeking.resource.watch_runtime import WatchRuntime
 from vibeking.resource.watch_store_file import FileWatchStore
 from vibeking.resource.watch_types import WatchPatch
 from vibeking.utils.git_auth import GIT_AUTH_FAILED
-from vibeking_cli.utils.config.parser_config import FeishuConfig
 from tests.utils.watch_fixtures import shape_watch
 
 TARGET = "vibe://resources/doc"
@@ -398,45 +396,6 @@ async def test_restart_runs_only_watches_that_came_due(make_runtime, service):
     assert ran.next_execution_time == ran.last_execution_time + timedelta(minutes=5)
     assert await second.dispatch_due() == 0
     service.refresh_resource.assert_awaited_once()
-
-
-@pytest.mark.asyncio
-async def test_permanent_feishu_refresh_failure_deactivates(make_runtime, service, monkeypatch):
-    async def refresh(_token):
-        raise FeishuTokenRefreshError("invalid client credentials", permanent=True)
-
-    monkeypatch.setattr(
-        FeishuOAuthClient,
-        "from_auth_state",
-        lambda *_args, **_kwargs: SimpleNamespace(refresh_user_access_token=refresh),
-    )
-    runtime = await make_runtime()
-
-    async def resolve_account(_account_id, resolver):
-        return resolver(
-            SimpleNamespace(
-                account=SimpleNamespace(feishu=None),
-                cluster=SimpleNamespace(feishu=FeishuConfig()),
-            )
-        )
-
-    runtime.watch_manager._runtime_config_manager = SimpleNamespace(resolve_account=resolve_account)
-    task = await create_watch(
-        runtime,
-        path="https://example.feishu.cn/docx/doc",
-        auth_state={
-            "provider": "feishu",
-            "access_token": "old",
-            "refresh_token": "refresh",
-            "expires_at": None,
-            "app_id": "app",
-            "app_secret": "secret",
-        },
-    )
-    assert await runtime.watch_manager.trigger(task.task_id) is None
-    task = await runtime.watch_manager.get_task(task.task_id)
-    assert not task.is_active and task.last_error == "invalid client credentials"
-    service.refresh_resource.assert_not_awaited()
 
 
 @pytest.mark.asyncio

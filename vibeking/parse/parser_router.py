@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING, Optional, Union
 from urllib.parse import urlparse
 
 from vibeking.observability.log_safety import safe_uri_for_log
-from vibeking.parse.accessors.base import LocalResource, SourceType
+from vibeking.parse.accessors.base import LocalResource
 from vibeking.parse.backend import ParserBackend, normalize_parser_backend
 from vibeking.parse.base import ParseResult
 from vibeking.parse.registry import ParserRegistry
@@ -56,14 +56,6 @@ class ParserRouter:
         """
         Decide whether to use UnderstandingAPI.
         """
-        # FeishuAccessor has already normalized proprietary content to Markdown.
-        if (
-            isinstance(source, LocalResource)
-            and source.source_type == SourceType.FEISHU
-            and source.meta.get("feishu_content_kind") != "file"
-        ):
-            return False
-
         try:
             from vibeking_cli.utils.config.vibeking_config import get_vibeking_config
 
@@ -76,31 +68,9 @@ class ParserRouter:
             return False
 
         source_path = self._extract_source_path(source)
-        try:
-            from vibeking.parse.accessors.feishu_accessor import FeishuAccessor
-
-            if FeishuAccessor._is_feishu_url(str(source_path)):
-                return bool(getattr(parser_api, "enable_feishu_url", False))
-        except Exception:
-            pass
-
         ext = self._normalize_extension(resolved_extension) or self._extract_extension(source_path)
         extensions = getattr(parser_api, "extensions", None) or []
         return ext in extensions
-
-    def should_use_understanding_directly(self, source: str, **kwargs) -> bool:
-        from vibeking.parse.understanding_api import UnderstandingAPI
-
-        parser_backend = normalize_parser_backend(kwargs.get("parser_backend"))
-        if parser_backend is ParserBackend.INTERNAL:
-            return False
-        forced = parser_backend is ParserBackend.UNDERSTANDING
-        # Routing needs no parser credential; Account-only deployments may have
-        # no Cluster key to construct a client with.
-        return bool(
-            (forced or self.should_use_understanding_api(source))
-            and UnderstandingAPI.can_submit_url_directly(source, **kwargs)
-        )
 
     @staticmethod
     def _normalize_extension(extension: str) -> str:
@@ -121,19 +91,11 @@ class ParserRouter:
 
         parser_backend = normalize_parser_backend(kwargs.pop("parser_backend", None))
 
-        normalized_feishu = (
-            isinstance(source, LocalResource)
-            and source.source_type == SourceType.FEISHU
-            and source.meta.get("feishu_content_kind") != "file"
-        )
-        use_understanding = not normalized_feishu and (
-            parser_backend is ParserBackend.UNDERSTANDING
-            or (
-                parser_backend is None
-                and self.should_use_understanding_api(
-                    source,
-                    resolved_extension=str(kwargs.get("resolved_extension") or ""),
-                )
+        use_understanding = parser_backend is ParserBackend.UNDERSTANDING or (
+            parser_backend is None
+            and self.should_use_understanding_api(
+                source,
+                resolved_extension=str(kwargs.get("resolved_extension") or ""),
             )
         )
 
@@ -157,19 +119,6 @@ class ParserRouter:
             api = self._get_understanding_api(kwargs.pop("parser_api_config", None))
             return await api.parse(str(source_path), **kwargs)
         else:
-            if (
-                isinstance(source, LocalResource)
-                and source.source_type == SourceType.FEISHU
-                and source.meta.get("feishu_content_kind") == "file"
-                and self._parser_registry.get_parser_for_file(source_path) is None
-            ):
-                from vibeking.parse.parsers.upload_utils import is_text_file
-
-                if not is_text_file(source_path):
-                    raise InvalidArgumentError(
-                        "Unsupported Drive file format for the selected internal parser: "
-                        f"{Path(source_path).suffix.lower() or '(no extension)'}"
-                    )
             logger.debug(
                 "Parser selected parser=ParserRegistry source=%s",
                 safe_uri_for_log(str(source_path)),
@@ -196,7 +145,7 @@ class ParserRouter:
             )
         if not self.should_use_understanding_api(str(source_path)):
             raise ValueError("source is not routed to UnderstandingAPI")
-        return await api.submit_url(str(source_path), **kwargs)
+        return await api.submit_url(str(source_path))
 
     async def upload_file(
         self,

@@ -28,7 +28,6 @@ const BASE_FORM_STATE: ResourceImportFormState = {
   reason: '',
   remoteResourceKind: 'unknown',
   sourceOptionState: {
-    feishu: { accessToken: '', authMode: 'app', refreshToken: '' },
     git: {
       authMode: 'public',
       refMode: 'branch',
@@ -156,27 +155,27 @@ describe('resource import request builders', () => {
 
   it('preserves source-specific remote options', () => {
     expect(
-      buildRemoteResourceRequest(' https://example.feishu.cn/docx/doc ', {
+      buildRemoteResourceRequest(' https://example.com/docs/doc ', {
         args: {
-          feishu_access_token: 'u-token',
-          feishu_refresh_token: 'r-token',
+          depth: 2,
+          site: true,
         },
         processing_mode: 'vectors_only',
         tags: ['team=docs'],
         tag_mode: 'append',
-        to: 'vibe://resources/feishu/doc',
+        to: 'vibe://resources/docs/doc',
         watch_interval: 1440,
       }),
     ).toEqual({
       args: {
-        feishu_access_token: 'u-token',
-        feishu_refresh_token: 'r-token',
+        depth: 2,
+        site: true,
       },
-      path: 'https://example.feishu.cn/docx/doc',
+      path: 'https://example.com/docs/doc',
       processing_mode: 'vectors_only',
       tags: ['team=docs'],
       tag_mode: 'append',
-      to: 'vibe://resources/feishu/doc',
+      to: 'vibe://resources/docs/doc',
       watch_interval: 1440,
     })
   })

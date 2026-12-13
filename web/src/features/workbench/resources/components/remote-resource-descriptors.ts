@@ -1,4 +1,4 @@
-import { Cloud, FileDown, FileText, GitBranch, Globe2 } from 'lucide-react'
+import { Cloud, FileDown, GitBranch, Globe2 } from 'lucide-react'
 import type { ComponentType } from 'react'
 
 import type {
@@ -16,11 +16,6 @@ type RemoteResourceDescriptor = {
 }
 
 export const REMOTE_RESOURCE_DESCRIPTORS: RemoteResourceDescriptor[] = [
-  {
-    type: 'feishu',
-    icon: FileText,
-    exampleKey: 'sourcePicker.feishuExample',
-  },
   {
     type: 'git',
     icon: GitBranch,

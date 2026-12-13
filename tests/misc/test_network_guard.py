@@ -229,7 +229,7 @@ class TestEnsurePublicRemoteTarget:
     @patch("vibeking.utils.network_guard._resolve_host_addresses")
     def test_allows_public_ipv4_embedded_in_dns64_well_known_prefix(self, mock_resolve) -> None:
         mock_resolve.return_value = {"64:ff9b::8bb1:f8e2"}
-        ensure_public_remote_target("https://bytedance.larkoffice.com/wiki/token")
+        ensure_public_remote_target("https://docs.example.com/wiki/token")
 
     @pytest.mark.parametrize(
         ("address", "allow_private"),
@@ -250,7 +250,7 @@ class TestEnsurePublicRemoteTarget:
         )
 
         with pytest.raises(PermissionDeniedError, match="non-public address"):
-            ensure_public_remote_target("https://bytedance.larkoffice.com/wiki/token")
+            ensure_public_remote_target("https://docs.example.com/wiki/token")
 
     @patch("vibeking.utils.network_guard._resolve_host_addresses")
     def test_allows_public_git_ssh(self, mock_resolve) -> None:

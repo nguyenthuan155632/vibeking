@@ -1431,9 +1431,9 @@ async def test_collect_sources_waits_for_declared_connector(monkeypatch):
         sources=[
             {
                 "path": "space:home",
-                "add_type": "feishu",
+                "add_type": "notion",
                 "to": "vibe://resources/team-rules",
-                "args": {"feishu_access_token": "token"},
+                "args": {"access_token": "token"},
                 "instruction": "Summarize this source",
                 "strict": True,
                 "processing_mode": "vectors_only",
@@ -1448,8 +1448,8 @@ async def test_collect_sources_waits_for_declared_connector(monkeypatch):
     assert uris == ["vibe://user/alice/resources/team-rules"]
     added = ingest.await_args.args[0]
     assert added.path == "space:home"
-    assert added.add_type == "feishu"
-    assert added.args == {"feishu_access_token": "token"}
+    assert added.add_type == "notion"
+    assert added.args == {"access_token": "token"}
     assert added.to == "vibe://resources/team-rules"
     assert added.strict is True
     assert added.processing_mode == "vectors_only"
@@ -1501,7 +1501,7 @@ async def test_collect_sources_surfaces_declared_connector_failure(monkeypatch):
         sources=[
             {
                 "path": "space:home",
-                "add_type": "feishu",
+                "add_type": "notion",
                 "to": "vibe://resources/team-rules",
             }
         ]

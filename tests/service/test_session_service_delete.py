@@ -29,9 +29,7 @@ def session_storage(tmp_path):
     agfs.write(f"{path}/messages.jsonl", "")
     agfs.write(f"{path}/.meta.json", "{}")
     sibling_path = vibe_fs._uri_to_path(canonical_session_uri(ctx, "keep-session"), ctx=ctx)
-    memory_path = vibe_fs._uri_to_path(
-        "vibe://user/alice/memories/preferences/keep.md", ctx=ctx
-    )
+    memory_path = vibe_fs._uri_to_path("vibe://user/alice/memories/preferences/keep.md", ctx=ctx)
     agfs.write(f"{sibling_path}/messages.jsonl", "sibling messages")
     agfs.write(memory_path, "extracted memory")
     agfs.read = Mock(wraps=agfs.read)

@@ -478,13 +478,12 @@ async def test_update_source_permission_failure_leaves_private_data_untouched(
     await fs.write_file(root + "/.overview.md", "old summary", ctx=ctx)
     await fs.write_file("vibe://resources/team/.abstract.md", "old ancestor", ctx=ctx)
     rp = ResourceProcessor(vectordb=object(), media_storage=None)
-    rp._feishu_source_config_kwargs = AsyncMock(return_value={})
     rp._get_media_processor = MagicMock()
     rp._get_media_processor.return_value.process = AsyncMock(
         side_effect=VibeKingError("source denied", code="PERMISSION_DENIED")
     )
     with pytest.raises(VibeKingError, match="source denied"):
-        await rp.process_resource(path="https://example.feishu.cn/wiki/source", to=root, ctx=ctx)
+        await rp.process_resource(path="https://docs.example.com/wiki/source", to=root, ctx=ctx)
     assert await fs.read_file(root + "/A.md", ctx=ctx) == "old body"
     assert await fs.read_file(root + "/.overview.md", ctx=ctx) == "old summary"
     assert await fs.read_file("vibe://resources/team/.abstract.md", ctx=ctx) == "old ancestor"

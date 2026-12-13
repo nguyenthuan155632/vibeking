@@ -32,9 +32,7 @@ async def test_resource_outcome_survives_task_wait_and_http(
     )
     side_effect = None
     if outcome == "failed":
-        side_effect = VibeKingError(
-            "upstream forbidden", code="PERMISSION_DENIED", details=details
-        )
+        side_effect = VibeKingError("upstream forbidden", code="PERMISSION_DENIED", details=details)
     elif outcome == "model_auth_failed":
         side_effect = ModelError(
             ModelErrorKind.AUTHENTICATION_ERROR,

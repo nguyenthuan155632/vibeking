@@ -160,11 +160,9 @@ def test_real_vibeking_config_exposes_no_mutable_path():
     # cluster fields remain startup-only and use plain Field.
     surface = collect_runtime_field_paths(VibeKingConfig)
     assert ("agent_evolution",) in surface
-    assert not any(p[0] == "feishu" for p in surface)
     assert ("vlm",) not in surface
     assert not any(p[0] == "rerank" for p in surface)
     assert is_dynamic(VibeKingConfig.model_fields["agent_evolution"])
-    assert not is_runtime_field(VibeKingConfig.model_fields["feishu"])
     assert not is_runtime_field(VibeKingConfig.model_fields["memory"])
     assert not is_runtime_field(VibeKingConfig.model_fields["vlm"])
     assert not is_runtime_field(VibeKingConfig.model_fields["rerank"])
@@ -899,13 +897,6 @@ def test_account_patch_rejects_inactive_fields_and_allows_active_fields():
     validate_patch(AccountConfig, {"acl": None})
     with pytest.raises(ConfigPatchError, match="github.tokne"):
         validate_patch(AccountConfig, {"github": {"tokne": "t"}})
-    validate_patch(AccountConfig, {"feishu": {"app_id": "app"}})
-    with pytest.raises(ConfigPatchError, match="app_secert"):
-        validate_patch(AccountConfig, {"feishu": {"app_secert": "app"}})
-    with pytest.raises(ConfigPatchError, match="domain"):
-        validate_patch(AccountConfig, {"feishu": {"domain": "https://custom.example"}})
-    validate_patch(AccountConfig, {"feishu": {"request_timeout": 60}})
-    validate_patch(AccountConfig, {"feishu": None})
     validate_patch(AccountConfig, {"vlm": {"model": "m"}})
     validate_patch(AccountConfig, {"query_planner": {"timeout": 30}})
     with pytest.raises(ConfigPatchError, match="max_concurrent"):
@@ -913,24 +904,6 @@ def test_account_patch_rejects_inactive_fields_and_allows_active_fields():
     validate_patch(AccountConfig, {"embedding": {"dense": {"model": "m"}}}, creating=True)
     with pytest.raises(ConfigPatchError, match="create-only"):
         validate_patch(AccountConfig, {"embedding": {"dense": {"model": "m"}}})
-
-
-def test_feishu_cluster_patch_rejects_unknown_fields():
-    from vibeking_cli.utils.config.vibeking_config import VibeKingConfig
-
-    with pytest.raises(ConfigPatchError, match="feishu"):
-        validate_patch(VibeKingConfig, {"feishu": {"app_secert": "app"}})
-    with pytest.raises(ConfigPatchError, match="feishu"):
-        validate_patch(VibeKingConfig, {"feishu": {"domain": "https://custom.example"}})
-
-
-def test_feishu_config_validates_constructor_values():
-    from vibeking_cli.utils.config.parser_config import FeishuConfig
-
-    with pytest.raises(ValueError, match="request_timeout"):
-        FeishuConfig(request_timeout=0)
-    with pytest.raises(ValueError, match="domain"):
-        FeishuConfig(domain="   ")
 
 
 def test_manager_resolves_account_override_fallback_and_no_fallback():
@@ -1056,90 +1029,6 @@ def test_real_agent_evolution_precedence_and_fallback():
 
             await manager.patch_account("vk-a", {"agent_evolution": None})
             assert (await manager.get_account("vk-a", "agent_evolution")).enabled
-        finally:
-            VibeKingConfigSingleton.reset_instance()
-
-    asyncio.run(run())
-
-
-def test_real_feishu_account_override_and_cluster_fallback():
-    async def run():
-        from vibeking.config.binding import manager_over_source
-        from vibeking.config.feishu import get_effective_feishu_config
-        from vibeking_cli.utils.config import set_vibeking_config
-        from vibeking_cli.utils.config.vibeking_config import (
-            VibeKingConfig,
-            VibeKingConfigSingleton,
-        )
-
-        base = VibeKingConfig.from_dict(
-            {"feishu": {"app_id": "cluster-v1", "app_secret": "cluster-secret"}}
-        )
-        set_vibeking_config(base)
-        manager = manager_over_source(MemoryConfigSource(), base_config=base)
-        await manager.initialize()
-        try:
-            assert (await get_effective_feishu_config(manager, "vk-a")).app_id == "cluster-v1"
-
-            await manager.patch_account(
-                "vk-a", {"feishu": {"app_id": "account-a", "app_secret": "a-secret"}}
-            )
-            effective_a = await get_effective_feishu_config(manager, "vk-a")
-            assert effective_a.app_id == "account-a"
-            assert effective_a.domain == base.feishu.domain
-            assert (await get_effective_feishu_config(manager, "vk-b")).app_id == "cluster-v1"
-
-            await manager.patch_account("vk-a", {"feishu": None})
-            assert (await get_effective_feishu_config(manager, "vk-a")).app_id == "cluster-v1"
-        finally:
-            VibeKingConfigSingleton.reset_instance()
-
-    asyncio.run(run())
-
-
-def test_real_feishu_account_section_only_inherits_cluster_domain():
-    async def run():
-        from vibeking.config.binding import manager_over_source
-        from vibeking.config.feishu import get_effective_feishu_config
-        from vibeking_cli.utils.config import set_vibeking_config
-        from vibeking_cli.utils.config.vibeking_config import (
-            VibeKingConfig,
-            VibeKingConfigSingleton,
-        )
-        from vibeking_cli.utils.config.parser_config import FeishuConfig
-
-        base = VibeKingConfig.from_dict(
-            {
-                "feishu": {
-                    "app_id": "cluster-app",
-                    "app_secret": "cluster-secret",
-                    "domain": "https://open.larksuite.com",
-                    "max_rows_per_sheet": 17,
-                    "max_records_per_table": 23,
-                    "download_images": False,
-                    "request_timeout": 45,
-                }
-            }
-        )
-        set_vibeking_config(base)
-        manager = manager_over_source(MemoryConfigSource(), base_config=base)
-        await manager.initialize()
-        try:
-            await manager.patch_account(
-                "vk-a",
-                {"feishu": {"app_id": "account-app", "app_secret": "account-secret"}},
-            )
-
-            effective = await get_effective_feishu_config(manager, "vk-a")
-
-            defaults = FeishuConfig()
-            assert effective.app_id == "account-app"
-            assert effective.app_secret == "account-secret"
-            assert effective.domain == "https://open.larksuite.com"
-            assert effective.max_rows_per_sheet == defaults.max_rows_per_sheet
-            assert effective.max_records_per_table == defaults.max_records_per_table
-            assert effective.download_images is defaults.download_images
-            assert effective.request_timeout == defaults.request_timeout
         finally:
             VibeKingConfigSingleton.reset_instance()
 

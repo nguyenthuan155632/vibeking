@@ -335,7 +335,7 @@ pub(crate) enum Commands {
         processing_mode: String,
         /// Extra options as key:value pairs or a JSON object. With a path/URL:
         /// parser-specific import options sent to the server, e.g.
-        /// --args feishu_access_token:u-xxx. With --manifest: run options consumed
+        /// --args parse_mode:no_split. With --manifest: run options consumed
         /// locally, e.g. --args dry_run:true (supported keys: catalog, dry_run, skip_failed)
         #[arg(long = "args")]
         resource_args: Option<String>,

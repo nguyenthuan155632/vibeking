@@ -11,10 +11,7 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 import pytest_asyncio
 
-from vibeking.parse.accessors.feishu_accessor import FeishuSourcePreflight
-from vibeking.parse.mode import ParseMode
 from vibeking.parse.tree_builder import TreeBuilder
-from vibeking.resource.feishu_watch_auth import FeishuAppCredentials
 from vibeking.resource.watch_manager import WatchManager
 from vibeking.resource.watch_runtime import WatchRuntime
 from vibeking.resource.watch_types import WatchRunResult
@@ -58,9 +55,6 @@ class MockResourceProcessor:
             "_post_process": {"root_uri": root_uri},
             "_resource_lock": None,
         }
-
-    def should_use_understanding_directly(self, *_args, **_kwargs):
-        return False
 
     async def prepare_durable_source(self, *_args, **_kwargs):
         return None
@@ -137,22 +131,6 @@ def disable_task_tracker(monkeypatch: pytest.MonkeyPatch) -> None:
     )
 
 
-@pytest.fixture
-def runtime_config_manager():
-    from vibeking_cli.utils.config.parser_config import FeishuConfig
-
-    async def resolve_account(account_id, resolver):
-        assert account_id
-        return resolver(
-            SimpleNamespace(
-                account=SimpleNamespace(feishu=None),
-                cluster=SimpleNamespace(feishu=FeishuConfig()),
-            )
-        )
-
-    return SimpleNamespace(resolve_account=resolve_account)
-
-
 @pytest.fixture(autouse=True)
 def isolate_service_dependencies(monkeypatch: pytest.MonkeyPatch) -> None:
     task_tracker = NoopTaskTracker()
@@ -170,7 +148,7 @@ def isolate_service_dependencies(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest_asyncio.fixture
 async def resource_service(
-    watch_manager: WatchManager, watch_vfs, runtime_config_manager
+    watch_manager: WatchManager, watch_vfs
 ) -> AsyncGenerator[ResourceService, None]:
     """Create ResourceService instance with watch support."""
     service = ResourceService(
@@ -178,13 +156,11 @@ async def resource_service(
         vibe_fs=watch_vfs,
         resource_processor=MockResourceProcessor(),
         skill_processor=MockSkillProcessor(),
-        runtime_config_manager=runtime_config_manager,
     )
     service._watch_manager = WatchManager(
         watch_manager.store,
         vibe_fs=watch_manager.locks._fs,
         resource_service=service,
-        runtime_config_manager=runtime_config_manager,
     )
 
     async def enqueue(_msg, **kwargs):
@@ -405,349 +381,7 @@ class TestAddResourceArgs:
     """Tests for parser-specific add_resource args."""
 
     @pytest.mark.asyncio
-    @pytest.mark.usefixtures("public_resource_dns")
-    async def test_feishu_user_token_watch_stores_private_auth_state(
-        self,
-        monkeypatch: pytest.MonkeyPatch,
-        resource_service: ResourceService,
-        request_context: RequestContext,
-        watch_vfs,
-    ):
-        from vibeking.resource.feishu_watch_auth import FeishuRefreshedToken
-        from vibeking_cli.utils.config import vibeking_config as config_module
-
-        config = config_module.ConnectorConfig(auth="https://connector.example/oauth/access_token")
-        monkeypatch.setattr(
-            config_module, "get_vibeking_config", lambda: SimpleNamespace(connector=config)
-        )
-        monkeypatch.setattr(
-            resource_service_module,
-            "load_feishu_app_credentials",
-            lambda config=None, app_id=None, app_secret=None: FeishuAppCredentials(
-                app_id=app_id or "configured-app",
-                app_secret=app_secret or "configured-secret",
-                domain="https://open.feishu.cn",
-                request_timeout=30,
-            ),
-        )
-        monkeypatch.setattr(
-            "vibeking.resource.feishu_watch_auth.load_feishu_app_credentials",
-            resource_service_module.load_feishu_app_credentials,
-        )
-        disable_task_tracker(monkeypatch)
-        to_uri = "vibe://resources/feishu_user_watch"
-        resource_service._plan_source_job_target = AsyncMock(
-            return_value=(to_uri, None, False, False)
-        )
-
-        expected_token = "u-test"
-
-        async def preflight(_self, _source, *, feishu_access_token=None, **kwargs):
-            assert feishu_access_token == expected_token
-            assert kwargs["feishu_config"].domain == "https://open.feishu.cn"
-            return FeishuSourcePreflight(
-                doc_type="docx", token="doc_token", source_name=None, source_format="file"
-            )
-
-        monkeypatch.setattr(
-            "vibeking.parse.accessors.feishu_accessor.FeishuAccessor.preflight_source",
-            preflight,
-        )
-
-        await resource_service.add_resource(
-            path="https://example.feishu.cn/docx/doc_token",
-            ctx=request_context,
-            to=to_uri,
-            watch_interval=30,
-            args={
-                "feishu_access_token": " u-test ",
-                "feishu_refresh_token": " r-test ",
-                "feishu_app_id": " cli-test ",
-                "feishu_app_secret": " secret-test ",
-            },
-        )
-
-        enqueue_call = resource_service._enqueue_add_resource_job.await_args
-        message = enqueue_call.args[0]
-        task_auth = enqueue_call.kwargs["task_auth"]
-        assert "u-test" not in str(message.to_dict())
-        assert task_auth == {
-            "provider": "feishu",
-            "access_token": "u-test",
-            "refresh_token": "r-test",
-            "expires_at": None,
-            "app_id": "cli-test",
-            "app_secret": "secret-test",
-        }
-        assert "secret-test" not in str(message.to_dict())
-        await resource_service.execute_add_resource_job(
-            message,
-            ctx=request_context,
-            resource_lock=None,
-            stage_callback=AsyncMock(),
-            task_auth=task_auth,
-        )
-
-        processor = resource_service._resource_processor
-        assert processor.calls[-1]["feishu_access_token"] == "u-test"
-        assert "feishu_refresh_token" not in processor.calls[-1]
-        assert "feishu_app_id" not in processor.calls[-1]
-        assert "feishu_app_secret" not in processor.calls[-1]
-
-        task = await get_task_by_uri(resource_service, to_uri, request_context)
-        assert task is not None
-        assert task.source_type == "feishu"
-        assert task.processor_kwargs == {}
-        assert task.auth_state == {
-            "provider": "feishu",
-            "access_token": "u-test",
-            "refresh_token": "r-test",
-            "expires_at": None,
-            "app_id": "cli-test",
-            "app_secret": "secret-test",
-        }
-        assert "auth_state" not in task.to_dict()
-
-        # A stored local watch still refreshes and queues work with connector.auth enabled.
-        refresh = Mock(return_value=FeishuRefreshedToken("u-new", "r-new", 7200))
-        monkeypatch.setattr(
-            "vibeking.resource.feishu_watch_auth.FeishuOAuthClient._refresh_user_access_token_sync",
-            refresh,
-        )
-        expected_token = "u-new"
-        await run_watch_now(monkeypatch, resource_service, watch_vfs, task)
-        refresh.assert_called_once_with("r-test")
-        updated = await get_task_by_uri(resource_service, to_uri, request_context)
-        assert updated.task_id == task.task_id
-        assert updated.is_active is True
-        assert updated.auth_state["provider"] == "feishu"
-        assert updated.auth_state["refresh_token"] == "r-new"
-        queued_auth = resource_service._enqueue_add_resource_job.await_args.kwargs["task_auth"]
-        assert queued_auth["access_token"] == "u-new"
-
-    def test_feishu_watch_refresh_restores_access_token_without_refresh_token(
-        self,
-        resource_service: ResourceService,
-    ):
-        msg = SimpleNamespace(
-            path="https://example.feishu.cn/docx/doc_token",
-            watch_interval=30.0,
-            skip_watch_management=True,
-            understanding_response_id=None,
-            understanding_file_id=None,
-        )
-
-        auth_kwargs, watch_auth_state = resource_service._restore_source_task_auth(
-            msg,
-            {
-                "provider": "feishu",
-                "access_token": "u-refreshed",
-                "domain": "https://open.feishu.cn",
-            },
-        )
-
-        assert auth_kwargs == {"feishu_access_token": "u-refreshed"}
-        assert watch_auth_state is None
-
-    @pytest.mark.asyncio
-    async def test_feishu_watch_refresh_preflight_uses_cluster_domain(
-        self,
-        monkeypatch: pytest.MonkeyPatch,
-        resource_service: ResourceService,
-        request_context: RequestContext,
-    ):
-        from vibeking_cli.utils.config.parser_config import FeishuConfig
-
-        async def resolve_account(account_id, resolver):
-            assert account_id == request_context.account_id
-            return resolver(
-                SimpleNamespace(
-                    account=SimpleNamespace(feishu=None),
-                    cluster=SimpleNamespace(feishu=FeishuConfig(domain="https://open.feishu.cn")),
-                )
-            )
-
-        seen = {}
-
-        async def preflight(
-            _self,
-            _source,
-            *,
-            feishu_access_token=None,
-            feishu_config=None,
-            **_kwargs,
-        ):
-            seen["access_token"] = feishu_access_token
-            seen["config_domain"] = feishu_config.domain
-            return FeishuSourcePreflight(
-                doc_type="docx", token="doc_token", source_name=None, source_format="file"
-            )
-
-        resource_service._runtime_config_manager = SimpleNamespace(resolve_account=resolve_account)
-        monkeypatch.setattr(
-            "vibeking.parse.accessors.feishu_accessor.FeishuAccessor.preflight_source",
-            preflight,
-        )
-
-        plan = await resource_service._prepare_standard_source_plan(
-            path="https://example.feishu.cn/docx/doc_token",
-            ctx=request_context,
-            mode=ParseMode.DEFAULT,
-            allow_local_path_resolution=False,
-            processor_kwargs={
-                "feishu_access_token": "u-refreshed",
-            },
-            watch_auth_state={
-                "provider": "feishu",
-                "access_token": "u-refreshed",
-                "domain": "https://open.larksuite.com",
-            },
-        )
-
-        assert seen == {
-            "access_token": "u-refreshed",
-            "config_domain": "https://open.feishu.cn",
-        }
-        assert "domain" not in plan.task_auth
-
-    @pytest.mark.asyncio
-    async def test_feishu_watch_binds_account_app_identity_without_secret(
-        self,
-        monkeypatch: pytest.MonkeyPatch,
-        resource_service: ResourceService,
-        request_context: RequestContext,
-    ):
-        from vibeking_cli.utils.config.parser_config import FeishuConfig
-
-        async def resolve_account(account_id, resolver):
-            assert account_id == request_context.account_id
-            return resolver(
-                SimpleNamespace(
-                    account=SimpleNamespace(
-                        feishu=SimpleNamespace(
-                            app_id="account-app",
-                            app_secret="account-secret",
-                            max_rows_per_sheet=None,
-                            max_records_per_table=None,
-                            download_images=None,
-                            request_timeout=None,
-                        )
-                    ),
-                    cluster=SimpleNamespace(feishu=FeishuConfig()),
-                )
-            )
-
-        resource_service._runtime_config_manager = SimpleNamespace(resolve_account=resolve_account)
-        disable_task_tracker(monkeypatch)
-        to_uri = "vibe://resources/feishu-account-watch"
-        resource_service._plan_source_job_target = AsyncMock(
-            return_value=(to_uri, None, False, False)
-        )
-        monkeypatch.setattr(
-            "vibeking.parse.accessors.feishu_accessor.FeishuAccessor.preflight_source",
-            AsyncMock(
-                return_value=FeishuSourcePreflight(
-                    doc_type="docx", token="doc_token", source_name=None, source_format="file"
-                )
-            ),
-        )
-
-        await resource_service.add_resource(
-            path="https://example.feishu.cn/docx/doc_token",
-            ctx=request_context,
-            to=to_uri,
-            watch_interval=30,
-            args={
-                "feishu_access_token": "user-token",
-                "feishu_refresh_token": "refresh-token",
-            },
-        )
-
-        auth_state = resource_service._enqueue_add_resource_job.await_args.kwargs["task_auth"]
-        assert auth_state["app_id"] == "account-app"
-        assert "app_secret" not in auth_state
-
-    @pytest.mark.asyncio
-    @pytest.mark.parametrize(
-        ("target", "is_active"),
-        [
-            ({"to": "vibe://resources/feishu"}, False),
-            ({"parent": "vibe://resources"}, False),
-            ({"to": "vibe://resources/feishu"}, True),
-        ],
-    )
-    async def test_native_feishu_watch_is_registered_before_response(
-        self,
-        monkeypatch: pytest.MonkeyPatch,
-        resource_service: ResourceService,
-        request_context: RequestContext,
-        target,
-        is_active,
-    ):
-        to_uri = "vibe://resources/feishu"
-        resource_service._plan_source_job_target = AsyncMock(
-            return_value=(to_uri, None, False, False)
-        )
-
-        async def preflight(_self, _source, *, feishu_access_token=None, **_kwargs):
-            return FeishuSourcePreflight(
-                doc_type="docx", token="doc_token", source_name="Feishu", source_format="file"
-            )
-
-        monkeypatch.setattr(
-            "vibeking.parse.accessors.feishu_accessor.FeishuAccessor.preflight_source",
-            preflight,
-        )
-
-        result = await resource_service.add_resource(
-            path="https://example.feishu.cn/docx/doc_token",
-            ctx=request_context,
-            watch_interval=30,
-            is_active=is_active,
-            **target,
-        )
-
-        task = await get_task_by_uri(resource_service, result["root_uri"], request_context)
-        assert task is not None
-        assert result["task_id"] == "test-task"
-
-        message = resource_service._enqueue_add_resource_job.await_args.args[0]
-        assert message.watch_task_id == task.task_id
-        assert message.skip_watch_management
-        assert AddResourceMsg.from_dict(message.to_dict()).watch_task_id == task.task_id
-        assert task.is_active is (is_active is not False)
-        assert (task.next_execution_time is not None) is (is_active is not False)
-
-    @pytest.mark.asyncio
-    async def test_native_feishu_preflight_failure_does_not_create_watch(
-        self,
-        monkeypatch: pytest.MonkeyPatch,
-        resource_service: ResourceService,
-        request_context: RequestContext,
-    ):
-        to_uri = "vibe://resources/failed_feishu"
-
-        async def fail_preflight(_self, _source, *, feishu_access_token=None, **_kwargs):
-            raise RuntimeError("preflight unavailable")
-
-        monkeypatch.setattr(
-            "vibeking.parse.accessors.feishu_accessor.FeishuAccessor.preflight_source",
-            fail_preflight,
-        )
-
-        with pytest.raises(RuntimeError, match="preflight unavailable"):
-            await resource_service.add_resource(
-                path="https://example.feishu.cn/docx/doc_token",
-                ctx=request_context,
-                to=to_uri,
-                watch_interval=30,
-                is_active=False,
-            )
-
-        assert await get_task_by_uri(resource_service, to_uri, request_context) is None
-
-    @pytest.mark.asyncio
-    async def test_paused_watch_with_parent_rejects_non_feishu_source(
+    async def test_paused_watch_with_parent_rejects_unsupported_source(
         self,
         resource_service: ResourceService,
         request_context: RequestContext,
@@ -759,24 +393,6 @@ class TestAddResourceArgs:
                 parent="vibe://resources",
                 watch_interval=30,
                 is_active=False,
-            )
-
-    @pytest.mark.asyncio
-    async def test_feishu_user_token_watch_rejects_partial_app_credentials(
-        self,
-        resource_service: ResourceService,
-        request_context: RequestContext,
-    ):
-        with pytest.raises(InvalidArgumentError, match="must be non-empty strings"):
-            await resource_service.add_resource(
-                path="https://example.feishu.cn/docx/doc_token",
-                ctx=request_context,
-                watch_interval=30,
-                args={
-                    "feishu_access_token": "u-test",
-                    "feishu_refresh_token": "r-test",
-                    "feishu_app_id": "cli-test",
-                },
             )
 
     @pytest.mark.asyncio
@@ -1424,139 +1040,6 @@ class TestResourceProcessingIndependence:
         )
         assert len(records) == 1 and records[0].resource_id == to_uri
         assert records[0].status is TaskStatus.FAILED
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize("encrypted", [False, True])
-@pytest.mark.usefixtures("public_resource_dns")
-async def test_external_feishu_auth_survives_queue_and_multiple_watches(
-    monkeypatch, resource_service, request_context, encrypted, watch_vfs
-):
-    from vibeking.connector import auth
-    from vibeking.connector.client import ConnectorClient
-    from vibeking_cli.exceptions import InternalError
-    from vibeking_cli.utils.config import vibeking_config as config_module
-
-    config = config_module.ConnectorConfig(auth="https://connector.example/oauth/access_token")
-    monkeypatch.setattr(
-        config_module, "get_vibeking_config", lambda: SimpleNamespace(connector=config)
-    )
-    request_context.api_key = "external-api-key"
-    if encrypted:
-        resource_service._vibe_fs._encryptor = SimpleNamespace(
-            encrypt=AsyncMock(side_effect=lambda _account, data: b"VKE1" + data[::-1]),
-            decrypt=AsyncMock(side_effect=lambda _account, data: data[4:][::-1]),
-        )
-    worker_context = RequestContext(user=request_context.user, role=request_context.role)
-    reference = {
-        "account_id": "cloud-account",
-        "user_id": "cloud-user",
-        "vk_user_id": request_context.user.user_id,
-        "platform": "feishu_doc",
-        "type": "oauth",
-    }
-    local_refresh = AsyncMock(
-        side_effect=AssertionError("external watches must not refresh locally")
-    )
-    monkeypatch.setattr(
-        "vibeking.resource.feishu_watch_auth.FeishuOAuthClient.refresh_user_access_token",
-        local_refresh,
-    )
-    fetched = []
-
-    def fetch(_client, _url, api_key, ref):
-        assert api_key == "external-api-key"
-        assert ref == reference
-        token = f"external-token-{len(fetched)}"
-        fetched.append(token)
-        return {"access_token": token, "expires_at": 4102444800}
-
-    monkeypatch.setattr(ConnectorClient, "get_oauth_access_token", fetch)
-
-    async def preflight(_self, _source, *, feishu_access_token=None, **kwargs):
-        assert feishu_access_token == fetched[-1]
-        assert kwargs["feishu_config"].domain == "https://open.feishu.cn"
-        assert auth.current_feishu_token.get() is not None
-        return FeishuSourcePreflight(
-            doc_type="docx", token="doc_token", source_name=None, source_format="file"
-        )
-
-    monkeypatch.setattr(
-        "vibeking.parse.accessors.feishu_accessor.FeishuAccessor.preflight_source", preflight
-    )
-    tasks = []
-    for index in range(2):
-        to = f"vibe://resources/external-{index}"
-        resource_service._plan_source_job_target = AsyncMock(return_value=(to, None, False, False))
-        await resource_service.add_resource(
-            path=f"https://example.feishu.cn/docx/doc-{index}",
-            ctx=request_context,
-            to=to,
-            watch_interval=30,
-            args={auth.OAUTH_REF_ARG: reference},
-        )
-        assert len(fetched) == 2 * index + 1
-        call = resource_service._enqueue_add_resource_job.await_args
-        message, state = call.args[0], call.kwargs["task_auth"]
-        assert auth.is_external_feishu_auth(state)
-        assert "external-api-key" not in str(message.to_dict())
-        assert "external-token" not in str(message.to_dict())
-        assert "external-token" not in str(state)
-        assert "refresh_token" not in str(state)
-        if encrypted:
-            assert "external-api-key" not in str(state)
-        await resource_service.execute_add_resource_job(
-            message,
-            ctx=worker_context,
-            resource_lock=None,
-            stage_callback=AsyncMock(),
-            task_auth=state,
-        )
-        assert len(fetched) == 2 * index + 2
-        assert resource_service._resource_processor.calls[-1]["feishu_access_token"] == fetched[-1]
-        task = await get_task_by_uri(resource_service, to, request_context)
-        assert task.auth_state == state
-        assert task.processor_kwargs == {}
-        assert "external-api-key" not in str(task.to_dict())
-        tasks.append(task)
-    assert auth.current_feishu_token.get() is None
-
-    await run_watch_now(monkeypatch, resource_service, watch_vfs, tasks[0])
-    assert len(fetched) == 5
-    next_call = resource_service._enqueue_add_resource_job.await_args
-    assert auth.is_external_feishu_auth(next_call.kwargs["task_auth"])
-    assert next_call.args[0].skip_watch_management is True
-
-    monkeypatch.setattr(
-        ConnectorClient, "get_oauth_access_token", Mock(side_effect=InternalError("unavailable"))
-    )
-    with pytest.raises(InternalError, match="unavailable"):
-        await run_watch_now(monkeypatch, resource_service, watch_vfs, tasks[0])
-    task = await get_task_by_uri(resource_service, tasks[0].to_uri, request_context)
-    assert task.is_active is True
-    assert task.last_status == "failed"
-    local_refresh.assert_not_awaited()
-
-
-@pytest.mark.asyncio
-async def test_external_feishu_requires_endpoint(monkeypatch, resource_service, request_context):
-    from vibeking.connector import auth
-
-    reference = {
-        "account_id": "account",
-        "user_id": "user",
-        "vk_user_id": request_context.user.user_id,
-        "platform": "feishu_doc",
-        "type": "oauth",
-    }
-    monkeypatch.setattr(auth, "external_auth_url", lambda: "")
-    with pytest.raises(InvalidArgumentError, match="connector.auth is required"):
-        await resource_service.add_resource(
-            path="https://example.feishu.cn/docx/doc",
-            ctx=request_context,
-            to="vibe://resources/test",
-            args={auth.OAUTH_REF_ARG: reference},
-        )
 
 
 @pytest.mark.asyncio

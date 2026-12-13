@@ -57,7 +57,7 @@ class ConnectorClient:
     def get_oauth_access_token(
         self, auth_url: str, api_key: str, reference: Dict[str, str]
     ) -> Dict[str, Any]:
-        """Read a centrally managed token from synchronous Feishu worker threads."""
+        """Read a centrally managed token from a synchronous worker thread."""
         try:
             with httpx.Client(timeout=10.0) as client:
                 rsp = client.post(auth_url, json=reference, headers={"X-API-Key": api_key})

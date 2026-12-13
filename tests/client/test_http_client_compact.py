@@ -59,13 +59,13 @@ async def test_search_omits_unset_optional_fields(client_requests):
 async def test_add_resource_omits_empty_args_and_null_fields(client_requests):
     client, requests = client_requests
     await client.add_resource("https://example.com/doc", options={"args": {}})
-    args = {"feishu_access_token": "test-token", "parse_mode": "no_split"}
-    await client.add_resource("https://example.feishu.cn/docx/example", options={"args": args})
+    args = {"access_token": "test-token", "parse_mode": "no_split"}
+    await client.add_resource("https://docs.example.com/docx/example", options={"args": args})
 
     assert requests == [
         ("/api/v1/resources", {"path": "https://example.com/doc", "wait": False}),
         (
             "/api/v1/resources",
-            {"path": "https://example.feishu.cn/docx/example", "wait": False, "args": args},
+            {"path": "https://docs.example.com/docx/example", "wait": False, "args": args},
         ),
     ]

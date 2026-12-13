@@ -77,14 +77,6 @@ class AccessorRegistry:
         except Exception as e:
             logger.info("HTTP accessor unavailable error_type=%s", type(e).__name__)
 
-        # FeishuAccessor - handles Feishu/Lark documents
-        try:
-            from .feishu_accessor import FeishuAccessor
-
-            self.register(FeishuAccessor())
-        except Exception as e:
-            logger.info("Feishu accessor unavailable error_type=%s", type(e).__name__)
-
         # LocalAccessor - handles local files (lowest priority)
         try:
             from .local_accessor import LocalAccessor

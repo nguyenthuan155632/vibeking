@@ -18,7 +18,6 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any, AsyncIterator, Callable, Dict, List, Optional, Sequence
 
-from vibeking.connector.auth import is_external_feishu_auth, restore_feishu_request
 from vibeking.connector.delegate import ConnectorDelegate
 from vibeking.observability.http_error_context import sanitize_public_http_error
 from vibeking.observability.log_safety import (
@@ -107,7 +106,6 @@ class WatchManager:
         vibe_fs: Any = None,
         tracker: Any = None,
         resource_service: Any = None,
-        runtime_config_manager: Any = None,
     ) -> None:
         if locks is None:
             if vibe_fs is None:
@@ -118,7 +116,6 @@ class WatchManager:
         self._vibe_fs = vibe_fs if vibe_fs is not None else getattr(locks, "_fs", None)
         self._tracker = tracker
         self._resource_service = resource_service
-        self._runtime_config_manager = runtime_config_manager
         self._trigger_locks: KeyedAsyncLockPool[str] = KeyedAsyncLockPool()
         self._deletion_guard: Optional[Callable[[str, str], Any]] = None
 
@@ -662,15 +659,6 @@ class WatchManager:
         return WatchReceipt(run.task_id, run.run_id, True)
 
     async def _submit_resource(self, run: WatchRun, on_task_created: Any) -> Any:
-        # Keep parser-backed Feishu dependencies out of WatchManager's import boundary.
-        from vibeking.resource.feishu_watch_auth import (
-            FeishuOAuthClient,
-            FeishuTokenRefreshError,
-            apply_feishu_refreshed_token,
-            feishu_auth_state_needs_refresh,
-            is_feishu_auth_state,
-        )
-
         task, auth = run.task, run.task.auth_state
         connector = ConnectorDelegate.is_watch_auth_state(auth)
         ctx = self.context(task)
@@ -687,31 +675,7 @@ class WatchManager:
         kwargs = dict(task.processor_kwargs or {})
         kwargs.pop("build_index", None)
         kwargs.pop("summarize", None)
-        if is_external_feishu_auth(auth):
-            ctx.api_key, kwargs["args"] = await restore_feishu_request(
-                self._resource_service._connector, auth, path=task.path, ctx=ctx
-            )
-        elif is_feishu_auth_state(auth):
-            try:
-                if feishu_auth_state_needs_refresh(auth):
-                    from vibeking.config.feishu import get_effective_feishu_config
-
-                    if self._runtime_config_manager is None:
-                        raise RuntimeError("Runtime config manager is not initialized")
-                    config = await get_effective_feishu_config(
-                        self._runtime_config_manager, task.account_id
-                    )
-                    refreshed = await FeishuOAuthClient.from_auth_state(
-                        auth, config=config
-                    ).refresh_user_access_token(auth.get("refresh_token"))
-                    auth = apply_feishu_refreshed_token(auth, refreshed)
-                    await self.update_auth_state(task.task_id, auth, run_id=run.run_id)
-                kwargs["feishu_access_token"] = auth["access_token"]
-            except FeishuTokenRefreshError as exc:
-                if not exc.permanent:
-                    raise
-                return WatchRunResult(status="failed", error=str(exc), deactivate=True)
-        elif is_git_http_auth_state(auth):
+        if is_git_http_auth_state(auth):
             kwargs["auth_config"] = git_http_auth_config_from_state(auth, task.path)
         elif connector:
             (

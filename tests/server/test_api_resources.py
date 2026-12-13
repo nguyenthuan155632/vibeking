@@ -29,14 +29,14 @@ def test_add_resource_request_defaults_processing_mode():
 async def test_add_resource_request_accepts_declared_add_type(client: httpx.AsyncClient):
     response = await client.post(
         "/api/v1/resources",
-        json={"path": "space:home", "add_type": " feishu ", "to": "vibe://resources/feishu"},
+        json={"path": "space:home", "add_type": " notion ", "to": "vibe://resources/notion"},
     )
 
     assert response.status_code == 400, response.text
     assert response.json()["error"] == {
         "code": "INVALID_ARGUMENT",
         "message": (
-            "add_type 'feishu' requires the Connector integration, "
+            "add_type 'notion' requires the Connector integration, "
             "which is disabled or does not allow this source type."
         ),
         "details": {},
@@ -52,7 +52,7 @@ async def test_add_resource_request_accepts_declared_add_type(client: httpx.Asyn
 )
 def test_add_resource_request_accepts_paused_watch_with_target(target):
     request = AddResourceRequest(
-        path="https://example.feishu.cn/docx/doc_token",
+        path="https://docs.example.com/docx/doc_token",
         watch_interval=30,
         is_active=False,
         **target,
@@ -83,14 +83,14 @@ def test_add_resource_request_rejects_add_type_with_temp_file_id():
     import pytest
 
     with pytest.raises(ValueError, match="temp_file_id"):
-        AddResourceRequest(temp_file_id="upload_abc", add_type="feishu")
+        AddResourceRequest(temp_file_id="upload_abc", add_type="notion")
 
 
 def test_add_resource_request_requires_exact_to_for_declared_add_type():
     import pytest
 
     with pytest.raises(ValueError, match="exact 'to'"):
-        AddResourceRequest(path="space:home", add_type="feishu")
+        AddResourceRequest(path="space:home", add_type="notion")
 
 
 def test_add_resource_request_rejects_add_type_with_parent():
@@ -99,8 +99,8 @@ def test_add_resource_request_rejects_add_type_with_parent():
     with pytest.raises(ValueError, match="'parent'"):
         AddResourceRequest(
             path="space:home",
-            add_type="feishu",
-            to="vibe://resources/feishu",
+            add_type="notion",
+            to="vibe://resources/notion",
             parent="vibe://resources/imports",
         )
 

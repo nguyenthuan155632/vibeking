@@ -58,7 +58,6 @@ async def test_account_token_and_parser_proxy_reach_repository_preflight(monkeyp
             mode=ParseMode.DEFAULT,
             allow_local_path_resolution=False,
             processor_kwargs={},
-            watch_auth_state=None,
         )
     finally:
         reset_parser_network_adapter()
@@ -118,7 +117,6 @@ async def test_default_github_token_is_not_applied_to_ssh_preflight(monkeypatch,
         mode=ParseMode.DEFAULT,
         allow_local_path_resolution=False,
         processor_kwargs={},
-        watch_auth_state=None,
     )
 
     token_resolver.assert_not_awaited()

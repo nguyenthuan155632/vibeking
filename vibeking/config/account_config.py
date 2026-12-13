@@ -56,22 +56,6 @@ class AccountParserApiConfig(BaseModel):
         return value
 
 
-class AccountFeishuConfig(BaseModel):
-    """Account-level Feishu settings.
-
-    ``domain`` intentionally does not exist here. It is a cluster deployment
-    setting and is selected from the cluster configuration by the business
-    resolver.
-    """
-
-    app_id: Optional[str] = RuntimeField(default=None)
-    app_secret: Optional[str] = RuntimeField(default=None)
-    max_rows_per_sheet: Optional[int] = RuntimeField(default=None, gt=0)
-    max_records_per_table: Optional[int] = RuntimeField(default=None, gt=0)
-    download_images: Optional[bool] = RuntimeField(default=None)
-    request_timeout: Optional[float] = RuntimeField(default=None, gt=0)
-
-
 class AccountVLMConfig(BaseModel):
     """Account-owned VLM settings consumed by the VLM business resolver.
 
@@ -154,7 +138,6 @@ class AccountConfig(BaseModel):
     # Account-level settings with active business consumers.
     output_language_override: Optional[str] = RuntimeField(default=None)
     memory: Optional[AccountMemoryConfig] = RuntimeField(default=None)
-    feishu: Optional[AccountFeishuConfig] = RuntimeField(default=None)
     parser_api: Optional[AccountParserApiConfig] = RuntimeField(default=None)
     vlm: Optional[AccountVLMConfig] = RuntimeField(default=None)
     query_planner: Optional[AccountVLMConfig] = RuntimeField(default=None)
