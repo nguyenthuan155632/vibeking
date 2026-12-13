@@ -9,7 +9,7 @@ Cursor. All commands run on your own machine.
 
    ```bash
    cd /path/to/vibeking
-   .venv/bin/vibeking-server        # leave it running in its own terminal
+   scripts/vk start                 # runs in the background
    .venv/bin/ov status              # in another terminal
    ```
 

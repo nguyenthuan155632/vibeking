@@ -51,6 +51,13 @@ One process, on this machine only. Data goes to SQLite and local files under
 .venv/bin/ov status
 ```
 
+To start the server from any folder, link the `vk` helper once:
+
+```bash
+ln -s "$PWD/scripts/vk" ~/.local/bin/vk
+vk start      # in the background; also: run, stop, restart, status, logs
+```
+
 ## Use it from Claude Code or Cursor
 
 The hook plugin is in `examples/agent-hook-plugin/`. It recalls context before a
