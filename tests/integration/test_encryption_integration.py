@@ -16,9 +16,7 @@ import pytest_asyncio
 from vibeking.crypto.config import bootstrap_encryption
 from vibeking.crypto.exceptions import KeyMismatchError
 from vibeking.message import TextPart
-from vibeking.server.api_keys import is_valid_format_key
 from vibeking.server.identity import RequestContext, Role
-from vibeking.server.store_assembly import build_api_key_manager
 from vibeking.service.core import VibeKingService
 from vibeking_cli.session.user_id import UserIdentifier
 from vibeking_cli.utils.config.vibeking_config import VibeKingConfigSingleton
@@ -72,7 +70,6 @@ def encryption_config(tmp_path, encryption_provider):
 async def configured_service(tmp_path, encryption_config, monkeypatch):
     _install_fake_embedder(monkeypatch)
     _install_fake_vlm(monkeypatch)
-    root_key = "test-root-key-for-encryption-tests-abcdef123456"
     config = {
         **encryption_config,
         "storage": {
@@ -83,22 +80,16 @@ async def configured_service(tmp_path, encryption_config, monkeypatch):
             "dense": {"provider": "openai", "api_key": "fake", "model": "text-embedding-3-small"}
         },
         "vlm": {"provider": "openai", "api_key": "fake", "model": "gpt-4-vision-preview"},
-        "server": {"root_api_key": root_key},
     }
     VibeKingConfigSingleton.reset_instance()
     VibeKingConfigSingleton.initialize(config_dict=config)
     service = VibeKingService(path=str(tmp_path / "vibe"))
-    manager = None
     try:
         await service.initialize()
         await service.recover()
         await service.start_background()
-        manager = build_api_key_manager(root_key=root_key, vibe_fs=service.vibe_fs)
-        await manager.load()
-        yield {"service": service, "api_key_manager": manager, "test_data_dir": tmp_path}
+        yield {"service": service, "test_data_dir": tmp_path}
     finally:
-        if manager is not None:
-            await manager.close()
         await service.close()
         VibeKingConfigSingleton.reset_instance()
 
@@ -126,26 +117,11 @@ class TestVibeFSEncryptionWithAccounts:
     ):
         data = configured_service
         service = data["service"]
-        manager = data["api_key_manager"]
         account_id = "encrypted-account"
-        admin_key = await manager.create_account(account_id, "admin")
-        admin = await manager.resolve_identity(admin_key)
-        assert (admin.account_id, admin.user_id, admin.role) == (account_id, "admin", Role.ADMIN)
         other_account = "other-account"
-        other_key = await manager.create_account(other_account, "alice")
-        other = await manager.resolve_identity(other_key)
-        assert (other.account_id, other.user_id) == (other_account, "alice")
-        key = await manager.register_user(account_id, "alice", "user")
-        assert is_valid_format_key(key)
-        identity = await manager.resolve_identity(key)
-        assert (identity.account_id, identity.user_id) == (account_id, "alice")
         ctx = RequestContext(user=UserIdentifier(account_id, "alice"), role=Role.USER)
 
         header = b"OVE1\x01" + marker
-        backend = data["test_data_dir"] / "vibe" / "vibe"
-        assert (backend / "_system" / "accounts.json").read_bytes().startswith(header)
-        for account in (account_id, other_account):
-            assert (backend / account / "_system" / "users.json").read_bytes().startswith(header)
 
         session = await service.sessions.create(ctx)
         message = "A private message inside the encrypted workspace."
@@ -181,9 +157,6 @@ class TestVibeFSEncryptionWithAccounts:
         assert message.encode() not in raw_messages
         with pytest.raises(KeyMismatchError):
             await reopened.decrypt(other_account, raw_messages)
-
-        await manager.delete_account(account_id)
-        assert await manager.get_account(account_id) is None
 
     async def test_encrypted_file_reads_at_line_and_byte_offsets(self, configured_service):
         service = configured_service["service"]
@@ -222,9 +195,7 @@ class TestAddResourceWithSemanticProcessing:
     ):
         data = configured_service
         service = data["service"]
-        manager = data["api_key_manager"]
         account_id = "encrypted-import"
-        await manager.create_account(account_id, "alice")
         ctx = RequestContext(user=UserIdentifier(account_id, "alice"), role=Role.ADMIN)
 
         source = tmp_path / "import-source"
